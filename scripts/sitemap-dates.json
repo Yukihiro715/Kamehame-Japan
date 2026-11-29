@@ -20,11 +20,11 @@
     "lastmod": "2026-09-17"
   },
   "/en/cooking/": {
-    "hash": "ffab859a3cca",
+    "hash": "ceb0e4156570",
     "lastmod": "2026-11-29"
   },
   "/en/experiences/": {
-    "hash": "1511acb464ad",
+    "hash": "b0b140727272",
     "lastmod": "2026-11-29"
   },
   "/en/faq/": {
@@ -55,6 +55,18 @@
     "hash": "b0cadc5b3d7b",
     "lastmod": "2026-11-27"
   },
+  "/en/hiroshima/": {
+    "hash": "c3823e8f86d4",
+    "lastmod": "2026-11-29"
+  },
+  "/en/hiroshima/hiroshima-yuki-konnyaku-making/": {
+    "hash": "49090b5c7a0d",
+    "lastmod": "2026-11-29"
+  },
+  "/en/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
+    "hash": "1dd9f87348a7",
+    "lastmod": "2026-11-29"
+  },
   "/en/idol/": {
     "hash": "0bf652c38991",
     "lastmod": "2026-11-26"
@@ -72,11 +84,11 @@
     "lastmod": "2026-11-17"
   },
   "/en/journal/choosing-kendo-experience-japan/": {
-    "hash": "c3ce1dcdf10b",
+    "hash": "852fc894ea3d",
     "lastmod": "2026-11-29"
   },
   "/en/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "d15b56353d37",
+    "hash": "4efd9099a123",
     "lastmod": "2026-11-29"
   },
   "/en/journal/first-golf-round-in-japan/": {
@@ -228,7 +240,7 @@
     "lastmod": "2026-11-27"
   },
   "/en/rakugo/": {
-    "hash": "68962ad167b4",
+    "hash": "860a2c153ec9",
     "lastmod": "2026-11-29"
   },
   "/en/ramen/": {
@@ -260,7 +272,7 @@
     "lastmod": "2026-11-27"
   },
   "/en/tokyo/": {
-    "hash": "6b49a3f1a1bb",
+    "hash": "a7205ab331f5",
     "lastmod": "2026-11-29"
   },
   "/en/tokyo/asakusa-english-rakugo-walk/": {
@@ -314,6 +326,10 @@
   "/en/tokyo/shibuya-ramen-class/": {
     "hash": "f0b9d99ddea8",
     "lastmod": "2026-11-27"
+  },
+  "/en/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
+    "hash": "538a90a403f4",
+    "lastmod": "2026-11-29"
   },
   "/en/tokyo/tokyo-idol-live-night/": {
     "hash": "f05df72a6ce8",
@@ -412,11 +428,11 @@
     "lastmod": "2026-09-17"
   },
   "/es/cooking/": {
-    "hash": "78354d9ee9c4",
+    "hash": "a79e3cad0056",
     "lastmod": "2026-11-29"
   },
   "/es/experiences/": {
-    "hash": "9093ae3ce516",
+    "hash": "e7f0a93fc6f5",
     "lastmod": "2026-11-29"
   },
   "/es/faq/": {
@@ -447,6 +463,18 @@
     "hash": "d39034bfa710",
     "lastmod": "2026-11-27"
   },
+  "/es/hiroshima/": {
+    "hash": "5170c14815fe",
+    "lastmod": "2026-11-29"
+  },
+  "/es/hiroshima/hiroshima-yuki-konnyaku-making/": {
+    "hash": "49090b5c7a0d",
+    "lastmod": "2026-11-29"
+  },
+  "/es/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
+    "hash": "1dd9f87348a7",
+    "lastmod": "2026-11-29"
+  },
   "/es/idol/": {
     "hash": "23f07dda7b48",
     "lastmod": "2026-11-26"
@@ -460,11 +488,11 @@
     "lastmod": "2026-11-17"
   },
   "/es/journal/choosing-kendo-experience-japan/": {
-    "hash": "64d3c527a48c",
+    "hash": "401d80ede766",
     "lastmod": "2026-11-29"
   },
   "/es/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "96d0a2fb0980",
+    "hash": "e41179f0b1b3",
     "lastmod": "2026-11-29"
   },
   "/es/journal/first-golf-round-in-japan/": {
@@ -596,7 +624,7 @@
     "lastmod": "2026-11-27"
   },
   "/es/rakugo/": {
-    "hash": "8092302d4acf",
+    "hash": "d84260767f95",
     "lastmod": "2026-11-29"
   },
   "/es/ramen/": {
@@ -628,7 +656,7 @@
     "lastmod": "2026-11-27"
   },
   "/es/tokyo/": {
-    "hash": "b49f5c2db469",
+    "hash": "2fab0befdad1",
     "lastmod": "2026-11-29"
   },
   "/es/tokyo/asakusa-english-rakugo-walk/": {
@@ -682,6 +710,10 @@
   "/es/tokyo/shibuya-ramen-class/": {
     "hash": "2a8e661e7900",
     "lastmod": "2026-11-27"
+  },
+  "/es/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
+    "hash": "538a90a403f4",
+    "lastmod": "2026-11-29"
   },
   "/es/tokyo/tokyo-idol-live-night/": {
     "hash": "fa046e66a465",
@@ -780,11 +812,11 @@
     "lastmod": "2026-09-17"
   },
   "/fr/cooking/": {
-    "hash": "f6670de052f3",
+    "hash": "a945642ddac0",
     "lastmod": "2026-11-29"
   },
   "/fr/experiences/": {
-    "hash": "57ee1c60cf36",
+    "hash": "3fbf5fd453bd",
     "lastmod": "2026-11-29"
   },
   "/fr/faq/": {
@@ -815,6 +847,18 @@
     "hash": "61698bcb572d",
     "lastmod": "2026-11-27"
   },
+  "/fr/hiroshima/": {
+    "hash": "496f6f6e3b1a",
+    "lastmod": "2026-11-29"
+  },
+  "/fr/hiroshima/hiroshima-yuki-konnyaku-making/": {
+    "hash": "49090b5c7a0d",
+    "lastmod": "2026-11-29"
+  },
+  "/fr/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
+    "hash": "1dd9f87348a7",
+    "lastmod": "2026-11-29"
+  },
   "/fr/idol/": {
     "hash": "fcf2f010bc6d",
     "lastmod": "2026-11-26"
@@ -828,11 +872,11 @@
     "lastmod": "2026-11-17"
   },
   "/fr/journal/choosing-kendo-experience-japan/": {
-    "hash": "418dba6bf51c",
+    "hash": "15e52a07b938",
     "lastmod": "2026-11-29"
   },
   "/fr/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "fd6a0cfc6acb",
+    "hash": "169073af10cc",
     "lastmod": "2026-11-29"
   },
   "/fr/journal/first-golf-round-in-japan/": {
@@ -964,7 +1008,7 @@
     "lastmod": "2026-11-27"
   },
   "/fr/rakugo/": {
-    "hash": "04a3859240f3",
+    "hash": "d4a300ebd980",
     "lastmod": "2026-11-29"
   },
   "/fr/ramen/": {
@@ -996,7 +1040,7 @@
     "lastmod": "2026-11-27"
   },
   "/fr/tokyo/": {
-    "hash": "5271dcd3db46",
+    "hash": "2946f05ec3d3",
     "lastmod": "2026-11-29"
   },
   "/fr/tokyo/asakusa-english-rakugo-walk/": {
@@ -1050,6 +1094,10 @@
   "/fr/tokyo/shibuya-ramen-class/": {
     "hash": "d5741ea811c2",
     "lastmod": "2026-11-27"
+  },
+  "/fr/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
+    "hash": "538a90a403f4",
+    "lastmod": "2026-11-29"
   },
   "/fr/tokyo/tokyo-idol-live-night/": {
     "hash": "c53257f737bc",
@@ -1148,11 +1196,11 @@
     "lastmod": "2026-09-17"
   },
   "/ja/cooking/": {
-    "hash": "d4923690d47e",
+    "hash": "22e6775d844b",
     "lastmod": "2026-11-29"
   },
   "/ja/experiences/": {
-    "hash": "cd574a711267",
+    "hash": "20de3b3c47dc",
     "lastmod": "2026-11-29"
   },
   "/ja/faq/": {
@@ -1183,6 +1231,18 @@
     "hash": "71a7fbe4879b",
     "lastmod": "2026-11-27"
   },
+  "/ja/hiroshima/": {
+    "hash": "9109ad845461",
+    "lastmod": "2026-11-29"
+  },
+  "/ja/hiroshima/hiroshima-yuki-konnyaku-making/": {
+    "hash": "0fce0e1f6a4f",
+    "lastmod": "2026-11-29"
+  },
+  "/ja/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
+    "hash": "f7b34a43a8df",
+    "lastmod": "2026-11-29"
+  },
   "/ja/idol/": {
     "hash": "c884b318f457",
     "lastmod": "2026-11-26"
@@ -1200,11 +1260,11 @@
     "lastmod": "2026-11-17"
   },
   "/ja/journal/choosing-kendo-experience-japan/": {
-    "hash": "e39a80f2ef74",
+    "hash": "ffaefc248292",
     "lastmod": "2026-11-29"
   },
   "/ja/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "3b56dd703b2e",
+    "hash": "4c1b68764aac",
     "lastmod": "2026-11-29"
   },
   "/ja/journal/first-golf-round-in-japan/": {
@@ -1344,7 +1404,7 @@
     "lastmod": "2026-11-27"
   },
   "/ja/rakugo/": {
-    "hash": "205b9172d487",
+    "hash": "71b37f661c69",
     "lastmod": "2026-11-29"
   },
   "/ja/ramen/": {
@@ -1376,7 +1436,7 @@
     "lastmod": "2026-11-27"
   },
   "/ja/tokyo/": {
-    "hash": "485139d684f3",
+    "hash": "7803b257d23a",
     "lastmod": "2026-11-29"
   },
   "/ja/tokyo/asakusa-english-rakugo-walk/": {
@@ -1430,6 +1490,10 @@
   "/ja/tokyo/shibuya-ramen-class/": {
     "hash": "9422879ba704",
     "lastmod": "2026-11-27"
+  },
+  "/ja/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
+    "hash": "8feefcf19403",
+    "lastmod": "2026-11-29"
   },
   "/ja/tokyo/tokyo-idol-live-night/": {
     "hash": "2787f52e6752",
@@ -1540,11 +1604,11 @@
     "lastmod": "2026-09-17"
   },
   "/zh-tw/cooking/": {
-    "hash": "b157bd86beec",
+    "hash": "0f3c94c36a5d",
     "lastmod": "2026-11-29"
   },
   "/zh-tw/experiences/": {
-    "hash": "208575ae7035",
+    "hash": "737a133996ec",
     "lastmod": "2026-11-29"
   },
   "/zh-tw/faq/": {
@@ -1575,6 +1639,18 @@
     "hash": "d0ba45fbaaa8",
     "lastmod": "2026-11-27"
   },
+  "/zh-tw/hiroshima/": {
+    "hash": "0d590a35b1f3",
+    "lastmod": "2026-11-29"
+  },
+  "/zh-tw/hiroshima/hiroshima-yuki-konnyaku-making/": {
+    "hash": "49090b5c7a0d",
+    "lastmod": "2026-11-29"
+  },
+  "/zh-tw/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
+    "hash": "1dd9f87348a7",
+    "lastmod": "2026-11-29"
+  },
   "/zh-tw/idol/": {
     "hash": "99dc0de1c677",
     "lastmod": "2026-11-26"
@@ -1588,11 +1664,11 @@
     "lastmod": "2026-11-17"
   },
   "/zh-tw/journal/choosing-kendo-experience-japan/": {
-    "hash": "8114ec9d76d8",
+    "hash": "e988e2c56218",
     "lastmod": "2026-11-29"
   },
   "/zh-tw/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "82289f9a6df5",
+    "hash": "25f004aae1e7",
     "lastmod": "2026-11-29"
   },
   "/zh-tw/journal/first-golf-round-in-japan/": {
@@ -1724,7 +1800,7 @@
     "lastmod": "2026-11-27"
   },
   "/zh-tw/rakugo/": {
-    "hash": "bb528bd11547",
+    "hash": "051458ab8c26",
     "lastmod": "2026-11-29"
   },
   "/zh-tw/ramen/": {
@@ -1756,7 +1832,7 @@
     "lastmod": "2026-11-27"
   },
   "/zh-tw/tokyo/": {
-    "hash": "4d1dcf34a82b",
+    "hash": "80e7fe316d18",
     "lastmod": "2026-11-29"
   },
   "/zh-tw/tokyo/asakusa-english-rakugo-walk/": {
@@ -1810,6 +1886,10 @@
   "/zh-tw/tokyo/shibuya-ramen-class/": {
     "hash": "2ae45e60e7f5",
     "lastmod": "2026-11-27"
+  },
+  "/zh-tw/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
+    "hash": "538a90a403f4",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/tokyo/tokyo-idol-live-night/": {
     "hash": "ce2bbbcaeb97",
