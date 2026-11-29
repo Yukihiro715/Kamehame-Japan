@@ -43,6 +43,10 @@ export const citiesZh: City[] = [
     slug: "yakushima", title: "屋久島", jp: "屋久島", img: "/images/city-yakushima.jpg",
     lead: "屋久島有樹齡數千年的杉木、啟發《魔法公主》的苔蘚森林，以及海龜棲息的清澈海水。我們從縄文杉與白谷雲水峽的導覽健行開始，還有島嶼北端的浮潛與體驗潛水。",
   },
+  {
+    slug: "hiroshima", title: "廣島", jp: "広島", img: "/images/city-hiroshima.jpg",
+    lead: "廣島有宮島海上的大鳥居、和平紀念公園，以及市區背後的山間溫泉鄉，傳統的飲食手藝在此延續。我們從距市中心一小時的湯來溫泉開始，跟著當地名人親手製作蒟蒻。",
+  },
 ];
 
 export const categoriesZh: Category[] = [

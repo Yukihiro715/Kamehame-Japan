@@ -19,9 +19,13 @@
     "hash": "5e4384a35194",
     "lastmod": "2026-09-17"
   },
+  "/en/cooking/": {
+    "hash": "ffab859a3cca",
+    "lastmod": "2026-11-29"
+  },
   "/en/experiences/": {
-    "hash": "d4e340326c97",
-    "lastmod": "2026-11-27"
+    "hash": "1511acb464ad",
+    "lastmod": "2026-11-29"
   },
   "/en/faq/": {
     "hash": "5a97714a78fb",
@@ -68,12 +72,12 @@
     "lastmod": "2026-11-17"
   },
   "/en/journal/choosing-kendo-experience-japan/": {
-    "hash": "918c24e64deb",
-    "lastmod": "2026-11-27"
+    "hash": "c3ce1dcdf10b",
+    "lastmod": "2026-11-29"
   },
   "/en/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "d858c2c889a7",
-    "lastmod": "2026-11-27"
+    "hash": "d15b56353d37",
+    "lastmod": "2026-11-29"
   },
   "/en/journal/first-golf-round-in-japan/": {
     "hash": "4e4064262796",
@@ -224,12 +228,16 @@
     "lastmod": "2026-11-27"
   },
   "/en/rakugo/": {
-    "hash": "d9ec1970bab7",
-    "lastmod": "2026-11-07"
+    "hash": "68962ad167b4",
+    "lastmod": "2026-11-29"
   },
   "/en/ramen/": {
     "hash": "326c6b1d8336",
     "lastmod": "2026-10-16"
+  },
+  "/en/samurai/": {
+    "hash": "b4ea46099816",
+    "lastmod": "2026-11-29"
   },
   "/en/sea/": {
     "hash": "1842614ffa83",
@@ -252,12 +260,20 @@
     "lastmod": "2026-11-27"
   },
   "/en/tokyo/": {
-    "hash": "725f3a30ddcc",
-    "lastmod": "2026-11-27"
+    "hash": "6b49a3f1a1bb",
+    "lastmod": "2026-11-29"
+  },
+  "/en/tokyo/asakusa-english-rakugo-walk/": {
+    "hash": "edc60c2c9af7",
+    "lastmod": "2026-11-29"
   },
   "/en/tokyo/kanji-name-calligraphy/": {
     "hash": "6d2116848abd",
     "lastmod": "2026-11-27"
+  },
+  "/en/tokyo/kichijoji-japanese-cuisine-class/": {
+    "hash": "92857c0efd30",
+    "lastmod": "2026-11-29"
   },
   "/en/tokyo/mt-fuji-golf-day/": {
     "hash": "4ab72d92c97f",
@@ -287,6 +303,10 @@
     "hash": "7451fef7d440",
     "lastmod": "2026-11-27"
   },
+  "/en/tokyo/samurai-street-walk-kitasenju/": {
+    "hash": "6876dd9c8ad4",
+    "lastmod": "2026-11-29"
+  },
   "/en/tokyo/setagaya-omotesenke-tea-ceremony/": {
     "hash": "a3710242fbf9",
     "lastmod": "2026-11-27"
@@ -310,6 +330,10 @@
   "/en/tokyo/tokyo-ninja-zen-night-walk/": {
     "hash": "18b0cfe41d42",
     "lastmod": "2026-11-27"
+  },
+  "/en/tokyo/tokyo-tate-samurai-sword-experience/": {
+    "hash": "cb59fdc85be4",
+    "lastmod": "2026-11-29"
   },
   "/en/tokyo/yotsuya-tea-ceremony/": {
     "hash": "d21a7ec6d4d1",
@@ -387,9 +411,13 @@
     "hash": "b3d9e658b598",
     "lastmod": "2026-09-17"
   },
+  "/es/cooking/": {
+    "hash": "78354d9ee9c4",
+    "lastmod": "2026-11-29"
+  },
   "/es/experiences/": {
-    "hash": "a12517ba6d2e",
-    "lastmod": "2026-11-27"
+    "hash": "9093ae3ce516",
+    "lastmod": "2026-11-29"
   },
   "/es/faq/": {
     "hash": "91def1d8de77",
@@ -432,12 +460,12 @@
     "lastmod": "2026-11-17"
   },
   "/es/journal/choosing-kendo-experience-japan/": {
-    "hash": "46666dfaf274",
-    "lastmod": "2026-11-27"
+    "hash": "64d3c527a48c",
+    "lastmod": "2026-11-29"
   },
   "/es/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "2a08e078b80d",
-    "lastmod": "2026-11-27"
+    "hash": "96d0a2fb0980",
+    "lastmod": "2026-11-29"
   },
   "/es/journal/first-golf-round-in-japan/": {
     "hash": "b7b6ff55f588",
@@ -568,12 +596,16 @@
     "lastmod": "2026-11-27"
   },
   "/es/rakugo/": {
-    "hash": "c91c1c35dca7",
-    "lastmod": "2026-11-07"
+    "hash": "8092302d4acf",
+    "lastmod": "2026-11-29"
   },
   "/es/ramen/": {
     "hash": "2c2328c5ade6",
     "lastmod": "2026-10-16"
+  },
+  "/es/samurai/": {
+    "hash": "ab82e3df6a44",
+    "lastmod": "2026-11-29"
   },
   "/es/sea/": {
     "hash": "ca39b62f3eb4",
@@ -596,12 +628,20 @@
     "lastmod": "2026-11-27"
   },
   "/es/tokyo/": {
-    "hash": "7657f0afde76",
-    "lastmod": "2026-11-27"
+    "hash": "b49f5c2db469",
+    "lastmod": "2026-11-29"
+  },
+  "/es/tokyo/asakusa-english-rakugo-walk/": {
+    "hash": "edc60c2c9af7",
+    "lastmod": "2026-11-29"
   },
   "/es/tokyo/kanji-name-calligraphy/": {
     "hash": "849fd62d918b",
     "lastmod": "2026-11-27"
+  },
+  "/es/tokyo/kichijoji-japanese-cuisine-class/": {
+    "hash": "92857c0efd30",
+    "lastmod": "2026-11-29"
   },
   "/es/tokyo/mt-fuji-golf-day/": {
     "hash": "81068ef17492",
@@ -631,6 +671,10 @@
     "hash": "7451fef7d440",
     "lastmod": "2026-11-27"
   },
+  "/es/tokyo/samurai-street-walk-kitasenju/": {
+    "hash": "6876dd9c8ad4",
+    "lastmod": "2026-11-29"
+  },
   "/es/tokyo/setagaya-omotesenke-tea-ceremony/": {
     "hash": "56eaa43c1199",
     "lastmod": "2026-11-27"
@@ -654,6 +698,10 @@
   "/es/tokyo/tokyo-ninja-zen-night-walk/": {
     "hash": "18b0cfe41d42",
     "lastmod": "2026-11-27"
+  },
+  "/es/tokyo/tokyo-tate-samurai-sword-experience/": {
+    "hash": "cb59fdc85be4",
+    "lastmod": "2026-11-29"
   },
   "/es/tokyo/yotsuya-tea-ceremony/": {
     "hash": "5aae56115c47",
@@ -731,9 +779,13 @@
     "hash": "8380f60a6dcf",
     "lastmod": "2026-09-17"
   },
+  "/fr/cooking/": {
+    "hash": "f6670de052f3",
+    "lastmod": "2026-11-29"
+  },
   "/fr/experiences/": {
-    "hash": "6f55966c4246",
-    "lastmod": "2026-11-27"
+    "hash": "57ee1c60cf36",
+    "lastmod": "2026-11-29"
   },
   "/fr/faq/": {
     "hash": "bb182291c938",
@@ -776,12 +828,12 @@
     "lastmod": "2026-11-17"
   },
   "/fr/journal/choosing-kendo-experience-japan/": {
-    "hash": "90fb49dd8009",
-    "lastmod": "2026-11-27"
+    "hash": "418dba6bf51c",
+    "lastmod": "2026-11-29"
   },
   "/fr/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "45897c0507e2",
-    "lastmod": "2026-11-27"
+    "hash": "fd6a0cfc6acb",
+    "lastmod": "2026-11-29"
   },
   "/fr/journal/first-golf-round-in-japan/": {
     "hash": "4be0b99d82b7",
@@ -912,12 +964,16 @@
     "lastmod": "2026-11-27"
   },
   "/fr/rakugo/": {
-    "hash": "8683d0f093b5",
-    "lastmod": "2026-11-07"
+    "hash": "04a3859240f3",
+    "lastmod": "2026-11-29"
   },
   "/fr/ramen/": {
     "hash": "26dc2bd16b82",
     "lastmod": "2026-10-16"
+  },
+  "/fr/samurai/": {
+    "hash": "85febc832956",
+    "lastmod": "2026-11-29"
   },
   "/fr/sea/": {
     "hash": "070d8e2ba251",
@@ -940,12 +996,20 @@
     "lastmod": "2026-11-27"
   },
   "/fr/tokyo/": {
-    "hash": "f5973b37d187",
-    "lastmod": "2026-11-27"
+    "hash": "5271dcd3db46",
+    "lastmod": "2026-11-29"
+  },
+  "/fr/tokyo/asakusa-english-rakugo-walk/": {
+    "hash": "edc60c2c9af7",
+    "lastmod": "2026-11-29"
   },
   "/fr/tokyo/kanji-name-calligraphy/": {
     "hash": "bc39d90563af",
     "lastmod": "2026-11-27"
+  },
+  "/fr/tokyo/kichijoji-japanese-cuisine-class/": {
+    "hash": "92857c0efd30",
+    "lastmod": "2026-11-29"
   },
   "/fr/tokyo/mt-fuji-golf-day/": {
     "hash": "b1d52272f2d9",
@@ -975,6 +1039,10 @@
     "hash": "7451fef7d440",
     "lastmod": "2026-11-27"
   },
+  "/fr/tokyo/samurai-street-walk-kitasenju/": {
+    "hash": "6876dd9c8ad4",
+    "lastmod": "2026-11-29"
+  },
   "/fr/tokyo/setagaya-omotesenke-tea-ceremony/": {
     "hash": "b3bd29adb59c",
     "lastmod": "2026-11-27"
@@ -998,6 +1066,10 @@
   "/fr/tokyo/tokyo-ninja-zen-night-walk/": {
     "hash": "18b0cfe41d42",
     "lastmod": "2026-11-27"
+  },
+  "/fr/tokyo/tokyo-tate-samurai-sword-experience/": {
+    "hash": "cb59fdc85be4",
+    "lastmod": "2026-11-29"
   },
   "/fr/tokyo/yotsuya-tea-ceremony/": {
     "hash": "1353a59a8718",
@@ -1075,9 +1147,13 @@
     "hash": "2e0a459317ba",
     "lastmod": "2026-09-17"
   },
+  "/ja/cooking/": {
+    "hash": "d4923690d47e",
+    "lastmod": "2026-11-29"
+  },
   "/ja/experiences/": {
-    "hash": "7fba9e96bf60",
-    "lastmod": "2026-11-27"
+    "hash": "cd574a711267",
+    "lastmod": "2026-11-29"
   },
   "/ja/faq/": {
     "hash": "fa966303cfee",
@@ -1124,12 +1200,12 @@
     "lastmod": "2026-11-17"
   },
   "/ja/journal/choosing-kendo-experience-japan/": {
-    "hash": "b6af9a5bfd3d",
-    "lastmod": "2026-11-27"
+    "hash": "e39a80f2ef74",
+    "lastmod": "2026-11-29"
   },
   "/ja/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "f933e293f1b0",
-    "lastmod": "2026-11-27"
+    "hash": "3b56dd703b2e",
+    "lastmod": "2026-11-29"
   },
   "/ja/journal/first-golf-round-in-japan/": {
     "hash": "a6b71f2b7e1b",
@@ -1268,12 +1344,16 @@
     "lastmod": "2026-11-27"
   },
   "/ja/rakugo/": {
-    "hash": "aa17e87c2619",
-    "lastmod": "2026-11-07"
+    "hash": "205b9172d487",
+    "lastmod": "2026-11-29"
   },
   "/ja/ramen/": {
     "hash": "b5e227ee1cd9",
     "lastmod": "2026-10-16"
+  },
+  "/ja/samurai/": {
+    "hash": "c147572f8b05",
+    "lastmod": "2026-11-29"
   },
   "/ja/sea/": {
     "hash": "a6b6c5ff8fd3",
@@ -1296,12 +1376,20 @@
     "lastmod": "2026-11-27"
   },
   "/ja/tokyo/": {
-    "hash": "70a155e843c2",
-    "lastmod": "2026-11-27"
+    "hash": "485139d684f3",
+    "lastmod": "2026-11-29"
+  },
+  "/ja/tokyo/asakusa-english-rakugo-walk/": {
+    "hash": "361122f3674b",
+    "lastmod": "2026-11-29"
   },
   "/ja/tokyo/kanji-name-calligraphy/": {
     "hash": "7523c7ca1dba",
     "lastmod": "2026-11-27"
+  },
+  "/ja/tokyo/kichijoji-japanese-cuisine-class/": {
+    "hash": "02d9078b644c",
+    "lastmod": "2026-11-29"
   },
   "/ja/tokyo/mt-fuji-golf-day/": {
     "hash": "8de50b03685e",
@@ -1331,6 +1419,10 @@
     "hash": "a8bef7f33478",
     "lastmod": "2026-11-27"
   },
+  "/ja/tokyo/samurai-street-walk-kitasenju/": {
+    "hash": "5ec003ef3198",
+    "lastmod": "2026-11-29"
+  },
   "/ja/tokyo/setagaya-omotesenke-tea-ceremony/": {
     "hash": "39ba4ef2faa3",
     "lastmod": "2026-11-27"
@@ -1354,6 +1446,10 @@
   "/ja/tokyo/tokyo-ninja-zen-night-walk/": {
     "hash": "53173a793d31",
     "lastmod": "2026-11-27"
+  },
+  "/ja/tokyo/tokyo-tate-samurai-sword-experience/": {
+    "hash": "570008307248",
+    "lastmod": "2026-11-29"
   },
   "/ja/tokyo/yotsuya-tea-ceremony/": {
     "hash": "4df43343fb70",
@@ -1443,9 +1539,13 @@
     "hash": "536c25eee7b7",
     "lastmod": "2026-09-17"
   },
+  "/zh-tw/cooking/": {
+    "hash": "b157bd86beec",
+    "lastmod": "2026-11-29"
+  },
   "/zh-tw/experiences/": {
-    "hash": "1c8cddc3b97c",
-    "lastmod": "2026-11-27"
+    "hash": "208575ae7035",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/faq/": {
     "hash": "a80e686cb530",
@@ -1488,12 +1588,12 @@
     "lastmod": "2026-11-17"
   },
   "/zh-tw/journal/choosing-kendo-experience-japan/": {
-    "hash": "8f1a8a3a3964",
-    "lastmod": "2026-11-27"
+    "hash": "8114ec9d76d8",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "3a8ea90d42eb",
-    "lastmod": "2026-11-27"
+    "hash": "82289f9a6df5",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/journal/first-golf-round-in-japan/": {
     "hash": "a96bdb4db06f",
@@ -1624,12 +1724,16 @@
     "lastmod": "2026-11-27"
   },
   "/zh-tw/rakugo/": {
-    "hash": "4e1cd0dc9270",
-    "lastmod": "2026-11-07"
+    "hash": "bb528bd11547",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/ramen/": {
     "hash": "bcb45959e0cd",
     "lastmod": "2026-10-16"
+  },
+  "/zh-tw/samurai/": {
+    "hash": "3f2b922322b3",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/sea/": {
     "hash": "19f0590d7702",
@@ -1652,12 +1756,20 @@
     "lastmod": "2026-11-27"
   },
   "/zh-tw/tokyo/": {
-    "hash": "0eb1d367d8bb",
-    "lastmod": "2026-11-27"
+    "hash": "4d1dcf34a82b",
+    "lastmod": "2026-11-29"
+  },
+  "/zh-tw/tokyo/asakusa-english-rakugo-walk/": {
+    "hash": "edc60c2c9af7",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/tokyo/kanji-name-calligraphy/": {
     "hash": "89f5093fbf38",
     "lastmod": "2026-11-27"
+  },
+  "/zh-tw/tokyo/kichijoji-japanese-cuisine-class/": {
+    "hash": "92857c0efd30",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/tokyo/mt-fuji-golf-day/": {
     "hash": "211dab7b82e8",
@@ -1687,6 +1799,10 @@
     "hash": "7451fef7d440",
     "lastmod": "2026-11-27"
   },
+  "/zh-tw/tokyo/samurai-street-walk-kitasenju/": {
+    "hash": "6876dd9c8ad4",
+    "lastmod": "2026-11-29"
+  },
   "/zh-tw/tokyo/setagaya-omotesenke-tea-ceremony/": {
     "hash": "d29273881ef5",
     "lastmod": "2026-11-27"
@@ -1710,6 +1826,10 @@
   "/zh-tw/tokyo/tokyo-ninja-zen-night-walk/": {
     "hash": "18b0cfe41d42",
     "lastmod": "2026-11-27"
+  },
+  "/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/": {
+    "hash": "cb59fdc85be4",
+    "lastmod": "2026-11-29"
   },
   "/zh-tw/tokyo/yotsuya-tea-ceremony/": {
     "hash": "b88217f0abf1",

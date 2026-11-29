@@ -43,6 +43,10 @@ export const citiesFr: City[] = [
     slug: "yakushima", title: "Yakushima", jp: "屋久島", img: "/images/city-yakushima.jpg",
     lead: "Yakushima est une île de cèdres millénaires, de forêts de mousse qui ont inspiré Princesse Mononoké et d'eaux claires où vivent les tortues marines. Nous commençons par des randonnées guidées vers Jōmon Sugi et dans Shiratani Unsuikyō, et par du snorkeling et des baptêmes de plongée à la pointe nord de l'île.",
   },
+  {
+    slug: "hiroshima", title: "Hiroshima", jp: "広島", img: "/images/city-hiroshima.jpg",
+    lead: "Hiroshima, c'est le torii flottant de Miyajima, le Mémorial de la Paix et, derrière la ville, des collines où des villages thermaux font vivre d'anciens savoir-faire culinaires. Nous commençons à Yuki Onsen, à une heure du centre, avec du konnyaku fait main auprès d'un maître local.",
+  },
 ];
 
 export const categoriesFr: Category[] = [

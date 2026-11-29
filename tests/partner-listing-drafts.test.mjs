@@ -229,3 +229,26 @@ test('the two kintsugi workshops are product pages in preview with the rule pric
   const home = await (await render('/en/')).text();
   assert.ok(!home.includes('href="/en/tokyo/kintsugi/"'), 'kintsugi category hidden until a workshop is live');
 });
+
+test('the rakugo-and-museum date and the two Yuki konnyaku sessions are product pages in preview with prices and no partner identity', async () => {
+  const products = [["tokyo-english-rakugo-edo-tokyo-museum","tokyo","¥16,500"],["hiroshima-yuki-konnyaku-making","hiroshima","¥54,000"],["hiroshima-yuki-salamander-konnyaku-making","hiroshima","¥56,000"]];
+  const partners = /Trip in real Japan|TRJK|trjk|Kanariya|Eiraku|Koraku|Ichirin|English Rakugo Association|湯来交流体験センター|yuki-kouryu|yuki_experience|多田2563/i;
+  for (const [slug, city, price] of products) {
+    for (const lang of ['en', 'ja', 'fr']) {
+      const path = `/${lang}/${city}/${slug}/`;
+      const res = await render(path);
+      assert.equal(res.status, 200, path);
+      const html = await res.text();
+      const text = html.replace(/<[^>]+>/g, ' ');
+      assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until released`);
+      assert.ok(text.includes(price), `${path} price ${price}`);
+      assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+      assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+      assert.ok(html.includes('id="access"'), `${path} access section`);
+      assert.doesNotMatch(text, partners, `${path} partner identity stays private`);
+      if (slug.includes('konnyaku')) assert.ok(text.includes('¥20,000'), `${path} explains the interpreter fee`);
+    }
+  }
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/hiroshima/"'), 'Hiroshima is hidden until a session is live');
+});

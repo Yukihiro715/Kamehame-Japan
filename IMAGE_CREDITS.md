@@ -109,3 +109,6 @@ and they are not under a Creative Commons license.
 
 `public/images/city-yakushima.jpg` (2026-11-27) is "Yaku-Island Shiratani-Unsui-Gorge" by MaedaAkihiko, Wikimedia Commons, CC0
 (https://commons.wikimedia.org/wiki/File:Yaku-Island_Shiratani-Unsui-Gorge.jpg), cropped to the city-card size; credited in the footer.
+
+`public/images/city-hiroshima.jpg` (2026-11-29) is "Itsukushima-jinja torii at sunset, Miyajima, Japan, 20240816 1812 4144" by Jakub Hałun, Wikimedia Commons, CC BY 4.0
+(https://commons.wikimedia.org/wiki/File:Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1812_4144.jpg), cropped to the city-card size; credited in the footer.
