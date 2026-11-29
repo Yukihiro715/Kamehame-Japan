@@ -1540,6 +1540,123 @@
         "en": "Ebisu",
         "ja": "恵比寿"
       }
+    },
+    "ryogoku": {
+      "destination": {
+        "en": "Edo-Tokyo Museum, Tokyo",
+        "ja": "江戸東京博物館"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Tokyo Station, Tokyo",
+            "ja": "東京駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Shinjuku Station, Tokyo",
+            "ja": "新宿駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Ueno Station, Tokyo",
+            "ja": "上野駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Keio Plaza Hotel Tokyo",
+            "ja": "京王プラザホテル"
+          },
+          "mode": "transit",
+          "source": "https://www.keioplaza.co.jp/access/index.html"
+        },
+        {
+          "place": {
+            "en": "Hilton Tokyo",
+            "ja": "ヒルトン東京"
+          },
+          "mode": "transit",
+          "source": "https://www.gotokyo.org/en/spot/1615/index.html"
+        },
+        {
+          "place": {
+            "en": "Mandarin Oriental, Tokyo",
+            "ja": "マンダリン オリエンタル 東京"
+          },
+          "mode": "transit",
+          "source": "https://www.mandarinoriental.com/en/tokyo/nihonbashi/getting-here"
+        }
+      ],
+      "nearby": {
+        "en": "Ryogoku",
+        "ja": "両国"
+      }
+    },
+    "yuki": {
+      "destination": {
+        "en": "Yuki Onsen, Saeki-ku, Hiroshima",
+        "ja": "湯来温泉"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Hiroshima Station, Hiroshima",
+            "ja": "広島駅"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Itsukaichi Station, Hiroshima",
+            "ja": "五日市駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Hiroshima Airport",
+            "ja": "広島空港"
+          },
+          "mode": "driving"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Sheraton Grand Hiroshima Hotel",
+            "ja": "シェラトングランドホテル広島"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "RIHGA Royal Hotel Hiroshima",
+            "ja": "リーガロイヤルホテル広島"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Hilton Hiroshima",
+            "ja": "ヒルトン広島"
+          },
+          "mode": "driving"
+        }
+      ],
+      "nearby": {
+        "en": "Yuki Onsen",
+        "ja": "湯来温泉"
+      }
     }
   },
   "experiences": {
@@ -1591,6 +1708,9 @@
     "tokyo-ninja-zen-night-walk": "tower",
     "tokyo-matcha-cultural-experience": "yotsuya",
     "tokyo-traditional-kintsugi-workshop": "ebisu",
-    "tokyo-kintsugi-style-accessory-workshop": "ebisu"
+    "tokyo-kintsugi-style-accessory-workshop": "ebisu",
+    "tokyo-english-rakugo-edo-tokyo-museum": "ryogoku",
+    "hiroshima-yuki-konnyaku-making": "yuki",
+    "hiroshima-yuki-salamander-konnyaku-making": "yuki"
   }
 }

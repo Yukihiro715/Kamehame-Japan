@@ -396,7 +396,7 @@ test("approved kendo tours and Yotsuya tea remain published", async () => {
 
 test("workshop previews and approved salons preserve publication status and partner privacy", async () => {
   const pages = [
-    ["/en/tokyo/samurai-street-walk-kitasenju/", "Samurai Street Walk & Bushido Experience in Kitasenju, Tokyo", "¥40,000"],
+    ["/en/tokyo/samurai-street-walk-kitasenju/", "Samurai Street Walk & Bushido Experience in Kitasenju, Tokyo", "¥56,500"],
     ["/en/tokyo/tokyo-tate-samurai-sword-experience/", "Private Samurai Experience in Tokyo: Authentic Tate Sword Choreography", "¥47,500"],
     ["/en/tokyo/kichijoji-japanese-cuisine-class/", "Learn Japanese Cuisine from a Professional Chef in Kichijoji, Tokyo", "¥29,500"],
     ["/en/tokyo/asakusa-english-rakugo-walk/", "English Rakugo & Asakusa Cultural Walk, Tokyo", "¥21,500"],
@@ -421,8 +421,11 @@ test("workshop previews and approved salons preserve publication status and part
       assert.ok(text.includes("Bookings are currently paused"), `paused booking notice on ${path}`);
       assert.ok(!html.includes('<form'), `paused booking has no form on ${path}`);
     } else assert.ok(text.includes(price), `price on ${path}`);
+    // The four Tokyo TRJK pages were released on 2026-11-29 on the partner's go-ahead.
+    const releasedTrjk = ["samurai-street-walk-kitasenju", "tokyo-tate-samurai-sword-experience", "kichijoji-japanese-cuisine-class", "asakusa-english-rakugo-walk"];
     const published = (path.includes("/tokyo/nihonbashi-") && path.endsWith("-salon/"))
-      || (path.includes("/kyoto/arashiyama-") && !paused);
+      || (path.includes("/kyoto/arashiyama-") && !paused)
+      || releasedTrjk.some((slug) => path.includes(`/${slug}/`));
     assert.equal(text.includes(PREVIEW_BANNER), !published, `publication status on ${path}`);
     if (published) assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
     // 90de9eb explicitly introduced these rakugo artists; the operator and
@@ -463,10 +466,11 @@ test("workshop previews and approved salons preserve publication status and part
     }
   }
   const home = await (await render("/en/")).text();
-  assert.ok(!home.includes('href="/en/samurai/"'), "the unpublished samurai theme is hidden");
+  // The samurai theme went public on 2026-11-29 with the Kitasenju street walk and the tate session.
+  assert.ok(home.includes('href="/en/samurai/"'), "the samurai theme is listed once its experiences are live");
   assert.ok(home.includes('href="/en/ninja/"'), "the ninja category is listed");
   assert.equal((await render("/en/ninja/")).status, 200, "published ninja category");
-  assert.equal((await render("/en/samurai/")).status, 404, "no samurai theme page without a live experience");
+  assert.equal((await render("/en/samurai/")).status, 200, "samurai theme page with live experiences");
 });
 
 test("partner handover: approved tea pages and unapproved previews preserve terms and privacy", async () => {
@@ -734,14 +738,15 @@ test('additional advertising-inclusive prices render with the existing publicati
     const html=await response.text();assert.ok(html.includes('¥27,500'));assert.ok(html.includes('¥55,000'));
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
   }
-  for(const lang of ['en','ja'])for(const [slug,price] of [
-    ['samurai-street-walk-kitasenju','¥40,000'],['tokyo-tate-samurai-sword-experience','¥47,500'],
-    ['kichijoji-japanese-cuisine-class','¥29,500'],['asakusa-english-rakugo-walk','¥21,500'],['tokyo-ninja-zen-meditation','¥44,000'],
+  for(const lang of ['en','ja'])for(const [slug,price,live] of [
+    ['samurai-street-walk-kitasenju','¥56,500',true],['tokyo-tate-samurai-sword-experience','¥47,500',true],
+    ['kichijoji-japanese-cuisine-class','¥29,500',true],['asakusa-english-rakugo-walk','¥21,500',true],['tokyo-ninja-zen-meditation','¥44,000',false],
   ]){
     const path=`/${lang}/tokyo/${slug}/`;
     const response=await render(path);assert.equal(response.status,200,path);
-    const html=await response.text();assert.ok(html.includes(price),path);assert.match(html, /noindex/);
-    if(slug==='samurai-street-walk-kitasenju'){assert.ok(html.includes('¥55,000'));assert.ok(html.includes('¥80,000'));}
+    const html=await response.text();assert.ok(html.includes(price),path);
+    assert.equal(/<meta name="robots" content="noindex/.test(html),!live,path+' publication');
+    if(slug==='samurai-street-walk-kitasenju'){assert.ok(html.includes('¥75,000'));assert.ok(html.includes('¥113,000'));assert.ok(!html.includes('¥55,000'),'wholesale solo rate stays internal');}
   }
 });
 
@@ -768,10 +773,10 @@ test("street walk per-person headline and solo supplement agree across all local
     const html = await response.text();
     const text = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ");
     // The first price is the booking headline, not a later FAQ or pricing table.
-    assert.equal(text.match(/¥[\d,]+/)?.[0], "¥40,000", `${lang} advertised rate`);
-    assert.ok(text.includes("¥55,000"), `${lang} solo rate`);
-    assert.ok(text.includes("¥80,000"), `${lang} two-guest quote`);
-    assert.match(html, /noindex/, `${lang} remains unlisted`);
+    assert.equal(text.match(/¥[\d,]+/)?.[0], "¥56,500", `${lang} advertised rate`);
+    assert.ok(text.includes("¥75,000"), `${lang} solo rate`);
+    assert.ok(text.includes("¥113,000"), `${lang} two-guest quote`);
+    assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${lang} is published`);
   }
 });
 

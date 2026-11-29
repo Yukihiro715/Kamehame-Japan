@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kamehame-japan.com/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/"/>
@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/es/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/"/>
@@ -25,7 +25,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/ja/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/"/>
@@ -36,7 +36,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/fr/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/"/>
@@ -47,7 +47,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/zh-tw/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/"/>
@@ -58,7 +58,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/en/tokyo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/"/>
@@ -69,7 +69,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/es/tokyo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/"/>
@@ -80,7 +80,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/ja/tokyo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/"/>
@@ -91,7 +91,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/fr/tokyo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/"/>
@@ -102,7 +102,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/zh-tw/tokyo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/"/>
@@ -992,8 +992,63 @@
     <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/kendo/"/>
   </url>
   <url>
+    <loc>https://kamehame-japan.com/en/samurai/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/samurai/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/es/samurai/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/samurai/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/ja/samurai/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/samurai/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/fr/samurai/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/samurai/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/zh-tw/samurai/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/samurai/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/samurai/"/>
+  </url>
+  <url>
     <loc>https://kamehame-japan.com/en/rakugo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/rakugo/"/>
@@ -1004,7 +1059,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/es/rakugo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/rakugo/"/>
@@ -1015,7 +1070,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/ja/rakugo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/rakugo/"/>
@@ -1026,7 +1081,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/fr/rakugo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/rakugo/"/>
@@ -1037,7 +1092,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/zh-tw/rakugo/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/rakugo/"/>
@@ -1100,6 +1155,61 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/performing-arts/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/performing-arts/"/>
     <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/performing-arts/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/en/cooking/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/cooking/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/es/cooking/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/cooking/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/ja/cooking/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/cooking/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/fr/cooking/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/cooking/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/zh-tw/cooking/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/cooking/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/cooking/"/>
   </url>
   <url>
     <loc>https://kamehame-japan.com/en/ninja/</loc>
@@ -1653,7 +1763,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/en/experiences/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/experiences/"/>
@@ -1664,7 +1774,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/es/experiences/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/experiences/"/>
@@ -1675,7 +1785,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/ja/experiences/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/experiences/"/>
@@ -1686,7 +1796,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/fr/experiences/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/experiences/"/>
@@ -1697,7 +1807,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/zh-tw/experiences/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/experiences/"/>
@@ -2640,6 +2750,226 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/himeji/himeji-kendo-experience-tour/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/himeji/himeji-kendo-experience-tour/"/>
     <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/himeji/himeji-kendo-experience-tour/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/en/tokyo/samurai-street-walk-kitasenju/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/samurai-street-walk-kitasenju/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/es/tokyo/samurai-street-walk-kitasenju/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/samurai-street-walk-kitasenju/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/ja/tokyo/samurai-street-walk-kitasenju/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/samurai-street-walk-kitasenju/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/fr/tokyo/samurai-street-walk-kitasenju/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/samurai-street-walk-kitasenju/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/zh-tw/tokyo/samurai-street-walk-kitasenju/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/samurai-street-walk-kitasenju/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/samurai-street-walk-kitasenju/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/en/tokyo/tokyo-tate-samurai-sword-experience/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/es/tokyo/tokyo-tate-samurai-sword-experience/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/ja/tokyo/tokyo-tate-samurai-sword-experience/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/fr/tokyo/tokyo-tate-samurai-sword-experience/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/tokyo-tate-samurai-sword-experience/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/en/tokyo/kichijoji-japanese-cuisine-class/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/kichijoji-japanese-cuisine-class/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/es/tokyo/kichijoji-japanese-cuisine-class/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/kichijoji-japanese-cuisine-class/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/ja/tokyo/kichijoji-japanese-cuisine-class/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/kichijoji-japanese-cuisine-class/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/fr/tokyo/kichijoji-japanese-cuisine-class/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/kichijoji-japanese-cuisine-class/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/zh-tw/tokyo/kichijoji-japanese-cuisine-class/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/kichijoji-japanese-cuisine-class/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/kichijoji-japanese-cuisine-class/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/en/tokyo/asakusa-english-rakugo-walk/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/asakusa-english-rakugo-walk/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/es/tokyo/asakusa-english-rakugo-walk/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/asakusa-english-rakugo-walk/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/ja/tokyo/asakusa-english-rakugo-walk/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/asakusa-english-rakugo-walk/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/fr/tokyo/asakusa-english-rakugo-walk/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/asakusa-english-rakugo-walk/"/>
+  </url>
+  <url>
+    <loc>https://kamehame-japan.com/zh-tw/tokyo/asakusa-english-rakugo-walk/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kamehame-japan.com/es/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kamehame-japan.com/ja/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kamehame-japan.com/fr/tokyo/asakusa-english-rakugo-walk/"/>
+    <xhtml:link rel="alternate" hreflang="zh-tw" href="https://kamehame-japan.com/zh-tw/tokyo/asakusa-english-rakugo-walk/"/>
   </url>
   <url>
     <loc>https://kamehame-japan.com/en/tokyo/nihonbashi-japanese-dance-salon/</loc>
@@ -3764,7 +4094,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/en/journal/choosing-kendo-experience-japan/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-kendo-experience-japan/"/>
@@ -3775,7 +4105,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/es/journal/choosing-kendo-experience-japan/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-kendo-experience-japan/"/>
@@ -3786,7 +4116,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/ja/journal/choosing-kendo-experience-japan/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-kendo-experience-japan/"/>
@@ -3797,7 +4127,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/fr/journal/choosing-kendo-experience-japan/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-kendo-experience-japan/"/>
@@ -3808,7 +4138,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/zh-tw/journal/choosing-kendo-experience-japan/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-kendo-experience-japan/"/>
@@ -3819,7 +4149,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/en/journal/choosing-tea-ceremony-kyoto/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-tea-ceremony-kyoto/"/>
@@ -3830,7 +4160,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/es/journal/choosing-tea-ceremony-kyoto/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-tea-ceremony-kyoto/"/>
@@ -3841,7 +4171,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/ja/journal/choosing-tea-ceremony-kyoto/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-tea-ceremony-kyoto/"/>
@@ -3852,7 +4182,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/fr/journal/choosing-tea-ceremony-kyoto/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-tea-ceremony-kyoto/"/>
@@ -3863,7 +4193,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/zh-tw/journal/choosing-tea-ceremony-kyoto/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/choosing-tea-ceremony-kyoto/"/>
@@ -4472,7 +4802,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/en/journal/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/"/>
@@ -4483,7 +4813,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/es/journal/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/"/>
@@ -4494,7 +4824,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/ja/journal/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/"/>
@@ -4505,7 +4835,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/fr/journal/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/"/>
@@ -4516,7 +4846,7 @@
   </url>
   <url>
     <loc>https://kamehame-japan.com/zh-tw/journal/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kamehame-japan.com/en/journal/"/>

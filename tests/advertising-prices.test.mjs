@@ -11,7 +11,9 @@ const {EXPERIENCE_PRODUCTS}=await vite.ssrLoadModule('/lib/provisional-booking.t
 const {parseExperienceOrder,checkoutParameters}=await vite.ssrLoadModule('/lib/experience-checkout.ts');
 const langs=['en','ja','es','fr','zh-tw'];
 const cities=['tokyo','osaka','kyoto','nagoya','okinawa','kanazawa','himeji'];
-const expectedPreviews={'samurai-street-walk-kitasenju':40000,'tokyo-tate-samurai-sword-experience':47500,'kichijoji-japanese-cuisine-class':29500,'asakusa-english-rakugo-walk':21500,'tokyo-ninja-zen-meditation':44000};
+const expectedPreviews={'tokyo-ninja-zen-meditation':44000};
+// Released 2026-11-29 on the partner's go-ahead; the street walk's wholesale (¥40,000 / ¥55,000 solo) gives ¥56,500 and ¥75,000.
+const releasedTrjk={'samurai-street-walk-kitasenju':56500,'tokyo-tate-samurai-sword-experience':47500,'kichijoji-japanese-cuisine-class':29500,'asakusa-english-rakugo-walk':21500};
 test('Samurai Trip display, quote, server amount and Stripe selection agree across seven cities',()=>{
  for(const lang of langs)for(const city of cities){
   const slug=`${city}-kendo-experience-tour`,x=catalogFor(lang).experiences.find(e=>e.slug===slug);
@@ -25,12 +27,19 @@ test('Samurai Trip display, quote, server amount and Stripe selection agree acro
   }
  }
 });
-test('five repriced previews stay unpublished and street walk quotes the solo supplement',()=>{
- for(const lang of langs)for(const [slug,amount] of Object.entries(expectedPreviews)){
-  const x=previewsFor(lang).experiences.find(e=>e.slug===slug);assert.ok(x,lang+' '+slug);
-  assert.equal(x.price,'¥'+amount.toLocaleString('en-US'));assert.equal(x.status,'preview');
-  assert.ok(!catalogFor(lang).experiences.some(e=>e.slug===slug));assert.equal(EXPERIENCE_PRODUCTS[slug],undefined);
-  if(slug==='samurai-street-walk-kitasenju')for(let guests=1;guests<=5;guests++)assert.equal(quote(pricingFor(x,lang),'select',guests,'2026-12-01').total,guests===1?55000:40000*guests);
+test('the ninja zen preview stays unpublished; the four released TRJK pages are live and the street walk quotes the solo supplement',()=>{
+ for(const lang of langs){
+  for(const [slug,amount] of Object.entries(expectedPreviews)){
+   const x=previewsFor(lang).experiences.find(e=>e.slug===slug);assert.ok(x,lang+' '+slug);
+   assert.equal(x.price,'¥'+amount.toLocaleString('en-US'));assert.equal(x.status,'preview');
+   assert.ok(!catalogFor(lang).experiences.some(e=>e.slug===slug));assert.equal(EXPERIENCE_PRODUCTS[slug],undefined);
+  }
+  for(const [slug,amount] of Object.entries(releasedTrjk)){
+   const x=catalogFor(lang).experiences.find(e=>e.slug===slug);assert.ok(x,lang+' '+slug);
+   assert.equal(x.price,'¥'+amount.toLocaleString('en-US'));assert.equal(x.status,'live');
+   assert.equal(EXPERIENCE_PRODUCTS[slug],undefined,slug+' stays request-based');
+   if(slug==='samurai-street-walk-kitasenju')for(let guests=1;guests<=5;guests++)assert.equal(quote(pricingFor(x,lang),'select',guests,'2027-01-08').total,guests===1?75000:56500*guests);
+  }
  }
 });
 
@@ -66,15 +75,15 @@ test('remaining advertising prices keep locale quotes, tiers and checkout consis
 
 test('street walk advertises the per-person rate without losing the solo supplement in any locale',()=>{
  for(const lang of langs){
-  const x=previewsFor(lang).experiences.find(e=>e.slug==='samurai-street-walk-kitasenju');
+  const x=catalogFor(lang).experiences.find(e=>e.slug==='samurai-street-walk-kitasenju');
   assert.equal(x.priceUnit,'person');
-  assert.deepEqual(listPrice(x,lang),{price:'¥40,000',unit:'person'});
+  assert.deepEqual(listPrice(x,lang),{price:'¥56,500',unit:'person'});
   const view=pricingFor(x,lang);
   assert.equal(view.unit,'person');
-  assert.equal(view.perPerson,40000);
+  assert.equal(view.perPerson,56500);
   assert.deepEqual(view.rows.map(row=>row.party),[1,2,3,4,5]);
-  for(const row of view.rows)assert.equal(row.total,row.party===1?55000:40000*row.party);
-  for(let guests=1;guests<=5;guests++)assert.equal(quote(view,'',guests).total,guests===1?55000:40000*guests);
+  for(const row of view.rows)assert.equal(row.total,row.party===1?75000:56500*row.party);
+  for(let guests=1;guests<=5;guests++)assert.equal(quote(view,'',guests).total,guests===1?75000:56500*guests);
   assert.equal(quote(view,'',6),null);
  }
 });
