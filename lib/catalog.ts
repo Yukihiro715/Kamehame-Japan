@@ -4455,7 +4455,7 @@ export const experiences: Experience[] = [
   },
   {
     // Trip in real Japan (TRJK) with the English Rakugo Association: one date, 2027-03-21. Operator, association and performer names stay off the page. Cost ¥8,000 per person (Richard, 2026-11-29) → ¥16,500 under the owner's rule. Conditions from the operator's public page the same day; KAMEHAME's 7-day cancellation applies, as on the other TRJK pages. Preview until the owner releases it; ES/FR/ZH-TW fall back to English until translated.
-    slug: "tokyo-english-rakugo-edo-tokyo-museum", city: "tokyo", category: "rakugo", bookingType: "request", status: "preview",
+    slug: "tokyo-english-rakugo-edo-tokyo-museum", city: "tokyo", category: "rakugo", bookingType: "request", status: "live",
     title: "English Rakugo Performance and the Edo-Tokyo Museum, Tokyo: 21 March 2027",
     tagline: "One Sunday afternoon, 21 March 2027. Explore the Edo-Tokyo Museum in Ryogoku at your own pace, then watch rakugo comic storytelling performed in English, with traditional variety acts, in the museum's own small hall. Five hours in all; the world the stories describe is in the galleries around you. Ages 6 and over, from one guest.",
     overview: ["Rakugo is comic storytelling born in the Edo period and performed by one person alone. Seated on a cushion, the storyteller plays every character with voice, expression and small gestures; a folding fan and a hand towel stand in for chopsticks, a letter or a cup of sake. This performance is given in English and opens with an introduction to rakugo's history, its gestures and its props, so first-timers can follow from the start. Traditional variety acts from the yose theatre are part of the programme.","The venue is the small hall on the first floor of the Edo-Tokyo Museum, and before and after the performance you are free in the permanent exhibition: a full-scale bridge, the front of a kabuki theatre, models of whole neighbourhoods, a craftsman's workshop. The tenement rows and merchant houses of the stories are there to be found. Admission to the permanent exhibition is included."],
@@ -4500,7 +4500,7 @@ export const experiences: Experience[] = [
   },
   {
     // Community activity centre in Yuki Onsen, Saeki-ku, Hiroshima (not named on the page; listing approved via Richard 2026-11-29). Cost ¥1,500 per person → ¥8,500 under the owner's rule; the centre runs for 4 or more, so parties of 2–3 pay for 4; an English interpreter is required (the instructor teaches in Japanese) and ¥20,000 per group is added, so the table shows whole-group totals. Photos from the centre's website; more promised. Preview until the owner releases it; ES/FR/ZH-TW fall back to English until translated.
-    slug: "hiroshima-yuki-konnyaku-making", city: "hiroshima", category: "cooking", bookingType: "request", status: "preview",
+    slug: "hiroshima-yuki-konnyaku-making", city: "hiroshima", category: "cooking", bookingType: "request", status: "live",
     title: "Konnyaku Making in Yuki, Hiroshima: Two Hours with a Local Master, Interpreter Included",
     tagline: "About two hours at an activity centre in Yuki Onsen, the hot-spring village in the hills behind Hiroshima, learning country-style konnyaku from a local master. Knead the konjac paste, shape it, boil it and taste it fresh, then take two pieces home. The instructor teaches in Japanese, so an English interpreter comes with your group.",
     overview: ["Konnyaku is the firm, jelly-like staple made from the konjac corm, found on every Japanese table. Yuki has made it for generations, and in this session a local master teaches the home method: grate and knead the corm, work in the setting agent, shape the balls by hand and boil them in a big pot. The feel of it in your hands and the smell of the fresh batch are nothing like the packaged kind.","You taste it straight from the pot and take two pieces home. The venue is an activity centre in Yuki Onsen, about 50 minutes by car from central Hiroshima. The instructor teaches in Japanese, so a KAMEHAME English interpreter comes with your group, included in the price. The session runs for four guests or more; two or three guests can book by paying for four."],
@@ -4510,9 +4510,9 @@ export const experiences: Experience[] = [
     group: "2–10 guests (charged from 4; interpreter included)",
     ages: "All ages; children with an adult",
     area: "Hiroshima (Yuki Onsen, Saeki-ku)",
-    img: "/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp",
-    alt: "Freshly boiled konnyaku balls lifted from the pot in a strainer",
-    gallery: [{"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp","alt":"Guests shaping konnyaku by hand around a bowl"}],
+    img: "/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp",
+    alt: "Guests shaping konnyaku by hand around a bowl",
+    gallery: [{"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp","alt":"Freshly boiled konnyaku balls lifted from the pot in a strainer"}],
     galleryNote: "Photos from the centre; more to come.",
     partySize: {"min":2,"max":10,"default":4},
     pricing: {"tiers":[{"party":2,"total":54000},{"party":3,"total":54000},{"party":4,"total":54000},{"party":5,"total":62500},{"party":6,"total":71000},{"party":7,"total":79500},{"party":8,"total":88000},{"party":9,"total":96500},{"party":10,"total":105000}]},
@@ -4546,7 +4546,7 @@ export const experiences: Experience[] = [
   },
   {
     // Same centre. Cost ¥2,000 per person → ¥9,000 under the owner's rule, charged from 4 guests, plus the ¥20,000 interpreter per group. Preview until the owner releases it; ES/FR/ZH-TW fall back to English until translated.
-    slug: "hiroshima-yuki-salamander-konnyaku-making", city: "hiroshima", category: "cooking", bookingType: "request", status: "preview",
+    slug: "hiroshima-yuki-salamander-konnyaku-making", city: "hiroshima", category: "cooking", bookingType: "request", status: "live",
     title: "Giant-Salamander Konnyaku Making in Yuki, Hiroshima: Two Hours, Interpreter Included",
     tagline: "About two hours with a local master at an activity centre in Yuki Onsen. You make a round konnyaku and a second one shaped like the giant salamander that lives in Yuki's rivers, a protected species and the village mascot; the idea came from local high-school students. Taste it fresh and take one of each home. An English interpreter comes with your group.",
     overview: ["Yuki's rivers are home to the Japanese giant salamander, one of the largest amphibians in the world. In this session you learn the village's konnyaku from a local master and shape its mascot with your own hands: knead the konjac paste, make one round konnyaku, then use the mould for a wobbly salamander, a local speciality dreamt up by high-school students.","Once boiled, you taste it fresh and take one round konnyaku and one salamander home. The venue is an activity centre in Yuki Onsen, about 50 minutes by car from central Hiroshima. The instructor teaches in Japanese, so a KAMEHAME English interpreter comes with your group, included in the price. The session runs for four guests or more; two or three can book by paying for four. Children love this one."],
@@ -5115,6 +5115,8 @@ const APPROVED_ENGLISH_FALLBACK = new Set([
   "tokyo-ninja-zen-night-walk", "tokyo-matcha-cultural-experience",
   // Released 2026-11-29 on the partner's go-ahead (EN + JA authored).
   "samurai-street-walk-kitasenju", "tokyo-tate-samurai-sword-experience", "kichijoji-japanese-cuisine-class", "asakusa-english-rakugo-walk",
+  // Released 2026-11-29 on the owner's go-ahead (EN + JA authored).
+  "tokyo-english-rakugo-edo-tokyo-museum", "hiroshima-yuki-konnyaku-making", "hiroshima-yuki-salamander-konnyaku-making",
 ]);
 
 /** Preview pages and the approved entries above use English only when a
