@@ -38,6 +38,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
   const [day, setDay] = useState(""), [people, setPeople] = useState(1), [area, setArea] = useState("");
   const [chosen, setChosen] = useState<PublicTour | null>(null);
   const [open, setOpen] = useState<PublicTour | null>(null);
+  const [visibleDays, setVisibleDays] = useState(7);
   const [flash, setFlash] = useState(0);
   const [fromFuji, setFromFuji] = useState(false);
   const [requestedDate, setRequestedDate] = useState("");
@@ -117,7 +118,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           </div>}
           {tours.length === 0 ? <p className="gb-empty">{C.unavailable}</p> : filtered.length === 0 ? <p className="gb-empty">{C.noMatch}</p> : (
             <div className="gb-days">
-              {groups.map(([d, list]) => (
+              {groups.slice(0, visibleDays).map(([d, list]) => (
                 <section key={d} className="gb-day-group" aria-label={dateLabel(d, lang)}>
                   <h3 className="gb-day-h">{dateLabel(d, lang)} <span>{seatsText(C.dayCount, list.length).replace("{open}", String(list.filter((t) => !t.soldOut).length))}</span></h3>
                   <ul className="gb-row">
@@ -140,6 +141,9 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                   </ul>
                 </section>
               ))}
+              {groups.length > visibleDays && <button type="button" className="gb-btn gb-btn-outline" onClick={() => setVisibleDays(n => n + 7)}>
+                {{ en: "Show more dates", ja: "さらに日程を見る", "zh-tw": "查看更多日期", fr: "Voir plus de dates", es: "Ver más fechas" }[lang]}
+              </button>}
             </div>
           )}
         </div>
@@ -150,10 +154,10 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
       {mobileFare && !chosen && !open && (
         <div className="gb-mobile-booking">
           <p className="gb-mobile-fare">
-            <span>From <strong>{mobileFare}</strong></span>
-            <small>Per person · tax and booking fee included</small>
+            <span>{lang === "zh-tw" ? "每人 " : "From "}<strong>{mobileFare}</strong>{lang === "zh-tw" && " 起"}</span>
+            <small>{lang === "zh-tw" ? "含稅及預訂手續費" : "Per person · tax and booking fee included"}</small>
           </p>
-          <a className="gb-btn" href="#bus-dates" aria-label="Check dates and availability">Check dates</a>
+          <a className="gb-btn" href="#bus-dates" aria-label={lang === "zh-tw" ? "查看日期及剩餘名額" : "Check dates and availability"}>{lang === "zh-tw" ? "查看日期" : "Check dates"}</a>
         </div>
       )}
       {open && <TourSheet tour={open} lang={lang} C={C} onClose={() => setOpen(null)} onEnquire={(t) => { setOpen(null); setChosen(t); track("bus_tour_select", { tour_id: t.id, date: t.date }); }} />}
