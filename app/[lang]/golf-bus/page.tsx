@@ -49,7 +49,8 @@ export default async function GolfBusPage({ params }: Props) {
   const openPrices = tours.filter((tour) => !tour.soldOut && tour.perPersonYen > 0).map((tour) => tour.perPersonYen);
   const lowestOpenFare = openPrices.length ? Math.min(...openPrices) : null;
   const startingPrice = lowestOpenFare === null ? null : yen(lowestOpenFare);
-  const mobileFare = lang === "en" ? startingPrice : null;
+  const localizedFare = lang === "en" || lang === "zh-tw";
+  const mobileFare = localizedFare ? startingPrice : null;
   const stepIcons = [Search, Send, Mail, CreditCard, BadgeCheck];
   const featureIcons = [Bus, UserRound, Flag, CheckCircle2];
   const glanceIcons = [MapPin, Flag, JapaneseYen, ShieldCheck];
@@ -64,20 +65,20 @@ export default async function GolfBusPage({ params }: Props) {
           </picture>
           <div className="gb-hero-text">
             <p className="gb-eyebrow">KAMEHAME JAPAN · GOLF · SHARED BUS TOURS</p>
-            <h1>{C.heroTitle}</h1>
+            <h1>{lang === "zh-tw" ? "東京出發・高爾夫共乘巴士一日遊" : C.heroTitle}</h1>
             <div className="gb-hero-reviews"><RatingSummary experience="golf-bus" lang={lang} href="#reviews" size={17} /></div>
-            <p className="gb-hero-lede">{lang === "en" ? "Depart from Shinjuku or Oimachi for 18 holes and a round-trip bus ride." : C.heroLede}</p>
-            {lang === "en" && startingPrice && (
+            <p className="gb-hero-lede">{lang === "en" ? "Depart from Shinjuku or Oimachi for 18 holes and a round-trip bus ride." : lang === "zh-tw" ? "從新宿或大井町出發，搭乘來回巴士，享受 18 洞高爾夫行程。" : C.heroLede}</p>
+            {localizedFare && startingPrice && (
               <p className="gb-hero-price">
-                <span>From <strong>{startingPrice}</strong> per person</span>
-                <small>Includes tax and booking fee</small>
+                <span>{lang === "zh-tw" ? "每人 " : "From "}<strong>{startingPrice}</strong>{lang === "zh-tw" ? " 起" : " per person"}</span>
+                <small>{lang === "zh-tw" ? "含稅及預訂手續費" : "Includes tax and booking fee"}</small>
               </p>
             )}
-            {lang === "en" && <a className="gb-btn gb-btn-big gb-hero-cta" href={tours.length ? "#bus-dates" : "#tours"}>Check availability for your date</a>}
+            {localizedFare && <a className="gb-btn gb-btn-big gb-hero-cta" href={tours.length ? "#bus-dates" : "#tours"}>{lang === "zh-tw" ? "查詢出發日期及名額" : "Check availability for your date"}</a>}
             <ul className="gb-features">
               {C.features.map((f, i) => { const Icon = featureIcons[i]; return <li key={f}><Icon size={16} /> {f}</li>; })}
             </ul>
-            {lang !== "en" && <a className="gb-btn gb-btn-big gb-hero-cta" href="#tours">{C.heroCta}</a>}
+            {!localizedFare && <a className="gb-btn gb-btn-big gb-hero-cta" href="#tours">{C.heroCta}</a>}
           </div>
         </section>
 
