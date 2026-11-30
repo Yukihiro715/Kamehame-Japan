@@ -209,11 +209,11 @@ test('Yakushima tours, the night walk and the matcha session are published produ
 });
 
 test('the two kintsugi workshops are product pages in preview with the rule price and no studio identity', async () => {
-  const products = [["tokyo-traditional-kintsugi-workshop","¥34,000"],["tokyo-kintsugi-style-accessory-workshop","¥14,500"]];
+  const products = [["tokyo-traditional-kintsugi-workshop","¥34,000"],["tokyo-kintsugi-style-accessory-workshop","¥14,500"],["kyoto-traditional-kintsugi-workshop","¥34,000"]];
   const studio = /つぐつぐ|Tsugu ?Tsugu|tsugutsugu|kintsugi-girl|shop-kintsugi|俣野|Matano|03-6879|03-5246|075-366|akikito|恵比寿2-21|雷門1-1|小松町572/i;
   for (const [slug, price] of products) {
     for (const lang of ['en', 'ja', 'fr']) {
-      const path = `/${lang}/tokyo/${slug}/`;
+      const path = `/${lang}/${slug.startsWith('kyoto-') ? 'kyoto' : 'tokyo'}/${slug}/`;
       const res = await render(path);
       assert.equal(res.status, 200, path);
       const html = await res.text();
