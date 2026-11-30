@@ -27,6 +27,20 @@ import { VariantDetail } from "@/components/site/variant-detail";
 import { ClubRentalProvider } from "@/components/site/club-rental-context";
 import { GOLF_CLUB_RENTAL_LIVE } from "@/lib/golf-club-rental";
 import { golfpaqEnabled } from "@/lib/golfpaq-env";
+import { FAQ_LINK, faqPlainText } from "@/lib/experience-seo";
+
+/** FAQ answers may carry internal links written as [text](~/city/slug/); "~" stands for the page language. */
+function faqAnswer(a: string, lang: string) {
+  const parts: (string | { text: string; href: string })[] = [];
+  let last = 0;
+  for (const m of a.matchAll(FAQ_LINK)) {
+    parts.push(a.slice(last, m.index), { text: m[1], href: m[2].replace(/^~/, `/${lang}`) });
+    last = (m.index ?? 0) + m[0].length;
+  }
+  parts.push(a.slice(last));
+  if (parts.length === 1) return a;
+  return parts.map((part, i) => typeof part === "string" ? part : <Link key={i} href={part.href}>{part.text}</Link>);
+}
 import { PRIVATE_GOLF_EXPERIENCE, verifiedPrivateGolfReviews } from "@/lib/site-golf-reviews-context";
 import { isArrangement } from "@/lib/golf-prices";
 import { ReviewList } from "@/components/site/review-list";
@@ -572,7 +586,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
               <h2>{D.faqH}</h2>
               <div className="faq-list">
                 {faq.map((f) => (
-                  <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
+                  <details key={f.q}><summary>{f.q}</summary><p>{faqAnswer(f.a, lang)}</p></details>
                 ))}
               </div>
             </section>

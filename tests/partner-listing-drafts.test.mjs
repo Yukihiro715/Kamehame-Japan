@@ -247,6 +247,11 @@ test('the rakugo-and-museum date and the two Yuki konnyaku sessions are live pro
       assert.ok(html.includes('id="access"'), `${path} access section`);
       assert.doesNotMatch(text, partners, `${path} partner identity stays private`);
       if (slug.includes('konnyaku')) assert.ok(text.includes('¥20,000'), `${path} explains the interpreter fee`);
+      if (slug.includes('konnyaku')) {
+        const sibling = slug.includes('salamander') ? 'hiroshima-yuki-konnyaku-making' : 'hiroshima-yuki-salamander-konnyaku-making';
+        assert.match(html, new RegExp(`<details><summary>[^<]*</summary><p>[^<]*<a href="/${lang}/hiroshima/${sibling}/"`), `${path} FAQ links to the other konnyaku session`);
+        assert.ok(!html.includes('](~/'), `${path} renders the FAQ link markup`);
+      }
     }
   }
   const home = await (await render('/en/')).text();

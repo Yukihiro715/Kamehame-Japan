@@ -33,9 +33,13 @@ export function experienceFacts(exp: Experience, lang: Lang) {
   return facts.filter(f => f.value);
 }
 
+/** Internal links in FAQ answers: [text](~/city/slug/) or [text](/path/); "~" is the page language. */
+export const FAQ_LINK = /\[([^\]]+)\]\(((?:~|\/)[^)\s]*)\)/g;
+export function faqPlainText(a: string) { return a.replace(FAQ_LINK, "$1"); }
+
 export function faqJsonLd(faq: { q: string; a: string }[], url: string, lang: Lang) {
   return { "@context": "https://schema.org", "@type": "FAQPage", "@id": `${SITE_ORIGIN}${url}#faq`, inLanguage: lang,
-    mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
+    mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: faqPlainText(f.a) } })) };
 }
 
 export function experienceJsonLd(exp: Experience, lang: Lang, faq: { q: string; a: string }[] = [], aggregate?: Aggregate | null) {
