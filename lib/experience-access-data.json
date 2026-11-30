@@ -1657,6 +1657,59 @@
         "en": "Yuki Onsen",
         "ja": "湯来温泉"
       }
+    },
+    "kiyomizuGojo": {
+      "destination": {
+        "en": "Kiyomizu-Gojo Station, Kyoto",
+        "ja": "清水五条駅"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Kyoto Station, Kyoto",
+            "ja": "京都駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Gion-Shijo Station, Kyoto",
+            "ja": "祇園四条駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Park Hyatt Kyoto",
+            "ja": "パーク ハイアット 京都"
+          },
+          "mode": "transit",
+          "source": "https://www.hyatt.com/park-hyatt/en-US/itmph-park-hyatt-kyoto"
+        },
+        {
+          "place": {
+            "en": "Four Seasons Hotel Kyoto",
+            "ja": "フォーシーズンズホテル京都"
+          },
+          "mode": "transit",
+          "source": "https://www.fourseasons.com/kyoto/getting-here/"
+        },
+        {
+          "place": {
+            "en": "Hotel Granvia Kyoto",
+            "ja": "ホテルグランヴィア京都"
+          },
+          "mode": "transit",
+          "source": "https://www.granviakyoto.com/map/"
+        }
+      ],
+      "nearby": {
+        "en": "Higashiyama",
+        "ja": "東山"
+      }
     }
   },
   "experiences": {
@@ -1711,6 +1764,7 @@
     "tokyo-kintsugi-style-accessory-workshop": "ebisu",
     "tokyo-english-rakugo-edo-tokyo-museum": "ryogoku",
     "hiroshima-yuki-konnyaku-making": "yuki",
-    "hiroshima-yuki-salamander-konnyaku-making": "yuki"
+    "hiroshima-yuki-salamander-konnyaku-making": "yuki",
+    "kyoto-traditional-kintsugi-workshop": "kiyomizuGojo"
   }
 }
