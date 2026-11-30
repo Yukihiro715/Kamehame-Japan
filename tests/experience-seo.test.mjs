@@ -6,7 +6,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const vite = await createServer({ appType:'custom', configFile:false, root, resolve:{alias:{'@':root}},server:{middlewareMode:true},logLevel:'silent'});
 after(()=>vite.close());
 const {catalogFor,previewsFor,SITE_ORIGIN}=await vite.ssrLoadModule('/lib/catalog.ts');
-const {experienceJsonLd,experienceFacts}=await vite.ssrLoadModule('/lib/experience-seo.ts');
+const {experienceJsonLd,experienceFacts,faqPlainText}=await vite.ssrLoadModule('/lib/experience-seo.ts');
 const {serializeJsonLd}=await vite.ssrLoadModule('/lib/seo.ts');
 const {articlesFor}=await vite.ssrLoadModule('/lib/articles.ts');
 const langs=['en','ja','es','fr','zh-tw'];
@@ -16,7 +16,8 @@ test('every published experience has linked identity, visible facts and exact lo
   assert.equal(entity.provider['@id'],`${SITE_ORIGIN}/#organization`);
   assert.equal(page.inLanguage,lang);assert.equal(page.mainEntity['@id'],entity['@id']);
   assert.deepEqual(entity.additionalProperty.map(({name,value})=>({name,value})),experienceFacts(exp,lang));
-  if(faq.length)assert.deepEqual(faqEntity.mainEntity.map(f=>({q:f.name,a:f.acceptedAnswer.text})),faq);
+  // Answers may carry internal links as [text](~/path/); the structured data keeps the text only.
+  if(faq.length)assert.deepEqual(faqEntity.mainEntity.map(f=>({q:f.name,a:f.acceptedAnswer.text})),faq.map(f=>({q:f.q,a:faqPlainText(f.a)})));
   if(exp.consultationOnly||exp.pricePending||exp.bookingPaused)assert.equal(entity.offers,undefined);
   else {
    assert.ok((entity.offers.price ?? Number(entity.offers.lowPrice))>0,`${lang}/${exp.slug}`);
