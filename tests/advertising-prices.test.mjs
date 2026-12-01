@@ -37,7 +37,11 @@ test('the ninja zen preview stays unpublished; the four released TRJK pages are 
   for(const [slug,amount] of Object.entries(releasedTrjk)){
    const x=catalogFor(lang).experiences.find(e=>e.slug===slug);assert.ok(x,lang+' '+slug);
    assert.equal(x.price,'¥'+amount.toLocaleString('en-US'));assert.equal(x.status,'live');
-   assert.equal(EXPERIENCE_PRODUCTS[slug],undefined,slug+' stays request-based');
+   if (slug === 'asakusa-english-rakugo-walk') {
+    assert.match(EXPERIENCE_PRODUCTS[slug].catalogRates[amount], /^price_/);
+   } else {
+    assert.equal(EXPERIENCE_PRODUCTS[slug],undefined,slug+' stays request-based');
+   }
    if(slug==='samurai-street-walk-kitasenju')for(let guests=1;guests<=5;guests++)assert.equal(quote(pricingFor(x,lang),'select',guests,'2027-01-08').total,guests===1?75000:56500*guests);
   }
  }

@@ -20,6 +20,22 @@ interface CheckoutProduct {
 }
 
 export const EXPERIENCE_PRODUCTS: Record<string, CheckoutProduct> = {
+  "asakusa-english-rakugo-walk": {
+    min: 1, max: 10, minCharge: 1, minimumAge: 6,
+    catalogRates: { 21500: "price_1UhrYoDpZ5Y8WoJ2KAKXuTLV" },
+  },
+  "tokyo-ninja-zen-night-walk": {
+    min: 1, max: 10, minCharge: 1, minimumAge: 18,
+    catalogRates: { 23500: "price_1UhrYwDpZ5Y8WoJ2wuBIEqY1" },
+  },
+  "tokyo-english-rakugo-edo-tokyo-museum": {
+    min: 1, max: 20, minCharge: 1, minimumAge: 6,
+    catalogRates: { 16500: "price_1UhrZ7DpZ5Y8WoJ2RHUHegZC" },
+  },
+  "tokyo-matcha-cultural-experience": {
+    min: 1, max: 8, minCharge: 1,
+    catalogRates: { 27000: "price_1UhrZGDpZ5Y8WoJ2Jv17DrID" },
+  },
   "setagaya-omotesenke-tea-ceremony": {
     min: 2, max: 6, minCharge: 2, minimumAge: 18,
     catalogRates: { 25000: "price_1UgDSFDpZ5Y8WoJ2hs8gIZNA" },
