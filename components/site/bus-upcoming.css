@@ -1,0 +1,2 @@
+.gb-upcoming { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px; margin:16px 0; }
+.gb-upcoming .gb-btn { display:grid; justify-items:start; text-align:left; white-space:normal; gap:4px; }

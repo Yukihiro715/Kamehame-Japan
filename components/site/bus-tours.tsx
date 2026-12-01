@@ -1,5 +1,7 @@
 "use client";
 
+import "./bus-upcoming.css";
+
 import { collectAttribution } from "@/lib/attribution-client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -77,6 +79,13 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
   const noSeatsOnDay = !!day && !filtered.some((t) => !t.soldOut && t.seats >= people);
   const nearbyDates = useMemo(() => [...new Set(tours.filter((t) => !t.soldOut && t.seats >= people && (!area || t.departure.area === area) && t.date !== day).map((t) => t.date))]
     .sort((a, b) => Math.abs(Date.parse(a) - Date.parse(day)) - Math.abs(Date.parse(b) - Date.parse(day)) || a.localeCompare(b)).slice(0, 3), [tours, day, people, area]);
+  const upcoming = filtered.filter(t => !t.soldOut && t.seats >= people && t.perPersonYen > 0)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.departure.time ?? "").localeCompare(b.departure.time ?? "")).slice(0, 3);
+  function selectTour(t: PublicTour) {
+    setChosen(t);
+    if (chosen?.id === t.id) formRef.current?.scrollIntoView({ behavior: "smooth" });
+    track("bus_tour_select", { tour_id: t.id, date: t.date });
+  }
   /** Cards bundled per date, each date a horizontally scrolling row. */
   const groups = useMemo(() => { const m = new Map<string, PublicTour[]>(); for (const t of filtered) { (m.get(t.date) ?? m.set(t.date, []).get(t.date)!).push(t); } return [...m.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([d, list]) => [d, [...list].sort((a, b) => Number(a.soldOut) - Number(b.soldOut))] as [string, PublicTour[]]); }, [filtered]);
   useEffect(() => { if (chosen) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [chosen]);
@@ -92,6 +101,13 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
     <section className="gb-tours" id="tours" aria-labelledby="gb-tours-h">
       <div className="gb-wrap">
         <h2 id="gb-tours-h">{C.toursH}</h2>
+        {upcoming.length > 0 && <div className="gb-upcoming">
+          {upcoming.map(t => <button type="button" key={t.id} className="gb-btn gb-btn-outline" onClick={() => selectTour(t)}>
+            <strong>{dateLabel(t.date, lang)} · {areaOf(t.departure.area, C)} {t.departure.time}</strong>
+            <span>{courseName(t, lang)}</span>
+            <span>{yen(t.perPersonYen)} {C.perPerson} · {C.enquireBtn} →</span>
+          </button>)}
+        </div>}
         <p className="gb-lede">{C.toursLede}</p>
         {fromFuji && <p className="gb-note"><Link href={golfReturnHref(lang, people, day || requestedDate, returnTransfer)}>{travelCopy.returnCta} →</Link></p>}
         <div className="gb-pick" id="bus-dates" ref={pickRef}>
@@ -132,7 +148,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                           <div className="gb-tags"><Lunch t={t} C={C} />{t.departure.throughPlay && t.departure.lunch !== "not_included" && <span className="gb-tag">{C.throughPlay}</span>}</div>
                           <p className="gb-price"><b>{yen(t.perPersonYen)}</b> <span>{C.perPerson}</span></p>
                           <p className="gb-incl">{C.includesLine}</p>
-                          {t.soldOut ? <button type="button" className="gb-btn gb-btn-sold" disabled aria-disabled="true">{C.soldOut}</button> : <button type="button" className="gb-btn" onClick={() => { setChosen(t); track("bus_tour_select", { tour_id: t.id, date: t.date }); }}>{C.enquireBtn}</button>}
+                          {t.soldOut ? <button type="button" className="gb-btn gb-btn-sold" disabled aria-disabled="true">{C.soldOut}</button> : <button type="button" className="gb-btn" onClick={() => selectTour(t)}>{C.enquireBtn}</button>}
                           <p className="gb-nopay">{t.soldOut ? " " : C.noPayment}</p>
                           <button type="button" className="gb-btn gb-btn-ghost gb-btn-small" onClick={() => setOpen(t)}>{C.details}</button>
                         </div>
@@ -160,7 +176,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           <a className="gb-btn" href="#bus-dates" aria-label={lang === "zh-tw" ? "查看日期及剩餘名額" : "Check dates and availability"}>{lang === "zh-tw" ? "查看日期" : "Check dates"}</a>
         </div>
       )}
-      {open && <TourSheet tour={open} lang={lang} C={C} onClose={() => setOpen(null)} onEnquire={(t) => { setOpen(null); setChosen(t); track("bus_tour_select", { tour_id: t.id, date: t.date }); }} />}
+      {open && <TourSheet tour={open} lang={lang} C={C} onClose={() => setOpen(null)} onEnquire={(t) => { setOpen(null); selectTour(t); }} />}
     </section>
   );
 }
