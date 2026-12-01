@@ -101,13 +101,30 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
     <section className="gb-tours" id="tours" aria-labelledby="gb-tours-h">
       <div className="gb-wrap">
         <h2 id="gb-tours-h">{C.toursH}</h2>
-        {upcoming.length > 0 && <div className="gb-upcoming">
-          {upcoming.map(t => <button type="button" key={t.id} className="gb-btn gb-btn-outline" onClick={() => selectTour(t)}>
-            <strong>{dateLabel(t.date, lang)} · {areaOf(t.departure.area, C)} {t.departure.time}</strong>
-            <span>{courseName(t, lang)}</span>
-            <span>{yen(t.perPersonYen)} {C.perPerson} · {C.enquireBtn} →</span>
-          </button>)}
-        </div>}
+        {upcoming.length > 0 && (
+          <ul className="gb-upcoming">
+            {upcoming.map(t => (
+              <li key={t.id}>
+                <button type="button" className="gb-departure" onClick={() => selectTour(t)}
+                  aria-label={`${C.enquireBtn} · ${courseName(t, lang)} · ${dateLabel(t.date, lang)} · ${areaOf(t.departure.area, C)} ${t.departure.time ?? ""} · ${yen(t.perPersonYen)}`}>
+                  <time dateTime={t.date} className="gb-departure-date">
+                    <span>{new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }).format(new Date(t.date))}</span>
+                    <b>{Number(t.date.slice(-2))}</b>
+                  </time>
+                  <span className="gb-departure-route">
+                    <strong>{courseName(t, lang)}</strong>
+                    <span className="gb-meta"><Bus size={15} aria-hidden="true" />{areaOf(t.departure.area, C)} {t.departure.time}</span>
+                  </span>
+                  <span className="gb-departure-fare">
+                    <span className="gb-price"><b>{yen(t.perPersonYen)}</b> <span>{C.perPerson}</span></span>
+                    <small>{seatsText(C.seatsLeft, t.seats)}</small>
+                  </span>
+                  <ChevronRight size={20} aria-hidden="true" className="gb-departure-arrow" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="gb-lede">{C.toursLede}</p>
         {fromFuji && <p className="gb-note"><Link href={golfReturnHref(lang, people, day || requestedDate, returnTransfer)}>{travelCopy.returnCta} →</Link></p>}
         <div className="gb-pick" id="bus-dates" ref={pickRef}>
