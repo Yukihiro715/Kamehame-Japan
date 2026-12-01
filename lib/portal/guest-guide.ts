@@ -1,3 +1,7 @@
+import { catalogFor } from "@/lib/catalog";
+import { isLang } from "@/lib/i18n";
+import { checkoutSlotAvailable } from "@/lib/experience-checkout";
+import { EXPERIENCE_PRODUCTS, checkoutProductConfigured } from "@/lib/provisional-booking";
 import { randomId, type SqlDb } from "@/lib/referral/db";
 import { bad, str } from "./util";
 import { experienceTitle, isCaseFileKeyFor } from "./cases";
@@ -18,14 +22,14 @@ interface GuideRow {
   experience_slug: string | null;
   preferred_date: string | null;
   experience_date: string | null;
-  time_pref: string | null;
+  guests: number | null;
   status: string | null;
   payment_status: string | null;
   case_status: string;
 }
 function read(db: SqlDb, id: string, token = false) {
   return db.first<GuideRow>(
-    `SELECT g.*,h.auto_guest_guide,c.customer_email,c.lang,c.experience_slug,c.preferred_date,r.experience_date,c.time_pref,
+    `SELECT g.*,h.auto_guest_guide,c.customer_email,c.lang,c.experience_slug,c.preferred_date,r.experience_date,r.guests,
     r.status,r.payment_status,c.status AS case_status FROM case_guest_guides g JOIN partner_cases c ON c.id=g.case_id
     JOIN hotels h ON h.id=c.site_id LEFT JOIN reservations r ON r.id=c.reservation_id WHERE ${token ? "g.token" : "g.case_id"}=?`,
     [id],
@@ -118,6 +122,29 @@ export async function publicGuide(db: SqlDb, token: string) {
     fileKey: g.file_key,
   };
 }
+/** Only recommend an additional session on a date the guest is already known
+ * to be in Tokyo. Leave the rest of their itinerary unassumed. */
+export function extraTokyoSession(g: Pick<GuideRow, "experience_slug" | "experience_date" | "guests" | "lang" | "status">, origin: string, now = Date.now()) {
+  const date = g.experience_date;
+  if (!date || g.status !== "confirmed" || !g.guests || !Number.isInteger(g.guests)) return "";
+  const lang = g.lang && isLang(g.lang) ? g.lang : "en";
+  const experiences = catalogFor(lang).experiences;
+  const original = experiences.find(x => x.slug === g.experience_slug);
+  // These evening experiences have a fixed start, leaving room for the
+  // 90-minute Yotsuya class at 11:00 and travel between venues.
+  if (!original || !["tokyo-ninja-zen-night-walk", "tokyo-idol-live-night"].includes(original.slug)) return "";
+  const starts = original.availability?.startTimes;
+  if (!starts?.length || !starts.every(t => t >= "16:00")) return "";
+  const matcha = experiences.find(x => x.slug === "tokyo-matcha-cultural-experience");
+  if (!matcha || matcha.status !== "live" || matcha.bookingPaused || matcha.consultationOnly || matcha.pricePending) return "";
+  const product = EXPERIENCE_PRODUCTS[matcha.slug];
+  if (!product || g.guests < product.min || g.guests > product.max || !checkoutProductConfigured(matcha.slug)
+      || !checkoutSlotAvailable(matcha, date, "11:00", now)) return "";
+  const url = new URL(`/${lang}/tokyo/${matcha.slug}/`, origin);
+  url.search = new URLSearchParams({ utm_source: "booking_confirmation", utm_medium: "email", utm_campaign: "tokyo_add_on", date, guests: String(g.guests) }).toString();
+  const label = lang === "ja" ? "同日の午前に追加でお申し込みいただける体験（空き確認制）" : "Optional morning experience on the same date (subject to host confirmation)";
+  return `\n\n${label}\n${date} · 11:00 · ${matcha.title} · ${matcha.price} / ${matcha.priceUnit}\n${url}`;
+}
 export async function sendGuide(
   db: SqlDb,
   env: PortalMailEnv,
@@ -153,7 +180,7 @@ export async function sendGuide(
         ? "Your booking is confirmed. Open your guide for directions and any tickets."
         : "ご予約が確定しました。アクセスやチケットは下記のご案内をご確認ください。") +
       "\n\n" +
-      guideUrl(origin, g.token!),
+      guideUrl(origin, g.token!) + extraTokyoSession(g, origin),
     idempotencyKey: "guest-guide/" + id,
   });
   await db.run(
