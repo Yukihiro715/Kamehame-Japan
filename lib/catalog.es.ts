@@ -48,6 +48,10 @@ export const citiesEs: City[] = [
     slug: "hiroshima", title: "Hiroshima", jp: "広島", img: "/images/city-hiroshima.jpg",
     lead: "Hiroshima es el torii flotante de Miyajima, el Memorial de la Paz y las colinas detrás de la ciudad, donde pueblos termales mantienen vivos los oficios de la cocina tradicional. Empezamos en Yuki Onsen, a una hora del centro, con konnyaku hecho a mano bajo la guía de una maestra local.",
   },
+  {
+    slug: "hakuba", title: "Hakuba", jp: "白馬", img: "/images/city-hakuba.jpg",
+    lead: "Hakuba, al pie de los Alpes japoneses, recibe algunas de las nevadas más profundas de Japón. El invierno existe también fuera de las pistas, en bosques de nieve que nadie ha pisado. Empezamos con una caminata guiada con raquetas de nieve para quienes no esquían.",
+  },
 ];
 
 export const categoriesEs: Category[] = [
@@ -88,6 +92,8 @@ export const categoriesEs: Category[] = [
     lead: "Los ninja eran exploradores y supervivientes, y sus habilidades iban de la cerbatana y la estrella arrojadiza a la respiración y la quietud. Prueba las herramientas en un estudio de Kioto, funde tu propio shuriken o siéntate a meditar en Tokio." },
   { slug: "knife-making", title: "Cuchillos", tag: "Artesanía", mark: "包", img: "/images/knife-arashiyama-hero.jpg",
     lead: "El cuchillo de cocina japonés es el descendiente silencioso de la espada. En un taller de Arashiyama, afila una hoja en la piedra, coloca su mango y llévate a casa un cuchillo acabado por ti." },
+  { slug: "snow", title: "Nieve", tag: "Naturaleza", mark: "雪", img: "/images/partner-listings/hakuba-snowshoe/walking-cedars.webp",
+    lead: "Los inviernos de Japón son profundos, y la forma más silenciosa de adentrarse en ellos es a pie. Caminatas guiadas con raquetas de nieve y otras experiencias del país de la nieve para quienes no esquían, con todo enseñado desde el primer paso." },
   { slug: "hiking", title: "Senderismo", tag: "Naturaleza", mark: "山", img: "/images/partner-listings/yakushima-jomonsugi/jomon-sugi.webp",
     lead: "Los bosques de Japón se conocen mejor a pie, con alguien que los conozca. Caminatas guiadas en grupos pequeños, desde media jornada entre rocas cubiertas de musgo hasta un día completo hasta un cedro milenario." },
   { slug: "sea", title: "Mar", tag: "Naturaleza", mark: "海", img: "/images/partner-listings/yakushima-sea/snorkel-turtle-snorkeller.webp",

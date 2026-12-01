@@ -47,6 +47,10 @@ export const citiesZh: City[] = [
     slug: "hiroshima", title: "廣島", jp: "広島", img: "/images/city-hiroshima.jpg",
     lead: "廣島有宮島海上的大鳥居、和平紀念公園，以及市區背後的山間溫泉鄉，傳統的飲食手藝在此延續。我們從距市中心一小時的湯來溫泉開始，跟著當地名人親手製作蒟蒻。",
   },
+  {
+    slug: "hakuba", title: "白馬", jp: "白馬", img: "/images/city-hakuba.jpg",
+    lead: "白馬位於北阿爾卑斯山腳，是日本數一數二的雪鄉。冬天不只在滑雪場，森林裡還有無人踏過的雪。我們從為不滑雪的人準備的導覽雪鞋健行開始。",
+  },
 ];
 
 export const categoriesZh: Category[] = [
@@ -87,6 +91,8 @@ export const categoriesZh: Category[] = [
     lead: "忍者是偵察與求生的專家，技藝從吹箭、手裏劍到呼吸與靜定。在京都的道場試試這些道具、鑄造自己的手裏劍，或在東京坐下來體驗傳說背後的冥想法。" },
   { slug: "knife-making", title: "製作菜刀", tag: "藝術與工藝", mark: "包", img: "/images/knife-arashiyama-hero.jpg",
     lead: "和菜刀是日本刀安靜的後裔。在嵐山的工坊以磨刀石研磨刀刃、裝上刀柄，帶回一把親手完成的菜刀。" },
+  { slug: "snow", title: "雪地活動", tag: "自然", mark: "雪", img: "/images/partner-listings/hakuba-snowshoe/walking-cedars.webp",
+    lead: "日本的冬天雪深，而最安靜的走進方式是步行。為不滑雪的人準備的導覽雪鞋健行與其他雪國體驗，從第一步開始教起。" },
   { slug: "hiking", title: "健行", tag: "自然", mark: "山", img: "/images/partner-listings/yakushima-jomonsugi/jomon-sugi.webp",
     lead: "日本的森林最適合與熟悉它的人一起步行認識。小團導覽健行，從半天穿越苔蘚巨石，到一整天走向千年杉木。" },
   { slug: "sea", title: "海洋活動", tag: "自然", mark: "海", img: "/images/partner-listings/yakushima-sea/snorkel-turtle-snorkeller.webp",

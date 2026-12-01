@@ -257,3 +257,22 @@ test('the rakugo-and-museum date and the two Yuki konnyaku sessions are live pro
   const home = await (await render('/en/')).text();
   assert.ok(home.includes('href="/en/hiroshima/"'), 'Hiroshima is listed');
 });
+
+test('the Hakuba snowshoe walk is a product page in preview with the group price table and no operator identity', async () => {
+  const operator = /lion-adventure|Lion Adventure|ライオンアドベンチャー|北城5746/i;
+  for (const lang of ['en', 'ja', 'fr']) {
+    const path = `/${lang}/hakuba/hakuba-winter-snowshoe-walk/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the season wording is confirmed`);
+    for (const price of ['¥31,500', '¥45,500', '¥14,000', '¥12,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, operator, `${path} operator identity stays private`);
+  }
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/hakuba/"'), 'Hakuba is hidden until the walk is live');
+});
