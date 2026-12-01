@@ -47,6 +47,10 @@ export const citiesFr: City[] = [
     slug: "hiroshima", title: "Hiroshima", jp: "広島", img: "/images/city-hiroshima.jpg",
     lead: "Hiroshima, c'est le torii flottant de Miyajima, le Mémorial de la Paix et, derrière la ville, des collines où des villages thermaux font vivre d'anciens savoir-faire culinaires. Nous commençons à Yuki Onsen, à une heure du centre, avec du konnyaku fait main auprès d'un maître local.",
   },
+  {
+    slug: "hakuba", title: "Hakuba", jp: "白馬", img: "/images/city-hakuba.jpg",
+    lead: "Hakuba, au pied des Alpes japonaises, reçoit parmi les neiges les plus profondes du Japon. L'hiver existe aussi hors des pistes, dans des forêts à la neige intacte. Nous commençons par une randonnée guidée en raquettes pour ceux qui ne skient pas.",
+  },
 ];
 
 export const categoriesFr: Category[] = [
@@ -87,6 +91,8 @@ export const categoriesFr: Category[] = [
     lead: "Les ninjas étaient des éclaireurs et des survivants ; leurs techniques allaient de la sarbacane et de l'étoile de jet à la respiration et à l'immobilité. Essayez les outils dans un studio de Kyoto, coulez votre propre shuriken, ou asseyez-vous pour méditer à Tokyo." },
   { slug: "knife-making", title: "Couteaux", tag: "Arts et artisanat", mark: "包", img: "/images/knife-arashiyama-hero.jpg",
     lead: "Le couteau de cuisine japonais est le descendant discret du sabre. Dans un atelier d'Arashiyama, affûtez une lame sur la pierre, fixez son manche et repartez avec un couteau fini de vos mains." },
+  { slug: "snow", title: "Neige", tag: "Nature", mark: "雪", img: "/images/partner-listings/hakuba-snowshoe/walking-cedars.webp",
+    lead: "Les hivers japonais sont profonds, et la façon la plus silencieuse d'y entrer est à pied. Des randonnées guidées en raquettes et d'autres expériences du pays de la neige pour ceux qui ne skient pas, tout étant enseigné dès le premier pas." },
   { slug: "hiking", title: "Randonnée", tag: "Nature", mark: "山", img: "/images/partner-listings/yakushima-jomonsugi/jomon-sugi.webp",
     lead: "Les forêts du Japon se découvrent à pied, avec quelqu'un qui les connaît. Des randonnées guidées en petits groupes, d'une demi-journée parmi les rochers moussus à une journée entière jusqu'à un cèdre millénaire." },
   { slug: "sea", title: "Mer", tag: "Nature", mark: "海", img: "/images/partner-listings/yakushima-sea/snorkel-turtle-snorkeller.webp",

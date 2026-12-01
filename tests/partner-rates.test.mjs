@@ -16,6 +16,8 @@ async function seed() {
   await db.run(`INSERT INTO experience_referral_policies (id, experience_slug, rate_bp, tax_rate_bp, valid_from, version, created_at) VALUES ('p', ?, 500, 1000, '2026-01-01T00:00:00Z', 1, '2026-01-01T00:00:00Z')`, [slug]);
   await db.run(`INSERT INTO partner_legal_entities (id, name, created_at, updated_at) VALUES ('other', 'Other', '', '')`);
   await db.run(`INSERT INTO hotels (id, legal_entity_id, public_id, name, created_at, updated_at) VALUES ('other-site', 'other', 'HP-OTHER', 'Other', '', '')`);
+  // Migration 0015 seeds the common rate with the wall clock; pin it before the fixed dates below so the tests do not depend on the calendar.
+  await db.run(`UPDATE partner_commission_rates SET valid_from = '2026-01-01T00:00:00Z', created_at = '2026-01-01T00:00:00Z' WHERE id = 'common-rate-five-percent'`);
   return db;
 }
 async function rate(db, id, entity, bp, date='2026-12-01T00:00:00Z') {

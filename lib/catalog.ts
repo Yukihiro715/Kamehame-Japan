@@ -4,7 +4,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -447,6 +447,10 @@ export const cities: City[] = [
     slug: "hiroshima", title: "Hiroshima", jp: "広島", img: "/images/city-hiroshima.jpg",
     lead: "Hiroshima is the floating torii of Miyajima, the Peace Memorial, and hills behind the city where hot-spring villages keep old food crafts alive. We begin in Yuki Onsen, an hour from the centre, with konnyaku made by hand under a local master.",
   },
+  {
+    slug: "hakuba", title: "Hakuba", jp: "白馬", img: "/images/city-hakuba.jpg",
+    lead: "Hakuba, at the foot of the Northern Alps, gets some of the deepest snow in Japan. Winter exists beyond the lifts too, in forests where the snow lies untouched. We begin with a guided snowshoe walk for people who do not ski.",
+  },
 ];
 
 export const categories: Category[] = [
@@ -487,6 +491,8 @@ export const categories: Category[] = [
     lead: "The ninja were scouts and survivors, and their skills ran from the blowpipe and the throwing star to breathing and stillness. Try the tools in a Kyoto studio, cast your own shuriken, or sit down to the meditation practice behind the legend in Tokyo." },
   { slug: "knife-making", title: "Knife making", tag: "Arts & crafts", mark: "包", img: "/images/knife-arashiyama-hero.jpg",
     lead: "The Japanese kitchen knife is the sword's quieter descendant. In a workshop in Arashiyama, sharpen a blade on a whetstone, fit its handle and take home a knife you finished yourself." },
+  { slug: "snow", title: "Snow", tag: "Nature", mark: "雪", img: "/images/partner-listings/hakuba-snowshoe/walking-cedars.webp",
+    lead: "Japan's winters are deep, and the quietest way into them is on foot. Guided snowshoe walks and other snow-country experiences for people who do not ski, with everything taught from the first step." },
   { slug: "hiking", title: "Hiking", tag: "Nature", mark: "山", img: "/images/partner-listings/yakushima-jomonsugi/jomon-sugi.webp",
     lead: "Japan's forests are best met on foot with someone who knows them. Guided hikes in small groups, from a half day among moss-covered boulders to a full day's walk to a cedar thousands of years old." },
   { slug: "sea", title: "Sea", tag: "Nature", mark: "海", img: "/images/partner-listings/yakushima-sea/snorkel-turtle-snorkeller.webp",
@@ -4634,6 +4640,52 @@ export const experiences: Experience[] = [
     itinerary: ["0:00 — What kintsugi is","0:15 — One middle step","0:50 — Choose your piece","1:00 — Gold finishing","1:30 — End"],
     goodToKnow: ["About 90 minutes; sessions at 10:00, 14:00 and 16:00; closed Wednesdays.","1–10 guests. Ages 12+; younger children by arrangement with a guardian.","Real lacquer and pure gold; gloves provided, wear clothes that can take a mark.","In English or Japanese."],
     story: {"heading":"A mended house for mended bowls","body":"The studio opened in a townhouse more than seventy years old that had stood empty, repaired rather than replaced; the shards set into its entrance floor were pieces headed for the bin. The idea of kintsugi, not hiding what broke but making something of it, is in the building itself. The hundred-year-old Imari you finish at its tables is your souvenir of Kyoto."},
+  },
+  {
+    // Hakuba snowshoe operator (not named on the page; listing approved via Richard 2026-12-01). Wholesale = direct price: private ¥20,000 for 1–3 → ¥31,500 under the owner's rule; each extra adult ¥6,000 → ¥14,000, each extra child ¥4,500 → ¥12,000 (children handled in the quote; the table assumes adults). Season early January to end of March per the brief; the operator's page still shows last season's dates, so the wording is to be confirmed before release. Preview until then; ES/FR/ZH-TW fall back to English.
+    slug: "hakuba-winter-snowshoe-walk", city: "hakuba", category: "snow", bookingType: "request", status: "preview",
+    title: "Winter Snowshoe Walk in Hakuba: Two Guided Hours in the Snow",
+    tagline: "A way into winter Hakuba for people who do not ski or snowboard. A guide fits your snowshoes, shows you how to walk, and leads you for about two hours through silent, snow-covered forest, with a tea break in the snow. Priced as a private walk for one to three; from age 6 (foot size 20 cm or more). Early January to the end of March.",
+    overview: ["Hakuba sits at the foot of the Northern Alps and gets some of the deepest snow in Japan. Snowshoes are simply a way to walk on it, and the guide teaches you from the first step: how to strap them on, how to move. Nobody needs to be sporty. You meet in front of Escal Plaza at Hakuba Goryu, drive a few minutes to the forest, and walk among tall cedars looking for animal tracks, with nothing to hear but the snow underfoot.","Halfway, the guide sets out hot drinks for a tea break in the snow. The guide can lead the walk in simple English. Snowshoes and poles are included; snow wear and boots can be rented on the spot for a fee (meet 30 minutes earlier if you need them). Some routes need a gondola ticket, paid separately. The walk can be cancelled when snow or weather conditions do not allow it."],
+    duration: "About 2 hours from meeting to finish",
+    price: "¥31,500",
+    priceUnit: "group",
+    group: "Private · priced from 1–3 guests (runs with 2 or more; up to 8)",
+    ages: "Ages 6+ (foot size 20 cm or more); under-18s with a parent or guardian",
+    area: "Hakuba, Nagano (Hakuba Goryu)",
+    img: "/images/partner-listings/hakuba-snowshoe/group-forest.webp",
+    alt: "Four guests on snowshoes among snow-covered cedars",
+    gallery: [{"img":"/images/partner-listings/hakuba-snowshoe/walking-cedars.webp","alt":"Walking in single file between tall cedars"},{"img":"/images/partner-listings/hakuba-snowshoe/forest-guide.webp","alt":"Guests listening to the guide in the snowy forest"},{"img":"/images/partner-listings/hakuba-snowshoe/gear.webp","alt":"Snowshoes and poles propped in the snow"}],
+    galleryNote: "Photos from the operator.",
+    partySize: {"min":2,"max":8,"default":2},
+    pricing: {"tiers":[{"party":1,"total":31500},{"party":2,"total":31500},{"party":3,"total":31500},{"party":4,"total":45500},{"party":5,"total":59500},{"party":6,"total":73500},{"party":7,"total":87500},{"party":8,"total":101500}]},
+    availability: {"daily":true,"startTimes":["09:30","13:30"],"defaultTime":"09:30","cutoffDays":3,"cutoffTime":"18:00","closed":[{"from":"04-01","to":"01-04"}]},
+    timeLabel: "Meeting time",
+    availabilityNote: "Every day from early January to the end of March: a morning walk meeting at 9:30 and an afternoon walk meeting at 13:30. The season can shift with the snow. Meet 30 minutes earlier if you need rental wear. Requests close three days before the date at 18:00 Japan time.",
+    scheduleNote: "Times for the morning walk; the afternoon walk follows the same sequence from 13:30.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "Guided in simple English",
+    skipSiteFaq: true,
+    map: {"lat":36.6629,"lng":137.8367,"zoom":15},
+    mapNote: "The pin marks the meeting point, Escal Plaza at the Hakuba Goryu ski area: about 10 minutes on foot from JR Kamishiro station, or 10 minutes by car from Hakuba station.",
+    cancellation: "Days are counted to the date of your walk, Japan time. From confirmation until 7 days before, 10% of the price; from 6 to 2 days before, 30%; the day before and the day itself, including no-shows, the full price. Changes to a booking are possible until 15:00 the day before. If the operator cancels because of snow or weather, you receive a full refund to your original payment method.",
+    cancellationTiers: [{"until":7,"rate":10},{"until":2,"rate":30},{"until":0,"rate":100}],
+    includedShort: "Guide · Snowshoes and poles · Tea break in the snow",
+    highlights: [{"icon":"flag","title":"No experience needed","body":"The guide teaches everything, from strapping on the snowshoes to walking in them. You do not need to be fit."},{"icon":"spark","title":"Into a silver forest","body":"Walk among tall cedars and look for animal tracks, with nothing to hear but the snow underfoot."},{"icon":"meal","title":"A warm pause","body":"Halfway, the guide sets out hot drinks for a tea break in the snow."}],
+    included: ["A guide, leading in simple English","Snowshoes and poles","A tea break during the walk","Tax included"],
+    notIncluded: ["Snow wear, boots, gloves and other clothing (rental available for a fee)","A gondola ticket, needed on some routes","Transport to the meeting point"],
+    schedule: [{"time":"9:30","title":"Meet and check in","body":"In front of Escal Plaza at Hakuba Goryu; at 9:00 if you need rental wear.","img":"/images/partner-listings/hakuba-snowshoe/gear.webp"},{"time":"9:45","title":"To the forest","body":"A few minutes by car; the guide fits your snowshoes."},{"time":"10:00","title":"The walk","body":"About an hour in the cedar forest, with the tea break in the snow halfway.","img":"/images/partner-listings/hakuba-snowshoe/walking-cedars.webp"},{"time":"11:00","title":"End of the walk","body":"Back to the meeting point."},{"time":"11:30","title":"Finish","body":""}],
+    venue: {"known":["Meet in front of Escal Plaza at the Hakuba Goryu ski area: about 10 minutes on foot from JR Kamishiro station, 10 minutes by car from Hakuba station","Bring snow wear (jacket and trousers), snow boots, gloves, goggles or sunglasses and a small backpack. Wear and boots can be rented for a fee (meet 30 minutes earlier)","Ages 6 and over with a foot size of 20 cm or more; under-18s with a parent or guardian","Some routes need a gondola ticket, paid on the day","The walk is cancelled when snow or weather conditions do not allow it, with a full refund"],"afterBooking":["Precise meeting instructions","Your confirmed meeting time","A phone number for the day"],"img":"/images/partner-listings/hakuba-snowshoe/forest-guide.webp","alt":"Guests listening to the guide in the snowy forest"},
+    replyNote: "We reply after the operator confirms the date; usually within 24 hours",
+    notesLabel: "Children's ages and foot sizes, whether you need rental wear, and anything else (optional)",
+    notesHint: "e.g. two children (8 and 11); we would like to rent wear and boots",
+    flow: [{"title":"Choose a date and a walk and send your request","body":"Pick a date at least three days ahead, morning or afternoon, how many of you there are and the children's ages."},{"title":"We confirm the date","body":"We check with the operator and reply, usually within 24 hours, with the price for your party (children's rates applied) and the conditions."},{"title":"Pay to confirm","body":"Your booking is confirmed when your payment arrives; cancellation terms start then. Meeting details come with your confirmation."}],
+    faq: [{"q":"How is the price worked out?","a":"One to three guests pay the private base price of ¥31,500. From the fourth guest, each adult adds ¥14,000 and each primary-school child ¥12,000. The table assumes adults, so a party with children is quoted lower."},{"q":"Do I need to be fit?","a":"No. It is a slow walk of about an hour, made for first-timers, and the guide teaches you how to strap on the snowshoes and walk in them. Anyone aged 6 or over with a foot size of 20 cm or more can join."},{"q":"What should I wear and bring?","a":"Snow wear (jacket and trousers), snow boots, gloves, goggles or sunglasses and a small backpack. Wear and boots can be rented on the spot for a fee; meet 30 minutes earlier if you need them."},{"q":"Can I come alone?","a":"The walk runs with two or more guests. Ask us if you are travelling alone."},{"q":"Is English spoken?","a":"The guide leads the walk in simple English."},{"q":"What if there is not enough snow?","a":"The walk can be cancelled when snow or weather conditions do not allow it; if the operator cancels, you receive a full refund. The season itself can shift with the snow."},{"q":"What is the cancellation policy?","a":"From confirmation until 7 days before, 10%; from 6 to 2 days before, 30%; the day before and the day itself, including no-shows, the full price. Changes are possible until 15:00 the day before."},{"q":"How does booking work?","a":"Choose a date and a walk and send a request; it costs nothing. We check with the operator and reply, usually within 24 hours, with the price and the conditions. Your booking is confirmed when you pay through the link we send."}],
+    whatYoullDo: ["Learn to strap on and walk in snowshoes","Walk about an hour through the cedar forest","Look for animal tracks","Take a tea break in the snow"],
+    itinerary: ["9:30 — Meet in front of Escal Plaza, Hakuba Goryu","9:45 — To the forest; the guide fits your snowshoes","10:00–11:00 — The walk, with a tea break halfway","11:30 — Finish"],
+    goodToKnow: ["About 2 hours; meet at 9:30 or 13:30, 30 minutes earlier for rentals.","2–8 guests; one to three pay the private price.","Ages 6+, foot size 20 cm or more; under-18s with a parent.","Guided in simple English."],
+    story: {"heading":"Hakuba for people who do not ski","body":"Winter in Hakuba exists beyond the lifts. Two hours of laying your own line of footprints through forest snow nobody has touched; a hot drink taken standing in it; and the realisation that the silence is the real luxury of this valley."},
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute

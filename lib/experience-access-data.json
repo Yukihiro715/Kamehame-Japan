@@ -1710,6 +1710,63 @@
         "en": "Higashiyama",
         "ja": "東山"
       }
+    },
+    "hakubaGoryu": {
+      "destination": {
+        "en": "Escal Plaza, Hakuba Goryu, Hakuba",
+        "ja": "白馬五竜 エスカルプラザ"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Kamishiro Station, Hakuba",
+            "ja": "神城駅"
+          },
+          "mode": "walking"
+        },
+        {
+          "place": {
+            "en": "Hakuba Station, Hakuba",
+            "ja": "白馬駅"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Nagano Station, Nagano",
+            "ja": "長野駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Hakuba Tokyu Hotel",
+            "ja": "白馬東急ホテル"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Hakuba Highland Hotel",
+            "ja": "白馬ハイランドホテル"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Hotel Goryukan, Hakuba",
+            "ja": "ホテル五龍館"
+          },
+          "mode": "driving"
+        }
+      ],
+      "nearby": {
+        "en": "Hakuba Goryu",
+        "ja": "白馬五竜"
+      }
     }
   },
   "experiences": {
@@ -1765,6 +1822,7 @@
     "tokyo-english-rakugo-edo-tokyo-museum": "ryogoku",
     "hiroshima-yuki-konnyaku-making": "yuki",
     "hiroshima-yuki-salamander-konnyaku-making": "yuki",
-    "kyoto-traditional-kintsugi-workshop": "kiyomizuGojo"
+    "kyoto-traditional-kintsugi-workshop": "kiyomizuGojo",
+    "hakuba-winter-snowshoe-walk": "hakubaGoryu"
   }
 }

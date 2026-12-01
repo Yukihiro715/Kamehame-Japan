@@ -112,3 +112,6 @@ and they are not under a Creative Commons license.
 
 `public/images/city-hiroshima.jpg` (2026-11-29) is "Itsukushima-jinja torii at sunset, Miyajima, Japan, 20240816 1812 4144" by Jakub Hałun, Wikimedia Commons, CC BY 4.0
 (https://commons.wikimedia.org/wiki/File:Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1812_4144.jpg), cropped to the city-card size; credited in the footer.
+
+`public/images/city-hakuba.jpg` (2026-12-01) is "Hakuba Iwatake Snow Field" by Ski Mania, Wikimedia Commons, public domain
+(https://commons.wikimedia.org/wiki/File:Hakuba_Iwatake_Snow_Field.JPG), cropped to the city-card size; credited in the footer.
