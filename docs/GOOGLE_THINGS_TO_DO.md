@@ -17,7 +17,7 @@ or customer data is changed.
   products and mismatched checkout amounts. The pilot deliberately excludes
   quote-only golf arrangements, medical consultations, weapons-related products,
   seasonal or complicated plans, and products without checkout integration.
-- Review image distribution rights, actual availability in the next 30 days,
+- Before any sandbox or production upload, review image distribution rights, actual availability in the next 30 days,
   Google POI matches (public area only), price and checkout flow before submission.
   No private venue address, fabricated reviews, or operator-direct status is sent.
   No instant confirmation is claimed for provisional booking.

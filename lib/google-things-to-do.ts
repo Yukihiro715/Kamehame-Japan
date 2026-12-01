@@ -3,7 +3,7 @@ import { pricingFor, quote } from "@/lib/pricing";
 import { EXPERIENCE_PRODUCTS, checkoutProductConfigured } from "@/lib/provisional-booking";
 import type { Lang } from "@/lib/i18n";
 
-// Reviewed pilot: public experiences with established direct checkout, clear
+// Pilot candidates: public experiences with established direct checkout, clear
 // adult pricing, and public destination information. Expand after verifying
 // partner distribution rights, live availability, landing page and POI match.
 const PILOT: Record<string, { name: string; address: string; seconds: number }> = {
@@ -41,6 +41,7 @@ export function googleThingsToDoPrice(exp: Experience, now = Date.now()) {
       exp.pricing?.plans?.length || exp.pricing?.highSeason || exp.pricing?.peakWindows?.length) return null;
   if (exp.availability?.openFrom && Date.parse(exp.availability.openFrom + "T00:00:00+09:00") > now + 30 * 86400000) return null;
   const guests = Math.max(exp.partySize?.min ?? 1, checkout.min);
+  if (exp.availability?.openFrom && !Number.isFinite(Date.parse(exp.availability.openFrom + "T00:00:00+09:00"))) return null;
   if (guests > checkout.max) return null;
   const quantity = checkout.chargeByGroup ? 1 : Math.max(guests, checkout.minCharge);
   const q = quote(pricingFor(exp, "en"), "", guests);
@@ -49,7 +50,7 @@ export function googleThingsToDoPrice(exp: Experience, now = Date.now()) {
     const unit = q.total / quantity;
     if (!Number.isInteger(unit) || !checkout.catalogRates[unit]) return null;
   } else if (!checkout.price || q.total !== (checkout.amount ?? 0) * quantity) return null;
-  return { amount: q.total, guests, group: guests > 1 || checkout.minCharge > 1 || !!checkout.chargeByGroup };
+  return { amount: q.total, guests, group: exp.priceUnit === "group" || guests > 1 || checkout.minCharge > 1 || !!checkout.chargeByGroup };
 }
 
 export function buildGoogleThingsToDoFeed(now = Date.now()) {
