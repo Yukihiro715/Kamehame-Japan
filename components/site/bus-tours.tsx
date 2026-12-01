@@ -300,11 +300,18 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
         id: tour.id, date: tour.date, people, rental: renters > 0, renters, name, email, phone, hotel, note, lang, consent, request_id: requestId, website,
         golfers: party.map((g) => ({ name: g.name.trim(), clubs: g.clubs, hand: g.hand, shoes: g.shoes, shoeSize: g.shoes ? g.shoeSize.trim() : "" })),
       };
-      const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution()}) });
+      const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution().catch(() => undefined)}) });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; error?: string };
       if (!r.ok || !j.ok) { setError(C.errors[j.error ?? ""] ?? C.errors.default); setStatus("idle"); return; }
       setReference(j.reference ?? ""); setStatus("done");
-      track("bus_tour_enquiry", { enquiry_id: requestId, booking_reference: j.reference, tour_id: tour.id, date: tour.date, golfers: people, rentals: renters, shoes: shoeRenters, value: money.total, currency: "JPY" });
+      const event = {
+        enquiry_id: requestId, experience: "golf-bus", enquiry_kind: "guest", language: lang,
+        tour_id: tour.id, date: tour.date, golfers: people, party_size: people,
+        rentals: renters, shoes: shoeRenters, value: money.total, currency: "JPY",
+      };
+      track("bus_tour_enquiry", { ...event, booking_reference: j.reference });
+      // The live GTM container uses this shared event for GA4 and the Meta Lead pixel.
+      track("enquiry_sent", event);
     } catch { setError(C.errors.default); setStatus("idle"); }
   }
 
