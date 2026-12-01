@@ -62,11 +62,17 @@ export function BookedView({ lang }: { lang: Lang }) {
       // session_id must never become a conversion.
       if (!data.ok || !data.paid) return;
       setConfirmed(true);
-      setGolf((data.items ?? []).some((it) => /golf|ゴルフ|高爾夫/i.test(it.name)));
+      const isGolf = (data.items ?? []).some((it) => /golf|ゴルフ|高爾夫/i.test(it.name));
+      setGolf(isGolf);
+      if (!id.startsWith("cs_live_") || !crypto.subtle) return;
+      // Use a stable, non-reversible analytics ID. The Checkout session ID can look up the receipt.
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("purchase:" + id));
+      if (cancelled) return;
+      const transactionId = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
       const flag = `kh-paid-${id}`;
       try { if (localStorage.getItem(flag)) return; localStorage.setItem(flag, "1"); } catch { /* private mode */ }
       const paid = {
-        transaction_id: id,
+        transaction_id: transactionId,
         value: data.amount,
         currency: data.currency ?? "JPY",
         user_data: data.email ? { email: data.email.trim().toLowerCase() } : undefined,
@@ -78,7 +84,7 @@ export function BookedView({ lang }: { lang: Lang }) {
       track("purchase", {
         ...paid,
         booking_reference: data.reference,
-        items: (data.items ?? []).map((it) => ({ item_name: it.name, quantity: it.quantity, price: it.amount / Math.max(1, it.quantity) })),
+        items: (data.items ?? []).map((it) => ({ item_name: isGolf ? "Golf booking" : it.name, quantity: it.quantity, price: it.amount / Math.max(1, it.quantity) })),
       });
     })();
     return () => { cancelled = true; };

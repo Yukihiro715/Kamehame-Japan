@@ -46,10 +46,13 @@ export async function measureGolf(event: string, data: Record<string, unknown>) 
     data.items.some(item => /golf|ゴルフ|高爾夫/i.test(String(item?.item_name)));
   if (!lead && !paid) return;
   const id = lead ? data.enquiry_id : data.transaction_id;
-  if (typeof id !== "string" || !id || (paid && !id.startsWith("cs_live_"))) return;
-  // A checkout session ID is private. Use only an opaque, deterministic event ID.
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(event + ":" + id));
-  const eventId = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  if (typeof id !== "string" || !id || (paid && !/^[a-f0-9]{64}$/.test(id))) return;
+  // Purchase IDs have already been hashed on the confirmation page.
+  let eventId = id;
+  if (lead) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(event + ":" + id));
+    eventId = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  }
   const payload = lead ? { type: "customer_action" } : {
     type: "contents",
     ...(data.currency === "JPY" && typeof data.value === "number" ? { amount: data.value, currency: "JPY" } : {}),
