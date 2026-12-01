@@ -1,7 +1,5 @@
 "use client";
 
-import "./bus-upcoming.css";
-
 import { collectAttribution } from "@/lib/attribution-client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -79,8 +77,6 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
   const noSeatsOnDay = !!day && !filtered.some((t) => !t.soldOut && t.seats >= people);
   const nearbyDates = useMemo(() => [...new Set(tours.filter((t) => !t.soldOut && t.seats >= people && (!area || t.departure.area === area) && t.date !== day).map((t) => t.date))]
     .sort((a, b) => Math.abs(Date.parse(a) - Date.parse(day)) - Math.abs(Date.parse(b) - Date.parse(day)) || a.localeCompare(b)).slice(0, 3), [tours, day, people, area]);
-  const upcoming = filtered.filter(t => !t.soldOut && t.seats >= people && t.perPersonYen > 0)
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.departure.time ?? "").localeCompare(b.departure.time ?? "")).slice(0, 3);
   function selectTour(t: PublicTour) {
     setChosen(t);
     if (chosen?.id === t.id) formRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -101,30 +97,6 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
     <section className="gb-tours" id="tours" aria-labelledby="gb-tours-h">
       <div className="gb-wrap">
         <h2 id="gb-tours-h">{C.toursH}</h2>
-        {upcoming.length > 0 && (
-          <ul className="gb-upcoming">
-            {upcoming.map(t => (
-              <li key={t.id}>
-                <button type="button" className="gb-departure" onClick={() => selectTour(t)}
-                  aria-label={`${C.enquireBtn} · ${courseName(t, lang)} · ${dateLabel(t.date, lang)} · ${areaOf(t.departure.area, C)} ${t.departure.time ?? ""} · ${yen(t.perPersonYen)}`}>
-                  <time dateTime={t.date} className="gb-departure-date">
-                    <span>{new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }).format(new Date(t.date))}</span>
-                    <b>{Number(t.date.slice(-2))}</b>
-                  </time>
-                  <span className="gb-departure-route">
-                    <strong>{courseName(t, lang)}</strong>
-                    <span className="gb-meta"><Bus size={15} aria-hidden="true" />{areaOf(t.departure.area, C)} {t.departure.time}</span>
-                  </span>
-                  <span className="gb-departure-fare">
-                    <span className="gb-price"><b>{yen(t.perPersonYen)}</b> <span>{C.perPerson}</span></span>
-                    <small>{seatsText(C.seatsLeft, t.seats)}</small>
-                  </span>
-                  <ChevronRight size={20} aria-hidden="true" className="gb-departure-arrow" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
         <p className="gb-lede">{C.toursLede}</p>
         {fromFuji && <p className="gb-note"><Link href={golfReturnHref(lang, people, day || requestedDate, returnTransfer)}>{travelCopy.returnCta} →</Link></p>}
         <div className="gb-pick" id="bus-dates" ref={pickRef}>
