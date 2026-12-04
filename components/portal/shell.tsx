@@ -5,7 +5,7 @@ import { passwordRules, validNewPassword } from "@/lib/portal/password-policy";
 import Link from "next/link";
 import { OpsFrame } from "./ops/frame";
 import { Fragment, createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, MapPin, Menu, FileText, QrCode, Wallet, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, MapPin, Menu, FileText, PanelLeftClose, PanelLeftOpen, QrCode, Wallet, X } from "lucide-react";
 import { partnerAccess, type PartnerSite } from "./partner-access";
 import { api, errorText } from "./client";
 import { asPortalLang, detectPortalLang, DICT, PORTAL_LANG_NAME, PORTAL_LANGS, setPortalLang, type PortalLang } from "./i18n";
@@ -25,6 +25,8 @@ const HOTEL_NAV: [string, keyof typeof DICT.ja.nav][] = [["/partner/", "dashboar
 const NAV_ICONS = { account: FileText, dashboard: LayoutDashboard, experiences: MapPin, cases: ClipboardList, reservations: CalendarDays, materials: QrCode, brochures: FileText, settlement: Wallet, guide: BookOpen };
 const HOTEL_KEY = "kh-portal-hotel";
 const LANG_KEY = "kh-portal-lang";
+const SIDEBAR_KEY = "kh-portal-sidebar";
+const DESKTOP = "(min-width: 961px)";
 
 /** The frame around every portal page: sign-in when there is no session, the
  *  navigation, the hotel switcher, sign-out. Everything is fetched from the
@@ -32,6 +34,18 @@ const LANG_KEY = "kh-portal-lang";
 /** `titleKey` names a dictionary entry ("nav.dashboard"); server pages cannot hand a function to this client component. */
 export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; children: ReactNode; title?: string; titleKey?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // On desktop the menu is always shown and can be folded away; on phones it is a drawer.
+  const [desktop, setDesktop] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP);
+    const apply = () => setDesktop(mq.matches);
+    apply(); mq.addEventListener("change", apply);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the stored choice exists only after mount
+    try { setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "closed"); } catch { /* ignore */ }
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  const toggleCollapsed = useCallback(() => setCollapsed((v) => { const next = !v; try { localStorage.setItem(SIDEBAR_KEY, next ? "closed" : "open"); } catch { /* ignore */ } return next; }), []);
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [hotelId, setHotelId] = useState<string | null>(null);
@@ -65,8 +79,9 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
     setMenuOpen(false);
     requestAnimationFrame(() => document.getElementById("partner-menu-toggle")?.focus());
   }, []);
+  const drawerOpen = !desktop && menuOpen;
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!drawerOpen) return;
     const drawer = document.getElementById("partner-navigation");
     const focusables = () => Array.from(drawer?.querySelectorAll<HTMLElement>('a[href],button:not([disabled])') ?? []);
     focusables()[0]?.focus();
@@ -82,7 +97,7 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
     };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKey); };
-  }, [menuOpen, closeMenu]);
+  }, [drawerOpen, closeMenu]);
   const rootClass = kind === "hotel" ? "pt-root pt-partner" : "pt-root pt-ops-login";
   const path = typeof window !== "undefined" ? window.location.pathname : "";
   const isLogin = path.endsWith("/login/") || path.endsWith("/login");
@@ -112,22 +127,26 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
   if (kind === "ops") return <Ctx.Provider value={{kind, me, hotel, setHotel, refresh:load, lang, setLang}}><OpsFrame me={me} title={pageTitle}>{children}</OpsFrame></Ctx.Provider>;
   return (
     <Ctx.Provider value={{ kind, me, hotel, setHotel, refresh: load, lang, setLang }}>
-      <div className={`${rootClass}${menuOpen ? " pt-menu-open" : ""}`} lang={lang}>
+      <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
         {kind === "hotel" && <>
           <a className="pt-skip" href="#partner-main">{lang === "en" ? "Skip to content" : "本文へ移動"}</a>
-          {menuOpen && <><button className="pt-menu-backdrop" type="button" tabIndex={-1} aria-label={lang === "en" ? "Close menu" : "メニューを閉じる"} onClick={closeMenu} />
-          <aside className="pt-sidebar" id="partner-navigation" role="dialog" aria-modal="true" aria-label={lang === "en" ? "Main menu" : "メインメニュー"}>
-            <button className="pt-drawer-close" type="button" onClick={closeMenu} aria-label={lang === "en" ? "Close menu" : "メニューを閉じる"}><X size={22} /></button>
+          {drawerOpen && <button className="pt-menu-backdrop" type="button" tabIndex={-1} aria-label={lang === "en" ? "Close menu" : "メニューを閉じる"} onClick={closeMenu} />}
+          {(desktop ? !collapsed : menuOpen) && <aside className="pt-sidebar" id="partner-navigation" role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen ? "true" : undefined} aria-label={lang === "en" ? "Main menu" : "メインメニュー"}>
+            {desktop
+              ? <button className="pt-drawer-close pt-sidebar-collapse" type="button" onClick={toggleCollapsed} aria-label={lang === "en" ? "Hide menu" : "メニューをたたむ"} title={lang === "en" ? "Hide menu" : "メニューをたたむ"}><PanelLeftClose size={20} /></button>
+              : <button className="pt-drawer-close" type="button" onClick={closeMenu} aria-label={lang === "en" ? "Close menu" : "メニューを閉じる"}><X size={22} /></button>}
             <Link className="pt-partner-brand" href="/partner/"><span className="pt-brand-symbol">K<span>+</span></span><span>KAMEHAME<small>JAPAN / PARTNER</small></span></Link>
             <p className="pt-nav-label">{lang === "en" ? "YOUR WORKSPACE" : "パートナーワークスペース"}</p>
             <nav aria-label={lang === "en" ? "Main menu" : "メインメニュー"}>
-              {hotelNav.map(([href, key]) => { const Icon = NAV_ICONS[key]; return <a key={href} href={href} onClick={closeMenu} className={active(href) ? "on" : ""} aria-current={active(href) ? "page" : undefined}><Icon size={18} aria-hidden="true"/><span>{T.nav[key]}</span></a>; })}
+              {hotelNav.map(([href, key]) => { const Icon = NAV_ICONS[key]; return <a key={href} href={href} onClick={drawerOpen ? closeMenu : undefined} className={active(href) ? "on" : ""} aria-current={active(href) ? "page" : undefined}><Icon size={18} aria-hidden="true"/><span>{T.nav[key]}</span></a>; })}
             </nav>
             <div className="pt-sidebar-bottom"><span>KAMEHAME JAPAN</span><p>{lang === "en" ? "Bring Japan closer to your guests." : "日本の体験を、お客様へ。"}</p><a href="mailto:hello@kamehame-japan.com">{lang === "en" ? "Contact our team" : "運営に問い合わせる"}<ArrowUpRight size={15} aria-hidden="true"/></a></div>
-          </aside></>}
+          </aside>}
         </>}
-        <header className="pt-top" inert={kind === "hotel" && menuOpen}>
-          {kind === "hotel" && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang === "en" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>}
+        <header className="pt-top" inert={drawerOpen}>
+          {kind === "hotel" && (desktop
+            ? <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang === "en" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang === "en" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
+            : <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang === "en" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>)}
           <a className="pt-brand" href={`/${kind === "hotel" ? "partner" : "ops"}/`}>KAMEHAME JAPAN <span>{kind === "hotel" ? T.brand.partner : T.brand.ops}</span></a>
           <div className="pt-user">
             {kind === "hotel" && (me.hotels?.length ?? 0) > 1 && (
@@ -138,12 +157,12 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
             <Button kind="link" small onClick={async () => { await api("POST", "auth/signout", { kind }); window.location.href = `/${kind === "hotel" ? "partner" : "ops"}/login/`; }}>{T.shell.signOut}</Button>
           </div>
         </header>
-        <main className="pt-main" id="partner-main" tabIndex={-1} inert={kind === "hotel" && menuOpen}>
+        <main className="pt-main" id="partner-main" tabIndex={-1} inert={drawerOpen}>
           {me.demo && <Notice tone="info">{lang === "en" ? "Demo · Sample bookings and results. You can try creating a case in this tab." : "デモ画面：実績・予約情報はサンプルです。案件登録はこのタブ内で試せます。"}</Notice>}
           {pageTitle && (kind === "hotel" ? <div className="pt-page-heading"><div><p className="pt-eyebrow">{hotel?.name ?? "PARTNER PORTAL"}</p><h1 className="pt-h1">{pageTitle}</h1></div><span className="pt-site-id">{hotel?.public_id}</span></div> : <h1 className="pt-h1">{pageTitle}</h1>)}
           {kind === "hotel" && !hotel ? <Notice tone="warn">{T.shell.noSite}</Notice> : <Fragment key={hotel?.id ?? kind}>{children}</Fragment>}
         </main>
-        <footer className="pt-foot" inert={kind === "hotel" && menuOpen}>{T.shell.footer}</footer>
+        <footer className="pt-foot" inert={drawerOpen}>{T.shell.footer}</footer>
       </div>
     </Ctx.Provider>
   );

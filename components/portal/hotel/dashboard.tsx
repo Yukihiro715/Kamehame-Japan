@@ -9,6 +9,7 @@ import { usePortal } from "../shell";
 import { helpText, TermLabel } from "../help";
 import { partnerAccess } from "../partner-access";
 import { Button, Card, Loading, Notice, PeriodPicker, Stat, periodQuery } from "../ui";
+import { ReferralLinkCard } from "./referral-link-card";
 
 interface Dash {
   performed:number; upcoming:number;
@@ -41,7 +42,7 @@ export function HotelDashboard() {
       {[
         <Link key="catalog" href="/partner/experiences/"><MapPin size={21}/><span><b>{en ? "Find an experience" : (hotel?.partner_type==="guide"?"お客様に体験を紹介する":"体験を探す")}</b><small>{en ? "Compare prices and referral terms" : "料金・紹介条件から選ぶ"}</small></span><ArrowRight size={18}/></Link>,
         access.cases && <Link key="request" href="/partner/cases/new/"><ClipboardPlus size={21}/><span><b>{en ? "New booking request" : "空き・見積を依頼する"}</b><small>{en ? "We check availability and prepare a quote" : "空き確認・見積もりを運営に依頼"}</small></span><ArrowRight size={18}/></Link>,
-        access.refer && <Link key="qr" href="/partner/materials/"><QrCode size={21}/><span><b>{en ? "Share a referral link" : "専用QR・紹介リンクを取得"}</b><small>{en ? "For your guests, website and front desk" : "お客様への案内・館内掲示に"}</small></span><ArrowRight size={18}/></Link>
+        access.refer && <Link key="qr" href="#referral-link"><QrCode size={21}/><span><b>{en ? "Share a referral link" : "専用QR・紹介リンクを取得"}</b><small>{en ? "For your guests, website and front desk" : "お客様への案内・館内掲示に"}</small></span><ArrowRight size={18}/></Link>
       ].filter(action=>!!action).sort((a,b)=>Number(!!b && b.key===primary)-Number(!!a && a.key===primary))}
 
     </div>
@@ -70,5 +71,6 @@ export function HotelDashboard() {
       </div>
       <p className="pt-small pt-muted">{D.period(data.period.from, data.period.to, jst(data.updatedAt))}</p>
     </>}
+    {access.refer && <ReferralLinkCard />}
   </>;
 }
