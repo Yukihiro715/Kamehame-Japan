@@ -51,7 +51,28 @@ export function PartnerAccount() {
       </Notice>
     );
   return (<>
-    {!me.demo&&hotel&&<GuestGuideDefault path="hotel/guest-guide-settings" site={hotel.id} en={en}/>}
+    {me.demo ? (
+      <Card title={en ? "Guest guide delivery" : "お客様への案内送信"}>
+        <label className="pt-check">
+          <input type="checkbox" checked readOnly disabled />
+          {en
+            ? "Automatically email the guide after payment and confirmation"
+            : "決済・予約確定後、お客様に案内を自動送信する"}
+        </label>
+        <p className="pt-small pt-muted">
+          {en
+            ? "Demo: on a live account this setting is saved here, and each case can override it. The guide (meeting point, time, what to bring) is reviewed in the case detail before it is sent to the guest's e-mail address."
+            : "デモ画面：本番アカウントではこの設定をここで保存でき、案件ごとに変更できます。案内文（集合場所・時間・持ち物など）は案件詳細で内容を確認してからお客様のメールアドレスに送信します。"}
+        </p>
+      </Card>
+    ) : hotel && <GuestGuideDefault path="hotel/guest-guide-settings" site={hotel.id} en={en}/>}
+    {me.demo&&!staff&&<Card title={en ? "Team members" : "担当者登録"}>
+      <p className="pt-small pt-muted">
+        {en
+          ? "Demo: on a live account a partner manager registers and invites team members here. Each case can then be assigned to a member."
+          : "デモ画面：本番アカウントではパートナー管理者がここで担当者を登録・招待し、案件ごとに担当者を設定できます。"}
+      </p>
+    </Card>}
     {staff&&<Card title={en ? "Team members" : "担当者登録"}>
       <ul>
         {members.map((m) => (

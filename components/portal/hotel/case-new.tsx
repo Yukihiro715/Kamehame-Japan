@@ -122,6 +122,9 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       setErr(t().errors.customer_name_required);
       return;
     }
+    if (!f.preferredDate) { setErr(en ? "Choose the preferred date." : "希望日を選択してください。"); return; }
+    if (!f.timePref.trim()) { setErr(en ? "Choose the preferred time." : "時間帯を選択してください。"); return; }
+    if (!f.guests || Number(f.guests) < 1) { setErr(en ? "Enter the number of guests." : "人数を入力してください。"); return; }
     setBusy(true);
     setErr(null);
     try {
@@ -138,8 +141,12 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           guests: f.guests,
           timePref: f.timePref,
           updatedAt: new Date().toISOString(),
+          altDates: f.altDates, lang: f.lang, requirements: f.requirements, customerEmail: f.customerEmail, customerCountry: f.customerCountry, partnerRef: f.partnerRef,
+          assignee: opt.members.find((m) => m.userId === f.assigneeUserId)?.name ?? opt.members.find((m) => m.userId === f.assigneeUserId)?.email ?? "",
+          extra: Object.fromEntries(fields.filter((x) => extra[x.key]).map((x) => [extraLabel(x), x.type === "select" ? (optionLabel(x.options?.find((o) => o.value === extra[x.key]) ?? { value: extra[x.key], label: extra[x.key] })) : extra[x.key]])),
+          area: chosen?.area ?? null, price: chosen?.price ?? null,
         });
-        window.location.href = "/partner/cases/?demo=" + id;
+        window.location.assign("/partner/cases/?demo=" + id);
         return;
       }
       const r = await api<{ id: string }>("POST", "hotel/cases", {
@@ -150,7 +157,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         altDates: f.altDates,
         extra,
       });
-      window.location.href = `/partner/cases/${r.id}/`;
+      window.location.assign(`/partner/cases/${r.id}/`);
     } catch (e) {
       setErr(errorText(e));
       setBusy(false);
@@ -224,7 +231,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             </Field>
           )}
           <CaseDate
-            label={optional(K.date)}
+            label={required(K.date)}
             values={f.preferredDate ? [f.preferredDate] : []}
             en={en}
             onChange={(v) =>
@@ -253,10 +260,10 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               }))
             }
           />
-          <Field label={optional(K.timePref)}>
+          <Field label={required(K.timePref)} hint={chosen?.startTimes?.length ? (en ? "Start times offered for this experience" : "この体験の開始時刻から選択") : undefined}>
             {chosen?.startTimes?.length ? (
-              <select value={f.timePref} onChange={set("timePref")}>
-                <option value="">—</option>
+              <select value={f.timePref} required onChange={set("timePref")}>
+                <option value="">{en ? "Select a time" : "時間帯を選択"}</option>
                 {times.map((time) => (
                   <option key={time}>{time}</option>
                 ))}
@@ -264,6 +271,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             ) : (
               <input
                 value={f.timePref}
+                required
                 onChange={set("timePref")}
                 placeholder={K.timePh}
               />
@@ -271,7 +279,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           </Field>
           <div className="pt-guest-field">
             <label className="pt-field-l" htmlFor="case-guests">
-              {optional(K.guests)}
+              {required(K.guests)}
             </label>
             <div className="pt-guest-stepper">
               <button
@@ -294,6 +302,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
                 min={1}
                 max={99}
                 inputMode="numeric"
+                required
                 value={f.guests}
                 onChange={set("guests")}
               />

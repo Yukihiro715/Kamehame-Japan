@@ -221,6 +221,7 @@
 .pt-partner .pt-chip.on { background: #fff0e3; color: #91390d; border-color: #ecc9ae; font-weight: 650; }
 .pt-partner .pt-period-custom { flex-wrap: wrap; gap: 6px; }
 .pt-partner .pt-period-custom input { min-height: 36px; max-width: 145px; font-size: 12px; }
+.pt-partner .pt-period-custom input, .pt-partner .pt-period-custom .pt-btn { height: 36px; box-sizing: border-box; }
 .pt-dashboard-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
 .pt-metric-list { margin: 0; }
 .pt-metric-list > div { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid #f0edeb; }
@@ -518,8 +519,10 @@
 .pt-brochure-toolbar { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
 .pt-brochure-toolbar > .pt-field { flex: 1 1 180px; min-width: 0; }
 .pt-brochure-table-wrap { width: 100%; overflow-x: auto; overflow-y: hidden; height: auto; max-height: none; border: 1px solid #e5e2de; border-radius: 10px; isolation: isolate; }
-.pt-brochure-table { width: 100%; min-width: 1140px; margin: 0; border-collapse: separate; border-spacing: 0; }
-.pt-brochure-table :is(th,td) { padding: 16px; vertical-align: top; border-right: 1px solid #eeeae5; }
+.pt-brochure-table { width: 100%; min-width: 1040px; margin: 0; border-collapse: separate; border-spacing: 0; }
+.pt-brochure-table :is(th,td) { padding: 14px 12px; vertical-align: middle; border-right: 1px solid #eeeae5; white-space: normal; }
+.pt-brochure-table thead th { vertical-align: bottom; }
+.pt-brochure-table .pt-btn-small { min-height: 36px; }
 .pt-brochure-table th:first-child { position: sticky; left: 0; z-index: 1; width: 240px; min-width: 240px; max-width: 240px; background: #fff; box-shadow: 2px 0 0 #eeeae5; white-space: normal; }
 .pt-brochure-table thead th { position: static; background: #f8f7f5; }
 .pt-brochure-table thead th:first-child { position: sticky; background: #f8f7f5; }
@@ -665,14 +668,16 @@ dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }
 
 /* Cases table */
 .pt-case-table-wrap { border: 1px solid var(--pt-line, #e8e5e1); border-radius: 10px; background: #fff; overflow-x: auto; }
-.pt-case-table { min-width: 980px; }
-.pt-partner .pt-case-table th, .pt-partner .pt-case-table td { vertical-align: middle; white-space: normal; }
+.pt-case-table { min-width: 840px; }
+.pt-partner .pt-case-table th, .pt-partner .pt-case-table td { vertical-align: middle; white-space: normal; padding: 12px 12px; }
+.pt-case-table .pt-case-payment { display: block; margin-top: 4px; }
+.pt-case-open small { display: block; }
 .pt-case-tr:hover td { background: #fcfaf7; }
 .pt-case-open { display: grid; gap: 2px; font: inherit; text-align: start; padding: 0; border: 0; background: transparent; cursor: pointer; color: var(--ink); min-width: 140px; }
 .pt-case-open strong { font-size: 13px; }
 .pt-case-open small, .pt-case-table small { color: var(--muted); font-size: 11px; }
 .pt-case-open:hover strong { color: var(--kame); text-decoration: underline; }
-.pt-case-title { display: block; min-width: 180px; max-width: 320px; }
+.pt-case-title { display: block; min-width: 160px; max-width: 300px; }
 .pt-case-status { display: inline-block; padding: 3px 8px; border-radius: 5px; background: #faf1e8; color: #93400e; font-size: 11px; white-space: nowrap; }
 .pt-case-row-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .pt-partner .pt-case-toolbar { grid-template-columns: auto minmax(0, 1fr); }
@@ -684,3 +689,9 @@ dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }
   .pt-view-toggle { margin-left: 0; width: 100%; }
   .pt-view-toggle button { flex: 1; justify-content: center; }
 }
+.pt-case-group th { text-align: left; background: #f6f3ee; font-size: 13px; padding: 10px 14px; }
+.pt-case-group th > span { font-weight: 700; margin-right: 10px; }
+.pt-case-group th > small { color: var(--muted); margin-right: 14px; }
+
+/* Native validation focus lands below the sticky header */
+.pt-partner .pt-field :is(input,select,textarea), .pt-date-field button { scroll-margin-top: 96px; }

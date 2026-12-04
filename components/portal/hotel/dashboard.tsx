@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ClipboardPlus, MapPin, QrCode } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { api, errorText, jst, yen } from "../client";
 import { t } from "../i18n";
 import { usePortal } from "../shell";
@@ -34,18 +34,7 @@ export function HotelDashboard() {
   }, [hotel, period, key]);
   const data = loaded?.key === key ? loaded.value : null;
   const bookingLink = data ? `/partner/reservations/?from=${data.period.from}&to=${data.period.to}` : "/partner/reservations/";
-  const agency = hotel?.partner_type === "agency";
-  const hotelDesk = hotel?.partner_type === "hotel";
-  const primary = agency && access.cases ? "request" : hotelDesk && access.refer ? "qr" : "catalog";
   return <>
-    <div className="pt-quick-actions">
-      {[
-        <Link key="catalog" href="/partner/experiences/"><MapPin size={21}/><span><b>{en ? "Find an experience" : (hotel?.partner_type==="guide"?"お客様に体験を紹介する":"体験を探す")}</b><small>{en ? "Compare prices and referral terms" : "料金・紹介条件から選ぶ"}</small></span><ArrowRight size={18}/></Link>,
-        access.cases && <Link key="request" href="/partner/cases/new/"><ClipboardPlus size={21}/><span><b>{en ? "New booking request" : "空き・見積を依頼する"}</b><small>{en ? "We check availability and prepare a quote" : "空き確認・見積もりを運営に依頼"}</small></span><ArrowRight size={18}/></Link>,
-        access.refer && <Link key="qr" href="#referral-link"><QrCode size={21}/><span><b>{en ? "Share a referral link" : "専用QR・紹介リンクを取得"}</b><small>{en ? "For your guests, website and front desk" : "お客様への案内・館内掲示に"}</small></span><ArrowRight size={18}/></Link>
-      ].filter(action=>!!action).sort((a,b)=>Number(!!b && b.key===primary)-Number(!!a && a.key===primary))}
-
-    </div>
     <div className="pt-period-bar"><span className="pt-small pt-muted">{en ? "Reporting period · JST" : "集計期間 · 日本時間"}</span><PeriodPicker value={period} onChange={setPeriod}/></div>
     {err?.key === key ? <><Notice tone="bad">{err.text}</Notice><Button kind="secondary" onClick={() => setRetry((v) => v + 1)}>{en ? "Try again" : "再読み込み"}</Button></> : !data ? <Loading/> : <>
       <div className="pt-kpis pt-kpis-five">

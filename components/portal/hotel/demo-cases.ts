@@ -9,6 +9,17 @@ export interface LocalDemoCase {
   guests: string;
   timePref: string;
   updatedAt: string;
+  /** Everything else the partner typed, kept so the demo detail shows the full registration. */
+  altDates?: string;
+  lang?: string;
+  requirements?: string;
+  customerEmail?: string;
+  customerCountry?: string;
+  partnerRef?: string;
+  assignee?: string;
+  extra?: Record<string, string>;
+  area?: string | null;
+  price?: string | null;
 }
 const key = "kh-demo-cases";
 export function localDemoCases(): LocalDemoCase[] {
