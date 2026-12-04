@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { enUS, ja } from "react-day-picker/locale";
 import { CalendarDays } from "lucide-react";
@@ -19,7 +19,7 @@ export function CaseDate({
   en,
   multiple = false,
 }: {
-  label: string;
+  label: ReactNode;
   values: string[];
   onChange: (v: string[]) => void;
   en: boolean;
@@ -31,7 +31,8 @@ export function CaseDate({
     setOpen(false);
     trigger.current?.focus();
   }
-  const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  // Japan's calendar date, fixed for the life of the picker (the lint forbids clock reads during render).
+  const [today] = useState(() => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
   const display = new Intl.DateTimeFormat(en ? "en-US" : "ja-JP", {
     year: "numeric",
     month: "short",
@@ -71,7 +72,7 @@ export function CaseDate({
             : "カレンダーで選択"}
       </button>
       {open && (
-        <div className="pt-case-calendar" aria-label={label}>
+        <div className="pt-case-calendar" aria-label={typeof label === "string" ? label : undefined}>
           {multiple ? (
             <DayPicker
               {...common}
