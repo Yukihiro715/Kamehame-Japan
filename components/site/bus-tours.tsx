@@ -77,6 +77,11 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
   const noSeatsOnDay = !!day && !filtered.some((t) => !t.soldOut && t.seats >= people);
   const nearbyDates = useMemo(() => [...new Set(tours.filter((t) => !t.soldOut && t.seats >= people && (!area || t.departure.area === area) && t.date !== day).map((t) => t.date))]
     .sort((a, b) => Math.abs(Date.parse(a) - Date.parse(day)) - Math.abs(Date.parse(b) - Date.parse(day)) || a.localeCompare(b)).slice(0, 3), [tours, day, people, area]);
+  function selectTour(t: PublicTour) {
+    setChosen(t);
+    if (chosen?.id === t.id) formRef.current?.scrollIntoView({ behavior: "smooth" });
+    track("bus_tour_select", { tour_id: t.id, date: t.date });
+  }
   /** Cards bundled per date, each date a horizontally scrolling row. */
   const groups = useMemo(() => { const m = new Map<string, PublicTour[]>(); for (const t of filtered) { (m.get(t.date) ?? m.set(t.date, []).get(t.date)!).push(t); } return [...m.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([d, list]) => [d, [...list].sort((a, b) => Number(a.soldOut) - Number(b.soldOut))] as [string, PublicTour[]]); }, [filtered]);
   useEffect(() => { if (chosen) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [chosen]);
@@ -132,7 +137,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                           <div className="gb-tags"><Lunch t={t} C={C} />{t.departure.throughPlay && t.departure.lunch !== "not_included" && <span className="gb-tag">{C.throughPlay}</span>}</div>
                           <p className="gb-price"><b>{yen(t.perPersonYen)}</b> <span>{C.perPerson}</span></p>
                           <p className="gb-incl">{C.includesLine}</p>
-                          {t.soldOut ? <button type="button" className="gb-btn gb-btn-sold" disabled aria-disabled="true">{C.soldOut}</button> : <button type="button" className="gb-btn" onClick={() => { setChosen(t); track("bus_tour_select", { tour_id: t.id, date: t.date }); }}>{C.enquireBtn}</button>}
+                          {t.soldOut ? <button type="button" className="gb-btn gb-btn-sold" disabled aria-disabled="true">{C.soldOut}</button> : <button type="button" className="gb-btn" onClick={() => selectTour(t)}>{C.enquireBtn}</button>}
                           <p className="gb-nopay">{t.soldOut ? " " : C.noPayment}</p>
                           <button type="button" className="gb-btn gb-btn-ghost gb-btn-small" onClick={() => setOpen(t)}>{C.details}</button>
                         </div>
@@ -160,7 +165,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           <a className="gb-btn" href="#bus-dates" aria-label={lang === "zh-tw" ? "查看日期及剩餘名額" : "Check dates and availability"}>{lang === "zh-tw" ? "查看日期" : "Check dates"}</a>
         </div>
       )}
-      {open && <TourSheet tour={open} lang={lang} C={C} onClose={() => setOpen(null)} onEnquire={(t) => { setOpen(null); setChosen(t); track("bus_tour_select", { tour_id: t.id, date: t.date }); }} />}
+      {open && <TourSheet tour={open} lang={lang} C={C} onClose={() => setOpen(null)} onEnquire={(t) => { setOpen(null); selectTour(t); }} />}
     </section>
   );
 }
@@ -295,11 +300,18 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
         id: tour.id, date: tour.date, people, rental: renters > 0, renters, name, email, phone, hotel, note, lang, consent, request_id: requestId, website,
         golfers: party.map((g) => ({ name: g.name.trim(), clubs: g.clubs, hand: g.hand, shoes: g.shoes, shoeSize: g.shoes ? g.shoeSize.trim() : "" })),
       };
-      const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution()}) });
+      const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution().catch(() => undefined)}) });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; error?: string };
       if (!r.ok || !j.ok) { setError(C.errors[j.error ?? ""] ?? C.errors.default); setStatus("idle"); return; }
       setReference(j.reference ?? ""); setStatus("done");
-      track("bus_tour_enquiry", { enquiry_id: requestId, booking_reference: j.reference, tour_id: tour.id, date: tour.date, golfers: people, rentals: renters, shoes: shoeRenters, value: money.total, currency: "JPY" });
+      const event = {
+        enquiry_id: requestId, experience: "golf-bus", enquiry_kind: "guest", language: lang,
+        tour_id: tour.id, date: tour.date, golfers: people, party_size: people,
+        rentals: renters, shoes: shoeRenters, value: money.total, currency: "JPY",
+      };
+      track("bus_tour_enquiry", { ...event, booking_reference: j.reference });
+      // The live GTM container uses this shared event for GA4 and the Meta Lead pixel.
+      track("enquiry_sent", event);
     } catch { setError(C.errors.default); setStatus("idle"); }
   }
 

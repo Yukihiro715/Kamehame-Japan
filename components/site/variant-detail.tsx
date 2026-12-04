@@ -122,6 +122,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
         {/* 1. Title block: a short H1 and one line, then straight to the photos */}
         <header className="xp-head vh-head">
           <h1>{exp.title}</h1>
+          {lang === "en" && isArrangement() && <p className="detail-tagline"><Fx>{exp.tagline}</Fx></p>}
         </header>
 
         <div className="xp-cols vh-cols">

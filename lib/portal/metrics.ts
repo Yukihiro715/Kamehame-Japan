@@ -63,6 +63,8 @@ export interface ExperienceTerms {
   basePrice: string; priceUnit: "person" | "group"; priceNote?: string;
   referable: boolean; rateBp: number | null; referenceAvgJpy: number | null; referenceNote: string | null; referenceIsEstimate: boolean;
   commissionExampleNet: number | null; policyFrom: string | null; siteStatus: string;
+  /** The product's own map pin when the catalogue has coordinates (the portal map falls back to the city). */
+  lat?: number; lng?: number;
 }
 
 /** Live experiences inherit the common/partner rate unless explicitly disabled by an experience policy. */
@@ -87,6 +89,7 @@ export async function experienceTerms(db: SqlDb, now = Date.now(), hotelId: stri
       referenceAvgJpy: p?.reference_avg_jpy ?? null, referenceNote: p?.reference_note ?? null, referenceIsEstimate: true,
       commissionExampleNet: referable && base !== null ? commissionNet([{ netJpy: base, rateBp: p!.rate_bp }]) : null,
       policyFrom: p?.valid_from ?? null, siteStatus: x.status ?? "live",
+      ...(x.map && "lat" in x.map ? { lat: x.map.lat, lng: x.map.lng } : {}),
     };
   });
 }

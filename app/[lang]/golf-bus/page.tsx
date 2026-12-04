@@ -82,6 +82,8 @@ export default async function GolfBusPage({ params }: Props) {
           </div>
         </section>
 
+        <BusTours tours={tours} updatedAt={updatedAt} lang={lang} C={C} mobileFare={mobileFare} />
+
         <section className="gb-glance" aria-label={C.glanceH}>
           <div className="gb-wrap">
             <ul className="gb-glance-list">
@@ -93,7 +95,6 @@ export default async function GolfBusPage({ params }: Props) {
 
         <div className="gb-wrap"><BusGuestReview lang={lang} tourFare={lowestOpenFare} /></div>
 
-        <BusTours tours={tours} updatedAt={updatedAt} lang={lang} C={C} mobileFare={mobileFare} />
 
         <section className="gb-about" id="details" aria-labelledby="gb-about-h">
           <div className="gb-wrap">

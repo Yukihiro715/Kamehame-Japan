@@ -1,19 +1,17 @@
 "use client";
-import Link from "next/link";
-import { HotelMaterials } from "./materials";
+import { OfficialBrochures } from "./official-brochures";
 import { usePortal } from "../shell";
+import { Notice } from "../ui";
+
+/** Brochures: the KAMEHAME JAPAN official brochures only. Experience-specific
+ *  links, QR codes and agency PDFs are made from the experience catalogue. */
 export function PartnerTools() {
   const { hotel, me, lang } = usePortal();
-  return (
-    <>
-      {(hotel?.partner_type === "agency" || me.demo) && (
-        <Link className="pt-btn pt-btn-primary" href="/partner/brochures/">
-          {lang === "en"
-            ? "Create an agency PDF"
-            : "自社価格・料金非掲載のPDFを作成"}
-        </Link>
-      )}
-      {hotel?.features?.refer && <HotelMaterials />}
-    </>
-  );
+  const en = lang === "en";
+  if (!hotel) return null;
+  if (!hotel.features?.refer) return <Notice>{en ? "Brochures with a referral QR are available once referral links are enabled for your site." : "紹介リンクの機能が有効になると、紹介QR付きのパンフレットを作成できます。"}</Notice>;
+  return <>
+    <p className="pt-page-description">{en ? "Create and download KAMEHAME JAPAN's official brochures with your site's referral QR. For a single experience's referral link or a PDF in your own company's name, open the experience in “Experiences”." : "KAMEHAME JAPAN公式パンフレットを、貴サイト専用の紹介QR付きで作成・ダウンロードできます。体験ごとの紹介リンクや自社名義のPDFは「体験を探す」の各体験から作成してください。"}</p>
+    <OfficialBrochures key={hotel.id} hotelId={hotel.id} en={en} demo={me.demo === true} onIssued={() => {}} />
+  </>;
 }

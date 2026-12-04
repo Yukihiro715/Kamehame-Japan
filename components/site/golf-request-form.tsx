@@ -154,7 +154,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
     if (requestId.current.key !== key) requestId.current = { key, id: crypto.randomUUID() };
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, request_id: requestId.current.id, attribution: await collectAttribution() }) });
+      const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, request_id: requestId.current.id, attribution: await collectAttribution().catch(() => undefined) }) });
       const json = (await res.json()) as { ok: boolean };
       if (!json.ok) { setStatus("failed"); return; }
       // GTM turns this into the GA4 / Ads conversion once the confirmation page
@@ -192,6 +192,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
         return;
       } catch {
         track("enquiry_sent", event);
+        track("generate_lead", event);
         setStatus("sent");
         form.reset();
       }

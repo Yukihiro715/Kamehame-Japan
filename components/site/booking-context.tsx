@@ -213,8 +213,21 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
   // see the query); anything unknown keeps the default, and this is not a
   // choice the visitor made, so no choice event is pushed.
   useEffect(() => {
-    if (!experience.variants?.length) return;
     const q = new URLSearchParams(window.location.search);
+    if (experience.slug === "tokyo-matcha-cultural-experience" && q.get("utm_campaign") === "tokyo_add_on") {
+      const date = q.get("date") || "";
+      const guests = Number(q.get("guests"));
+      const today = new Date(Date.now() + 9 * 3600000);
+      const [hour, minute] = experience.cutoffTime.split(":").map(Number);
+      today.setUTCDate(today.getUTCDate() + experience.leadDays + Number(today.getUTCHours() * 60 + today.getUTCMinutes() >= hour * 60 + minute));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today.toISOString().slice(0,10)
+          && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date
+          && isBookable(date, experience) && timesFor(experience, date).includes("11:00")
+          && Number.isInteger(guests) && guests >= experience.minGuests && guests <= maxGuests) {
+        setState(s => ({ ...s, date, guests: String(guests), time: "11:00" }));
+      }
+    }
+    if (!experience.variants?.length) return;
     const area = q.get("area");
     const golfers = Number(q.get("golfers"));
     const patch: Partial<BookingState> = {};
