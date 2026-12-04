@@ -67,8 +67,11 @@ const GOLF_MODE = "arrangement";
 test("golf page (booking service): a group fee from one golfer (¥15,000 + ¥5,000 per additional golfer), meet at the course, no transfers in the fee", { skip: GOLF_MODE !== "arrangement" }, async () => {
   const html = await (await render("/en/tokyo/mt-fuji-golf-day/")).text();
   const text = html.replace(/<[^>]+>/g, "");
-  assert.match(html, /<title>Japan Golf Course Booking Service \| Tokyo Area &amp; Mt\. Fuji \| KAMEHAME JAPAN<\/title>/);
+  assert.match(html, /<title>Mt\. Fuji Golf \| ¥15,000 Solo Booking Fee \| Meet at the Course<\/title>/);
   assert.match(html, /<h1>Japan Golf Course Booking Service<\/h1>/);
+  const hero = html.match(/<header class="xp-head vh-head">([\s\S]*?)<\/header>/)?.[1] ?? "";
+  assert.match(hero.replace(/<[^>]+>/g, ""), /Solo golfers welcome\. The tee-time booking fee is ¥15,000 for one golfer\. Green fees are paid at the course\. Meet there or ask us to introduce a private transfer company\./);
+  assert.match(html, /<meta name="description" content="Book a tee time near Mt\. Fuji or Tokyo in English\. Solo booking fee ¥15,000\. Green fees are separate\. Meet at the course or ask about private transfers\."/);
   // the group fee leads (2026-10-24: ¥15,000 for the first golfer + ¥5,000 each additional), its breakdown under it; the package prices are gone
   assert.match(text, /¥20,000\s*fee\s*¥15,000 \+ ¥5,000 × 1 additional golfer(?!s)/, "the fee for two, then its breakdown");
   assert.equal(html.split('class="go-fee"').length - 1, 1, "the options panel shows the fee once, under the area pills, not per area card");

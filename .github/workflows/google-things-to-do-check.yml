@@ -1,0 +1,25 @@
+name: Google Things to do feed checks
+on:
+  pull_request:
+    paths:
+      - "lib/google-things-to-do.ts"
+      - "app/api/google-things-to-do/**"
+      - "tests/google-things-to-do.test.mjs"
+      - "lib/catalog*.ts"
+      - "lib/pricing.ts"
+      - "lib/provisional-booking.ts"
+      - ".github/workflows/google-things-to-do-check.yml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/google-things-to-do.test.mjs
+      - run: npm run build

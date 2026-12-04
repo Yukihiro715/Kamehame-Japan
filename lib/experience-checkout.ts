@@ -1,6 +1,6 @@
 import { lastAdvanceBookingDate, scheduleSeason } from "@/lib/booking-window";
 import { sanitizeAttribution, type Attribution } from "@/lib/attribution";
-import { catalogFor } from "@/lib/catalog";
+import { catalogFor, type Experience } from "@/lib/catalog";
 import { pricingFor, quote } from "@/lib/pricing";
 import { GEIKO_CHECKOUT_PRICES } from "@/lib/geiko-checkout-prices";
 import { isLang, type Lang } from "@/lib/i18n";
@@ -165,6 +165,28 @@ export async function experienceCheckoutEnabled() {
 }
 
 /** Only dates/party/contact are customer input. Prices, quantity, mode and URLs are server-owned. */
+export function checkoutSlotAvailable(x: Experience, date: string, time: string, now: number) {
+  const product = EXPERIENCE_PRODUCTS[x.slug];
+  if (!product) return false;
+  const d = new Date(`${date}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0,10) !== date) return false;
+  const a = x.availability;
+  if (a?.maxAdvanceMonths && date > lastAdvanceBookingDate(a.maxAdvanceMonths, now)) return false;
+  const cutoff = (a?.cutoffTime ?? "17:00").split(":").map(Number);
+  const today = new Date(now + 9 * 3600000);
+  today.setUTCDate(today.getUTCDate() + (a?.cutoffDays ?? 3) + (today.getUTCHours()*60 + today.getUTCMinutes() >= cutoff[0]*60 + cutoff[1] ? 1 : 0));
+  if ((!a?.cutoffHours && date < today.toISOString().slice(0,10)) || d.getTime() > now + 366*86400000) return false;
+  const season = scheduleSeason(date, a?.scheduleSeason);
+  const times = a?.dates ? a.dates.find(v => v.date === date)?.times ?? [] : season?.startTimes ?? a?.startTimes ?? ["10:00"];
+  if (product.timeOnConfirmation ? time !== "" : !times.includes(time)) return false;
+  if (a?.cutoffHours && Date.parse(`${date}T${time}:00+09:00`) < now + a.cutoffHours * 3600000) return false;
+  if (a?.closed?.some(w => w.from <= w.to ? date.slice(5) >= w.from && date.slice(5) <= w.to : date.slice(5) >= w.from || date.slice(5) <= w.to)) return false;
+  const weekday = d.getUTCDay();
+  const weekend = weekday === 0 || weekday === 6;
+  if (a?.closedWeekdays?.includes(weekday) || season?.closedWeekdays?.includes(weekday) || (product.adultOnly && weekend) || (a?.weekendsOnly && !weekend) || (a?.openFrom && date < a.openFrom)) return false;
+  return true;
+}
+
 export function parseExperienceOrder(body: Record<string, unknown>, now = Date.now()): ExperienceOrder | null {
   const slug = typeof body.experience === "string" ? body.experience : "";
   const product = EXPERIENCE_PRODUCTS[slug];
@@ -179,22 +201,7 @@ export function parseExperienceOrder(body: Record<string, unknown>, now = Date.n
   if (typeof body.request_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.request_id)) return null;
   const guests = Number(body.guests), date = String(body.date ?? ""), time = String(body.time ?? "");
   if (!Number.isInteger(guests) || guests < product.min || guests > product.max) return null;
-  const d = new Date(`${date}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0,10) !== date) return null;
-  const a = x.availability;
-  if (a?.maxAdvanceMonths && date > lastAdvanceBookingDate(a.maxAdvanceMonths, now)) return null;
-  const cutoff = (a?.cutoffTime ?? "17:00").split(":").map(Number);
-  const today = new Date(now + 9 * 3600000);
-  today.setUTCDate(today.getUTCDate() + (a?.cutoffDays ?? 3) + (today.getUTCHours()*60 + today.getUTCMinutes() >= cutoff[0]*60 + cutoff[1] ? 1 : 0));
-  if ((!a?.cutoffHours && date < today.toISOString().slice(0,10)) || d.getTime() > now + 366*86400000) return null;
-  const season = scheduleSeason(date, a?.scheduleSeason);
-  const times = a?.dates ? a.dates.find(v => v.date === date)?.times ?? [] : season?.startTimes ?? a?.startTimes ?? ["10:00"];
-  if (product.timeOnConfirmation ? time !== "" : !times.includes(time)) return null;
-  if (a?.cutoffHours && Date.parse(`${date}T${time}:00+09:00`) < now + a.cutoffHours * 3600000) return null;
-  if (a?.closed?.some(w => w.from <= w.to ? date.slice(5) >= w.from && date.slice(5) <= w.to : date.slice(5) >= w.from || date.slice(5) <= w.to)) return null;
-  const weekday = d.getUTCDay();
-  const weekend = weekday === 0 || weekday === 6;
-  if (a?.closedWeekdays?.includes(weekday) || season?.closedWeekdays?.includes(weekday) || (product.adultOnly && weekend) || (a?.weekendsOnly && !weekend) || (a?.openFrom && date < a.openFrom)) return null;
+  if (!checkoutSlotAvailable(x, date, time, now)) return null;
   const chargeByGroup = product.groupPricing || product.chargeByGroup;
   const quantity = chargeByGroup ? 1 : Math.max(product.minCharge, guests);
   let price = product.price, amount = (product.amount ?? 0) * quantity, title = x.title;

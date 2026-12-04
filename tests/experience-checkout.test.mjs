@@ -101,12 +101,12 @@ test('enabled non-golf experiences support their priced party range and correct 
     assert.equal(m.parseExperienceOrder({...base,experience:x.slug,guests:2,time:'10:00',adultOnly:true},now),null);
   }
   const products=published.filter(x=>!enquiryOnly.has(x.slug));
-  assert.equal(products.length,26);
+  assert.equal(products.length,30);
   assert.deepEqual(Object.keys(EXPERIENCE_PRODUCTS).sort(),products.map(x=>x.slug).sort());
   for(const x of products) {
     const product=EXPERIENCE_PRODUCTS[x.slug];
     for(let guests=product.min;guests<=product.max;guests++) {
-      const input={...base,experience:x.slug,guests,date:x.availability?.openFrom??base.date,time:product.timeOnConfirmation?'':x.availability?.startTimes?.[0]??'10:00',adultOnly:true,plan:product.groupPricing?'select':product.ticketPrices?'standard':'',interpreter:'fr'};
+      const input={...base,experience:x.slug,guests,date:x.availability?.dates?.[0]?.date??x.availability?.openFrom??base.date,time:product.timeOnConfirmation?'':x.availability?.dates?.[0]?.times?.[0]??x.availability?.startTimes?.[0]??'10:00',adultOnly:true,plan:product.groupPricing?'select':product.ticketPrices?'standard':'',interpreter:'fr'};
       const o=m.parseExperienceOrder(input,now);
       assert.ok(o,x.slug+' '+guests);
       assert.equal(o.city,x.city);

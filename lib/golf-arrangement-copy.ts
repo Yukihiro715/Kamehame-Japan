@@ -56,9 +56,9 @@ const ITEM_ORDER: GolfInclusionId[] = ["round", "clubs", "shoes", "transfer", "c
 
 const en: ArrangementCopy = {
   title: "Japan Golf Course Booking Service",
-  seoTitle: "Japan Golf Course Booking Service | Tokyo Area & Mt. Fuji | KAMEHAME JAPAN",
-  metaDescription: `We book your tee time at a golf course near Tokyo or in the Mt. Fuji region, in English, for ${FEE} (first golfer) plus ${EXTRA} per additional golfer. Green fees, cart and rentals are paid at the club; private transfers through our partner.`,
-  tagline: `We find the course, book the tee time in your name and handle the club in English. One fee from ${FEE} per group; green fees are paid at the course.`,
+  seoTitle: `Mt. Fuji Golf | ${FEE} Solo Booking Fee | Meet at the Course`,
+  metaDescription: `Book a tee time near Mt. Fuji or Tokyo in English. Solo booking fee ${FEE}. Green fees are separate. Meet at the course or ask about private transfers.`,
+  tagline: `Solo golfers welcome. The tee-time booking fee is ${FEE} for one golfer. Green fees are paid at the course. Meet there or ask us to introduce a private transfer company.`,
   overview: [
     "Booking golf in Japan is hard from abroad: Japanese-only sites, member introductions, unwritten rules. Tell us your date, your group and the area, and we propose a course, reserve it in your name and tell you what the club expects.",
     "Meet at the course, or ask us to introduce a private transfer partner. Green fees, cart, rentals and lunch are paid at the club.",
