@@ -8,7 +8,7 @@ import { AgencyProposal } from "./proposal";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, jst } from "../client";
-import { label, t } from "../i18n";
+import { label, t, tx } from "../i18n";
 import {
   Button,
   Card,
@@ -36,7 +36,7 @@ export function HotelCaseDetail({
   inModal?: boolean;
 }) {
   const { lang, me } = usePortal();
-  const en = lang === "en";
+  const en = lang !== "ja";
   const [newDate, setNewDate] = useState<string[]>([]),
     [reason, setReason] = useState(""),
     [changing, setChanging] = useState(false),
@@ -126,7 +126,7 @@ export function HotelCaseDetail({
           !["performed", "cancelled", "unavailable"].includes(
             c.displayStatus,
           ) && (
-            <Card title={en ? "Request a date change" : "日程変更を依頼"}>
+            <Card title={tx("日程変更を依頼", "Request a date change", "Solicitar un cambio de fecha")}>
               {changing ? (
                 <form
                   className="pt-request-form"
@@ -138,7 +138,7 @@ export function HotelCaseDetail({
                       async () => {
                         await api("POST", `hotel/cases/${id}/message`, {
                           body:
-                            (en ? "Date change request: " : "日程変更希望：") +
+                            (tx("日程変更希望：", "Date change request: ", "Solicitud de cambio de fecha: ")) +
                             newDate[0] +
                             (reason ? "\n" + reason : ""),
                         });
@@ -146,9 +146,7 @@ export function HotelCaseDetail({
                         setReason("");
                         setNewDate([]);
                       },
-                      en
-                        ? "Date change request sent."
-                        : "日程変更の依頼を送りました。",
+                      tx("日程変更の依頼を送りました。", "Date change request sent.", "Solicitud de cambio de fecha enviada."),
                     );
                     setSending(false);
                   }}
@@ -156,15 +154,13 @@ export function HotelCaseDetail({
                   <CaseDate
                     en={en}
                     label={
-                      en
-                        ? "Preferred new date (required)"
-                        : "変更希望日（必須）"
+                      tx("変更希望日（必須）", "Preferred new date (required)", "Nueva fecha preferida (obligatorio)")
                     }
                     values={newDate}
                     onChange={setNewDate}
                   />
                   <Field
-                    label={en ? "Details (optional)" : "希望時間・補足（任意）"}
+                    label={tx("希望時間・補足（任意）", "Details (optional)", "Detalles (opcional)")}
                   >
                     <textarea
                       value={reason}
@@ -174,7 +170,7 @@ export function HotelCaseDetail({
                   </Field>
                   <div className="pt-row">
                     <Button type="submit" disabled={!newDate.length || sending}>
-                      {en ? "Send request" : "変更を依頼する"}
+                      {tx("変更を依頼する", "Send request", "Enviar solicitud")}
                     </Button>
                     <Button kind="link" onClick={() => setChanging(false)}>
                       {C.cancel}
@@ -183,7 +179,7 @@ export function HotelCaseDetail({
                 </form>
               ) : (
                 <Button kind="secondary" onClick={() => setChanging(true)}>
-                  {en ? "Choose a new date" : "変更希望日を選ぶ"}
+                  {tx("変更希望日を選ぶ", "Choose a new date", "Elegir una nueva fecha")}
                 </Button>
               )}
             </Card>
@@ -213,7 +209,7 @@ export function HotelCaseDetail({
                 }
               }}
             >
-              {lang === "en" ? "Pay wholesale amount" : "卸値をカードで支払う"}
+              {tx("卸値をカードで支払う", "Pay wholesale amount", "Pagar el importe mayorista")}
             </Button>
           )}
         {current?.shareUrl && (
@@ -248,7 +244,7 @@ export function HotelCaseDetail({
                 onChange={(e) => setF({ ...f, customerPhone: e.target.value })}
               />
             </Field>
-            <Field label={en ? "Nationality" : "国籍"}>
+            <Field label={tx("国籍", "Nationality", "Nacionalidad")}>
               <Nationality
                 en={en}
                 value={f.customerCountry}

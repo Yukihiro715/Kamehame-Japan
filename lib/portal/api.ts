@@ -24,7 +24,7 @@ import { parseFeatures, requireFeature } from "./partner";
 import * as cases from "./cases";
 import { notifyCase } from "./case-notify";
 import * as settle from "./settlement";
-import { disputeResolvedMail, payoutPaidMail, sendPortalMail, statementIssuedMail } from "./mail";
+import { disputeResolvedMail, mailLangOf, payoutPaidMail, sendPortalMail, statementIssuedMail, type MailLang } from "./mail";
 import { d1Db, isD1Like, jstDate, type SqlDb } from "@/lib/referral/db";
 import { OPS_MASTER_EMAIL, CASE_ROLES, canSeeHotel, canSeeProfile, hasSiteRole, hotelIdsOf, inviteMember, opsRole, principalFromRequest, revokeMembership, disableUser, sessionCookie, signOut, HOTEL_ROLES, OPS_ROLES, type Principal, type Role } from "./auth";
 import { targetFor, createLink, linksOfHotel, materialLinks, publicLinkUrl, setLinkStatus, MEDIUMS, type Medium } from "./links-admin";
@@ -131,13 +131,13 @@ function hotelScope(ctx: Ctx, p: Principal, body?: Record<string, unknown>): str
 }
 
 /** Billing contacts of every site a settlement profile covers, for statement notices. */
-async function billingRecipients(ctx: Ctx, profileId: string): Promise<{ emails: { to: string; lang: "ja" | "en" }[]; entityName: string }> {
+async function billingRecipients(ctx: Ctx, profileId: string): Promise<{ emails: { to: string; lang: MailLang }[]; entityName: string }> {
   const rows = await ctx.db.all<{ email: string; lang: string }>(
     `SELECT DISTINCT u.email, u.lang FROM memberships m JOIN users u ON u.id = m.user_id
       WHERE m.role = 'hotel_billing' AND m.scope_type = 'hotel' AND m.revoked_at IS NULL AND u.status != 'disabled'
         AND m.scope_id IN (SELECT hotel_id FROM settlement_profile_hotels WHERE profile_id = ? AND (valid_to IS NULL OR valid_to > ?))`, [profileId, jstDate()]);
   const le = await ctx.db.first<{ name: string; contact_email: string | null }>(`SELECT le.name, le.contact_email FROM settlement_profiles p JOIN partner_legal_entities le ON le.id = p.legal_entity_id WHERE p.id = ?`, [profileId]);
-  const emails = rows.map((r) => ({ to: r.email, lang: r.lang === "en" ? "en" as const : "ja" as const }));
+  const emails = rows.map((r) => ({ to: r.email, lang: mailLangOf(r.lang) }));
   if (!emails.length && le?.contact_email) emails.push({ to: le.contact_email, lang: "ja" });
   return { emails, entityName: le?.name ?? "" };
 }
@@ -164,7 +164,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
   if (head === "lang" && ctx.method === "POST") {
     // The language the user reads the portal and its mails in (migration 0011).
     const b = await readJson(ctx.request);
-    const lang = b.lang === "en" ? "en" : "ja";
+    const lang = mailLangOf(b.lang);
     await ctx.db.run(`UPDATE users SET lang = ? WHERE id = ?`, [lang, p.userId]);
     return json({ ok: true, lang });
   }

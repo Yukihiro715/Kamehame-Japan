@@ -1,4 +1,5 @@
 Kamehame Editorial is a subset of Noto Serif Display and Noto Serif CJK JP.
+brochure-editorial-es.woff is a Latin subset of Noto Serif Display (Latin-1 Supplement and Latin Extended-A included) for Spanish brochures.
 Copyright 2010-2020 Google Inc. and Google LLC.
 Licensed under SIL Open Font License 1.1.
 

@@ -1,3 +1,4 @@
+import type { PdfLang } from "@/lib/portal/lang-pick";
 import type { BrochureInput, BrochureLink } from "@/lib/portal/brochure-render";
 import { BROCHURE_WIDTH, BROCHURE_HEIGHT, brochurePdfWithLinks, renderBrochure } from "@/lib/portal/brochure-render";
 
@@ -20,7 +21,7 @@ export async function logoPng(file: File) {
 
 const contactLinks = new WeakMap<HTMLCanvasElement,BrochureLink[]>();
 const editorialFonts = new Map<string,Promise<void>>();
-async function loadEditorialFont(lang: 'ja' | 'en') {
+async function loadEditorialFont(lang: PdfLang) {
   let pending=editorialFonts.get(lang);
   if(!pending){pending=(async()=>{const face=new FontFace(`Kamehame Editorial ${lang}`,`url(/fonts/brochure-editorial-${lang}.woff)`);await face.load();document.fonts.add(face);})().catch(error=>{editorialFonts.delete(lang);throw error;});editorialFonts.set(lang,pending);}
   await pending;

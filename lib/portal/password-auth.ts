@@ -1,4 +1,5 @@
 import { validNewPassword } from "./password-policy";
+import { pick } from "./lang-pick";
 import { randomId, type SqlDb } from "@/lib/referral/db";
 import { normalizeEmail, validEmail, sha256Hex, SESSION_TTL_MS, bootstrapAdmin, type PortalKind, type Principal, type VerifyResult } from "./auth";
 import { DEMO_EMAIL } from "./demo-config";
@@ -31,8 +32,8 @@ export async function requestPassword(db: SqlDb, env: PortalMailEnv, input: { em
   const token = randomId() + randomId(), at = new Date(now).toISOString();
   await db.run(`INSERT INTO ${prefix}_password_tokens VALUES (?,?,?,?,NULL)`, [await sha256Hex(token), user.id, new Date(now + 30 * 60000).toISOString(), at]);
   const url = `${input.origin}/${kind === "ops" ? "ops" : "partner"}/login/#password-token=${token}`;
-  const en = user.lang === "en";
-  await sendPortalMail(env, { to: email, subject: en ? "[KAMEHAME JAPAN] Set your password" : "【KAMEHAME JAPAN】パスワードの初回設定・再設定", text: en ? `Set your password using the link below (valid for 30 minutes, one use).\n${url}\nIf you did not request this, ignore this email.` : `以下のリンクからパスワードを設定してください（30分間有効・1回限り）。\n${url}\n心当たりがない場合は、このメールを破棄してください。` });
+  const en = user.lang === "en" || user.lang === "es";
+  await sendPortalMail(env, { to: email, subject: pick(user.lang, "【KAMEHAME JAPAN】パスワードの初回設定・再設定", "[KAMEHAME JAPAN] Set your password", "[KAMEHAME JAPAN] Cree su contraseña"), text: en ? `Set your password using the link below (valid for 30 minutes, one use).\n${url}\nIf you did not request this, ignore this email.` : `以下のリンクからパスワードを設定してください（30分間有効・1回限り）。\n${url}\n心当たりがない場合は、このメールを破棄してください。` });
   return { ok: true };
 }
 export async function setPassword(db: SqlDb, input: { token: unknown; password: unknown; ip: string; kind?: PortalKind }, now = Date.now()) {

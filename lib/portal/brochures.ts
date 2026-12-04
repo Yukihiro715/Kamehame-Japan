@@ -1,3 +1,4 @@
+import type { PdfLang } from "./lang-pick";
 import { partnerExperienceOrder } from "./experience-sort";
 import { catalogFor } from "@/lib/catalog";
 import { listPrice } from "@/lib/pricing";
@@ -40,11 +41,11 @@ export function validateBrand(input: Record<string, unknown>): BrochureBrand {
   return brand;
 }
 export function brochureExperiences() {
-  const forLang = (lang: "ja" | "en"): BrochureExperience[] => partnerExperienceOrder(catalogFor(lang).experiences).filter(x => x.status === "live").map(x => {
+  const forLang = (lang: PdfLang): BrochureExperience[] => partnerExperienceOrder(catalogFor(lang).experiences).filter(x => x.status === "live").map(x => {
     const price = listPrice(x, lang);
     return { slug: x.slug, img: x.img, detailImg: x.gallery?.find(image => image.img !== x.img)?.img, title: x.title, tagline: x.tagline, area: x.area, duration: x.duration, group: x.group, highlights: x.whatYoullDo.slice(0,3), basePrice: price.price, priceUnit: price.unit };
   });
-  return { ja: forLang('ja'), en: forLang('en') };
+  return { ja: forLang('ja'), en: forLang('en'), es: forLang('es') };
 }
 export function validatePrice(input: Record<string, unknown>): { slug: string; value: BrochurePrice } {
   const slug = text(input.slug, 120, true);

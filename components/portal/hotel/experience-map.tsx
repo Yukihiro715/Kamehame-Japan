@@ -1,4 +1,5 @@
 "use client";
+import { tx } from "../i18n";
 
 import { useEffect, useRef, useState } from "react";
 import { Loading, Notice } from "../ui";
@@ -64,7 +65,7 @@ export function ExperienceMap({ points, en, onSelect }: { points: MapPoint[]; en
       const marker = L.marker([p.lat, p.lng], { icon: icon(p.exact), title: p.title, keyboard: true });
       const el = document.createElement("div");
       el.className = "pt-map-popup";
-      el.innerHTML = `<img src="${esc(p.img)}" alt=""/><b>${esc(p.title)}</b><small>${esc(p.area)} · ${esc(p.price)}</small>${p.exact ? "" : `<small>${en ? "Approximate location (prefecture)" : "位置はおおよそ(都道府県)です"}</small>`}<button type="button" class="pt-btn pt-btn-primary pt-btn-small">${en ? "Referral link & PDF" : "紹介用リンク・PDFを作成する"}</button>`;
+      el.innerHTML = `<img src="${esc(p.img)}" alt=""/><b>${esc(p.title)}</b><small>${esc(p.area)} · ${esc(p.price)}</small>${p.exact ? "" : `<small>${tx("位置はおおよそ(都道府県)です", "Approximate location (prefecture)", "Ubicación aproximada (prefectura)")}</small>`}<button type="button" class="pt-btn pt-btn-primary pt-btn-small">${tx("紹介用リンク・PDFを作成する", "Referral link & PDF", "Enlace de recomendación y PDF")}</button>`;
       el.querySelector("button")!.addEventListener("click", () => select.current(p.slug));
       marker.bindPopup(el, { maxWidth: 260 });
       marker.addTo(layer);
@@ -74,9 +75,9 @@ export function ExperienceMap({ points, en, onSelect }: { points: MapPoint[]; en
   }, [points, state, en]);
 
   return <div className="pt-map-wrap">
-    {state === "error" && <Notice tone="bad">{en ? "The map could not be loaded. Check your connection and try again, or use the card view." : "地図を読み込めませんでした。通信状況を確認して再読み込みするか、カード表示をご利用ください。"}</Notice>}
-    {state === "loading" && <Loading text={en ? "Loading map…" : "地図を読み込み中…"} />}
-    <div ref={host} className="pt-map" role="region" aria-label={en ? "Experience map" : "体験の地図"} />
-    <p className="pt-small pt-muted">{en ? "Orange pins are exact meeting points; pale pins mark the prefecture only. The address of each venue comes with a confirmed booking." : "濃いピンは集合場所の位置、淡いピンは都道府県のおおよその位置です。各会場の住所は予約確定後にご案内します。"}</p>
+    {state === "error" && <Notice tone="bad">{tx("地図を読み込めませんでした。通信状況を確認して再読み込みするか、カード表示をご利用ください。", "The map could not be loaded. Check your connection and try again, or use the card view.", "No se pudo cargar el mapa. Compruebe su conexión e inténtelo de nuevo, o use la vista de tarjetas.")}</Notice>}
+    {state === "loading" && <Loading text={tx("地図を読み込み中…", "Loading map…", "Cargando el mapa…")} />}
+    <div ref={host} className="pt-map" role="region" aria-label={tx("体験の地図", "Experience map", "Mapa de experiencias")} />
+    <p className="pt-small pt-muted">{tx("濃いピンは集合場所の位置、淡いピンは都道府県のおおよその位置です。各会場の住所は予約確定後にご案内します。", "Orange pins are exact meeting points; pale pins mark the prefecture only. The address of each venue comes with a confirmed booking.", "Los marcadores naranjas son puntos de encuentro exactos; los claros indican solo la prefectura. La dirección de cada lugar se facilita con la reserva confirmada.")}</p>
   </div>;
 }

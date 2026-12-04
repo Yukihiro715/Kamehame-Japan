@@ -1,12 +1,13 @@
 "use client";
+import { es } from "./i18n.es";
 
 /** The partner portal's languages (docs/PARTNER_PLATFORM.md 5). Japanese is
  *  the source; English is kept complete by the type. The choice lives in the
  *  user's profile (`users.lang`) and in localStorage before sign-in. The
  *  operations portal stays Japanese. */
-export type PortalLang = "ja" | "en";
-export const PORTAL_LANGS: PortalLang[] = ["ja", "en"];
-export const PORTAL_LANG_NAME: Record<PortalLang, string> = { ja: "日本語", en: "English" };
+export type PortalLang = "ja" | "en" | "es";
+export const PORTAL_LANGS: PortalLang[] = ["ja", "en", "es"];
+export const PORTAL_LANG_NAME: Record<PortalLang, string> = { ja: "日本語", en: "English", es: "Español" };
 
 const ja = {
   brand: { partner: "パートナー向け管理画面", ops: "運営", loginPartner: "パートナー向け管理画面", loginOps: "運営画面" },
@@ -195,8 +196,8 @@ const en: Dict = {
   },
 };
 
-export const DICT: Record<PortalLang, Dict> = { ja, en };
 export type PortalDict = Dict;
+export const DICT: Record<PortalLang, Dict> = { ja, en, es };
 
 let current: PortalLang = "ja";
 /** The language the shell decided on; module-level so formatters and shared pieces need no prop. */
@@ -205,9 +206,11 @@ export const portalLang = () => current;
 export const t = () => DICT[current];
 /** A code → label lookup that never throws on an unknown code. */
 export const label = (group: Record<string, string>, code: string | null | undefined, fallback = "—") => (code ? group[code] ?? code : fallback);
-export const asPortalLang = (v: unknown): PortalLang => (v === "en" ? "en" : "ja");
+export const asPortalLang = (v: unknown): PortalLang => (v === "en" || v === "es" ? v : "ja");
+/** An inline string in the three languages; Spanish falls back to English where no translation is given. */
+export const tx = (ja: string, en: string, es: string = en): string => (current === "es" ? es : current === "en" ? en : ja);
 /** Browser default before sign-in: a stored choice, else the browser's language. */
 export function detectPortalLang(): PortalLang {
-  try { const stored = localStorage.getItem("kh-portal-lang"); if (stored === "en" || stored === "ja") return stored; } catch { /* ignore */ }
-  try { return navigator.language.toLowerCase().startsWith("ja") ? "ja" : "en"; } catch { return "ja"; }
+  try { const stored = localStorage.getItem("kh-portal-lang"); if (stored === "en" || stored === "ja" || stored === "es") return stored; } catch { /* ignore */ }
+  try { const l = navigator.language.toLowerCase(); return l.startsWith("ja") ? "ja" : l.startsWith("es") ? "es" : "en"; } catch { return "ja"; }
 }

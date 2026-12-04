@@ -1,4 +1,6 @@
+import type { PdfLang } from './lang-pick';
 import type { BrochureBrand, BrochureContactOptions } from './brochure-types';
+import { pick } from "./lang-pick";
 
 /** Preserve legacy website QRs; new companies with no URL start with QR off. */
 export function brochureContacts(brand: BrochureBrand): BrochureContactOptions {
@@ -21,13 +23,13 @@ export function brochureQrUrl(brand: BrochureBrand): string {
   if (c.qrType === 'line' && !['line.me', 'lin.ee'].some(host => new URL(url).hostname === host || new URL(url).hostname.endsWith(`.${host}`))) return '';
   return url;
 }
-export function brochureQrCaption(brand: BrochureBrand, lang: 'ja' | 'en'): string {
-  const c = brochureContacts(brand), en = lang === 'en';
+export function brochureQrCaption(brand: BrochureBrand, lang: PdfLang): string {
+  const c = brochureContacts(brand), en = lang !== 'ja';
   return (en ? c.captionEn : c.captionJa) || {
-    website: en ? 'Visit our website' : '詳しくは公式サイトへ',
-    line: en ? 'Enquire on LINE' : 'LINEで予約・相談',
-    whatsapp: en ? 'Enquire on WhatsApp' : 'WhatsAppでお問い合わせ',
-    other: en ? 'Scan to enquire' : 'こちらからお問い合わせ',
+    website: pick(lang, "詳しくは公式サイトへ", "Visit our website", "Visite nuestro sitio web"),
+    line: pick(lang, "LINEで予約・相談", "Enquire on LINE", "Consulte por LINE"),
+    whatsapp: pick(lang, "WhatsAppでお問い合わせ", "Enquire on WhatsApp", "Consulte por WhatsApp"),
+    other: pick(lang, "こちらからお問い合わせ", "Scan to enquire", "Escanee para consultar"),
   }[c.qrType];
 }
 export function visibleBrochureContacts(brand: BrochureBrand) {

@@ -1,4 +1,5 @@
 "use client";
+import { tx } from "../i18n";
 import { type ReactNode, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { enUS, ja } from "react-day-picker/locale";
@@ -33,7 +34,7 @@ export function CaseDate({
   }
   // Japan's calendar date, fixed for the life of the picker (the lint forbids clock reads during render).
   const [today] = useState(() => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
-  const display = new Intl.DateTimeFormat(en ? "en-US" : "ja-JP", {
+  const display = new Intl.DateTimeFormat(tx("ja-JP", "en-US", "es-ES"), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -67,9 +68,7 @@ export function CaseDate({
         <CalendarDays size={17} />
         {dates.length
           ? dates.map((d) => display.format(d)).join(" · ")
-          : en
-            ? "Choose a date"
-            : "カレンダーで選択"}
+          : tx("カレンダーで選択", "Choose a date", "Elegir una fecha")}
       </button>
       {open && (
         <div className="pt-case-calendar" aria-label={typeof label === "string" ? label : undefined}>
@@ -94,10 +93,10 @@ export function CaseDate({
           )}
           <div className="pt-row">
             <Button kind="link" onClick={() => onChange([])}>
-              {en ? "Clear" : "選択を解除"}
+              {tx("選択を解除", "Clear", "Borrar")}
             </Button>
             <Button kind="secondary" onClick={close}>
-              {en ? "Done" : "完了"}
+              {tx("完了", "Done", "Listo")}
             </Button>
           </div>
         </div>

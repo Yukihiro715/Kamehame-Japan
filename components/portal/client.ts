@@ -26,7 +26,7 @@ export const jst = (iso: string | null | undefined, withTime = true) => {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(portalLang() === "en" ? "en-GB" : "ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit", ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}) });
+  return d.toLocaleString(portalLang() === "en" ? "en-GB" : portalLang() === "es" ? "es-ES" : "ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit", ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}) });
 };
 export const ERROR_JA: Record<string, string> = {
   password_invalid: "IDまたはパスワードが違います。初めての方は初回設定を行ってください。", password_locked: "試行回数の上限です。15分ほど待ってからお試しください。", password_reset_invalid: "設定リンクが無効・期限切れか、パスワードが8〜128文字（大文字・小文字・記号を含む）ではありません。必要に応じてリンクを再発行してください。",

@@ -8,7 +8,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useState, 
 import { ArrowUpRight, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, MapPin, Menu, FileText, PanelLeftClose, PanelLeftOpen, QrCode, Wallet, X } from "lucide-react";
 import { partnerAccess, type PartnerSite } from "./partner-access";
 import { api, errorText } from "./client";
-import { asPortalLang, detectPortalLang, DICT, PORTAL_LANG_NAME, PORTAL_LANGS, setPortalLang, type PortalLang } from "./i18n";
+import { asPortalLang, detectPortalLang, DICT, PORTAL_LANG_NAME, PORTAL_LANGS, setPortalLang, type PortalLang, tx } from "./i18n";
 import { DEMO_EMAIL } from "@/lib/portal/demo-config";
 import { Button, Loading, Notice } from "./ui";
 
@@ -58,7 +58,7 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
     .then((data) => {
       setMe(data); setError(null);
       if (kind === "hotel") {
-        if (!data.demo && (data.user.lang === "en" || data.user.lang === "ja")) applyLang(asPortalLang(data.user.lang));
+        if (!data.demo && (data.user.lang === "en" || data.user.lang === "ja" || data.user.lang === "es")) applyLang(asPortalLang(data.user.lang));
         let stored: string | null = null;
         try { stored = localStorage.getItem(HOTEL_KEY); } catch { stored = null; }
         const hotels = data.hotels ?? [];
@@ -104,7 +104,7 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
 
   if (me === undefined) return <div className={rootClass}><Loading /></div>;
   if (me === null) {
-    if (error) return <div className={rootClass}><div className="pt-login"><div className="pt-login-box"><Notice tone="bad">{error}</Notice><Button onClick={() => void load()}>{lang === "en" ? "Try again" : "再読み込み"}</Button></div></div></div>;
+    if (error) return <div className={rootClass}><div className="pt-login"><div className="pt-login-box"><Notice tone="bad">{error}</Notice><Button onClick={() => void load()}>{tx("再読み込み", "Try again", "Reintentar")}</Button></div></div></div>;
     return <div className={rootClass} lang={lang}><Login kind={kind} onDone={load} lang={lang} onLang={applyLang} /></div>;
   }
   if (kind === "ops" && me.mustChangePassword) return <div className={rootClass}><InitialPassword onDone={load} /></div>;
@@ -129,24 +129,24 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
     <Ctx.Provider value={{ kind, me, hotel, setHotel, refresh: load, lang, setLang }}>
       <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
         {kind === "hotel" && <>
-          <a className="pt-skip" href="#partner-main">{lang === "en" ? "Skip to content" : "本文へ移動"}</a>
-          {drawerOpen && <button className="pt-menu-backdrop" type="button" tabIndex={-1} aria-label={lang === "en" ? "Close menu" : "メニューを閉じる"} onClick={closeMenu} />}
-          {(desktop ? !collapsed : menuOpen) && <aside className="pt-sidebar" id="partner-navigation" role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen ? "true" : undefined} aria-label={lang === "en" ? "Main menu" : "メインメニュー"}>
+          <a className="pt-skip" href="#partner-main">{tx("本文へ移動", "Skip to content", "Ir al contenido")}</a>
+          {drawerOpen && <button className="pt-menu-backdrop" type="button" tabIndex={-1} aria-label={tx("メニューを閉じる", "Close menu", "Cerrar menú")} onClick={closeMenu} />}
+          {(desktop ? !collapsed : menuOpen) && <aside className="pt-sidebar" id="partner-navigation" role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen ? "true" : undefined} aria-label={tx("メインメニュー", "Main menu", "Menú principal")}>
             {desktop
-              ? <button className="pt-drawer-close pt-sidebar-collapse" type="button" onClick={toggleCollapsed} aria-label={lang === "en" ? "Hide menu" : "メニューをたたむ"} title={lang === "en" ? "Hide menu" : "メニューをたたむ"}><PanelLeftClose size={20} /></button>
-              : <button className="pt-drawer-close" type="button" onClick={closeMenu} aria-label={lang === "en" ? "Close menu" : "メニューを閉じる"}><X size={22} /></button>}
+              ? <button className="pt-drawer-close pt-sidebar-collapse" type="button" onClick={toggleCollapsed} aria-label={tx("メニューをたたむ", "Hide menu", "Ocultar menú")} title={tx("メニューをたたむ", "Hide menu", "Ocultar menú")}><PanelLeftClose size={20} /></button>
+              : <button className="pt-drawer-close" type="button" onClick={closeMenu} aria-label={tx("メニューを閉じる", "Close menu", "Cerrar menú")}><X size={22} /></button>}
             <Link className="pt-partner-brand" href="/partner/"><span className="pt-brand-symbol">K<span>+</span></span><span>KAMEHAME<small>JAPAN / PARTNER</small></span></Link>
-            <p className="pt-nav-label">{lang === "en" ? "YOUR WORKSPACE" : "パートナーワークスペース"}</p>
-            <nav aria-label={lang === "en" ? "Main menu" : "メインメニュー"}>
+            <p className="pt-nav-label">{tx("パートナーワークスペース", "YOUR WORKSPACE", "SU ESPACIO DE TRABAJO")}</p>
+            <nav aria-label={tx("メインメニュー", "Main menu", "Menú principal")}>
               {hotelNav.map(([href, key]) => { const Icon = NAV_ICONS[key]; return <a key={href} href={href} onClick={drawerOpen ? closeMenu : undefined} className={active(href) ? "on" : ""} aria-current={active(href) ? "page" : undefined}><Icon size={18} aria-hidden="true"/><span>{T.nav[key]}</span></a>; })}
             </nav>
-            <div className="pt-sidebar-bottom"><span>KAMEHAME JAPAN</span><p>{lang === "en" ? "Bring Japan closer to your guests." : "日本の体験を、お客様へ。"}</p><a href="mailto:hello@kamehame-japan.com">{lang === "en" ? "Contact our team" : "運営に問い合わせる"}<ArrowUpRight size={15} aria-hidden="true"/></a></div>
+            <div className="pt-sidebar-bottom"><span>KAMEHAME JAPAN</span><p>{tx("日本の体験を、お客様へ。", "Bring Japan closer to your guests.", "Acerque Japón a sus huéspedes.")}</p><a href="mailto:hello@kamehame-japan.com">{tx("運営に問い合わせる", "Contact our team", "Contactar con nuestro equipo")}<ArrowUpRight size={15} aria-hidden="true"/></a></div>
           </aside>}
         </>}
         <header className="pt-top" inert={drawerOpen}>
           {kind === "hotel" && (desktop
-            ? collapsed && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang === "en" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang === "en" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
-            : <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang === "en" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>)}
+            ? collapsed && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
+            : <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>)}
           <a className="pt-brand" href={`/${kind === "hotel" ? "partner" : "ops"}/`}>KAMEHAME JAPAN <span>{kind === "hotel" ? T.brand.partner : T.brand.ops}</span></a>
           <div className="pt-user">
             {kind === "hotel" && (me.hotels?.length ?? 0) > 1 && (
@@ -158,7 +158,7 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
           </div>
         </header>
         <main className="pt-main" id="partner-main" tabIndex={-1} inert={drawerOpen}>
-          {me.demo && <Notice tone="info">{lang === "en" ? "Demo · Sample bookings and results. You can try creating a case in this tab." : "デモ画面：実績・予約情報はサンプルです。案件登録はこのタブ内で試せます。"}</Notice>}
+          {me.demo && <Notice tone="info">{tx("デモ画面：実績・予約情報はサンプルです。案件登録はこのタブ内で試せます。", "Demo · Sample bookings and results. You can try creating a case in this tab.", "Demo · Reservas y resultados de muestra. Puede probar a registrar un caso en esta pestaña.")}</Notice>}
           {pageTitle && (kind === "hotel" ? <div className="pt-page-heading"><div><p className="pt-eyebrow">{hotel?.name ?? "PARTNER PORTAL"}</p><h1 className="pt-h1">{pageTitle}</h1></div><span className="pt-site-id">{hotel?.public_id}</span></div> : <h1 className="pt-h1">{pageTitle}</h1>)}
           {kind === "hotel" && !hotel ? <Notice tone="warn">{T.shell.noSite}</Notice> : <Fragment key={hotel?.id ?? kind}>{children}</Fragment>}
         </main>
@@ -205,14 +205,14 @@ function Login({ kind, onDone, lang, onLang }: { kind: Kind; onDone: () => void;
       }
       {
         if (resetToken) {
-          if (!validNewPassword(password)) { setErr(passwordRules(lang === "en")); return; }
-          if (password !== confirmPassword) { setErr(lang === "en" ? "Passwords do not match." : "確認用パスワードが一致しません。"); return; }
+          if (!validNewPassword(password)) { setErr(passwordRules(lang !== "ja")); return; }
+          if (password !== confirmPassword) { setErr(tx("確認用パスワードが一致しません。", "Passwords do not match.", "Las contraseñas no coinciden.")); return; }
           await api("POST", "auth/password-set", { kind, token: resetToken, password });
           setResetToken(""); setPassword(""); setConfirmPassword("");
-          setMsg(lang === "en" ? "Password saved. Sign in with your email and password." : "パスワードを設定しました。メールアドレスとパスワードでログインしてください。");
+          setMsg(tx("パスワードを設定しました。メールアドレスとパスワードでログインしてください。", "Password saved. Sign in with your email and password.", "Contraseña guardada. Inicie sesión con su correo y contraseña."));
         } else if (resetMode) {
           await api("POST", "auth/password-request", { kind, email });
-          setMsg(lang === "en" ? "If this address is registered, a setup link will arrive by email. It expires in 30 minutes." : "登録済みのメールアドレスに設定用リンクを送信します。メールをご確認ください（有効期限30分）。");
+          setMsg(tx("登録済みのメールアドレスに設定用リンクを送信します。メールをご確認ください（有効期限30分）。", "If this address is registered, a setup link will arrive by email. It expires in 30 minutes.", "Si la dirección está registrada, recibirá un enlace de configuración por correo. Caduca en 30 minutos."));
         } else { await api("POST", "auth/password-login", { kind, email, password }); setPassword(""); onDone(); }
         return;
       }
@@ -225,16 +225,16 @@ function Login({ kind, onDone, lang, onLang }: { kind: Kind; onDone: () => void;
           <p className="pt-brand" style={{ margin: 0 }}>KAMEHAME JAPAN <span>{kind === "hotel" ? DICT[lang].brand.loginPartner : DICT[lang].brand.loginOps}</span></p>
           {kind === "hotel" && <LangSwitch lang={lang} onChange={onLang} />}
         </div>
-        <h1>{resetToken ? (lang === "en" ? "Set password" : "パスワードを設定") : resetMode ? (lang === "en" ? "Reset password" : "パスワード再設定") : L.h}</h1>
+        <h1>{resetToken ? (tx("パスワードを設定", "Set password", "Crear contraseña")) : resetMode ? (tx("パスワード再設定", "Reset password", "Restablecer contraseña")) : L.h}</h1>
         {msg && <Notice tone="info">{msg}</Notice>}
         {(
           <form onSubmit={(e) => { e.preventDefault(); void request(); }}>
             {!resetToken && <label className="pt-field"><span className="pt-field-l">{L.email}</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></label>}
-            {!resetMode && <label className="pt-field"><span className="pt-field-l">{lang === "en" ? "Password" : "パスワード"}</span><PasswordInput autoComplete={resetToken ? "new-password" : "current-password"} minLength={resetToken ? 8 : undefined} required maxLength={128} value={password} onChange={e => setPassword(e.target.value)} /></label>}
-            {resetToken && <label className="pt-field"><span className="pt-field-l">{lang === "en" ? "Confirm password" : "パスワード（確認）"}</span><PasswordInput autoComplete="new-password" minLength={8} maxLength={128} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>}
-            <p className="pt-login-note">{(lang === "en" ? (resetToken ? passwordRules(true) : "Use your personal email address and password.") : (resetToken ? passwordRules(false) : "管理者が発行したアカウントでログインしてください。"))}</p>
-            <Button type="submit" disabled={busy}>{(resetToken ? (lang === "en" ? "Save password" : "パスワードを設定") : resetMode ? (lang === "en" ? "Send setup link" : "設定用リンクを送る") : L.signIn)}</Button>
-            {<Button kind="link" onClick={() => { setResetMode(!resetMode && !resetToken); setResetToken(""); setEmail(""); setPassword(""); setErr(null); setMsg(null); }}>{resetMode || resetToken ? (lang === "en" ? "Back to sign-in" : "ログインに戻る") : (lang === "en" ? "Forgot password" : "パスワードを忘れた方")}</Button>}
+            {!resetMode && <label className="pt-field"><span className="pt-field-l">{tx("パスワード", "Password", "Contraseña")}</span><PasswordInput autoComplete={resetToken ? "new-password" : "current-password"} minLength={resetToken ? 8 : undefined} required maxLength={128} value={password} onChange={e => setPassword(e.target.value)} /></label>}
+            {resetToken && <label className="pt-field"><span className="pt-field-l">{tx("パスワード（確認）", "Confirm password", "Confirmar contraseña")}</span><PasswordInput autoComplete="new-password" minLength={8} maxLength={128} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>}
+            <p className="pt-login-note">{(resetToken ? passwordRules(lang !== "ja") : tx("管理者が発行したアカウントでログインしてください。", "Use your personal email address and password.", "Use su correo electrónico personal y su contraseña."))}</p>
+            <Button type="submit" disabled={busy}>{(resetToken ? (tx("パスワードを設定", "Save password", "Guardar contraseña")) : resetMode ? (tx("設定用リンクを送る", "Send setup link", "Enviar enlace de configuración")) : L.signIn)}</Button>
+            {<Button kind="link" onClick={() => { setResetMode(!resetMode && !resetToken); setResetToken(""); setEmail(""); setPassword(""); setErr(null); setMsg(null); }}>{resetMode || resetToken ? (tx("ログインに戻る", "Back to sign-in", "Volver al inicio de sesión")) : (tx("パスワードを忘れた方", "Forgot password", "¿Olvidó su contraseña?"))}</Button>}
           </form>
         )}
         {err && <Notice tone="bad">{err}</Notice>}

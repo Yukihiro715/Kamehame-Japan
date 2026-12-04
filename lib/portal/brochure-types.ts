@@ -1,3 +1,4 @@
+import type { PdfLang } from "./lang-pick";
 export interface BrochureBrand {
   companyName: string; logoDataUrl: string | null; accentColor: string;
   contactEmail: string; contactPhone: string; contactUrl: string;
@@ -15,7 +16,7 @@ export interface BrochureExperience {
 }
 export interface BrochureConfig {
   brand: BrochureBrand; prices: Record<string, BrochurePrice>;
-  experiences: { ja: BrochureExperience[]; en: BrochureExperience[] };
+  experiences: Record<PdfLang, BrochureExperience[]>;
   canManage: boolean; canPrice: boolean; demo: boolean;
 }
 

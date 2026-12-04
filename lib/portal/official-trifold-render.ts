@@ -8,6 +8,7 @@ export const TRIFOLD_QR = {x:127.5,y:144,size:39};
 export const TRIFOLD_PRINT = {
   en: 'A4 landscape · 2 pages · double-sided, flip on short edge · actual size (100%). With the inside facing up, fold the right 97 mm flap inward first, then fold the left cover over it. Test one sheet before printing a batch.',
   ja: 'A4横・全2ページ。両面印刷「短辺とじ」・倍率100%（実際のサイズ）。中面を上にして右の97mm幅の面を内側へ折り、左の表紙を重ねます。まず1枚試し刷りしてください。',
+  es: 'A4 horizontal · 2 páginas · a doble cara, voltear por el borde corto · tamaño real (100 %). Con el interior hacia arriba, doble primero hacia dentro la solapa derecha de 97 mm y luego la portada izquierda sobre ella. Pruebe una hoja antes de imprimir un lote.',
 };
 const copy = {
   en: {
@@ -40,11 +41,26 @@ const copy = {
       {tag:'DISCOVER',title:['体を動かし、','発見する。'],intro:'いつもと違う、日本に出会う。',body:'参加して、学んで、挑戦する。心も体も動かす体験で、日本の新しい一面を見つけましょう。',foot:'裏面のQRから体験をチェック'},
     ],demo:'デモ・サンプル / このQRでは予約できません',
   },
+  es: {
+    flapTitle:['Un poco de','curiosidad.','Un recuerdo','para siempre.'],
+    flapBody:['Vaya más allá del turismo. Descubra experiencias que le acercan a la gastronomía, las tradiciones y la gente de Japón.','Explore la colección completa en línea y encuentre algo que encaje con su viaje.'],
+    ideas:['Cree algo nuevo.','Conozca otra cara de Japón.','Llévese una historia a casa.'],more:'Mucho más por descubrir en línea.',
+    how:'CÓMO FUNCIONA',backTitle:['Del descubrimiento','a la experiencia.'],
+    steps:[['Encuentre su experiencia','Escanee el QR y explore la colección.'],['Elija los detalles','Compruebe fechas, número de personas y precios.'],['Envíe su solicitud','Siga los pasos de reserva en línea.']],
+    request:'En las reservas bajo solicitud, la disponibilidad se confirma antes de que la reserva sea definitiva.',scan:'Escanee para explorar y reservar.',
+    eyebrow:'EXPERIENCIAS EN JAPÓN',cover:['No solo','vea Japón.','Vívalo.'],coverBody:['Gastronomía, cultura y momentos','que hacer suyos.'],
+    inside:'ENCUENTRE SU JAPÓN',
+    themes:[
+      {tag:'SABOR',title:['Comida y','sabor'],intro:'Acérquese a Japón a través de su gastronomía.',body:'Descubra experiencias culinarias prácticas y la alegría de preparar algo delicioso.',foot:'Estas son solo algunas posibilidades.'},
+      {tag:'CREAR',title:['Arte y','cultura'],intro:'Conecte con las tradiciones haciendo.',body:'Explore la creatividad japonesa, aprenda un oficio y cree un recuerdo que sea suyo.',foot:'Explore las experiencias más recientes en línea.'},
+      {tag:'DESCUBRIR',title:['Muévase y','explore'],intro:'Pruebe otra cara de Japón.',body:'Encuentre experiencias activas que le invitan a participar, aprender y superarse.',foot:'ESCANEE EL QR DEL REVERSO'},
+    ],demo:'DEMO / MUESTRA - QR no válido para reservar',
+  },
 };
 
 /** Layout in millimetres; each photo occurs once, on the inside only. */
 export function renderOfficialTrifold(ctx:CanvasRenderingContext2D,input:OfficialBrochureInput,photos:CanvasImageSource[],side:'outside'|'inside') {
-  const c=copy[input.lang],en=input.lang==='en',paper='#f4f0e7',orange='#b74908',ink='#292621';
+  const c=copy[input.lang],en=input.lang!=='ja',paper='#f4f0e7',orange='#b74908',ink='#292621';
   ctx.save();ctx.scale(TRIFOLD_WIDTH/297,TRIFOLD_HEIGHT/210);ctx.textBaseline='top';
   const rect=(x:number,y:number,w:number,h:number,color:string)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
   const font=(s:number,serif=false,bold=false)=>{ctx.font=`${bold?600:400} ${s}px ${serif?`"Kamehame Editorial ${input.lang}", Georgia, "Noto Serif CJK JP", serif`:'Arial, "Hiragino Sans", "Noto Sans CJK JP", sans-serif'}`;};
@@ -52,7 +68,7 @@ export function renderOfficialTrifold(ctx:CanvasRenderingContext2D,input:Officia
   const text=(value:string,x:number,y:number,w:number,s=3.7,color=ink,serif=false,bold=false,leading=s*1.4)=>{
     font(s,serif,bold);ctx.fillStyle=color;
     const lines:string[]=[];let current='';
-    for(const token of value.match(/\s+|[A-Za-z0-9’'.,!&/()-]+|[^\s]/gu)??[]) {
+    for(const token of value.match(/\s+|[A-Za-z0-9À-ÿ’'.,!&/()-]+|[^\s]/gu)??[]) {
       if(current&&ctx.measureText(current+token).width>w&&!/^[、。！）」]/.test(token)){lines.push(current.trim());current='';}
       current+=token;
     }

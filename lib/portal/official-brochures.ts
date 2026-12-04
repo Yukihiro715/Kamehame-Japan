@@ -4,15 +4,16 @@ import type { SqlDb } from '@/lib/referral/db';
 import { partnerExperienceOrder } from './experience-sort';
 import { createLink, publicLinkUrl, targetFor, type LinkRow } from './links-admin';
 import { bad } from './util';
+import { pick } from './lang-pick';
 import type { OfficialBrochureCatalog, OfficialBrochureExperience, OfficialBrochureInput, OfficialBrochureLanguage } from './official-brochure-types';
 
 export function officialBrochureLanguage(value: unknown): OfficialBrochureLanguage {
-  if(value !== 'ja' && value !== 'en') throw bad('brochure_language');
+  if(value !== 'ja' && value !== 'en' && value !== 'es') throw bad('brochure_language');
   return value;
 }
 export function officialBrochureCatalog(): OfficialBrochureCatalog {
   const titles=(lang:OfficialBrochureLanguage)=>partnerExperienceOrder(catalogFor(lang).experiences).filter(e=>e.status==='live').map(({slug,title})=>({slug,title}));
-  return {experiences:{ja:titles('ja'),en:titles('en')}};
+  return {experiences:{ja:titles('ja'),en:titles('en'),es:titles('es')}};
 }
 export function officialBrochureItems(lang:OfficialBrochureLanguage, slug:string|null): OfficialBrochureExperience[] {
   const live=partnerExperienceOrder(catalogFor(lang).experiences).filter(e=>e.status==='live');
@@ -22,8 +23,8 @@ export function officialBrochureItems(lang:OfficialBrochureLanguage, slug:string
   if(!selected.length)throw bad('unknown_experience');
   return selected.map(e=>{
     const p=listPrice(e,lang),numeric=/^(?:約|approx\.\s*)?¥[\d,]+$/.test(p.price);
-    const price=e.pricePending?(lang==='en'?'See website for prices':'料金はサイトでご確認ください'):numeric?(lang==='en'?`From ${p.price}`:`${p.price}〜`):p.price;
-    const unit=lang==='en'?(p.unit==='person'?'Tax incl. / person':'Tax incl. / group'):(p.unit==='person'?'税込・1名':'税込・1組');
+    const price=e.pricePending?pick(lang,'料金はサイトでご確認ください','See website for prices','Precios en el sitio web'):numeric?(lang==='ja'?`${p.price}〜`:pick(lang,'',`From ${p.price}`,`Desde ${p.price}`)):p.price;
+    const unit=p.unit==='person'?pick(lang,'税込・1名','Tax incl. / person','Impuestos incl. / persona'):pick(lang,'税込・1組','Tax incl. / group','Impuestos incl. / grupo');
     return {slug:e.slug,title:e.title,area:e.area,img:e.img,tagline:e.tagline,duration:e.duration,group:e.group,highlights:e.whatYoullDo.slice(0,3),price,priceNote:[e.pricePending?'':unit,p.note].filter(Boolean).join(' · ')};
   });
 }

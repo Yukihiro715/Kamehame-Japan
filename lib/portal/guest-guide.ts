@@ -1,4 +1,6 @@
 import { catalogFor } from "@/lib/catalog";
+import { pick } from "./lang-pick";
+import { mailLangOf } from "./mail";
 import { isLang } from "@/lib/i18n";
 import { checkoutSlotAvailable } from "@/lib/experience-checkout";
 import { EXPERIENCE_PRODUCTS, checkoutProductConfigured } from "@/lib/provisional-booking";
@@ -115,7 +117,7 @@ export async function publicGuide(db: SqlDb, token: string) {
   if (!g || !canShare(g)) return null;
   const en = g.lang !== "ja";
   return {
-    title: experienceTitle(g.experience_slug, en ? "en" : "ja"),
+    title: experienceTitle(g.experience_slug, mailLangOf(g.lang)),
     en,
     date: g.experience_date ?? g.preferred_date,
     instructions: g.instructions,
@@ -169,16 +171,14 @@ export async function sendGuide(
   );
   if (!claimed) return null;
   const en = g.lang !== "ja",
-    title = experienceTitle(g.experience_slug, en ? "en" : "ja");
+    title = experienceTitle(g.experience_slug, mailLangOf(g.lang));
   const outcome = await sendPortalMail(env, {
     to: g.customer_email,
     subject: en
       ? `[KAMEHAME JAPAN] Your booking guide — ${title}`
       : `【KAMEHAME JAPAN】ご予約のご案内｜${title}`,
     text:
-      (en
-        ? "Your booking is confirmed. Open your guide for directions and any tickets."
-        : "ご予約が確定しました。アクセスやチケットは下記のご案内をご確認ください。") +
+      (pick(g.lang, "ご予約が確定しました。アクセスやチケットは下記のご案内をご確認ください。", "Your booking is confirmed. Open your guide for directions and any tickets.", "Su reserva está confirmada. Abra su guía para ver cómo llegar y sus entradas.")) +
       "\n\n" +
       guideUrl(origin, g.token!) + extraTokyoSession(g, origin),
     idempotencyKey: "guest-guide/" + id,

@@ -644,10 +644,11 @@ test('official brochures use public prices and stable hotel/language referral QR
   assert.ok(!JSON.stringify(en.body).includes('PRIVATE'));
   assert.ok(!JSON.stringify(en.body).includes('999999'));
   assert.equal((await prep('en',slug)).body.input.referralUrl,en.body.input.referralUrl,'reprint reuses the same QR');
-  const ja=(await prep('ja',slug)).body.input,general=(await prep('en')).body.input;
+  const ja=(await prep('ja',slug)).body.input,general=(await prep('en')).body.input,es=(await prep('es',slug)).body.input;
   assert.notEqual(ja.referralUrl,en.body.input.referralUrl);assert.equal(general.items.length,0);
+  assert.equal(es.items[0].price,'Desde ¥26,500','Spanish brochures use the Spanish catalogue');assert.equal(es.lang,'es');
   assert.equal(general.experience,null);
-  for(const input of [en.body.input,ja,general]) {
+  for(const input of [en.body.input,ja,general,es]) {
     const token=new URL(input.referralUrl).pathname.split('/').pop();
     const row=await db.first('SELECT * FROM referral_links WHERE token=?',[token]);
     assert.equal(row.hotel_id,'hA');assert.equal(row.kind,'qr');assert.equal(row.medium,'brochure');
@@ -659,7 +660,7 @@ test('official brochures use public prices and stable hotel/language referral QR
     if(input.experience)assert.ok(arrival.redirect.includes(input.experience));else assert.equal(arrival.redirect,'/en/');
   }
   const before=(await db.first('SELECT COUNT(*) AS n FROM referral_links')).n;
-  assert.equal((await prep('es',slug)).status,400);
+  assert.equal((await prep('fr',slug)).status,400,'only ja, en and es brochures exist');
   assert.equal((await prep('en','not-live')).status,400);
   assert.equal((await prep('en',slug,{hotel:'hB'})).status,403);
   assert.equal((await c.call('GET','hotel/official-brochures?hotel=hB')).status,403);
