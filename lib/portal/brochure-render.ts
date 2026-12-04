@@ -1,15 +1,17 @@
+import type { PdfLang } from "./lang-pick";
 import qrcode from "qrcode-generator";
+import { pick } from "./lang-pick";
 import type { BrochureBrand, BrochureExperience, BrochurePrice } from "./brochure-types";
 import { brochureQrUrl, brochureQrCaption, visibleBrochureContacts } from './brochure-contact';
 
 export const BROCHURE_WIDTH = 1654, BROCHURE_HEIGHT = 2339;
-export interface BrochureInput { brand: BrochureBrand; experience: BrochureExperience; price: BrochurePrice; lang: "ja" | "en"; demo: boolean }
+export interface BrochureInput { brand: BrochureBrand; experience: BrochureExperience; price: BrochurePrice; lang: PdfLang; demo: boolean }
 export interface BrochureLink { url: string; rect: [number,number,number,number] }
 const FONT = 'Arial, "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif';
 
 /** Preview and print share one layout. Returned annotations cover only visible contact text/QR. */
 export function renderBrochure(ctx: CanvasRenderingContext2D, input: BrochureInput, hero: CanvasImageSource, logo?: CanvasImageSource, detail?: CanvasImageSource): BrochureLink[] {
-  const { brand: b, experience: e, price: p, lang, demo } = input, en = lang === 'en';
+  const { brand: b, experience: e, price: p, lang, demo } = input, en = lang !== 'ja';
   const W = BROCHURE_WIDTH / 2, H = BROCHURE_HEIGHT / 2, ink = '#26231f', muted='#686159', accent=b.accentColor;
   const serif=`"Kamehame Editorial ${lang}", Georgia, "Noto Serif CJK JP", serif`;
   const links:BrochureLink[]=[];
@@ -18,7 +20,7 @@ export function renderBrochure(ctx: CanvasRenderingContext2D, input: BrochureInp
   const font=(size:number,weight=400,editorial=false)=>{ctx.font=`${weight} ${size}px ${editorial?serif:FONT}`;};
   const wrap=(value:string,width:number):string[]=>{
     const result:string[]=[];let line='';
-    for(const token of value.match(/\s+|[A-Za-z0-9.,'’!?():/+@%_-]+|[^\s]/gu)??[]) {
+    for(const token of value.match(/\s+|[A-Za-z0-9À-ÿ.,'’!?():/+@%_-]+|[^\s]/gu)??[]) {
       if(line&&ctx.measureText(line+token).width>width&&!/^[、。，．!?）)]/.test(token)){result.push(line.trim());line='';}
       for(const char of token){if(line&&ctx.measureText(line+char).width>width&&!/[、。，．!?）)]/.test(char)){result.push(line.trim());line='';}line+=char;}
     }
@@ -34,7 +36,7 @@ export function renderBrochure(ctx: CanvasRenderingContext2D, input: BrochureInp
     let size=start;font(size,weight,editorial);
     while(wrap(value,w).length*size*1.25>h&&size>min){size-=0.5;font(size,weight,editorial);}
     const count=wrap(value,w).length;
-    if(count*size*1.25>h)throw new Error(en?'Text is too long for this PDF. Please shorten the company name, note or contact details.':'PDFに収まらない文章があります。会社名・補足・連絡先を短くしてください。');
+    if(count*size*1.25>h)throw new Error(pick(lang, "PDFに収まらない文章があります。会社名・補足・連絡先を短くしてください。", "Text is too long for this PDF. Please shorten the company name, note or contact details.", "El texto es demasiado largo para este PDF. Acorte el nombre de la empresa, la nota o los datos de contacto."));
     return text(value,x,y,w,size,count,size*1.25,color,weight,editorial);
   };
   const photo=(img:CanvasImageSource,x:number,y:number,w:number,h:number,cover=true)=>{
@@ -44,20 +46,20 @@ export function renderBrochure(ctx: CanvasRenderingContext2D, input: BrochureInp
   const link=(url:string,x:number,y:number,w:number,h:number)=>links.push({url,rect:[x/W*595.28,(H-y-h)/H*841.89,(x+w)/W*595.28,(H-y)/H*841.89]});
   rect(0,0,W,H,'#fcfaf6');
   if(logo)photo(logo,42,30,76,52,false);
-  fitted(b.companyName||(en?'Your company':'会社名'),logo?132:42,35,logo?653:743,52,25,13,ink,400,true);
+  fitted(b.companyName||(pick(lang, "会社名", "Your company", "Su empresa")),logo?132:42,35,logo?653:743,52,25,13,ink,400,true);
   rect(42,101,743,1,accent);
-  text(en?'CURATED EXPERIENCES':'体験のご案内',42,118,743,10,1,14,accent,600);
+  text(pick(lang, "体験のご案内", "CURATED EXPERIENCES", "EXPERIENCIAS SELECCIONADAS"),42,118,743,10,1,14,accent,600);
   fitted(e.title,42,146,743,111,40,23,ink,400,true);
   photo(hero,42,275,743,330);
   rect(42,673,743,1,accent);
-  text(en?'LOCATION':'エリア',42,623,290,9,1,12,muted,600);
+  text(pick(lang, "エリア", "LOCATION", "LUGAR"),42,623,290,9,1,12,muted,600);
   fitted(e.area,42,641,290,29,12,10);
-  rect(350,623,1,38,accent);text(en?'DURATION':'所要時間',368,623,170,9,1,12,muted,600);
+  rect(350,623,1,38,accent);text(pick(lang, "所要時間", "DURATION", "DURACIÓN"),368,623,170,9,1,12,muted,600);
   fitted(e.duration,368,641,170,29,12,10);
-  rect(555,623,1,38,accent);text(en?'GROUP':'参加人数・形式',573,623,212,9,1,12,muted,600);
+  rect(555,623,1,38,accent);text(pick(lang, "参加人数・形式", "GROUP", "GRUPO"),573,623,212,9,1,12,muted,600);
   fitted(e.group,573,641,212,29,12,10);
   const hasDetail=!!detail&&e.detailImg!==e.img,copyWidth=hasDetail?419:743;
-  text(en?'An experience to remember':'この体験で楽しめること',42,696,copyWidth,23,1,29,ink,400,true);
+  text(pick(lang, "この体験で楽しめること", "An experience to remember", "Una experiencia para recordar"),42,696,copyWidth,23,1,29,ink,400,true);
   fitted(e.tagline,42,740,copyWidth,72,12,8,muted);
   e.highlights.slice(0,2).forEach((value,i)=>{
     text(`0${i+1}`,42,824+i*47,27,12,1,17,accent,600);
@@ -67,8 +69,8 @@ export function renderBrochure(ctx: CanvasRenderingContext2D, input: BrochureInp
   rect(42,940,743,1,accent);
   // Price and contacts use equal baselines. QR consumes space only when enabled.
   if(p.priceMode==='fixed'){
-  text(en?'EXPERIENCE PRICE':'ご案内価格',42,960,284,10,1,14,accent,600);
-  const amount=p.priceJpy===null?(en?'Please enquire':'お問い合わせ'):new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(p.priceJpy);
+  text(pick(lang, "ご案内価格", "EXPERIENCE PRICE", "PRECIO DE LA EXPERIENCIA"),42,960,284,10,1,14,accent,600);
+  const amount=p.priceJpy===null?(pick(lang, "お問い合わせ", "Please enquire", "Consúltenos")):new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(p.priceJpy);
   if(p.priceJpy===null) fitted(amount,42,984,280,47,34,23,ink,400,true);
   else {
     const unit=en?(p.priceUnit==='person'?'/ person':'/ group'):(p.priceUnit==='person'?'/ 1名':'/ 1組');
@@ -78,15 +80,15 @@ export function renderBrochure(ctx: CanvasRenderingContext2D, input: BrochureInp
     text(amount,42,984,280,size,1,47,ink,400,true);
     text(unit,42+amountWidth+10,984+size-14,unitWidth+1,12,1,15,ink);
   }
-  text(en?'Tax included':'消費税込み',42,1036,280,11,1,14,muted);
+  text(pick(lang, "消費税込み", "Tax included", "Impuestos incluidos"),42,1036,280,11,1,14,muted);
   fitted((en?p.priceNoteEn:p.priceNote)||'',42,1060,280,65,11,8,muted);
   rect(343,960,1,164,accent);
   }
   const qrUrl=brochureQrUrl(b),cx=p.priceMode==="fixed"?365:42,cw=p.priceMode==="fixed"?(qrUrl?280:420):(qrUrl?580:743);
-  text(en?'BOOKINGS & ENQUIRIES':'ご予約・お問い合わせ',cx,960,cw,11,1,15,accent,600);
+  text(pick(lang, "ご予約・お問い合わせ", "BOOKINGS & ENQUIRIES", "RESERVAS Y CONSULTAS"),cx,960,cw,11,1,15,accent,600);
   const contacts=visibleBrochureContacts(b);
   // Allocate more space to long URLs; labels never stand in for a truncated address.
-  if(!contacts.length&&qrUrl) text(en?'Scan the QR code to contact your agency or guide and check availability.':'QRを読み取って、代理店・ガイドへご希望の日程や人数をお知らせください。',cx,987,cw,13,5,19,muted);
+  if(!contacts.length&&qrUrl) text(pick(lang, "QRを読み取って、代理店・ガイドへご希望の日程や人数をお知らせください。", "Scan the QR code to contact your agency or guide and check availability.", "Escanee el código QR para contactar con su agencia o guía y comprobar la disponibilidad."),cx,987,cw,13,5,19,muted);
   let y=987;
   for(const item of contacts){
     const h=fitted(item.value,cx,y,cw,contacts.length===3?(item.url.startsWith('https:')?60:item.url.startsWith('tel:')?24:36):contacts.length===2?63:132,12,8,ink);
@@ -100,7 +102,7 @@ export function renderBrochure(ctx: CanvasRenderingContext2D, input: BrochureInp
     link(qrUrl,qx,qy,size,165);
   }
   rect(42,1137,743,1,'#d8d0c5');
-  text(demo?(en?'DEMO / SAMPLE - Not valid for booking':'デモ・架空サンプル / 実際の予約には使えません'):(en?'Contact your agency or guide to confirm availability and booking terms.':'空き状況・最終料金・予約条件は、案内元の代理店・ガイドへご確認ください。'),42,1147,743,9,1,12,muted);
+  text(demo?(pick(lang, "デモ・架空サンプル / 実際の予約には使えません", "DEMO / SAMPLE - Not valid for booking", "DEMO / MUESTRA - No válido para reservar")):(pick(lang, "空き状況・最終料金・予約条件は、案内元の代理店・ガイドへご確認ください。", "Contact your agency or guide to confirm availability and booking terms.", "Contacte con su agencia o guía para confirmar la disponibilidad y las condiciones de reserva.")),42,1147,743,9,1,12,muted);
   ctx.restore();return links;
 }
 

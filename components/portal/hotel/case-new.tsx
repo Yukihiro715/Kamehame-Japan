@@ -6,7 +6,7 @@ import { addLocalDemoCase } from "./demo-cases";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, errorText } from "../client";
-import { portalLang, t } from "../i18n";
+import { portalLang, t, tx } from "../i18n";
 import { usePortal } from "../shell";
 import { Button, Card, Field, Loading, Notice } from "../ui";
 import { extraLabel, optionLabel, type ExtraField } from "../case-common";
@@ -40,7 +40,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
   const { hotel, me } = usePortal();
   const K = t().cases,
     S = t().status,
-    en = portalLang() === "en";
+    en = portalLang() !== "ja";
   const [opt, setOpt] = useState<Options | null>(null),
     [err, setErr] = useState<string | null>(null),
     [busy, setBusy] = useState(false),
@@ -122,9 +122,9 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       setErr(t().errors.customer_name_required);
       return;
     }
-    if (!f.preferredDate) { setErr(en ? "Choose the preferred date." : "希望日を選択してください。"); return; }
-    if (!f.timePref.trim()) { setErr(en ? "Choose the preferred time." : "時間帯を選択してください。"); return; }
-    if (!f.guests || Number(f.guests) < 1) { setErr(en ? "Enter the number of guests." : "人数を入力してください。"); return; }
+    if (!f.preferredDate) { setErr(tx("希望日を選択してください。", "Choose the preferred date.", "Elija la fecha preferida.")); return; }
+    if (!f.timePref.trim()) { setErr(tx("時間帯を選択してください。", "Choose the preferred time.", "Elija la hora preferida.")); return; }
+    if (!f.guests || Number(f.guests) < 1) { setErr(tx("人数を入力してください。", "Enter the number of guests.", "Indique el número de personas.")); return; }
     setBusy(true);
     setErr(null);
     try {
@@ -166,10 +166,10 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
   const required = (label: string) => (
     <>
       {label}
-      <span className="pt-required">{en ? "Required" : "必須"}</span>
+      <span className="pt-required">{tx("必須", "Required", "Obligatorio")}</span>
     </>
   );
-  const optional = (label: string) => label + (en ? " (optional)" : "（任意）");
+  const optional = (label: string) => label + (tx("（任意）", " (optional)", " (opcional)"));
   return (
     <form
       className="pt-request-form"
@@ -179,9 +179,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       }}
     >
       <p className="pt-page-description">
-        {en
-          ? "Tell us what your guest would like. We will check availability and prepare a quote. This request does not confirm a booking."
-          : "お客様のご希望をお知らせください。運営が空き確認と見積もりを行います。この登録だけで予約は確定しません。"}
+        {tx("お客様のご希望をお知らせください。運営が空き確認と見積もりを行います。この登録だけで予約は確定しません。", "Tell us what your guest would like. We will check availability and prepare a quote. This request does not confirm a booking.", "Cuéntenos qué desea su huésped. Comprobaremos la disponibilidad y prepararemos un presupuesto. Esta solicitud no confirma una reserva.")}
       </p>
       <Card title={`01 / ${K.wishes}`}>
         <div className="pt-form">
@@ -220,7 +218,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
                 }}
               >
                 <option value="">
-                  {en ? "Select an experience" : "体験を選択してください"}
+                  {tx("体験を選択してください", "Select an experience", "Seleccione una experiencia")}
                 </option>
                 {opt.experiences.map((x) => (
                   <option key={x.slug} value={x.slug}>
@@ -248,7 +246,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           />
           <CaseDate
             label={optional(
-              en ? "Alternative dates (up to 5)" : "代替日（最大5日）",
+              tx("代替日（最大5日）", "Alternative dates (up to 5)", "Fechas alternativas (hasta 5)"),
             )}
             values={f.altDates.split(",").filter(Boolean)}
             en={en}
@@ -260,10 +258,10 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               }))
             }
           />
-          <Field label={required(K.timePref)} hint={chosen?.startTimes?.length ? (en ? "Start times offered for this experience" : "この体験の開始時刻から選択") : undefined}>
+          <Field label={required(K.timePref)} hint={chosen?.startTimes?.length ? (tx("この体験の開始時刻から選択", "Start times offered for this experience", "Horas de inicio disponibles para esta experiencia")) : undefined}>
             {chosen?.startTimes?.length ? (
               <select value={f.timePref} required onChange={set("timePref")}>
-                <option value="">{en ? "Select a time" : "時間帯を選択"}</option>
+                <option value="">{tx("時間帯を選択", "Select a time", "Seleccione una hora")}</option>
                 {times.map((time) => (
                   <option key={time}>{time}</option>
                 ))}
@@ -285,7 +283,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               <button
                 type="button"
                 className="pt-btn pt-btn-secondary"
-                aria-label={en ? "Fewer guests" : "人数を減らす"}
+                aria-label={tx("人数を減らす", "Fewer guests", "Menos personas")}
                 disabled={Number(f.guests) <= 1}
                 onClick={() =>
                   setF((v) => ({
@@ -309,7 +307,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               <button
                 type="button"
                 className="pt-btn pt-btn-secondary"
-                aria-label={en ? "More guests" : "人数を増やす"}
+                aria-label={tx("人数を増やす", "More guests", "Más personas")}
                 disabled={Number(f.guests) >= 99}
                 onClick={() =>
                   setF((v) => ({
@@ -373,9 +371,9 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           ))}
         </div>
       </Card>
-      <Card title={en ? "Guest information" : "お客様情報"}>
+      <Card title={tx("お客様情報", "Guest information", "Datos del huésped")}>
         <div className="pt-form">
-          <Field label={required(en ? "Lead guest name" : "代表者名")}>
+          <Field label={required(tx("代表者名", "Lead guest name", "Nombre del huésped principal"))}>
             <input
               readOnly={!!previousCase}
               value={f.customerName}
@@ -385,7 +383,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             />
           </Field>
           <Field
-            label={optional(en ? "Guest email" : "お客様のメールアドレス")}
+            label={optional(tx("お客様のメールアドレス", "Guest email", "Correo del huésped"))}
           >
             <input
               type="email"
@@ -393,7 +391,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               onChange={set("customerEmail")}
             />
           </Field>
-          <Field label={optional(en ? "Nationality" : "国籍")}>
+          <Field label={optional(tx("国籍", "Nationality", "Nacionalidad"))}>
             <Nationality
               en={en}
               value={f.customerCountry}
@@ -402,7 +400,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           </Field>
         </div>
       </Card>
-      <Card title={en ? "Partner contact" : "貴社の担当者"}>
+      <Card title={tx("貴社の担当者", "Partner contact", "Contacto del socio")}>
         <div className="pt-form">
           <Field label={K.assignee}>
             <select value={f.assigneeUserId} onChange={set("assigneeUserId")}>

@@ -78,7 +78,7 @@ export async function requestLoginCode(db: SqlDb, env: PortalMailEnv, input: { e
   await db.run(`INSERT INTO login_codes (id, email, kind, code_hash, expires_at, attempts, consumed_at, created_at) VALUES (?, ?, ?, ?, ?, 0, NULL, ?)`,
     [randomId(), email, input.kind, await sha256Hex(`${email}:${input.kind}:${code}`), new Date(now + CODE_TTL_MS).toISOString(), new Date(now).toISOString()]);
   // The mail follows the language the user chose on the portal (saved on the user), else the one the sign-in page shows.
-  const lang: MailLang = user.lang === "en" || user.lang === "ja" ? user.lang as MailLang : mailLangOf(input.lang);
+  const lang: MailLang = user.lang === "en" || user.lang === "ja" || user.lang === "es" ? user.lang as MailLang : mailLangOf(input.lang);
   const outcome = await sendPortalMail(env, { to: email, ...loginCodeMail(code, input.kind, lang) });
   // Staging without a mail route: show the code on the page (the Worker is behind Basic auth).
   const devCode = env.KH_ENV === "staging" && outcome !== "sent" ? code : undefined;

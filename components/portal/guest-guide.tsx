@@ -1,4 +1,5 @@
 "use client";
+import { tx } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText, jst } from "./client";
 import { Button, Card, CopyLink, Field, Notice } from "./ui";
@@ -17,7 +18,6 @@ type Settings = {
 export function GuestGuide({
   path,
   operator = false,
-  en = false,
   messages = [],
 }: {
   path: string;
@@ -64,11 +64,9 @@ export function GuestGuide({
       setValue(next);
       if (send && !next.sentAt) {
         setError(
-          en
-            ? "Delivery did not complete. Check the guest email and mail configuration."
-            : "案内を送信できませんでした。お客様のメールアドレスとメール配信設定を確認してください。",
+          tx("案内を送信できませんでした。お客様のメールアドレスとメール配信設定を確認してください。", "Delivery did not complete. Check the guest email and mail configuration.", "El envío no se completó. Compruebe el correo del huésped y la configuración de correo."),
         );
-      } else setNotice(en ? "Saved" : "反映しました");
+      } else setNotice(tx("反映しました", "Saved", "Guardado"));
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -76,12 +74,12 @@ export function GuestGuide({
     }
   }
   return (
-    <Card title={en ? "Guest guide & tickets" : "お客様への案内・チケット"}>
+    <Card title={tx("お客様への案内・チケット", "Guest guide & tickets", "Guía del huésped y entradas")}>
       {error && <Notice tone="bad">{error}</Notice>}
       {notice && <Notice tone="ok">{notice}</Notice>}
       {value && (
         <>
-          <Field label={en ? "Delivery for this case" : "この案件の案内送信"}>
+          <Field label={tx("この案件の案内送信", "Delivery for this case", "Envío para este caso")}>
             <select
               value={value.mode}
               onChange={(e) =>
@@ -89,23 +87,17 @@ export function GuestGuide({
               }
             >
               <option value="default">
-                {en ? "Use account setting" : "アカウント設定に従う"}（
+                {tx("アカウント設定に従う", "Use account setting", "Usar la configuración de la cuenta")}（
                 {value.defaultAuto
-                  ? en
-                    ? "Automatic"
-                    : "自動送信"
-                  : en
-                    ? "Manual"
-                    : "個別案内"}
+                  ? tx("自動送信", "Automatic", "Automático")
+                  : tx("個別案内", "Manual")}
                 ）
               </option>
               <option value="auto">
-                {en
-                  ? "Send automatically after payment and confirmation"
-                  : "決済・予約確定後に自動送信"}
+                {tx("決済・予約確定後に自動送信", "Send automatically after payment and confirmation", "Enviar automáticamente tras el pago y la confirmación")}
               </option>
               <option value="manual">
-                {en ? "Share manually" : "担当者が個別に案内"}
+                {tx("担当者が個別に案内", "Share manually", "Compartir manualmente")}
               </option>
             </select>
           </Field>
@@ -153,12 +145,12 @@ export function GuestGuide({
               className="pt-inline-link"
               href={`/api/portal/hotel/case-file?download=1&key=${encodeURIComponent(value.fileKey)}`}
             >
-              {en ? "Download guide or ticket" : "案内・チケットを確認"}
+              {tx("案内・チケットを確認", "Download guide or ticket", "Descargar la guía o la entrada")}
             </a>
           )}
           <div className="pt-row">
             <Button small disabled={busy} onClick={() => void save()}>
-              {en ? "Save" : "設定を保存"}
+              {tx("設定を保存", "Save", "Guardar")}
             </Button>
             {value.url && (
               <>
@@ -168,7 +160,7 @@ export function GuestGuide({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {en ? "Preview guest guide" : "お客様向け案内を確認"}
+                  {tx("お客様向け案内を確認", "Preview guest guide", "Vista previa de la guía")}
                 </a>
                 <CopyLink url={value.url} />
               </>
@@ -186,29 +178,23 @@ export function GuestGuide({
           </div>
           {!value.url && (
             <p className="pt-small pt-muted">
-              {en
-                ? "A shareable link is available after payment, confirmation and preparation of the guide."
-                : "決済・予約確定後、ご案内の準備ができると、お客様に共有できるリンクが表示されます。"}
+              {tx("決済・予約確定後、ご案内の準備ができると、お客様に共有できるリンクが表示されます。", "A shareable link is available after payment, confirmation and preparation of the guide.", "El enlace para compartir estará disponible tras el pago, la confirmación y la preparación de la guía.")}
             </p>
           )}
           {value.sentAt && (
             <p className="pt-small">
-              {en ? "Email sent" : "メール送信済み"} · {jst(value.sentAt)}
+              {tx("メール送信済み", "Email sent", "Correo enviado")} · {jst(value.sentAt)}
             </p>
           )}
           {!value.hasGuestEmail && (
             <p className="pt-small pt-muted">
-              {en
-                ? "Add a guest email to enable delivery by email."
-                : "メール送信にはお客様のメールアドレスが必要です。"}
+              {tx("メール送信にはお客様のメールアドレスが必要です。", "Add a guest email to enable delivery by email.", "Añada el correo del huésped para poder enviarla por correo.")}
             </p>
           )}
           {value.outcome &&
             ["failed", "unconfigured", "blocked"].includes(value.outcome) && (
               <Notice tone="warn">
-                {en
-                  ? "Guest guide email could not be sent."
-                  : "お客様への案内メールは送信できていません。"}
+                {tx("お客様への案内メールは送信できていません。", "Guest guide email could not be sent.", "No se pudo enviar el correo con la guía.")}
               </Notice>
             )}
         </>
@@ -219,7 +205,6 @@ export function GuestGuide({
 export function GuestGuideDefault({
   path,
   site,
-  en = false,
 }: {
   path: string;
   site?: string;
@@ -246,7 +231,7 @@ export function GuestGuideDefault({
     };
   }, [path, site]);
   return (
-    <Card title={en ? "Guest guide delivery" : "お客様への案内送信"}>
+    <Card title={tx("お客様への案内送信", "Guest guide delivery", "Envío de la guía al huésped")}>
       {error && <Notice tone="bad">{error}</Notice>}
       {status && <Notice tone="ok">{status}</Notice>}
       {enabled !== undefined && (
@@ -260,14 +245,10 @@ export function GuestGuideDefault({
                 setStatus("");
               }}
             />
-            {en
-              ? "Automatically email the guide after payment and confirmation"
-              : "決済・予約確定後、お客様に案内を自動送信する"}
+            {tx("決済・予約確定後、お客様に案内を自動送信する", "Automatically email the guide after payment and confirmation", "Enviar la guía por correo automáticamente tras el pago y la confirmación")}
           </label>
           <p className="pt-small pt-muted">
-            {en
-              ? "Individual cases can override this setting."
-              : "案件ごとに送信方法を変更できます。"}
+            {tx("案件ごとに送信方法を変更できます。", "Individual cases can override this setting.", "Cada caso puede cambiar esta configuración.")}
           </p>
           <Button
             small
@@ -277,7 +258,7 @@ export function GuestGuideDefault({
               setError("");
               try {
                 await api("POST", path, { hotel: site, enabled });
-                setStatus(en ? "Saved" : "保存しました");
+                setStatus(tx("保存しました", "Saved", "Guardado"));
               } catch (e) {
                 setError(errorText(e));
               } finally {
@@ -285,7 +266,7 @@ export function GuestGuideDefault({
               }
             }}
           >
-            {en ? "Save" : "保存"}
+            {tx("保存", "Save", "Guardar")}
           </Button>
         </>
       )}

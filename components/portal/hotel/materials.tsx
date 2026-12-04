@@ -3,7 +3,7 @@
 import { OfficialBrochures } from "./official-brochures";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, jst } from "../client";
-import { label, t } from "../i18n";
+import { label, t, tx, portalLang } from "../i18n";
 import { usePortal } from "../shell";
 import { Button, Card, CopyLink, Loading, Notice, Table } from "../ui";
 
@@ -55,8 +55,8 @@ export function HotelMaterials() {
       </Card>
       <Card title={M.perTitle}>
         <p className="pt-small pt-muted">{lang === "en" ? "Select an experience and create its QR code and link here." : M.perNote}</p>
-        <div className="pt-row"><label className="pt-field"><span>{lang === "en" ? "Experience" : "体験を選択"}</span><select value={experience} onChange={e => setExperience(e.target.value)}><option value="">{lang === "en" ? "Select an experience" : "体験を選んでください"}</option>{options.map(x => <option key={x.slug} value={x.slug}>{lang === "en" ? x.titleEn : x.title}</option>)}</select></label><Button disabled={busy || !experience} onClick={() => void ensureAll(experience)}>{lang === "en" ? "Create QR & link" : "この体験のQR・リンクを発行"}</Button></div>
-        <Table head={M.perHead} rows={data.links.filter((l) => l.experience).map((l) => [options.find(x => x.slug === l.experience)?.[lang === "en" ? "titleEn" : "title"] ?? l.experience, l.kind === "qr" ? "QR" : M.link, <a key="u" href={l.url} target="_blank" rel="noreferrer">{l.url}</a>, qrCell(l), jst(l.createdAt, false)])} empty={M.perEmpty} />
+        <div className="pt-row"><label className="pt-field"><span>{tx("体験を選択", "Experience", "Experiencia")}</span><select value={experience} onChange={e => setExperience(e.target.value)}><option value="">{tx("体験を選んでください", "Select an experience", "Seleccione una experiencia")}</option>{options.map(x => <option key={x.slug} value={x.slug}>{lang === "en" ? x.titleEn : x.title}</option>)}</select></label><Button disabled={busy || !experience} onClick={() => void ensureAll(experience)}>{tx("この体験のQR・リンクを発行", "Create QR & link", "Crear QR y enlace")}</Button></div>
+        <Table head={M.perHead} rows={data.links.filter((l) => l.experience).map((l) => [options.find(x => x.slug === l.experience)?.[portalLang() === "ja" ? "title" : "titleEn"] ?? l.experience, l.kind === "qr" ? "QR" : M.link, <a key="u" href={l.url} target="_blank" rel="noreferrer">{l.url}</a>, qrCell(l), jst(l.createdAt, false)])} empty={M.perEmpty} />
       </Card>
       {hotel && <OfficialBrochures key={hotel.id} hotelId={hotel.id} en={lang === "en"} demo={me.demo === true} onIssued={load}/>}
       {data.links.filter((l) => l.medium !== "other").length > 0 && (

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "../client";
-import { t } from "../i18n";
+import { t, tx } from "../i18n";
 import { usePortal } from "../shell";
 import { Button, Card, CopyLink, Loading, Notice } from "../ui";
 
@@ -11,8 +11,8 @@ interface MaterialLink { id: string; experience: string | null; medium: string; 
 /** The site-wide referral link and QR (every experience, credited to the site).
  *  Lives on the dashboard; per-experience links are made from the catalogue. */
 export function ReferralLinkCard() {
-  const { hotel, me, lang } = usePortal();
-  const M = t().materials, en = lang === "en";
+  const { hotel, me } = usePortal();
+  const M = t().materials;
   const [links, setLinks] = useState<MaterialLink[] | null>(null), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const load = useCallback(() => { if (hotel) api<{ links: MaterialLink[] }>("GET", `hotel/materials?hotel=${hotel.id}`).then((d) => { setLinks(d.links); setErr(null); }).catch((e) => setErr(errorText(e))); }, [hotel]);
   useEffect(load, [load]);
@@ -48,7 +48,7 @@ export function ReferralLinkCard() {
           <b>{M.linkCopy}</b>
           <p><a href={url?.url} target="_blank" rel="noreferrer">{url?.url}</a></p>
           {url && <CopyLink url={url.url} />}
-          <p className="pt-small pt-muted">{en ? "Links and QR codes for a single experience: open it in “Experiences”." : "体験ごとのリンク・QRは「体験を探す」の各体験から作成できます。"}</p>
+          <p className="pt-small pt-muted">{tx("体験ごとのリンク・QRは「体験を探す」の各体験から作成できます。", "Links and QR codes for a single experience: open it in “Experiences”.", "Enlaces y códigos QR de una sola experiencia: ábrala en «Experiencias».")}</p>
         </div>
       </div>
     )}

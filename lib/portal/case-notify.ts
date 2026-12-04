@@ -42,7 +42,7 @@ export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, orig
       await send(ops, caseCreatedMail({ publicRef: c.public_ref, siteName: (await db.first<{ name: string }>(`SELECT name FROM hotels WHERE id = ?`, [c.site_id]))?.name ?? "", experienceTitle: title, preferredDate: c.preferred_date, guests: c.guests, url: opsUrl(origin, c.id) }));
       break;
     case "quote_shared":
-      for (const { to, lang } of partners) await send(to, quoteSharedMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), totalJpy: ev.totalJpy, validUntil: ev.validUntil, paymentMode: lang === "en" ? ev.paymentModeEn : ev.paymentModeJa, url: partnerUrl(origin, c.id), lang }));
+      for (const { to, lang } of partners) await send(to, quoteSharedMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), totalJpy: ev.totalJpy, validUntil: ev.validUntil, paymentMode: lang === "ja" ? ev.paymentModeJa : ev.paymentModeEn, url: partnerUrl(origin, c.id), lang }));
       if (ev.toCustomer && c.customer_email) await send(c.customer_email, quoteCustomerMail({ lang: c.lang ?? "en", customerName: c.customer_name, experienceTitle: experienceTitle(c.experience_slug, c.lang === "ja" ? "ja" : "en"), totalJpy: ev.totalJpy, validUntil: ev.validUntil, url: ev.shareUrl }));
       break;
     case "paid":

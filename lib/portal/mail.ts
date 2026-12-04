@@ -32,13 +32,14 @@ export async function sendPortalMail(env: PortalMailEnv, mail: { to: string; sub
   }
 }
 
-export type MailLang = "ja" | "en";
-export const mailLangOf = (v: unknown): MailLang => (v === "en" ? "en" : "ja");
+/** Mail languages: Spanish-speaking users receive the English templates until Spanish mails exist. */
+export type MailLang = "ja" | "en" | "es";
+export const mailLangOf = (v: unknown): MailLang => (v === "en" || v === "es" ? v : "ja");
 const yenEn = (n: number) => `${n < 0 ? "−" : ""}¥${Math.abs(n).toLocaleString("en-US")}`;
 const periodEn = (period: string) => { const [y, q] = period.split("-Q"); return `Q${q} ${y}`; };
 const SIGN_EN = "KAMEHAME JAPAN (Prosent Inc.)";
 
-export const loginCodeMail = (code: string, kind: "hotel" | "ops", lang: MailLang = "ja") => lang === "en" && kind === "hotel" ? ({
+export const loginCodeMail = (code: string, kind: "hotel" | "ops", lang: MailLang = "ja") => (lang === "en" || lang === "es") && kind === "hotel" ? ({
   subject: `[KAMEHAME JAPAN] Your partner portal sign-in code: ${code}`,
   text: [
     `Sign-in code: ${code}`,
@@ -60,7 +61,7 @@ export const loginCodeMail = (code: string, kind: "hotel" | "ops", lang: MailLan
   ].join("\n"),
 });
 
-export const inviteMail = (p: { name: string | null; loginUrl: string; scopeLabel: string; roleLabel: string; passwordLogin?: boolean; lang?: MailLang }) => p.lang === "en" ? ({
+export const inviteMail = (p: { name: string | null; loginUrl: string; scopeLabel: string; roleLabel: string; passwordLogin?: boolean; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: "[KAMEHAME JAPAN] Your invitation to the partner portal",
   text: [
     `${p.name ? `Dear ${p.name},` : "Hello,"}`,
@@ -100,7 +101,7 @@ const yenJa = (n: number) => `${n < 0 ? "−" : ""}${Math.abs(n).toLocaleString(
 const periodJa = (period: string) => { const [y, q] = period.split("-Q"); return `${y}年 第${q}四半期（${(Number(q) - 1) * 3 + 1}〜${Number(q) * 3}月）`; };
 
 /** A statement was issued: the partner's billing contact sees the totals and the dispute window. */
-export const statementIssuedMail = (p: { entityName: string; period: string; grossJpy: number; transferJpy: number; carriedOutJpy: number; payDate: string | null; deadline: string | null; url: string; lang?: MailLang }) => p.lang === "en" ? ({
+export const statementIssuedMail = (p: { entityName: string; period: string; grossJpy: number; transferJpy: number; carriedOutJpy: number; payDate: string | null; deadline: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: `[KAMEHAME JAPAN] Commission payment notice (${periodEn(p.period)})`,
   text: [
     `To ${p.entityName},`,
@@ -136,7 +137,7 @@ export const statementIssuedMail = (p: { entityName: string; period: string; gro
   ].join("\n"),
 });
 
-export const disputeResolvedMail = (p: { entityName: string; period: string; outcome: "upheld" | "rejected"; resolution: string; url: string; lang?: MailLang }) => p.lang === "en" ? ({
+export const disputeResolvedMail = (p: { entityName: string; period: string; outcome: "upheld" | "rejected"; resolution: string; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: `[KAMEHAME JAPAN] Reply to your dispute (${periodEn(p.period)})`,
   text: [
     `To ${p.entityName},`,
@@ -166,7 +167,7 @@ export const disputeResolvedMail = (p: { entityName: string; period: string; out
   ].join("\n"),
 });
 
-export const payoutPaidMail = (p: { entityName: string; periods: string[]; transferJpy: number; paidAt: string; reference: string | null; url: string; lang?: MailLang }) => p.lang === "en" ? ({
+export const payoutPaidMail = (p: { entityName: string; periods: string[]; transferJpy: number; paidAt: string; reference: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: "[KAMEHAME JAPAN] Your commission has been transferred",
   text: [
     `To ${p.entityName},`,
@@ -199,7 +200,7 @@ export const caseCreatedMail = (p: { publicRef: string; siteName: string; experi
   text: [`${p.siteName} から取り次ぎ案件が登録されました。`, "", `案件: ${p.publicRef}`, `体験: ${p.experienceTitle}`, `希望日: ${p.preferredDate ?? "未定"}　人数: ${p.guests ?? "未定"}`, "", p.url, "", SIGN].join("\n"),
 });
 /** To the partner: operations shared a quote; the customer link is on the case page. */
-export const quoteSharedMail = (p: { publicRef: string; experienceTitle: string; totalJpy: number; validUntil: string | null; paymentMode: string; url: string; lang?: MailLang }) => p.lang === "en" ? ({
+export const quoteSharedMail = (p: { publicRef: string; experienceTitle: string; totalJpy: number; validUntil: string | null; paymentMode: string; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: `[KAMEHAME JAPAN] A quote is ready for case ${p.publicRef}`,
   text: [`A quote for case ${p.publicRef} (${p.experienceTitle}) is ready for your customer.`, "", `Total: ${yenEn(p.totalJpy)} (tax included)`, `Valid until: ${p.validUntil ?? "—"}`, `Payment: ${p.paymentMode}`, "", "Copy the customer link from the case page and pass it on.", p.url, "", SIGN_EN].join("\n"),
 }) : ({
@@ -215,7 +216,7 @@ export const quoteCustomerMail = (p: { lang: string; customerName: string; exper
   text: [`Dear ${p.customerName},`, "", `Your quote for ${p.experienceTitle} is ready. Please review the details and, if you are happy with them, pay from the page below.`, "", p.url, "", `Total: ¥${p.totalJpy.toLocaleString("en-US")} (tax included)`, `Valid until: ${p.validUntil ?? "—"}`, "", "Reply to this e-mail with any question.", "", "KAMEHAME JAPAN (Prosent Inc.)"].join("\n"),
 });
 /** To the partner and to operations: the customer paid. */
-export const casePaidMail = (p: { publicRef: string; experienceTitle: string; totalJpy: number; url: string; forOps: boolean; lang?: MailLang }) => p.lang === "en" ? ({
+export const casePaidMail = (p: { publicRef: string; experienceTitle: string; totalJpy: number; url: string; forOps: boolean; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: `[KAMEHAME JAPAN] Payment received for case ${p.publicRef}`,
   text: [`The payment of ${yenEn(p.totalJpy)} for case ${p.publicRef} (${p.experienceTitle}) has been received.`, "", "KAMEHAME JAPAN now secures the slot with the venue and confirms the booking; you will hear again once it is confirmed.", "", p.url, "", SIGN_EN].join("\n"),
 }) : ({
@@ -223,7 +224,7 @@ export const casePaidMail = (p: { publicRef: string; experienceTitle: string; to
   text: [`案件 ${p.publicRef}（${p.experienceTitle}）のお支払い ${yenJa(p.totalJpy)} を確認しました。`, "", p.forOps ? "空き枠を確保し、案件ページで「予約確定」を登録してください。" : "予約確定は運営が空き枠を確保したうえで登録します。確定後にあらためてお知らせします。", "", p.url, "", SIGN].join("\n"),
 });
 /** To the partner: the booking is confirmed. */
-export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: string; date: string | null; url: string; lang?: MailLang }) => p.lang === "en" ? ({
+export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: string; date: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: `[KAMEHAME JAPAN] Booking confirmed for case ${p.publicRef}`,
   text: [`The booking for case ${p.publicRef} (${p.experienceTitle}${p.date ? `, ${p.date}` : ""}) is confirmed.`, "", "Meeting point and day-of details will be posted in the case's messages.", p.url, "", SIGN_EN].join("\n"),
 }) : ({
@@ -231,7 +232,7 @@ export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: strin
   text: [`案件 ${p.publicRef}（${p.experienceTitle}${p.date ? `、${p.date}` : ""}）の予約が確定しました。`, "", "集合場所や当日のご案内は案件ページの連絡欄に掲載します。", p.url, "", SIGN].join("\n"),
 });
 /** To the other side of a case: a new comment or file. */
-export const caseMessageMail = (p: { publicRef: string; from: "ops" | "partner"; excerpt: string; attachmentName: string | null; url: string; lang?: MailLang }) => p.lang === "en" ? ({
+export const caseMessageMail = (p: { publicRef: string; from: "ops" | "partner"; excerpt: string; attachmentName: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
   subject: `[KAMEHAME JAPAN] New message on case ${p.publicRef}`,
   text: [`There is a new message on case ${p.publicRef} from ${p.from === "ops" ? "KAMEHAME JAPAN" : "the partner"}.`, "", p.excerpt, p.attachmentName ? `Attachment: ${p.attachmentName}` : "", "", p.url, "", SIGN_EN].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n"),
 }) : ({
