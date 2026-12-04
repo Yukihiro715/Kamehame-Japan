@@ -626,7 +626,7 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
   .pt-partner { padding-left: 300px; }
   .pt-partner.pt-sidebar-collapsed, .pt-partner:has(.pt-login), .pt-partner:has(> .pt-loading) { padding-left: 0; }
   .pt-partner .pt-sidebar { padding-top: 26px; z-index: 30; }
-  .pt-partner .pt-sidebar .pt-sidebar-collapse { position: static; order: 10; margin: 14px 0 0 auto; width: 36px; height: 36px; color: #c7b7a8; background: transparent; border-color: #ffffff22; }
+  .pt-partner .pt-sidebar .pt-sidebar-collapse { top: 22px; right: 16px; width: 36px; height: 36px; color: #c7b7a8; background: transparent; border-color: #ffffff22; }
   .pt-partner .pt-sidebar .pt-sidebar-collapse:hover { color: #fff; background: #41362e; }
   .pt-partner .pt-partner-brand { margin-right: 44px; }
   .pt-partner .pt-top .pt-menu-toggle { margin-right: 4px; }
