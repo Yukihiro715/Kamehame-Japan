@@ -9,6 +9,7 @@ export const CITY_PREFECTURE: Record<string, PrefectureInfo> = {
   tokyo: { ja: "東京都", en: "Tokyo", lat: 35.681, lng: 139.767 },
   nagoya: { ja: "愛知県", en: "Aichi", lat: 35.170, lng: 136.882 },
   kyoto: { ja: "京都府", en: "Kyoto", lat: 35.011, lng: 135.768 },
+  shiga: { ja: "滋賀県", en: "Shiga", lat: 35.004, lng: 135.868 },
   osaka: { ja: "大阪府", en: "Osaka", lat: 34.702, lng: 135.495 },
   himeji: { ja: "兵庫県", en: "Hyogo", lat: 34.826, lng: 134.690 },
   hiroshima: { ja: "広島県", en: "Hiroshima", lat: 34.397, lng: 132.459 },

@@ -115,3 +115,8 @@ and they are not under a Creative Commons license.
 
 `public/images/city-hakuba.jpg` (2026-12-01) is "Hakuba Iwatake Snow Field" by Ski Mania, Wikimedia Commons, public domain
 (https://commons.wikimedia.org/wiki/File:Hakuba_Iwatake_Snow_Field.JPG), cropped to the city-card size; credited in the footer.
+
+`public/images/city-shiga.jpg` (2026-12-07) is "2009-02-12 Shigaraki ware statues" by paranoidnotandroid, Wikimedia Commons, CC BY 2.0
+(https://commons.wikimedia.org/wiki/File:2009-02-12_Shigaraki_ware_statues.jpg), cropped to the city-card size; credited in the footer.
+
+`public/images/partner-listings/shigaraki-pottery/*.webp` (2026-12-07) were supplied by the Shigaraki kiln through its website for its listing, pending the kiln's review of the preview page.

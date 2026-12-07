@@ -52,6 +52,10 @@ export const citiesEs: City[] = [
     slug: "hakuba", title: "Hakuba", jp: "白馬", img: "/images/city-hakuba.jpg",
     lead: "Hakuba, al pie de los Alpes japoneses, recibe algunas de las nevadas más profundas de Japón. El invierno existe también fuera de las pistas, en bosques de nieve que nadie ha pisado. Empezamos con una caminata guiada con raquetas de nieve para quienes no esquían.",
   },
+  {
+    slug: "shiga", title: "Shiga", jp: "滋賀", img: "/images/city-shiga.jpg",
+    lead: "Shiga, al este de Kioto, es el lago en el centro de Japón y, en las colinas de detrás, el pueblo alfarero de Shigaraki, donde los hornos cuecen la arcilla local desde hace ochocientos años. Empezamos con un día entero en un horno familiar, haciendo dos cuencos de té del diseño a la cocción.",
+  },
 ];
 
 export const categoriesEs: Category[] = [
@@ -1830,9 +1834,9 @@ export const experiencesEs: Experience[] = [
     itinerary: ["10 min antes — Llegada al local con tu guía (dirección en la confirmación)", "0:00 — Bienvenida a tu salón privado; comienza el banquete", "0:30 — Geiko y maiko se unen a tu mesa; conversación durante la cena", "1:00 — Danza y juegos de sobremesa ozashiki", "1:50 — Fotos conmemorativas", "2:00 — Fin de la velada"],
     goodToKnow: [
       "Se celebra todos los días salvo las fiestas de Año Nuevo, con inicios entre las 12:00 y las 20:30 — las solicitudes cierran a las 17:00 (hora de Japón) del día anterior.",
-      "El precio depende del tamaño del grupo: 2 personas ¥161.000, 3 personas ¥182.000, 4 personas ¥195.000, 5 personas ¥226.000; seis o más, a consultar. El shamisen en directo añade ¥70.000 y dos artistas con shamisen añaden ¥135.000, sea cual sea el tamaño del grupo.",
+      "Para grupos de 2 a 5 personas, consulta la tabla de precios y suplementos. A partir de 6, el presupuesto depende de la fecha, el grupo y los artistas.",
       "En temporada alta (15 mar – 31 may y 1 oct – 30 nov): 2 personas ¥179.000, 3 personas ¥209.000, 4 personas ¥231.000, 5 personas ¥271.000.",
-      "Niños: 2 años o menos gratis sin comida, de 3 a 11 años mitad de la tarifa de adulto, desde 12 años tarifa de adulto con el menú completo.",
+      "Ejemplo en temporada alta: 4 adultos a 52.000 ¥, 4 niños de 3 a 11 años a 30.500 ¥ y un músico de shamisen por 77.000 ¥ por grupo. Total orientativo: 407.000 ¥, impuestos incluidos. Confirmaremos el precio antes del pago.",
       "Atendemos alergias y restricciones alimentarias — indícalo al reservar.",
       "¿Música en directo o una sala más animada? Elige Con shamisen en directo (una jikata al shamisen en directo) o Dos artistas (dos geiko o maiko más la jikata).",
     ],
@@ -1884,12 +1888,12 @@ export const experiencesEs: Experience[] = [
     faq: [
       { q: "¿Será una geiko o una maiko?", a: "Se organiza una geiko o maiko para su fecha. La casa no puede aceptar peticiones de una persona concreta ni de maiko en lugar de geiko; si tiene preferencia la transmitiremos, sin prometerla." },
       { q: "¿Cuánto tarda en confirmarse la fecha?", a: "Respondemos en 24 horas con la disponibilidad de la sala, el precio y las condiciones; esa respuesta todavía no es una reserva. La reserva queda confirmada cuando aceptas esas condiciones pagando a través del enlace que te enviamos; las condiciones de cancelación se aplican desde ese momento. Después la casa asegura a tu geiko o maiko: la solicitud formal se hace como muy tarde 14 días antes de tu fecha (de inmediato para fechas más cercanas). Si no puede asegurarse ninguna, recibes el reembolso completo." },
-      { q: "¿Podemos añadir shamisen en directo o una segunda anfitriona?", a: "Sí, para eso están los planes. Con shamisen en directo añade una jikata que toca el shamisen en directo (+¥70.000); Dos artistas incluye dos geiko o maiko más la jikata (+¥135.000). El suplemento es el mismo para cualquier tamaño de grupo. Elija el plan al solicitar la fecha." },
+      { q: "¿Podemos añadir shamisen en directo o una segunda anfitriona?", a: "Puedes elegir shamisen en directo o dos artistas con acompañamiento. Para grupos de seis o más, el presupuesto incluye los artistas que elijas." },
       { q: "¿Podemos hacer fotos durante la danza?", a: "Sí. Fotos y vídeo son bienvenidos en cualquier momento, danza incluida — sin flash ni trípode, siguiendo las normas de la casa que explica su guía —, y al final se reserva tiempo para fotos de recuerdo con su anfitriona." },
       { q: "¿Están incluidas las bebidas? ¿Hay código de vestimenta?", a: "La bebida es libre (cerveza, sake, shochu, vino, highballs, refrescos) y está incluida, igual que impuestos y servicio. No hay código de vestimenta." },
       { q: "¿Nuestra anfitriona comerá y beberá con nosotros?", a: "Normalmente no. Muchas maiko son menores de veinte años y, por costumbre, geiko y maiko no comen en la mesa: sirven, conversan, bailan y juegan. No insista en ofrecerles comida o bebida; es la única norma de etiqueta que su guía mencionará." },
       { q: "¿Atienden necesidades dietéticas y alergias?", a: "Sí. Elige entre el kaiseki estándar, un menú vegetariano (puede prepararse sin caldo de pescado), un menú sin gluten o un set de filete de wagyu para quien no come pescado (ensalada, filete y arroz, servidos de una vez, por lo que su ritmo difiere del de los demás menús). Para alergias o restricciones religiosas, indica los ingredientes que no puedes comer y la cocina los sustituye dentro del menú; no hay menú halal ni kosher certificado y no puede descartarse por completo la contaminación cruzada. Las sustituciones son por alergia o religión, no por preferencia. Indícalo en tu solicitud y la respuesta de la cocina llega con las condiciones, antes de pagar." },
-      { q: "¿Pueden venir niños? ¿Cuánto pagan?", a: "Sí. Los niños de 2 años o menos participan gratis sin comida; de 3 a 11 años pagan la mitad de la tarifa de adulto; a partir de 12 años, la tarifa de adulto. A partir de 3 años reciben el mismo menú que los adultos: no hay menú infantil. Cuenta a todos en el número de personas e indica las edades de los niños en tu solicitud; el presupuesto que enviamos aplica la reducción." },
+      { q: "¿Pueden venir niños? ¿Cuánto pagan?", a: "Los menores de 3 años pueden asistir gratis sin comida. De 3 a 11 años se aplica una tarifa infantil con el mismo menú kaiseki que los adultos. A partir de 12 años se aplica la tarifa de adulto. Indica el número total de asistentes y la edad de cada menor el día de la visita." },
       { q: "¿Con cuánta antelación hay que reservar?", a: "Como muy tarde a las 17:00 hora de Japón del día anterior. Para una fecha en los próximos días respondemos lo antes posible, y solo podemos confirmar si hay una geiko o maiko libre con tan poca antelación; una reserva hecha con menos de 7 días de antelación no es reembolsable una vez pagada, salvo que no pueda asegurarse ninguna. Entre 10 y 14 días de antelación es lo cómodo, y primavera y otoño (marzo–abril, octubre–noviembre) se llenan primero. Durante el Miyako Odori (abril) la casa puede confirmar solo cerca de la fecha. La franja horaria definitiva se confirma con la respuesta de disponibilidad." },
     ],
   },

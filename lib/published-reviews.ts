@@ -53,6 +53,12 @@ const DIRECT_REVIEWS: Review[] = [
     body: "I tried booking golf for an upcoming Japan trip myself… to no avail. Time and time again, no tee times were available, or language barriers were getting in the way.\n\nI then figured, why not reach out to a pro? And tried Kamehame. Not only DID they book me my golf, but the booking process was quick, easy, informative, and they got me on an awesome course!\n\nEven up until the day of, they responded to emails rapidly, and helped me every step of the way. They are so, so awesome. Let them help you, you won’t regret it!!!",
     photos: ["/images/reviews/tyler-2026-11/group.webp", "/images/reviews/tyler-2026-11/tee-shot.webp", "/images/reviews/tyler-2026-11/course.webp"],
   },
+  {
+    id: "mitch-golf-bus-2026-11", experience: "golf-bus", rating: 5,
+    author: "Mitch", country: "", source: "direct", verified: true, date: "2026-11-28",
+    body: "Great communication and experience",
+    photos: ["/media/guest-reviews/verified-bus-2026-11/1.webp", "/media/guest-reviews/verified-bus-2026-11/2.webp"],
+  },
 ];
 
 export const reviewsFor = (experience: string): Review[] => REVIEWS_PUBLISHED

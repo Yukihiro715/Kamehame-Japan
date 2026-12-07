@@ -37,8 +37,8 @@ test('unrelated partner-only experiences and unknown experiences retain their be
 
 
 test('shared-bus feedback stays separate from Mt. Fuji golf ratings', () => {
-  assert.deepEqual(ratingReviewsFor('golf-bus').map(r => r.author), ['Neil']);
-  assert.deepEqual(ownAggregateFor('golf-bus'), { average: 5, count: 1 });
+  assert.deepEqual(ratingReviewsFor('golf-bus').map(r => r.author), ['Neil', 'Mitch']);
+  assert.deepEqual(ownAggregateFor('golf-bus'), { average: 5, count: 2 });
   assert.ok(!reviewsFor(golf).some(r => r.author === 'Neil'));
   assert.equal(reviewsFor('golf-bus')[0].date, '2026-11-10');
 });

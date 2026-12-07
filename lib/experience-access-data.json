@@ -1767,6 +1767,63 @@
         "en": "Hakuba Goryu",
         "ja": "白馬五竜"
       }
+    },
+    "shigaraki": {
+      "destination": {
+        "en": "Shigaraki Station, Koka, Shiga",
+        "ja": "信楽駅"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Shigaraki Station, Koka",
+            "ja": "信楽駅"
+          },
+          "mode": "walking"
+        },
+        {
+          "place": {
+            "en": "Kibukawa Station, Koka",
+            "ja": "貴生川駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Kyoto Station, Kyoto",
+            "ja": "京都駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Hotel Granvia Kyoto",
+            "ja": "ホテルグランヴィア京都"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "The Thousand Kyoto",
+            "ja": "ザ・サウザンド京都"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Biwako Hotel, Otsu",
+            "ja": "琵琶湖ホテル"
+          },
+          "mode": "driving"
+        }
+      ],
+      "nearby": {
+        "en": "Shigaraki",
+        "ja": "信楽"
+      }
     }
   },
   "experiences": {
@@ -1823,6 +1880,7 @@
     "hiroshima-yuki-konnyaku-making": "yuki",
     "hiroshima-yuki-salamander-konnyaku-making": "yuki",
     "kyoto-traditional-kintsugi-workshop": "kiyomizuGojo",
-    "hakuba-winter-snowshoe-walk": "hakubaGoryu"
+    "hakuba-winter-snowshoe-walk": "hakubaGoryu",
+    "shigaraki-pottery-one-day-course": "shigaraki"
   }
 }

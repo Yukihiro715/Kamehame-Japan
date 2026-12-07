@@ -4,7 +4,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -259,6 +259,8 @@ export interface Experience {
   pricing?: {
     /** Whole-group totals by party size (products priced as a flat table). */
     tiers?: { party: number; total: number }[];
+    /** Per-person products: show every party size from min to max in the reference table (default: min, 2, 4, max). */
+    allParties?: boolean;
     /** Rate that applies inside `windows`; only the tiers actually confirmed. */
     highSeason?: { tiers: { party: number; total: number }[]; windows: { from: string; to: string }[] };
     /** Plan-based products: each plan is a price for a base party (`extraGuest.included`),
@@ -362,6 +364,8 @@ export interface Experience {
     /** Column headings, when "now" / "once confirmed" is not the right split. */
     knownHeading?: string; afterHeading?: string;
     known: string[]; afterBooking: string[]; img?: string; alt?: string;
+    /** "none": the photo is the venue itself; no "example venue" caption. */
+    caption?: "none";
   };
   /** Product-specific wording around the request: the button (card, sticky bar
    *  and form), the trust line under it, and the request section's heading and lead. */
@@ -450,6 +454,10 @@ export const cities: City[] = [
   {
     slug: "hakuba", title: "Hakuba", jp: "白馬", img: "/images/city-hakuba.jpg",
     lead: "Hakuba, at the foot of the Northern Alps, gets some of the deepest snow in Japan. Winter exists beyond the lifts too, in forests where the snow lies untouched. We begin with a guided snowshoe walk for people who do not ski.",
+  },
+  {
+    slug: "shiga", title: "Shiga", jp: "滋賀", img: "/images/city-shiga.jpg",
+    lead: "Shiga, east of Kyoto, is the lake at the centre of Japan and the pottery town of Shigaraki in the hills behind it, where kilns have fired the local clay for eight hundred years. We begin with a full day at a family kiln, making two tea bowls from design to firing.",
   },
 ];
 
@@ -2366,6 +2374,8 @@ export const experiences: Experience[] = [
     // fee" ¥33,000 — whether per person or per group is still to confirm, as is
     // the booking cutoff; wholesale not agreed. Preview until then.
     slug: "tokyo-tate-samurai-sword-experience", city: "tokyo", category: "samurai", bookingType: "request", status: "live",
+    // 2026-12-07: the venue withdrew every December–February date; bookings pause until new dates arrive (March 2027 at the earliest).
+    bookingPaused: true, bookingNotice: "Bookings are currently paused: the venue has withdrawn the December to February dates. New dates, from March 2027 at the earliest, will be announced here.",
     title: "Private Samurai Experience in Tokyo: Authentic Tate Sword Choreography",
     tagline: "Learn tate, the choreographed sword combat of Japanese stage and film, from a professional performer: costume, posture, timing and a partner duel you perform at the end. With a master's sword-dance performance, a short calligraphy session and matcha with sweets. About 90 minutes, private; the exact finish time is confirmed for your session.",
     overview: [
@@ -2383,8 +2393,8 @@ export const experiences: Experience[] = [
     ],
     galleryNote: "Photos from the operator's own pages.",
     partySize: { min: 2, max: 6 },
-    availability: { daily: false, startTimes: ["13:00", "15:00"], cutoffDays: 7, cutoffTime: "18:00", dates: [{ date: "2026-12-07", times: ["13:00", "15:00"] }, { date: "2026-12-08", times: ["13:00", "15:00"] }, { date: "2026-12-12", times: ["13:00", "15:00"] }, { date: "2026-12-14", times: ["13:00", "15:00"] }, { date: "2026-12-15", times: ["13:00", "15:00"] }, { date: "2026-12-17", times: ["13:00", "15:00"] }, { date: "2026-12-21", times: ["13:00", "15:00"] }, { date: "2026-12-22", times: ["13:00", "15:00"] }, { date: "2026-12-24", times: ["13:00", "15:00"] }, { date: "2026-12-26", times: ["13:00", "15:00"] }, { date: "2027-01-07", times: ["13:00", "15:00"] }, { date: "2027-01-08", times: ["13:00", "15:00"] }, { date: "2027-01-09", times: ["13:00", "15:00"] }, { date: "2027-01-11", times: ["13:00", "15:00"] }, { date: "2027-01-12", times: ["13:00", "15:00"] }, { date: "2027-01-15", times: ["13:00", "15:00"] }, { date: "2027-01-16", times: ["13:00", "15:00"] }, { date: "2027-01-18", times: ["13:00", "15:00"] }, { date: "2027-01-19", times: ["13:00", "15:00"] }, { date: "2027-01-21", times: ["13:00", "15:00"] }, { date: "2027-01-23", times: ["13:00", "15:00"] }, { date: "2027-01-25", times: ["13:00", "15:00"] }, { date: "2027-01-26", times: ["13:00", "15:00"] }, { date: "2027-01-28", times: ["13:00", "15:00"] }, { date: "2027-01-29", times: ["13:00", "15:00"] }, { date: "2027-02-01", times: ["13:00", "15:00"] }, { date: "2027-02-02", times: ["13:00", "15:00"] }, { date: "2027-02-04", times: ["13:00", "15:00"] }, { date: "2027-02-05", times: ["13:00", "15:00"] }, { date: "2027-02-06", times: ["13:00", "15:00"] }, { date: "2027-02-08", times: ["13:00", "15:00"] }, { date: "2027-02-09", times: ["13:00", "15:00"] }, { date: "2027-02-11", times: ["13:00", "15:00"] }, { date: "2027-02-13", times: ["13:00", "15:00"] }, { date: "2027-02-15", times: ["13:00", "15:00"] }, { date: "2027-02-16", times: ["13:00", "15:00"] }, { date: "2027-02-18", times: ["13:00", "15:00"] }, { date: "2027-02-19", times: ["13:00", "15:00"] }, { date: "2027-02-20", times: ["13:00", "15:00"] }, { date: "2027-02-22", times: ["13:00", "15:00"] }, { date: "2027-02-23", times: ["13:00", "15:00"] }, { date: "2027-02-25", times: ["13:00", "15:00"] }, { date: "2027-02-27", times: ["13:00", "15:00"] }] },
-    availabilityNote: "Sessions start at 13:00 and 15:00 on the confirmed dates in December 2026, January and February 2027 (the calendar shows them). Dates from March 2027 onward are being confirmed. The operator may still have to withdraw a date; if so we tell you at once.",
+    availability: { daily: false, startTimes: ["13:00", "15:00"], cutoffDays: 7, cutoffTime: "18:00", dates: [] },
+    availabilityNote: "The dates announced for December 2026 to February 2027 have been withdrawn by the venue. New dates, from March 2027 at the earliest, are being arranged and will appear here as soon as they are confirmed; until then no bookings are taken.",
     scheduleNote: "The sequence below is a guide. Allow about 90 minutes for the experience; we confirm the meeting and finish times before payment.",
     taxIncluded: true,
     interpreter: false,
@@ -2439,14 +2449,14 @@ export const experiences: Experience[] = [
       { q: "Is it taught in English?", a: "Basic English guidance is provided, with translation tools where needed. A professional English interpreter can be added for a fee; ask when you request." },
       { q: "Can children join?", a: "Guests under 18 must be accompanied by an adult. Children under six may join by prior arrangement; tell us all ages when you request." },
       { q: "How many of us can come?", a: "Two to six guests, as a private group. Larger groups are quoted individually." },
-      { q: "When does it run?", a: "Two sessions a day, at 13:00 and 15:00, on the confirmed dates in December 2026, January and February 2027; the calendar shows them. Dates from March 2027 onward are being confirmed. We confirm your meeting and finish times before payment." },
+      { q: "When does it run?", a: "Two sessions a day, at 13:00 and 15:00, on dates set by the venue. The dates announced for December 2026 to February 2027 have been withdrawn; new dates, from March 2027 at the earliest, will be shown here once confirmed. We confirm your meeting and finish times before payment." },
       { q: "What is the cancellation policy?", a: "Free until 7 days before the date; from 6 days before, including no-shows, the full price. Days are counted in Japan time." },
       { q: "How does booking work?", a: "Choose a date and send a request; it costs nothing. We reply within 24 hours with the venue, the price and the conditions. Your booking is confirmed when you pay through the link we send." },
     ],
     whatYoullDo: ["Dress in samurai costume", "Learn the movements and timing of a sword fight scene", "Perform a duel with your partner", "Watch a kenbu sword-dance performance", "Try calligraphy, then matcha and sweets"],
     master: { title: "Your instructor", bio: "A professional performer and instructor of tate with a classical sword-performance school, who specialises in authentic samurai sword choreography and has taught many guests from abroad.", quote: "" },
     itinerary: ["Meet at the station", "Costume", "Bushido in five minutes", "Tate workshop", "The duel", "Kenbu performance", "Calligraphy, matcha and sweets", "End of the session"],
-    goodToKnow: ["About 90 minutes; the exact meeting and finish times are confirmed before payment.", "Two sessions at 13:00 and 15:00 on confirmed dates through February 2027; March onward to be announced.", "Private, 2–6 guests. Under-18s must be accompanied by an adult; under-sixes by prior arrangement.", "Basic English guidance; a professional interpreter can be added for a fee."],
+    goodToKnow: ["About 90 minutes; the exact meeting and finish times are confirmed before payment.", "Two sessions at 13:00 and 15:00 on dates set by the venue; the next dates, from March 2027 at the earliest, are to be announced.", "Private, 2–6 guests. Under-18s must be accompanied by an adult; under-sixes by prior arrangement.", "Basic English guidance; a professional interpreter can be added for a fee."],
     story: { heading: "Every sword fight you have ever seen", body: "The duels in Japanese film and on the kabuki stage are tate, and the people who perform them train for years. Learning one scene, slowly, with one of them, shows you how much of a fight is really a conversation." },
   },
   {
@@ -3855,6 +3865,7 @@ export const experiences: Experience[] = [
     ],
     galleryNote: "Photos from the kiln.",
     partySize: { min: 1, max: 4, default: 2 },
+    pricing: { allParties: true },
     availability: { daily: true, startTimes: ["10:00", "13:00"], defaultTime: "10:00", cutoffDays: 3, cutoffTime: "18:00" },
     timeLabel: "Preferred start time",
     availabilityNote: "The kiln is open from 10:00 to 17:00 with irregular closing days; sessions start in the morning or early afternoon and the exact time is confirmed in our reply. Requests close three days before the date.",
@@ -3893,7 +3904,7 @@ export const experiences: Experience[] = [
     venue: {
       known: ["A working Tobe-ware kiln in Hirai, Matsuyama, about fifteen minutes on foot from Hirai station (Iyotetsu Yokogawara line) and twenty minutes by car from Dogo Onsen — the exact address comes with your confirmation", "Separate wheel rooms for stoneware and porcelain, two electric wheels in each; up to four guests at a time", "Clothes that can take clay; aprons are provided", "Parking for five cars"],
       afterBooking: ["The kiln's address", "Directions from Hirai station and Dogo Onsen", "A phone number for the day"],
-      img: "/images/partner-listings/matsuyama-pottery/kiln-door.webp", alt: "The door of the kiln where the pieces are fired",
+      img: "/images/partner-listings/matsuyama-pottery/kiln-door.webp", alt: "The door of the kiln where the pieces are fired", caption: "none",
     },
     replyNote: "We reply after the kiln confirms your date; usually within 24 hours",
     notesLabel: "What you would like to make, children's ages, shipping address country and anything else (optional)",
@@ -4464,8 +4475,8 @@ export const experiences: Experience[] = [
     // Same centre. Cost ¥2,000 per person → ¥9,000 under the owner's rule, charged from 4 guests, plus the ¥20,000 interpreter per group. Preview until the owner releases it; ES/FR/ZH-TW fall back to English until translated.
     slug: "hiroshima-yuki-salamander-konnyaku-making", city: "hiroshima", category: "cooking", bookingType: "request", status: "live",
     title: "Giant-Salamander Konnyaku Making in Yuki, Hiroshima: Two Hours, Interpreter Included",
-    tagline: "About two hours with a local master at an activity centre in Yuki Onsen. You make a round konnyaku and a second one shaped like the giant salamander that lives in Yuki's rivers, a protected species and the village mascot; the idea came from local high-school students. Taste it fresh and take one of each home. An English interpreter comes with your group.",
-    overview: ["Yuki's rivers are home to the Japanese giant salamander, one of the largest amphibians in the world. In this session you learn the village's konnyaku from a local master and shape its mascot with your own hands: knead the konjac paste, make one round konnyaku, then use the mould for a wobbly salamander, a local speciality dreamt up by high-school students.","Once boiled, you taste it fresh and take one round konnyaku and one salamander home. The venue is an activity centre in Yuki Onsen, about 50 minutes by car from central Hiroshima. The instructor teaches in Japanese, so a KAMEHAME English interpreter comes with your group, included in the price. The session runs for four guests or more; two or three can book by paying for four. Children love this one."],
+    tagline: "About two hours with a local master at an activity centre in Yuki Onsen. You make a round konnyaku and a second one shaped like the giant salamander that lives in Yuki's rivers, a protected species and the village mascot; the idea came from local high-school students. Take one of each home. An English interpreter comes with your group.",
+    overview: ["Yuki's rivers are home to the Japanese giant salamander, one of the largest amphibians in the world. In this session you learn the village's konnyaku from a local master and shape its mascot with your own hands: knead the konjac paste, make one round konnyaku, then use the mould for a wobbly salamander, a local speciality dreamt up by high-school students.","Once boiled, you take one round konnyaku and one salamander home. The venue is an activity centre in Yuki Onsen, about 50 minutes by car from central Hiroshima. The instructor teaches in Japanese, so a KAMEHAME English interpreter comes with your group, included in the price. The session runs for four guests or more; two or three can book by paying for four. Children love this one."],
     duration: "About 2 hours",
     price: "¥56,000",
     priceUnit: "group",
@@ -4478,9 +4489,9 @@ export const experiences: Experience[] = [
     galleryNote: "Photos from the centre; more to come.",
     partySize: {"min":2,"max":10,"default":4},
     pricing: {"tiers":[{"party":2,"total":56000},{"party":3,"total":56000},{"party":4,"total":56000},{"party":5,"total":65000},{"party":6,"total":74000},{"party":7,"total":83000},{"party":8,"total":92000},{"party":9,"total":101000},{"party":10,"total":110000}]},
-    availability: {"daily":true,"startTimes":["09:00","10:00","13:00","14:00","15:00"],"defaultTime":"10:00","cutoffDays":3,"cutoffTime":"18:00","closed":[{"from":"12-28","to":"01-04"}]},
+    availability: {"daily":false,"startTimes":["09:00","10:00","13:00","14:00","15:00"],"defaultTime":"10:00","cutoffDays":3,"cutoffTime":"18:00","closedWeekdays":[1],"closed":[{"from":"12-28","to":"01-04"},{"from":"08-06","to":"08-06"}]},
     timeLabel: "Preferred start time",
-    availabilityNote: "Every day except the centre's closing days, a two-hour session between 9:00 and 17:00 (last start 15:00). The instructor is a local konnyaku master whose schedule is checked before a date is confirmed; some dates cannot be taken. Requests close three days before the date at 18:00 Japan time. Closed over the New Year.",
+    availabilityNote: "Closed on Mondays (when a Monday is a public holiday, the centre closes on the next weekday instead), over the New Year holiday and on 6 August. On other days, a two-hour session between 9:00 and 17:00 (last start 15:00). The instructor is a local konnyaku master whose schedule is checked before a date is confirmed; some dates cannot be taken. Requests close three days before the date at 18:00 Japan time.",
     scheduleNote: "Times counted from the start; about two hours in all.",
     taxIncluded: true,
     langTag: "English interpreter included",
@@ -4490,19 +4501,19 @@ export const experiences: Experience[] = [
     cancellation: "Days are counted to the date of your session, Japan time. Free cancellation until 18:00 two days before; after that and until the day before, 50%; on the day, including no-shows, the full price. If the venue or the instructor has to cancel, you receive a full refund to your original payment method.",
     cancellationTiers: [{"until":2,"rate":0},{"until":1,"rate":50},{"until":0,"rate":100}],
     cancellationCutoffTime: "18:00",
-    includedShort: "English interpreter for your group · All ingredients · Tasting · One round konnyaku and one salamander to take home",
+    includedShort: "English interpreter for your group · All ingredients · One round konnyaku and one salamander to take home",
     highlights: [{"icon":"spark","title":"The village mascot, by your hand","body":"A konnyaku shaped like the giant salamander of Yuki's rivers: a speciality born from a high-school idea and found nowhere else."},{"icon":"chat","title":"A local master, with an interpreter","body":"The master teaches in Japanese; an English interpreter is with your group throughout."},{"icon":"group","title":"Good with children","body":"The mould makes it easy for small hands. The boiling step is done beside an adult."}],
-    included: ["About two hours of konnyaku making with a local master","An English interpreter with your group","All ingredients and tools","A tasting, one round konnyaku and one salamander konnyaku to take home","Tax included"],
+    included: ["About two hours of konnyaku making with a local master","An English interpreter with your group","All ingredients and tools","One round konnyaku and one salamander konnyaku to take home","Tax included"],
     notIncluded: ["Transport to the venue","Food and drinks"],
-    schedule: [{"time":"0:00","title":"To begin","body":"Konnyaku, and the giant salamanders of Yuki."},{"time":"0:15","title":"Knead","body":"Work the grated corm and mix in the setting agent."},{"time":"0:45","title":"Shape and mould","body":"One round konnyaku, and one salamander from the mould.","img":"/images/partner-listings/hiroshima-konnyaku/salamander-konnyaku.webp"},{"time":"1:05","title":"Boil","body":"Into the big pot, then out onto the strainer.","img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp"},{"time":"1:40","title":"Taste","body":"Fresh from the pot."},{"time":"2:00","title":"End","body":"One of each goes home with you."}],
+    schedule: [{"time":"0:00","title":"To begin","body":"Konnyaku, and the giant salamanders of Yuki."},{"time":"0:15","title":"Knead","body":"Work the grated corm and mix in the setting agent."},{"time":"0:45","title":"Shape and mould","body":"One round konnyaku, and one salamander from the mould.","img":"/images/partner-listings/hiroshima-konnyaku/salamander-konnyaku.webp"},{"time":"1:05","title":"Boil","body":"Into the big pot, then out onto the strainer.","img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp"},{"time":"1:45","title":"Pack up","body":"Your konnyaku is cooled and packed to take home."},{"time":"2:00","title":"End","body":"One of each goes home with you."}],
     venue: {"known":["An activity centre in Yuki Onsen, Saeki-ku, Hiroshima; the address and directions come with your confirmation","The instructor teaches in Japanese; a KAMEHAME English interpreter comes with your group (included)","Bring a bandana and an apron, and wear clothes that can take a splash","One step uses boiling water; children stay with an adult","The session runs for four guests or more; two or three guests can book by paying for four"],"afterBooking":["The venue's address and directions","Your confirmed start time","A phone number for the day"],"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp","alt":"Guests shaping konnyaku by hand around a bowl"},
     replyNote: "We reply after checking the instructor's schedule; usually within 24 hours",
     notesLabel: "Children's ages, how you will travel (car or bus) and anything else (optional)",
     notesHint: "e.g. two children (5 and 9); we come by rental car; we would like to ask about a transfer from Hiroshima station",
     flow: [{"title":"Choose a date and a party size and send your request","body":"Pick a date at least three days ahead, a preferred start between 9:00 and 15:00, how many of you there are and the children's ages."},{"title":"We confirm the session","body":"We check the instructor's schedule and reply, usually within 24 hours, with the price for your party, interpreter included, and the conditions. Some dates cannot be taken."},{"title":"Pay to confirm","body":"Your booking is confirmed when your payment arrives; cancellation terms start then. The venue's address and directions come with your confirmation."}],
     faq: [{"q":"Is the salamander real?","a":"No, it is konnyaku, shaped in a mould after the giant salamanders that live in Yuki's rivers. The real ones are a protected species and are not handled."},{"q":"How is this different from the plain konnyaku session?","a":"Here you make one round konnyaku and one salamander. The basic session, where you make two round pieces, is on [its own page](~/hiroshima/hiroshima-yuki-konnyaku-making/)."},{"q":"How is the price worked out?","a":"A per-person rate plus the fee for the English interpreter who comes with your group (¥20,000 per group). The centre runs the session for four guests or more, so parties of two or three pay for four. The totals in the table are what you pay."},{"q":"Is English spoken?","a":"The instructor teaches in Japanese. That is why a KAMEHAME English interpreter comes with every group; the interpreter is included in the price."},{"q":"Where is it held?","a":"At an activity centre in the Yuki Onsen area of Saeki-ku, Hiroshima: about 50 minutes by car from central Hiroshima, or about 70 minutes by bus from JR Itsukaichi station. The exact address and directions come with your confirmation."},{"q":"What should I bring?","a":"A bandana or head scarf and an apron. Water and powder can splash, so wear clothes that can take it."},{"q":"Can children take part?","a":"Yes, with an adult. One step involves boiling water, so small children need an adult beside them. Tell us their ages when you request."},{"q":"What is the cancellation policy?","a":"Free until 18:00 two days before; after that and until the day before, 50%; on the day, including no-shows, the full price. Days are counted in Japan time."},{"q":"How does booking work?","a":"Choose a date and a party size and send a request; it costs nothing. We check the instructor's schedule and reply, usually within 24 hours, with the price and the conditions. Your booking is confirmed when you pay through the link we send."}],
-    whatYoullDo: ["Knead konnyaku from the konjac corm","Shape a round konnyaku and a giant salamander","Boil it and taste it fresh","Take one of each home"],
-    itinerary: ["0:00 — To begin","0:15 — Knead","0:45 — Shape and mould","1:05 — Boil","1:40 — Taste","2:00 — End"],
+    whatYoullDo: ["Knead konnyaku from the konjac corm","Shape a round konnyaku and a giant salamander","Boil it in the big pot","Take one of each home"],
+    itinerary: ["0:00 — To begin","0:15 — Knead","0:45 — Shape and mould","1:05 — Boil","1:45 — Pack up","2:00 — End"],
     goodToKnow: ["About 2 hours, between 9:00 and 17:00; last start 15:00.","2–10 guests; charged from four.","An English interpreter comes with your group (included).","Bring a bandana and an apron. Popular with children."],
     story: {"heading":"The river's elder, in konnyaku","body":"The giant salamanders seen at night in Yuki's rivers can grow past a metre. You cannot touch them, so local high-school students made them in konnyaku instead. Shape one yourself and you understand a little of the village's humour and affection."},
   },
@@ -4686,6 +4697,102 @@ export const experiences: Experience[] = [
     itinerary: ["9:30 — Meet in front of Escal Plaza, Hakuba Goryu","9:45 — To the forest; the guide fits your snowshoes","10:00–11:00 — The walk, with a tea break halfway","11:30 — Finish"],
     goodToKnow: ["About 2 hours; meet at 9:30 or 13:30, 30 minutes earlier for rentals.","2–8 guests; one to three pay the private price.","Ages 6+, foot size 20 cm or more; under-18s with a parent.","Guided in simple English."],
     story: {"heading":"Hakuba for people who do not ski","body":"Winter in Hakuba exists beyond the lifts. Two hours of laying your own line of footprints through forest snow nobody has touched; a hot drink taken standing in it; and the realisation that the silence is the real luxury of this valley."},
+  },
+  {
+    // Shigaraki kiln (not named on the page; listing approved via Richard 2026-12-07). Cost ¥25,000 per person for the
+    // 7-hour day course → ¥37,500 under the owner's rule (provisional: Richard sets the selling price separately). Overseas
+    // shipping ¥8,000 + packing ¥7,000 = ¥15,000 and the accompanying guide ¥30,000 per day are passed through at cost for
+    // now. Days, start time, party size, children and cancellation terms are assumptions to confirm with the kiln before
+    // going live. Photos from the kiln's website. Address and phone number stay off the page.
+    slug: "shigaraki-pottery-one-day-course", city: "shiga", category: "pottery", bookingType: "request", status: "preview",
+    title: "A Day at a Shigaraki Kiln: Make Two Tea Bowls from Design to Firing",
+    tagline: "About seven hours at a family kiln in Shigaraki, one of Japan's oldest pottery towns, an hour from Kyoto. Design and make two tea bowls, follow them through shaping and finishing to the kiln, and pause for tea and sweets along the way. The finished bowls can be shipped to you overseas. From two guests.",
+    overview: [
+      "Shigaraki, in the hills of Shiga south-east of Kyoto, has fired clay since the thirteenth century and is one of the Six Ancient Kilns of Japan. The town's coarse, iron-rich clay turns warm orange in the fire and takes a natural ash glaze, and its tanuki figures stand outside shops across the country. This kiln is a working family studio in the old town, with a hand-building room, electric wheels and the kiln that fires everything made here; it has welcomed visitors from abroad as well as the potters who come every week.",
+      "The day course was made for KAMEHAME JAPAN guests. Instead of the kiln's usual hour or two, you have the studio for the whole day: time to think about what you want to make, to form two tea bowls at your own pace, to trim and finish them, and to see them through to the firing stage rather than leaving at the end of a lesson. Tea and sweets are served in the studio, and the finished bowls can be packed and shipped to your home.",
+    ],
+    duration: "About 7 hours", price: "¥37,500", priceUnit: "person", group: "2–6 guests (private for your group)", ages: "Ages 10 and over with an adult (ask us about younger children)", area: "Shigaraki, Shiga (about 1 hour by car from Kyoto)",
+    img: "/images/partner-listings/shigaraki-pottery/wheel-lesson.webp", alt: "A guest holding a freshly thrown bowl at the wheel while the potter watches",
+    gallery: [
+      { img: "/images/partner-listings/shigaraki-pottery/group-session.webp", alt: "A group shaping bowls around the studio table with the potter" },
+      { img: "/images/partner-listings/shigaraki-pottery/finished-bowls.webp", alt: "Two guests holding the bowls they made" },
+      { img: "/images/partner-listings/shigaraki-pottery/tea-outside.webp", alt: "Tea in the kiln's cups at the table outside the studio" },
+    ],
+    galleryNote: "Photos from the kiln.",
+    partySize: { min: 2, max: 6, default: 2 },
+    availability: { daily: false, startTimes: ["10:00"], defaultTime: "10:00", cutoffDays: 7, cutoffTime: "18:00", closedWeekdays: [0, 3] },
+    timeLabel: "Start time",
+    availabilityNote: "The day course runs from around 10:00 on the kiln's working days (closed Wednesdays and Sundays); the exact days and start time are confirmed in our reply. Requests close seven days before the date.",
+    scheduleNote: "A guide to the day; the kiln sets the pace around your pieces.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "In Japanese; an accompanying English-speaking guide can be added",
+    skipSiteFaq: true,
+    map: { lat: 34.8769, lng: 136.061, zoom: 14 },
+    mapNote: "The pin marks Shigaraki station on the Shigaraki Kogen Railway; the kiln is in the old town nearby. The exact address and directions come with your confirmation.",
+    cancellation: "Days are counted to the date of your session, Japan time. Free cancellation until 7 days before; from 6 to 2 days before, 50% of the price; the day before and on the day, including no-shows, the full price. If the kiln has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 7, rate: 0 }, { until: 2, rate: 50 }, { until: 0, rate: 100 }],
+    includedShort: "Two tea bowls, from design to firing · Clay, glaze and firing · Tea and sweets",
+    highlights: [
+      { icon: "brush", title: "The whole process in one day", body: "Not a one-hour taster: you design, shape, finish and glaze two tea bowls and follow them to the kiln, with the studio to yourselves for about seven hours." },
+      { icon: "spark", title: "Shigaraki clay, Shigaraki fire", body: "The coarse local clay that turns warm orange in the kiln and takes a natural ash glaze, worked in a town that has fired it for eight hundred years." },
+      { icon: "group", title: "Sent home to you", body: "Fired bowls are packed at the kiln and shipped overseas (¥15,000 per shipment to Europe and North America), or collected later in Japan." },
+    ],
+    included: [
+      "The studio for your group for about seven hours, with the kiln's potter",
+      "Clay, tools, glaze and firing for two tea bowls per guest",
+      "Tea and Japanese sweets during the day",
+      "Tax included",
+    ],
+    notIncluded: [
+      "Shipping of the finished bowls (¥15,000 per shipment to Europe and North America, packing included; other countries on request)",
+      "An accompanying English-speaking guide from Kyoto (¥30,000 per day for your group; optional)",
+      "Lunch (bring your own or eat in town; we tell you the options with your confirmation)",
+      "Transport to Shigaraki (meet at the kiln; the address comes with your confirmation)",
+    ],
+    addOns: [
+      { id: "overseas-shipping", name: "Ship the finished bowls overseas", description: "Your fired bowls packed at the kiln and sent to your home. ¥15,000 per shipment to Europe and North America, packing included; other regions quoted with your booking.", price: 15000 },
+      { id: "english-guide", name: "English-speaking guide for the day", description: "A guide who travels with you from Kyoto, interprets at the kiln and stays for the day. ¥30,000 per day for your group, travel costs included.", price: 30000 },
+    ],
+    schedule: [
+      { time: "10:00", title: "Arrive at the kiln", body: "Tea first, then a walk through the studio and the kiln, and a look at Shigaraki ware in the potter's hands." },
+      { time: "10:30", title: "Design", body: "Decide what your two bowls will be: shape, size, foot and rim, and how the clay and the glaze will show." },
+      { time: "11:00", title: "Shape the first bowl", body: "Form the first bowl by hand or on the wheel, with the potter beside you.", img: "/images/partner-listings/shigaraki-pottery/group-session.webp" },
+      { time: "12:30", title: "Lunch break", body: "About an hour. Bring something with you or eat in town; we send the options with your confirmation." },
+      { time: "13:30", title: "The second bowl, then trimming", body: "Shape the second bowl, then trim the feet and finish the surfaces of both." },
+      { time: "15:30", title: "Glaze and the kiln", body: "Choose and apply the glaze, and see your bowls through to the kiln.", img: "/images/partner-listings/shigaraki-pottery/finished-bowls.webp" },
+      { time: "16:30", title: "Tea and sweets", body: "A last cup in the kiln's own cups, and the shipping arrangements for your bowls." },
+      { time: "17:00", title: "End of the day", body: "Your bowls stay for the firing to finish and are shipped or collected afterwards." },
+    ],
+    venue: {
+      known: ["A working family kiln in the old town of Shigaraki, Koka, Shiga: near Shigaraki station on the Shigaraki Kogen Railway, about an hour by car from Kyoto — the exact address comes with your confirmation", "Hand-building room and electric wheels; your group has the studio for the day", "Clothes that can take clay; aprons are provided", "Parking at the kiln"],
+      afterBooking: ["The kiln's address", "Directions from Kyoto by train and by car", "A phone number for the day"],
+      img: "/images/partner-listings/shigaraki-pottery/tea-outside.webp", alt: "The table outside the studio where tea is served",
+    },
+    replyNote: "We reply after the kiln confirms your date; usually within 48 hours",
+    notesLabel: "What you would like to make, children's ages, your shipping country and anything else (optional)",
+    notesHint: "e.g. we would like to use the wheel; a child of twelve joins; ship the bowls to Germany; we would like the English guide",
+    flow: [
+      { title: "Choose a date and send your request", body: "Pick a date at least seven days ahead and tell us how many of you there are, with children's ages, and whether you would like shipping or the guide." },
+      { title: "We check with the kiln", body: "We confirm the date with the potter and reply, usually within 48 hours, with the price for your group and the options." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address comes with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "¥37,500 per person, tax included, for the day course with two tea bowls, firing, and tea and sweets. Shipping the finished bowls overseas is ¥15,000 per shipment to Europe and North America. An English-speaking guide for the day is ¥30,000 for your group." },
+      { q: "Which language is the day in?", a: "The potter teaches in Japanese, with gestures and the work itself doing much of the talking. If you would like everything interpreted, add the English-speaking guide, who travels with you from Kyoto and stays for the day." },
+      { q: "Do I use the wheel or my hands?", a: "Either, or both: the studio has a hand-building room and electric wheels. Tell us what you would like to try and the potter plans the day around it." },
+      { q: "When do I get my bowls?", a: "Firing and cooling take time after your visit, so the bowls follow later: shipped to your home (¥15,000 per shipment to Europe and North America) or collected in Japan if you are staying longer." },
+      { q: "Is lunch included?", a: "No. There is a break of about an hour; bring something with you or eat in town. We send the options with your confirmation." },
+      { q: "How do I get to Shigaraki?", a: "About an hour by car from Kyoto, or about an hour and three-quarters by train (JR to Kibukawa, then the Shigaraki Kogen Railway to Shigaraki). The kiln is in the old town near the station; directions come with your confirmation." },
+      { q: "Can children join?", a: "From age ten with an adult; ask us about younger children when you request and we confirm with the kiln." },
+      { q: "What is the cancellation policy?", a: "Free until 7 days before the date; from 6 to 2 days before, 50%; the day before and on the day, including no-shows, the full price. Days are counted in Japan time." },
+      { q: "How does booking work?", a: "Choose a date and send a request; it costs nothing. We confirm with the kiln and reply, usually within 48 hours, with the price and the conditions. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Design two tea bowls of your own", "Shape them by hand or on the wheel with the potter beside you", "Trim, finish and glaze them and see them to the kiln", "Have the fired bowls shipped to your home"],
+    master: { title: "Your teachers", bio: "A family kiln in Shigaraki that makes tableware, vases and small figures by hand with the town's natural ash glazes, sells its work online and teaches pottery to beginners and to the regulars of its weekly club. Visitors from abroad have been welcomed here for years; the potters teach in Japanese and let the clay explain the rest.", quote: "" },
+    itinerary: ["10:00 — Arrive at the kiln", "10:30 — Design", "11:00 — Shape the first bowl", "12:30 — Lunch break", "13:30 — The second bowl, then trimming", "15:30 — Glaze and the kiln", "16:30 — Tea and sweets", "17:00 — End of the day"],
+    goodToKnow: ["About 7 hours with a lunch break; your group only, 2–6 guests.", "Closed Wednesdays and Sundays; the exact days are confirmed with the kiln.", "Wear clothes that can take clay. Aprons are provided.", "In Japanese; add the English-speaking guide if you would like everything interpreted."],
+    story: { heading: "A whole day, not a lesson", body: "Most pottery experiences for visitors last an hour or two: you throw a cup, say thank you and leave. A bowl takes longer than that to understand. With the studio for a day you can change your mind, start again, trim what you made in the morning and choose its glaze in the afternoon, in a town where the clay underfoot has been fired for eight hundred years." },
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute
@@ -5022,9 +5129,9 @@ export const experiences: Experience[] = [
     itinerary: ["10 min before — Arrive at the venue with your guide (address in your confirmation)", "0:00 — Welcome to your private room; the banquet begins", "0:30 — Geiko and maiko join your table; conversation over dinner", "1:00 — Dance performance and ozashiki parlour games", "1:50 — Commemorative photos", "2:00 — End of the evening"],
     goodToKnow: [
       "Held every day except the New Year holidays, with start times from 12:00 to 20:30 — requests close at 5:00 pm JST the day before.",
-      "Priced by party size: 2 guests ¥161,000, 3 guests ¥182,000, 4 guests ¥195,000, 5 guests ¥226,000; six or more on request. Live shamisen adds ¥70,000 and two performers with shamisen add ¥135,000, whatever the size of your party.",
+      "For 2–5 guests, see the group rates and plan supplements in the price table. For six or more, we quote for your date, party and performers.",
       "Peak-season rates apply Mar 15 – May 31 and Oct 1 – Nov 30: 2 guests ¥179,000, 3 guests ¥209,000, 4 guests ¥231,000, 5 guests ¥271,000.",
-      "Children: 2 and under join free without a meal, ages 3–11 half the adult rate, 12 and over the adult rate with the full course.",
+      "Peak-season example: four adults at ¥52,000 each, four children aged 3–11 at ¥30,500 each and one live shamisen musician at ¥77,000 per group. Estimated total: ¥407,000 including tax. We confirm the price before payment.",
       "Allergies and dietary restrictions are catered for — tell us when you book.",
       "Want live music or a fuller room? Choose With Live Shamisen (a jikata playing shamisen live) or Two Performers (two geiko or maiko plus the jikata).",
     ],
@@ -5072,12 +5179,12 @@ export const experiences: Experience[] = [
     faq: [
       { q: "Will it be a geiko or a maiko?", a: "One geiko or maiko is arranged for your date. The house cannot take requests for a particular person, or for a maiko over a geiko; if you have a preference we will pass it on, without promising." },
       { q: "How long until the date is confirmed?", a: "We reply within 24 hours with whether the room is free, the price and the conditions — that reply is not yet a booking. Your booking is confirmed when you accept those conditions by paying through the link we send; cancellation terms apply from that moment. The house then secures your geiko or maiko: the formal request is placed no later than 14 days before your date (straight away for closer dates). If none can be secured, you receive a full refund." },
-      { q: "Can we add live shamisen or a second host?", a: "Yes — that is what the plans are for. With Live Shamisen adds a jikata playing shamisen live (+¥70,000); Two Performers has two geiko or maiko plus the jikata (+¥135,000). The supplement is the same for any party size. Choose the plan when you request your date." },
+      { q: "Can we add live shamisen or a second host?", a: "Choose live shamisen or two performers with live accompaniment when requesting your date. For six or more guests, your quote includes the performers you select." },
       { q: "Can we take photographs during the dance?", a: "Yes. Photos and video are welcome at any point, the dance included — without flash or tripods, following the house rules your guide explains — and time is set aside at the end for commemorative photos with your host." },
       { q: "Are drinks included? Is there a dress code?", a: "Drinks are free-flow — beer, sake, shochu, wine, highballs, soft drinks — and included, as are tax and service charge. There is no dress code." },
       { q: "Will our host eat and drink with us?", a: "Usually not. Many maiko are under twenty, and by custom geiko and maiko do not eat at the table: they pour, talk, dance and play. Please do not press food or drink on them — it is the one etiquette point your guide will mention." },
       { q: "Can dietary needs and allergies be catered for?", a: "Yes. Choose from the standard kaiseki course, a vegetarian menu (fish stock can be left out), a gluten-free menu, or a wagyu steak set for guests who eat no fish (salad, steak and rice, served all at once, so its pace differs from the other courses). For allergies or religious restrictions, name the ingredients you cannot eat and the kitchen swaps them within the course; there is no certified halal or kosher menu, and cross-contamination cannot be ruled out entirely. Swaps are for allergies and religious needs, not preferences. Tell us in your request and the kitchen's answer comes back with the conditions, before you pay." },
-      { q: "Can children join? What do they pay?", a: "Yes. Children aged 2 and under join free without a meal; ages 3 to 11 pay half the adult rate; 12 and over pay the adult rate. Children of 3 and over are served the same course as adults — there is no children's menu. Count everyone in the number of guests and tell us the children's ages in your request; the quote we send applies the reduction." },
+      { q: "Can children join? What do they pay?", a: "Children aged 2 and under can join free without a meal. Ages 3–11 receive a child quote and the same kaiseki meal as adults. Adult rates apply from age 12. Include every guest and give the children’s ages on the day of the experience." },
       { q: "How far ahead must we book?", a: "By 5:00 pm JST the day before at the latest. For a date in the next few days we reply as quickly as we can, and can confirm only if a geiko or maiko is free at such short notice; a booking made less than 7 days ahead cannot be refunded once paid, unless none can be secured. 10 to 14 days ahead is the comfortable window, and spring and autumn (March–April, October–November) fill first. During Miyako Odori (April) the house may only be able to confirm close to the date. The final time slot is confirmed with your availability reply." },
     ],
   },
