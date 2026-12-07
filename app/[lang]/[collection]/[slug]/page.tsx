@@ -345,7 +345,9 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
                 </ul>
                 <div className="plan-notes">
                   {eg && <p><Fx>{D.extraGuestNote(yen(eg.regular), yen(eg.peak), eg.upTo)}</Fx>{pricing.highSeason ? ` · ${D.highSeasonH}: ${pricing.highSeason.window}` : ""}</p>}
-                  {supplementPlans && <p>{D.planSupplementNote}</p>}
+                  {exp.slug === "evening-with-geiko"
+                    ? exp.goodToKnow.map((note) => <p key={note}>{note}</p>)
+                    : supplementPlans && <p>{D.planSupplementNote}</p>}
                   {pricing.moreOnRequest && <p>{D.sixPlus((eg?.upTo ?? Math.max(...pricing.rows.map((r) => r.party))) + 1)}</p>}
                   {exp.taxIncluded && <p>{D.taxIncluded}. {D.noPayment}</p>}
                 </div>

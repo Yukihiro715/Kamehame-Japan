@@ -23,6 +23,18 @@ const APPROVAL = {
   rating: 5,
 };
 
+const BUS_APPROVAL: typeof APPROVAL = {
+  month: "2026-12",
+  record: "4eae9f29c897c3e20ddd44f7d6e6b599aa73115b6946aae3ba120ff087cfa8d8",
+  body: "51ee3e1d95d63f06172497c080b510a29e97482329cd58d73ba6b241fe62edfa",
+  photos: ["03b6f48c1e3e51bf299bdc162fec1478cf69696e3ed9d48285b16791387bb78b", "0e6e92e1511d79764228246bcaca963717f7e0ce8558936b7f1621a971b421c9"],
+  windowStart: Date.parse("2026-12-06T00:00:00Z"),
+  windowEnd: Date.parse("2026-12-07T00:00:00Z"),
+  date: "2026-11-28",
+  experience: "mt-fuji-golf-day", // Original form selection; displayed on the confirmed bus tour.
+  rating: 5,
+};
+
 export const SITE_GOLF_REVIEW_ID = "verified-round-2026-11-b";
 export const SITE_GOLF_REVIEW_HEADER = "x-kh-site-golf-review";
 
@@ -118,7 +130,8 @@ export async function siteGolfReview(): Promise<Review | null> {
 // Only these three approved image ordinals (or their existing gallery thumbnail
 // URLs) can be requested. No client-selected bucket keys or transforms.
 const photoPattern = new RegExp(`^${PHOTO_BASE}/([123])(-600)?\\.webp$`);
-export const isSiteGolfReviewPhoto = (path: string) => photoPattern.test(path);
+const busPhotoPattern = /^\/media\/guest-reviews\/verified-bus-2026-11\/([12])(-600)?\.webp$/;
+export const isSiteGolfReviewPhoto = (path: string) => photoPattern.test(path) || busPhotoPattern.test(path);
 type ImageBinding = {
   input(source: ReadableStream): {
     transform(options: Record<string, unknown>): {
@@ -168,11 +181,12 @@ export async function serveSiteGolfReviewPhoto(request: Request, bucket: unknown
     return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
   };
   const url = new URL(request.url);
-  const match = photoPattern.exec(url.pathname);
+  const busMatch = busPhotoPattern.exec(url.pathname);
+  const match = busMatch ?? photoPattern.exec(url.pathname);
   if (!REVIEWS_PUBLISHED || !match || url.search || !["GET", "HEAD"].includes(request.method) || !isBucket(bucket)) return failure();
   const width = match[2] ? 600 : 1200;
   try {
-    const selection = await approvedGolfReview(bucket, approval);
+    const selection = await approvedGolfReview(bucket, busMatch ? BUS_APPROVAL : approval);
     const key = selection?.orderedPhotoKeys[Number(match[1]) - 1];
     if (!selection || !key) return failure("record or media consent");
     const actual = await bucket.get(key);

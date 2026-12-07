@@ -1,3 +1,4 @@
+import { ReviewPhotoGallery } from "@/components/site/review-photo-gallery";
 import { ShieldCheck } from "lucide-react";
 import { Stars, RatingSummary } from "@/components/site/reviews";
 import { ownReviewsFor, reviewDate } from "@/lib/published-reviews";
@@ -50,6 +51,8 @@ export function BusGuestReview({ lang, tourFare }: { lang: Lang; tourFare: numbe
               <summary>{c.original}</summary>
               <blockquote lang="en">{review.body.split("\n\n").map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</blockquote>
             </details>}
+            {review.photos?.length ? <ReviewPhotoGallery lang={lang} label={review.author}
+              photos={review.photos} alts={review.photos.map((_, i) => `${review.author} · ${i + 1}`)} /> : null}
           </article>
         );
       })}
