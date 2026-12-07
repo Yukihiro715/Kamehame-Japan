@@ -52,6 +52,10 @@ export const citiesEs: City[] = [
     slug: "hakuba", title: "Hakuba", jp: "白馬", img: "/images/city-hakuba.jpg",
     lead: "Hakuba, al pie de los Alpes japoneses, recibe algunas de las nevadas más profundas de Japón. El invierno existe también fuera de las pistas, en bosques de nieve que nadie ha pisado. Empezamos con una caminata guiada con raquetas de nieve para quienes no esquían.",
   },
+  {
+    slug: "shiga", title: "Shiga", jp: "滋賀", img: "/images/city-shiga.jpg",
+    lead: "Shiga, al este de Kioto, es el lago en el centro de Japón y, en las colinas de detrás, el pueblo alfarero de Shigaraki, donde los hornos cuecen la arcilla local desde hace ochocientos años. Empezamos con un día entero en un horno familiar, haciendo dos cuencos de té del diseño a la cocción.",
+  },
 ];
 
 export const categoriesEs: Category[] = [

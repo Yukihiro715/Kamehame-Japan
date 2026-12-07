@@ -179,7 +179,7 @@ export function pricingFor(exp: Experience, lang: Lang): PricingView {
   // Per person: a short reference table across the party range.
   const unit = parseYen(exp.price);
   const minCharge = pr?.minCharge ?? 1;
-  const parties = pr?.soloSupplement
+  const parties = pr?.soloSupplement || pr?.allParties
     ? Array.from({ length: size.max - size.min + 1 }, (_, i) => size.min + i)
     : [...new Set([size.min, 2, 4, size.max].filter((n) => n >= size.min && n <= size.max))].sort((a, b) => a - b);
   return {

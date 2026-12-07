@@ -51,6 +51,10 @@ export const citiesZh: City[] = [
     slug: "hakuba", title: "白馬", jp: "白馬", img: "/images/city-hakuba.jpg",
     lead: "白馬位於北阿爾卑斯山腳，是日本數一數二的雪鄉。冬天不只在滑雪場，森林裡還有無人踏過的雪。我們從為不滑雪的人準備的導覽雪鞋健行開始。",
   },
+  {
+    slug: "shiga", title: "滋賀", jp: "滋賀", img: "/images/city-shiga.jpg",
+    lead: "滋賀在京都以東，有日本中央的大湖，湖後山丘上是陶鄉信樂，八百年來窯火不斷。我們從家族窯場的一整天開始：從設計到燒成，做出兩只茶碗。",
+  },
 ];
 
 export const categoriesZh: Category[] = [

@@ -199,7 +199,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   const moreInCity = experiences.filter((e) => e.city === exp.city && e.slug !== exp.slug).slice(0, 4);
 
   const venueImage = exp.venue?.img;
-  const venueCaption = venueImage === "/images/ramen-osaka-group.jpg"
+  const venueCaption = exp.venue?.caption === "none" ? null : venueImage === "/images/ramen-osaka-group.jpg"
     ? D.venueActualNote
     : venueImage === "/images/tea-kyoto-flower-pagoda.jpg" || venueImage === "/images/tea-kyoto-private-street.jpg"
       ? D.venueAreaNote
@@ -573,7 +573,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
                 {(exp.venue?.img ?? photos[1]?.img) && (
                   <figure className="xp-venue-photo">
                     <img src={exp.venue?.img ?? photos[1].img} alt={exp.venue?.alt ?? photos[1]?.alt ?? ""} loading="lazy" />
-                    <figcaption>{venueCaption}</figcaption>
+                    {venueCaption && <figcaption>{venueCaption}</figcaption>}
                   </figure>
                 )}
               </div>

@@ -276,3 +276,22 @@ test('the Hakuba snowshoe walk is a product page in preview with the group price
   const home = await (await render('/en/')).text();
   assert.ok(!home.includes('href="/en/hakuba/"'), 'Hakuba is hidden until the walk is live');
 });
+
+test('the Shigaraki pottery day is a product page in preview with the provisional prices and no kiln identity', async () => {
+  const kiln = /minorugama|みのる窯|Minoru|0748-82-2548|長野676|minorugama@gmail/i;
+  for (const lang of ['en', 'ja', 'es']) {
+    const path = `/${lang}/shiga/shigaraki-pottery-one-day-course/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the kiln confirms`);
+    for (const price of ['¥37,500', '¥15,000', '¥30,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, kiln, `${path} kiln identity stays private`);
+  }
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/shiga/"'), 'Shiga is hidden until the pottery day is live');
+});
