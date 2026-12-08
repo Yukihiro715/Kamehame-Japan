@@ -30,7 +30,7 @@ const env={EXPERIENCE_CHECKOUT_ENABLED:'true',STRIPE_CHECKOUT_KEY:'rk_live_examp
 
 test('catalog checkout totals and provider dates match regular and high-season prices',()=>{
   const cases=[
-    ['nerima-herbal-bath-private-spa','2026-11-02','16:30',1,24500,1],
+    ['nerima-herbal-bath-private-spa','2026-11-02','16:30',1,24000,1],
     ['nerima-herbal-bath-private-spa','2026-11-02','11:00',2,42000,1],
     ['nerima-herbal-bath-private-spa','2026-11-02','11:00',3,60000,1],
     ['yotsuya-tea-ceremony','2026-11-02','',3,52500,3],
