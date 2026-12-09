@@ -43,9 +43,9 @@ export function OpsPartners() {
     <>
       {err && <Notice tone="bad">{err}</Notice>}
       {msg && <Notice tone="ok">{msg}</Notice>}
-      <p className="pt-note-box">提携パートナーは「契約先（精算先）→ 拠点（紹介元）→ 担当者」で管理します。種別（ホテル・旅行代理店・ガイド・その他）と、拠点ごとに使える機能（リンク紹介・予約取り次ぎ・精算）は別々に設定できます。個人ガイドや支店のない代理店は「契約先の登録」で「拠点も同時に作る」を選ぶと、契約先と同名の拠点が1つできます。</p>
-      <Card title="拠点（紹介元）">
-        <Table head={["拠点ID", "名称", "種別", "契約先", "機能", "状態", "紹介予約", "精算設定", ""]} rows={d.hotels.map((x) => [x.public_id, x.name, SITE_KIND_JA[x.site_kind as keyof typeof SITE_KIND_JA] ?? x.site_kind, entityName(x.legal_entity_id), FEATURE_KEYS.filter((k) => x.features?.[k]).map((k) => FEATURE_JA[k]).join("・") || "—", <Badge key="s" tone={STATUS[x.status]?.[1] ?? "neutral"}>{STATUS[x.status]?.[0] ?? x.status}</Badge>, x.referrals, d.profiles.find((pr) => pr.id === x.profileId)?.name ?? <span className="pt-muted">未設定</span>, <a key="a" href={`/ops/hotels/${x.id}/`}>詳細・担当者・リンク</a>])} empty="拠点はまだ登録されていません。下のフォームで契約先 → 拠点の順に登録します。" />
+      <p className="pt-note-box">契約先を登録したら、担当者が所属する店舗・支店を登録します。支店のない旅行代理店は会社名、個人ガイドは氏名を使えます。担当者のログインは、一覧の「担当者アカウントを管理」から発行できます。</p>
+      <Card title="パートナーの店舗・支店一覧">
+        <Table head={["店舗・支店ID", "名称", "種別", "契約先", "機能", "状態", "紹介予約", "精算設定", ""]} rows={d.hotels.map((x) => [x.public_id, x.name, SITE_KIND_JA[x.site_kind as keyof typeof SITE_KIND_JA] ?? x.site_kind, entityName(x.legal_entity_id), FEATURE_KEYS.filter((k) => x.features?.[k]).map((k) => FEATURE_JA[k]).join("・") || "—", <Badge key="s" tone={STATUS[x.status]?.[1] ?? "neutral"}>{STATUS[x.status]?.[0] ?? x.status}</Badge>, x.referrals, d.profiles.find((pr) => pr.id === x.profileId)?.name ?? <span className="pt-muted">未設定</span>, <a key="a" href={`/ops/hotels/${x.id}/`}>担当者アカウントを管理</a>])} empty="店舗・支店はまだ登録されていません。" />
       </Card>
       <div className="pt-contract-registration">
         <Card title="契約先（精算先）を登録">
@@ -56,20 +56,21 @@ export function OpsPartners() {
             <Field label="連絡先メール（任意）"><input type="email" value={le.contactEmail} onChange={(e) => setLe({ ...le, contactEmail: e.target.value })} /></Field>
             <Field label="所在地"><input value={le.address} onChange={(e) => setLe({ ...le, address: e.target.value })} /></Field>
             <Field label="登録番号（T+13桁、任意）" hint="番号の形式だけでは登録済みにしません。確認後に運営が状態を更新します。"><input value={le.registrationNumber} onChange={(e) => setLe({ ...le, registrationNumber: e.target.value })} /></Field>
-            <label className="pt-form-full pt-registration-check"><input type="checkbox" checked={le.withSite} onChange={(e) => setLe({ ...le, withSite: e.target.checked })} /> <span>拠点も同時に作る（契約先と同名の拠点と精算設定ができます）</span></label>
+            <label className="pt-form-full pt-registration-check"><input type="checkbox" checked={le.withSite} onChange={(e) => setLe({ ...le, withSite: e.target.checked })} /> <span>契約先と同じ名前で店舗・支店も登録する</span></label>
             {le.withSite && <div className="pt-form-full pt-row">{FEATURE_KEYS.map((k) => <label key={k} className="pt-chip" style={{ cursor: "pointer" }}><input type="checkbox" checked={le.features[k]} onChange={(e) => setLe({ ...le, features: { ...le.features, [k]: e.target.checked } })} /> {FEATURE_JA[k]}</label>)}</div>}
             <div className="pt-row"><Button disabled={savingEntity || !le.name.trim()} onClick={registerEntity}>{savingEntity ? "登録中…" : "登録"}</Button></div>
           </div>
           <Table head={["名称", "種別", "形態", "連絡先", "登録番号", "登録状態"]} rows={d.entities.map((e) => [e.name, PARTNER_TYPE_JA[e.partner_type as keyof typeof PARTNER_TYPE_JA] ?? e.partner_type, ENTITY_KIND_JA[e.entity_kind as keyof typeof ENTITY_KIND_JA] ?? e.entity_kind, e.contact_email ?? "—", e.registration_number ?? "—", e.registration_status])} empty="なし" compact />
         </Card>
-        <Card title="拠点を登録">
+        <Card title="パートナーの店舗・支店を登録">
+          <p>予約を扱う会社は「予約取り次ぎ」を選択してください。登録後、一覧から管理者を招待できます。</p>
           <div className="pt-form">
             <Field label="契約先"><select value={h.legalEntityId} onChange={(e) => setH({ ...h, legalEntityId: e.target.value })}><option value="">選ぶ</option>{d.entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></Field>
-            <Field label="拠点の種別"><select value={h.siteKind} onChange={(e) => setH({ ...h, siteKind: e.target.value })}>{Object.entries(SITE_KIND_JA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-            <Field label="拠点名（施設名・支店名・ガイド名）"><input value={h.name} onChange={(e) => setH({ ...h, name: e.target.value })} /></Field>
-            <Field label="拠点ID（任意、例 HP-0001）" hint="空なら自動採番。拠点ごとの精算設定も同時に作ります。"><input value={h.publicId} onChange={(e) => setH({ ...h, publicId: e.target.value })} /></Field>
+            <Field label="登録する店舗・支店の種類"><select value={h.siteKind} onChange={(e) => setH({ ...h, siteKind: e.target.value })}>{Object.entries(SITE_KIND_JA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+            <Field label="店舗・支店名（会社名・ガイド名も可）"><input value={h.name} onChange={(e) => setH({ ...h, name: e.target.value })} /></Field>
+            <Field label="店舗・支店ID（任意、例 HP-0001）" hint="空欄の場合は自動で発行します。"><input value={h.publicId} onChange={(e) => setH({ ...h, publicId: e.target.value })} /></Field>
             <div className="pt-form-full pt-row">{FEATURE_KEYS.map((k) => <label key={k} className="pt-chip" style={{ cursor: "pointer" }}><input type="checkbox" checked={h.features[k]} onChange={(e) => setH({ ...h, features: { ...h.features, [k]: e.target.checked } })} /> {FEATURE_JA[k]}</label>)}</div>
-            <div className="pt-row"><Button disabled={!h.legalEntityId || !h.name} onClick={() => run(() => api("POST", "ops/hotels", h), "拠点を登録しました。")}>登録</Button></div>
+            <div className="pt-row"><Button disabled={!h.legalEntityId || !h.name} onClick={() => run(() => api("POST", "ops/hotels", h), "店舗・支店を登録しました。")}>登録</Button></div>
           </div>
         </Card>
       </div>
