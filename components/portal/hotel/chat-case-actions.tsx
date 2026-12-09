@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CalendarDays } from "lucide-react";
 import { CaseDate } from "./case-date";
 import { Button, Field, Notice, ReasonAction } from "../ui";
 import { api, errorText } from "../client";
@@ -24,7 +25,7 @@ export function ChatCaseActions({d, reload}: {d: CaseDetail; reload: () => Promi
   const closeDateChange = () => { setChanging(false); setNewDate([]); setReason(""); };
   return <section className="pt-booking-detail pt-chat-case-actions">
       <div className="pt-case-tools">
-        {!me.demo && !closed && c.displayStatus !== "performed" && <Button kind="secondary" small onClick={() => changing ? closeDateChange() : setChanging(true)}>{tx("日程変更を依頼", "Request date change", "Solicitar cambio de fecha")}</Button>}
+        {!me.demo && !closed && c.displayStatus !== "performed" && <Button kind="secondary" small onClick={() => changing ? closeDateChange() : setChanging(true)}><CalendarDays size={15} aria-hidden="true"/>{tx("日程変更を依頼", "Request date change", "Solicitar cambio de fecha")}</Button>}
         {open && !me.demo && (
             <ReasonAction
               label={K.withdraw}

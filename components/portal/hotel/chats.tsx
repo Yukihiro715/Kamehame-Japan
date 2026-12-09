@@ -7,10 +7,10 @@ import { usePortal } from "../shell";
 import { partnerAccess } from "../partner-access";
 import { api, errorText, jst, yen, PortalError } from "../client";
 import { taxOnTotal } from "@/lib/referral/money";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ChatCaseActions } from "./chat-case-actions";
-import { CaseMessages, QuoteCard, type CaseDetail } from "../case-common";
-import { Button, Loading, Notice } from "../ui";
+import { CaseMessages, QuoteCard, bookingTone, paymentTone, type CaseDetail } from "../case-common";
+import { Badge, Button, Loading, Notice } from "../ui";
 import { AgencyProposal } from "./proposal";
 import { WholesaleCardPayment } from "./wholesale-card-payment";
 import { label, t, tx } from "../i18n";
@@ -20,16 +20,19 @@ export function PartnerChats() {
   const { id: caseId } = useParams<{ id?: string }>();
   const { hotel, me } = usePortal();
   if (!hotel || !partnerAccess(hotel, me.memberships).cases) return <Notice>{tx("案件チャットの閲覧権限が必要です。", "Case access is required.", "Se requiere acceso al caso.")}</Notice>;
-  return <div className="pt-chat-panes" data-selected={caseId ? "yes" : "no"}>
-    <Inbox key={hotel.id} site={hotel.id} selected={caseId}/>
-    {caseId ? <Thread key={hotel.id + ":" + caseId} site={hotel.id} id={caseId}/> : <div className="pt-select-chat">{tx("会話を選択してください。","Select a conversation.","Seleccione una conversación.")}</div>}
-  </div>;
+  return <ChatWorkspace key={hotel.id} site={hotel.id} selected={caseId}/>;
 }
-function Inbox({ site, selected }: { site: string; selected?: string }) {
+function ChatWorkspace({ site, selected }: { site: string; selected?: string }) {
+  const router = useRouter();
+  const listView = useSearchParams().get("view") === "list";
   const [filter,setFilter] = useState("all"), [search,setSearch] = useState(""), [page,setPage] = useState(0);
   const limit = 30, unread = filter === "unread";
   const { data, error, retry } = useInboxPage(site, unread, limit, page * limit, search, filter === "waiting");
-  return <section className="pt-inbox">
+  const first = data?.rows[0]?.id;
+  useEffect(() => {
+    if (!selected && !listView && first) router.replace(chatPath(first), { scroll: false });
+  }, [selected, listView, first, router]);
+  return <div className="pt-chat-panes" data-selected={selected ? "yes" : "no"}><section className="pt-inbox">
     <h2>{tx("チャット","Chats","Chats")}</h2>
     <label className="pt-chat-search"><Search size={16}/><input type="search" maxLength={120} aria-label={tx("会話を検索","Search chats","Buscar chats")} placeholder={tx("お客様名・案件番号で検索","Guest or case number","Cliente o número de caso")} value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}/></label>
     <div className="pt-inbox-filters">{Object.entries({all:tx("すべて","All","Todos"),unread:tx("未読","Unread","Sin leer"),waiting:tx("返信待ち","Awaiting reply","Esperando respuesta")}).map(([key,name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => { setFilter(key); setPage(0); }}>{name}{data?.counts ? " " + data.counts[key] : ""}</button>)}</div>
@@ -44,7 +47,9 @@ function Inbox({ site, selected }: { site: string; selected?: string }) {
       {!data.rows.length && <p className="pt-empty">{unread ? tx("未読のチャットはありません。", "You’re all caught up.", "No hay chats sin leer.") : tx("該当する会話はありません。", "No matching conversations.", "No hay conversaciones coincidentes.")}</p>}</div>
       {(page > 0 || data.total > limit) && <div className="pt-row"><Button small kind="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>{tx("前へ","Previous","Anterior")}</Button><Button small kind="secondary" disabled={(page + 1) * limit >= data.total} onClick={() => setPage(page + 1)}>{tx("次へ","Next","Siguiente")}</Button></div>}
     </>}
-  </section>;
+  </section>
+    {selected ? <Thread key={selected} site={site} id={selected}/> : !listView && first ? <Loading/> : null}
+  </div>;
 }
 
 interface ThreadData extends CaseDetail { publicPath?: string | null; meetingInstructions?: string; guest: string; ref: string; title: string; titleEn: string }
@@ -99,11 +104,12 @@ function Thread({ site, id }: { site: string; id: string }) {
   ].sort((a,b) => b.at.localeCompare(a.at));
   const status = c.displayStatus === "paid" ? tx("手配確定待ち","Awaiting confirmation","Pendiente de confirmación")
     : c.displayStatus === "awaiting_payment" && active?.payOnAgreement ? tx("見積もり確認待ち","Awaiting quote approval","Pendiente de aprobación") : label(t().status.kase,c.displayStatus);
+  const payment = data.reservation?.payment_status ?? (active?.status === "paid" ? "paid" : "unpaid");
   const productTitle = tx(data.title,data.titleEn,data.titleEn);
   return <>
     <section className="pt-conversation pt-support-chat">
       <header><span className="pt-support-avatar" aria-hidden="true">K</span><div><h1>{data.guest}</h1><p>{tx("KAMEHAMEサポートとのチャット","KAMEHAME Support","Soporte KAMEHAME")}</p></div>
-        <Link className="pt-mobile-chat-control" href="/partner/chats/"><ArrowLeft size={14}/>{tx("一覧","Chats","Chats")}</Link>
+        <Link className="pt-mobile-chat-control" href="/partner/chats/?view=list"><ArrowLeft size={14}/>{tx("一覧","Chats","Chats")}</Link>
         <button className="pt-mobile-conditions" aria-expanded={showDetails} onClick={() => setShowDetails(!showDetails)}>{tx("案件条件","Case details","Condiciones")}</button>
       </header>
       {error && <Notice tone="bad">{error}</Notice>}
@@ -111,21 +117,24 @@ function Thread({ site, id }: { site: string; id: string }) {
     </section>
     <aside className="pt-chat-facts" data-open={showDetails}>
       <div className="pt-chat-facts-header"><small>{data.ref}</small><h2>{data.publicPath ? <a className="pt-product-title-link" href={`/${lang}/${data.publicPath}/`} target="_blank" rel="noopener noreferrer">{productTitle} <ExternalLink size={14}/></a> : productTitle}</h2>
-      <Link href={`/partner/cases/?case=${encodeURIComponent(id)}`}>{tx("案件を開く","Open case","Abrir caso")} →</Link></div>
+      <Link className="pt-btn pt-btn-secondary pt-btn-small" href={`/partner/cases/?case=${encodeURIComponent(id)}`}>{tx("案件を開く","Open case","Abrir caso")}</Link></div>
+      <dl>
+        <div><dt>{tx("予約ステータス","Booking status","Estado de reserva")}</dt><dd><Badge tone={bookingTone(c.displayStatus)}>{status}</Badge></dd></div>
+        <div><dt>{tx("日程","Date","Fecha")}</dt><dd>{[data.reservation?.experience_date || c.preferred_date,c.time_pref].filter(Boolean).join(" · ") || "—"}</dd></div>
+      </dl>
+      <ChatCaseActions d={data} reload={reload}/>
       <dl>{[
-        [tx("ステータス","Status","Estado"),status],
-        [tx("日程","Date","Fecha"),[data.reservation?.experience_date || c.preferred_date,c.time_pref].filter(Boolean).join(" · ")],
         [tx("人数","Guests","Personas"),c.guests == null ? null : tx(c.guests+"名",String(c.guests),String(c.guests))],
         [tx("お客様","Guest","Cliente"),data.guest],
         [tx("集合場所・当日の案内","Meeting / arrival details","Encuentro / indicaciones"),c.extra.pickup || data.meetingInstructions],
         [tx("食事制限・ご希望","Dietary and other requests","Dieta y solicitudes"),c.requirements],
         [tx("合計金額（税込）","Total incl. tax","Total con impuestos"),yen(active?.totalJpy)],
-        [tx("支払状況","Payment","Pago"),label(t().status.payment,data.reservation?.payment_status ?? "unpaid")],
         ...(showCommission && data.entry ? [[tx("コミッション（税込目安）","Est. commission incl. tax","Comisión aprox. con impuestos"), yen(data.entry.commission_net_jpy + taxOnTotal(data.entry.commission_net_jpy,1000))]] : []),
-      ].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}</dl>
+      ].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}
+        <div><dt>{tx("支払状況","Payment","Pago")}</dt><dd><Badge tone={paymentTone(payment)}>{label(t().status.payment,payment)}</Badge></dd></div>
+      </dl>
       <h3>{tx("変更履歴","Change history","Historial")}</h3>
       <ol className="pt-chat-history">{changes.map(change => <li key={change.id}><time>{jst(change.at)}</time>{change.text}</li>)}</ol>
-      <ChatCaseActions d={data} reload={reload}/>
       <button className="pt-mobile-conditions" onClick={() => setShowDetails(false)}>{tx("会話に戻る","Back to chat","Volver al chat")}</button>
     </aside>
   </>;

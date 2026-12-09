@@ -370,6 +370,19 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal(firstPage.rows[0].id, id);
     assert.equal((await other.call("GET", "hotel/chats?hotel=sB")).body.total, 0);
     assert.equal((await other.call("GET", "hotel/chats/" + id + "?hotel=sB")).status, 404);
+    const notices = "hotel/notifications?hotel=sA";
+    await db.run(`INSERT INTO partner_announcements (id,site_id,title,body,published_at) VALUES
+      ('global',NULL,'General','Public notice',?),('branch','sB','Branch','Branch notice',?),('future',NULL,'Upcoming','Scheduled',?)`,
+      [iso(T), iso(T), iso(T + 86_400_000)]);
+    const feed = (await agent.call("GET", notices)).body;
+    assert.deepEqual(feed.rows.map(n => n.kind).sort(), ["announcement", "message"]);
+    assert.equal(feed.rows.find(n => n.kind === "message").id, id);
+    assert.deepEqual((await other.call("GET","hotel/notifications?hotel=sB")).body.rows.map(n => n.id).sort(), ["branch","global"]);
+    await agent.call("POST","hotel/notifications/branch/read?hotel=sA",{});
+    assert.equal(await db.first("SELECT 1 FROM partner_announcement_reads WHERE announcement_id='branch'"), null);
+    await agent.call("POST","hotel/notifications/global/read?hotel=sA",{});
+    assert.equal((await agent.call("GET", notices)).body.total, 1);
+    assert.equal((await other.call("GET","hotel/notifications?hotel=sB")).body.total, 2);
     const visibleChat = (await agent.call("GET", "hotel/chats/" + id + "?hotel=sA")).body;
     assert.deepEqual(visibleChat.messages.map(m => m.body), ["Private conversation"]);
     const thread = (await agent.call("GET", hotel + "/message")).body.messages;
@@ -380,6 +393,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     await agent.call("POST", hotel + "/read-messages", { messageId: thread[0].id });
     assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, false);
 
+    assert.equal((await agent.call("GET", notices)).body.total, 0);
     assert.equal((await agent.call("GET", inbox)).body.total, 0);
     assert.equal((await agent.call("GET", "hotel/chats?hotel=sA")).body.total, 1);
 
@@ -388,6 +402,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal((await agent.call("GET", "hotel/chats?hotel=sA&search=Nobody&waiting=1")).body.total, 0);
     const quote = await ops.call("POST", op + "/quote", { lines: LINES });
     const shared = await ops.call("POST", `ops/quotes/${quote.body.id}/share`, {});
+    assert.equal((await agent.call("GET", notices)).body.rows[0].kind, "quote");
     const chatQuote = (await agent.call("GET","hotel/chats/" + id + "?hotel=sA")).body;
     assert.equal(chatQuote.quotes[0].id,quote.body.id);
     assert.equal(chatQuote.messages.filter(m => m.id === "quote-shared:" + quote.body.id).length,1);

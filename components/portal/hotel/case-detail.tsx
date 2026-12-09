@@ -141,7 +141,7 @@ export function HotelCaseDetail({
       </section>
       <div className="pt-booking-columns">
         <div className="pt-booking-primary">
-          {!me.demo && <Link className="pt-case-chat-entry" href={chatPath(id)}><MessageCircle size={20}/>{cardStep && !held && !expired ? tx("チャットで見積もりを確認する", "Review quote in chat", "Revisar el presupuesto en el chat") : tx("KAMEHAMEサポートとのチャットを開く", "Open support chat", "Abrir chat con soporte")} →</Link>}
+          {!me.demo && <Link className="pt-case-chat-entry" href={chatPath(id)}><MessageCircle size={20}/>{cardStep && !held && !expired ? tx("チャットで見積もりを確認する", "Review quote in chat", "Revisar el presupuesto en el chat") : tx("KAMEHAMEサポートとのチャットを開く", "Open support chat", "Abrir chat con soporte")}</Link>}
         </div>
         <div className="pt-booking-secondary">
           <Card title={tx("予約・お客様情報", "Booking and guest details", "Reserva y cliente")} actions={open && !me.demo && !edit && <Button kind="link" small onClick={editGuest}>{tx("編集", "Edit", "Editar")}</Button>}>

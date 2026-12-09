@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { api, errorText, jst, yen } from "../client";
 import { t, tx } from "../i18n";
 import { usePortal } from "../shell";
@@ -47,7 +46,7 @@ export function HotelDashboard() {
       </div>
       {data.visitorCountPartial && <p className="pt-small pt-muted">{D.visits}: {D.visitsPartial}</p>}
       <div className="pt-dashboard-columns">
-        <Card title={D.funnel} actions={<Link className="pt-inline-link" href={bookingLink}>{tx("予約明細を見る", "View bookings", "Ver reservas")}<ArrowRight size={15}/></Link>}>
+        <Card title={D.funnel} actions={<Link className="pt-inline-link" href={bookingLink}>{tx("予約明細を見る", "View bookings", "Ver reservas")}</Link>}>
           <dl className="pt-metric-list">
             {[[D.accesses, data.funnel.accesses, D.accessesNote], [D.paid, data.funnel.paid, D.fullyRefunded(data.funnel.fullyRefunded)], [D.cancelled, data.funnel.cancelled, ""]].map(([name, value, note]) => <div key={String(name)}><dt>{name === D.accesses || name === D.paid ? <TermLabel label={String(name)} term={name === D.accesses ? "opens" : "payment"} en={en}/> : name}<small>{note}</small></dt><dd>{value === null ? "—" : Number(value).toLocaleString()}</dd></div>)}
           </dl>
@@ -55,7 +54,7 @@ export function HotelDashboard() {
         <Card title={tx("実績の見方", "How to read your results", "Cómo leer sus resultados")}>
           <p className="pt-small pt-muted">{tx("仮予約中・予約確定は予約受付日、確定コミッションは体験の実施日を基に、選択した期間で集計します。", "Booking counts use the date received. Confirmed commission uses the date the experience was performed.", "El número de reservas usa la fecha de recepción. La comisión confirmada usa la fecha en que se realizó la experiencia.")}</p>
           <p className="pt-note-box">{D.note}</p>
-          {access.settlement && <Link className="pt-inline-link" href="/partner/settlement/">{tx("支払い予定・履歴を確認する", "View payment schedule & history", "Ver calendario e historial de pagos")}<ArrowRight size={15}/></Link>}
+          {access.settlement && <Link className="pt-inline-link" href="/partner/settlement/">{tx("支払い予定・履歴を確認する", "View payment schedule & history", "Ver calendario e historial de pagos")}</Link>}
         </Card>
       </div>
       <p className="pt-small pt-muted">{D.period(data.period.from, data.period.to, jst(data.updatedAt))}</p>

@@ -22,6 +22,7 @@ import { passwordLogin, requestPassword, setPassword, provisionPassword, changeI
  *    read fresh each time; hotel users only ever see their own hotels. */
 import { popularOverview, savePopularSetting } from "@/lib/popular";
 import { isBucket, listReviewSubmissions, serveMedia } from "@/lib/review-media";
+import { partnerNotifications, readAnnouncement } from "./notifications";
 import { parseFeatures, requireFeature } from "./partner";
 import * as cases from "./cases";
 import { notifyCase } from "./case-notify";
@@ -347,6 +348,18 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     await requireCaseRole(ctx, p, hotelId);
     const members = await ctx.db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [hotelId]);
     return json({ ok: true, hotel: hotelId, experiences: cases.experienceOptions("ja", await experienceCheckoutEnabled()), members, me: p.userId });
+  }
+  if (head === "notifications") {
+    const site = hotelScope(ctx, p);
+    if (!sub && ctx.method === "GET") {
+      const offset = Math.max(0, int(q(ctx, "offset")) ?? 0);
+      return json({ ok: true, ...(p.demo ? { rows: [], total: 0 } : await partnerNotifications(ctx.db, p, site, 8, offset)) });
+    }
+    if (sub && ctx.method === "POST" && path[2] === "read") {
+      await readAnnouncement(ctx.db, p, site, sub);
+      return json({ ok: true });
+    }
+    throw notFound();
   }
   if (head === "chats" && ctx.method === "GET") {
     const site = hotelScope(ctx, p);

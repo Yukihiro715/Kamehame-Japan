@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatBell } from "./hotel/chat-bell";
+import { NotificationBell } from "./hotel/notification-bell";
 import { PasswordInput } from "./password-input";
 import { passwordRules, validNewPassword } from "@/lib/portal/password-policy";
 import Link from "next/link";
@@ -137,7 +137,7 @@ export function PortalShell({ kind, children, title }: { kind: Kind; children: R
   if (kind === "ops") return <Ctx.Provider value={{kind, me, hotel, setHotel, refresh:load, lang, setLang}}><OpsFrame me={me} title={title}>{children}</OpsFrame></Ctx.Provider>;
   return (
     <Ctx.Provider value={{ kind, me, hotel, setHotel, refresh: load, lang, setLang }}>
-      <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${chatRail ? " pt-chat-workspace" : desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
+      <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${path.startsWith("/partner/chats") ? " pt-chat-workspace" : desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
         {kind === "hotel" && <>
           <a className="pt-skip" href="#partner-main">{tx("本文へ移動", "Skip to content", "Ir al contenido")}</a>
           {drawerOpen && <button className="pt-menu-backdrop" type="button" tabIndex={-1} aria-label={tx("メニューを閉じる", "Close menu", "Cerrar menú")} onClick={closeMenu} />}
@@ -158,7 +158,7 @@ export function PortalShell({ kind, children, title }: { kind: Kind; children: R
             ? !chatRail && collapsed && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
             : <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>)}
           <Link className="pt-brand" href={`/${kind === "hotel" ? "partner" : "ops"}/`}>KAMEHAME JAPAN <span>{kind === "hotel" ? T.brand.partner : T.brand.ops}</span></Link>
-          {access.cases && hotel && <ChatBell key={hotel.id} site={hotel.id} />}
+          {hotel && <NotificationBell key={hotel.id} site={hotel.id} />}
           <div className="pt-user">
             {kind === "hotel" && (me.hotels?.length ?? 0) > 1 && (
               <select value={hotelId ?? ""} onChange={(e) => setHotel(e.target.value)} aria-label={T.shell.chooseSite}>{me.hotels!.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>

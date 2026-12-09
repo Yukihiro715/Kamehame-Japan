@@ -97,7 +97,7 @@ export function AgencyProposal({
             <option value="en">English</option>
           </select>
         </Field>
-        <label>
+        <label className="pt-proposal-check">
           <input
             type="checkbox"
             checked={show}

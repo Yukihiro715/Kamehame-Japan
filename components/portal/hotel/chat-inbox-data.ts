@@ -12,7 +12,11 @@ export const chatPath = (id: string) => `/partner/chats/${encodeURIComponent(id)
 
 export function useInboxPage(site: string, unread: boolean, limit: number, offset = 0, search = "", waiting = false) {
   const path = `hotel/chats?hotel=${encodeURIComponent(site)}&unread=${unread ? 1 : 0}&limit=${limit}&offset=${offset}&search=${encodeURIComponent(search)}&waiting=${waiting ? 1 : 0}`;
-  const [result, setResult] = useState<{ path: string; data?: InboxPage; error?: string }>();
+  return usePortalFeed<InboxPage>(path);
+}
+
+export function usePortalFeed<T>(path: string) {
+  const [result, setResult] = useState<{ path: string; data?: T; error?: string }>();
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let sequence = 0;
@@ -20,7 +24,7 @@ export function useInboxPage(site: string, unread: boolean, limit: number, offse
       if (document.hidden) return;
       const request = ++sequence;
       try {
-        const data = await api<InboxPage>("GET", path);
+        const data = await api<T>("GET", path);
         if (request === sequence) setResult({ path, data });
       } catch (e) {
         if (request === sequence) setResult({ path, error: errorText(e) });

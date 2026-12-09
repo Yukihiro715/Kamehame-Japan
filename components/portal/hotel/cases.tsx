@@ -10,7 +10,8 @@ import { api, errorText, jst, yen } from "../client";
 import { label, t, tx } from "../i18n";
 import { usePortal } from "../shell";
 import { partnerAccess } from "../partner-access";
-import { Button, Loading, Notice } from "../ui";
+import { bookingTone, paymentTone } from "../case-common";
+import { Badge, Button, Loading, Notice } from "../ui";
 import type { HotelReservationRow } from "@/lib/portal/metrics";
 
 type Case = {
@@ -46,6 +47,8 @@ type Item = {
   title: string;
   day: string | null;
   status: string;
+  statusCode: string;
+  paymentCode: string;
   confirmed: boolean;
   attention?: boolean;
   unread?: boolean;
@@ -138,6 +141,7 @@ export function HotelCases() {
       slug: c.experienceSlug, caseId: c.id, customer: c.customerName, ref: c.publicRef,
       title: en ? c.experienceTitleEn : c.experienceTitle, day: r?.experienceDate ?? c.preferredDate,
       status: c.status === "paid" || c.authorized ? tx("手配確定待ち", "Awaiting booking confirmation", "Pendiente de confirmación") : c.status === "awaiting_payment" ? tx("見積もり確認待ち", "Awaiting quote approval", "Pendiente de aprobación") : label(t().status.kase, c.status), payment: c.authorized ? tx("カード与信済み", "Card authorized", "Tarjeta autorizada") : label(t().status.payment, payment),
+      statusCode: c.authorized ? "paid" : c.status, paymentCode: c.authorized ? "authorized" : payment,
       confirmed: ["confirmed", "performed"].includes(c.status),
       attention: !!c.unread || ["awaiting_customer", "proposed"].includes(c.status) || (c.status === "awaiting_payment" && !c.authorized),
       unread: c.unread,
@@ -150,6 +154,7 @@ export function HotelCases() {
     items.push({
       group: r.hotelRef, slug: r.experienceSlug, customer: r.hotelRef, ref: r.hotelRef, title: r.experience, day: r.experienceDate,
       status: label(t().status.reservation, r.status), payment: label(t().status.payment, r.paymentStatus),
+      statusCode: r.status, paymentCode: r.paymentStatus,
       confirmed: ["confirmed", "completed"].includes(r.status), open: ["provisional", "arranging"].includes(r.status),
       href: "/partner/reservations/?ref=" + encodeURIComponent(r.hotelRef), source: tx("紹介予約", "Referral booking", "Reserva por recomendación"),
       updated: r.createdAt, amount: r.bookingGross, commission: ["paid", "partially_refunded", "refunded"].includes(r.paymentStatus) ? r.commissionGrossRef : null,
@@ -159,6 +164,7 @@ export function HotelCases() {
       group: sample.customerEmail ? JSON.stringify([sample.customerName.trim().toLowerCase(), sample.customerEmail.trim().toLowerCase()]) : sample.id,
       customer: sample.customerName, ref: sample.publicRef, title: en ? sample.experienceTitleEn : sample.experienceTitle,
       day: sample.preferredDate, status: label(t().status.kase, "received"), payment: label(t().status.payment, "unpaid"),
+      statusCode: "received", paymentCode: "unpaid",
       confirmed: false, open: true, href: "#" + sample.id, source: tx("デモ案件", "Demo case", "Caso de demostración"), updated: sample.updatedAt,
       amount: null, commission: null, slug: sample.experienceSlug, sample,
     });
@@ -250,8 +256,8 @@ export function HotelCases() {
                   <td className="pt-case-reference"><button type="button" className="pt-case-open" onClick={() => { setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")} {r.assignee}</small>}</button></td>
                   <td className="pt-case-experience">{url ? <a className="pt-product-title-link" href={url} target="_blank" rel="noopener noreferrer">{r.title} <ExternalLink size={14} aria-hidden="true"/></a> : r.title}</td>
                   <td className="pt-case-date"><span className="pt-nowrap">{r.day ?? "—"}</span></td>
-                  <td className="pt-case-state"><small className="pt-mobile-caption">{tx("予約ステータス", "Booking status", "Estado de reserva")}</small><span className="pt-case-status">{r.status}</span></td>
-                  <td><small className="pt-mobile-caption">{tx("支払状況", "Payment status", "Estado del pago")}</small>{r.payment}</td>
+                  <td className="pt-case-state"><small className="pt-mobile-caption">{tx("予約ステータス", "Booking status", "Estado de reserva")}</small><Badge tone={bookingTone(r.statusCode)}>{r.status}</Badge></td>
+                  <td><small className="pt-mobile-caption">{tx("支払状況", "Payment status", "Estado del pago")}</small><Badge tone={paymentTone(r.paymentCode)}>{r.payment}</Badge></td>
                   <td className="num pt-case-amount-cell"><small>{tx("金額", "Amount", "Importe")}</small>{yen(r.amount)}</td>
                   <td className="num pt-case-commission-cell"><small>{tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)")}</small>{yen(r.commission)}</td>
                   <td className="pt-case-actions-cell"><div className="pt-case-row-actions">{r.caseId && !me.demo && <Link className="pt-row-chat" data-unread={r.unread || undefined} href={`/partner/chats/${encodeURIComponent(r.caseId)}/`}
@@ -299,7 +305,7 @@ function BookingFacts({ item, demo }: { item: Item; demo: boolean }) {
   ];
   return <>
     <dl className="pt-kv">{rows.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}</dl>
-    <p style={{ marginTop: 12 }}><Link href={item.href}>{tx("予約明細を確認する", "Full booking record", "Registro completo de la reserva")} →</Link></p>
+    <p style={{ marginTop: 12 }}><Link href={item.href}>{tx("予約明細を確認する", "Full booking record", "Registro completo de la reserva")}</Link></p>
     {demo && <Notice>{tx("紹介リンク経由のサンプル予約です。本番アカウントでは、予約明細にお客様の予約内容・決済とコミッションの履歴が表示され、代理予約の案件では見積もり・運営とのメッセージ・お客様への案内文もここで確認できます。", "Sample booking made through your referral link. On a live account the full record shows the guest's booking details, payment and commission history, and for partner requests the quote, the message thread with our operations team and the guest guide.", "Reserva de muestra realizada a través de su enlace de recomendación. En una cuenta real, el registro completo muestra los datos de la reserva del huésped, el historial de pagos y comisiones y, en las solicitudes del socio, el presupuesto, la conversación con nuestro equipo de operaciones y la guía del huésped.")}</Notice>}
   </>;
 }

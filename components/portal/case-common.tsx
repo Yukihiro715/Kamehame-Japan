@@ -27,6 +27,18 @@ export const STATUS_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "in
 export const QUOTE_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { draft: "neutral", shared: "warn", paid: "ok", superseded: "neutral", expired: "bad", void: "bad" };
 export const LINE_KIND_JA: Record<string, string> = { base: "基本料金", addon: "オプション", arrangement: "手配料", onsite: "現地払い" };
 export const LANG_JA: Record<string, string> = { en: "英語", ja: "日本語", es: "スペイン語", fr: "フランス語", "zh-tw": "繁体字中国語" };
+export function bookingTone(status: string) {
+  if (status === "paid" || status === "arranging") return "warn";
+  if (status === "completed") return "ok";
+  if (status === "provisional") return "info";
+  return STATUS_TONE[status] ?? "neutral";
+}
+export function paymentTone(status: string) {
+  if (status === "paid") return "ok";
+  if (status === "disputed") return "bad";
+  if (["partial", "partially_refunded", "authorized"].includes(status)) return "warn";
+  return "neutral";
+}
 export const StatusBadge = ({ status }: { status: string; label?: string }) => <Badge tone={STATUS_TONE[status] ?? "neutral"}>{label(t().status.kase, status)}</Badge>;
 /** The experience title in the portal's language. */
 export const caseTitle = (c: Pick<CaseView, "experienceTitle" | "experienceTitleEn" | "kind">) => (portalLang() === "en" ? (c.kind === "free" ? "Open request" : c.experienceTitleEn) : c.experienceTitle);
