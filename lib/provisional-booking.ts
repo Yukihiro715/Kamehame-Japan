@@ -42,7 +42,7 @@ export const EXPERIENCE_PRODUCTS: Record<string, CheckoutProduct> = {
   },
   "nerima-herbal-bath-private-spa": {
     min: 1, max: 3, minCharge: 1, minimumAge: 18, chargeByGroup: true,
-    catalogRates: { 24500: "price_1UgDNVDpZ5Y8WoJ2YUkc0MSo", 42000: "price_1UgDPJDpZ5Y8WoJ29AtVqXN9", 60000: "price_1UgDOIDpZ5Y8WoJ2rjcgaDNJ" },
+    catalogRates: { 24000: "price_1UkF6cDpZ5Y8WoJ2fJ24g0G9", 42000: "price_1UgDPJDpZ5Y8WoJ29AtVqXN9", 60000: "price_1UgDOIDpZ5Y8WoJ2rjcgaDNJ" },
   },
   "yotsuya-tea-ceremony": {
     min: 1, max: 10, minCharge: 1, minimumAge: 19, timeOnConfirmation: true,

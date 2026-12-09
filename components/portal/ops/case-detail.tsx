@@ -33,6 +33,9 @@ export function OpsCaseDetail({ id }: { id: string }) {
   const c = d.case;
   const closed = ["performed", "cancelled", "unavailable"].includes(c.displayStatus);
   const current = d.quotes.find((q) => q.status === "shared");
+  const authorization = current?.authorization;
+  const canCapture = authorization?.status === "requires_capture" &&
+    !!authorization.captureBefore && !authorization.expired;
   const draft = d.quotes.find((q) => q.status === "draft");
   const total = lines.filter((l) => l.kind !== "onsite").reduce((s, l) => s + l.unitJpy * l.quantity, 0);
   const prefill = (q: QuoteLine[]) => { setLines(q.map(({ grossJpy, ...l }) => { void grossJpy; return l; })); setComposer(true); };
@@ -60,6 +63,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="状態"><option value="">状態を変更…</option>{opt?.statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
             {["cancelled", "unavailable"].includes(status) && <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="理由（必須）" style={{ minWidth: 220 }} />}
             <Button small disabled={!status || (["cancelled", "unavailable"].includes(status) && !reason.trim())} onClick={() => run(async () => { await api("POST", `ops/cases/${id}/status`, { status, reason }); setStatus(""); setReason(""); }, "状態を変更しました。")}>変更</Button>
+            {canCapture && <ReasonAction label="売上を確定して予約確定" kind="primary" confirmLabel="売上・予約を確定する" placeholder="確保した枠・時間など（任意）" onConfirm={(note) => run(() => api("POST", `ops/cases/${id}/confirm`, { note }), "カード決済と予約を確定しました。")} />}
             {c.displayStatus === "paid" && <ReasonAction label="予約確定を登録" kind="primary" confirmLabel="確定する" placeholder="確保した枠・時間など（任意）" onConfirm={(note) => run(() => api("POST", `ops/cases/${id}/confirm`, { note }), "予約を確定し、パートナーに通知しました。")} />}
             {current && current.paymentMode !== "stripe" && c.displayStatus !== "paid" && (
               <details className="pt-details"><summary className="pt-btn pt-btn-secondary pt-btn-small">決済済みを登録（提携先払い・現地払い）</summary>
@@ -75,6 +79,10 @@ export function OpsCaseDetail({ id }: { id: string }) {
         )}
       </Card>
 
+      {authorization?.status === "requires_capture" && <Notice tone={canCapture ? "ok" : "bad"}>
+        {canCapture ? `カード与信済み · 売上確定期限 ${jst(authorization.captureBefore)}（日本時間）` : "カードの与信期限が過ぎました。見積もりを再発行してください。"}
+      </Notice>}
+      {authorization?.status === "canceled" && <Notice tone="bad">カード与信が失効しました。見積もりを再発行してください。</Notice>}
       <Card title={c.agency_pays?"旅行代理店への卸見積":"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small onClick={() => { if (current) prefill(current.lines); else setComposer(true); }}>{d.quotes.length ? "新しい版を作る" : "見積もりを作る"}</Button> : undefined}>
         {composer && (
           <div className="pt-quote pt-quote-edit">
@@ -108,7 +116,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
               <Field label="キャンセル条件"><textarea value={qf.cancelTerms} onChange={(e) => setQf({ ...qf, cancelTerms: e.target.value })} /></Field>
               <Field label="空き枠・予約確定の条件"><textarea value={qf.confirmationNote} onChange={(e) => setQf({ ...qf, confirmationNote: e.target.value })} placeholder="決済後に会場の空きを確保して確定します、など" /></Field>
             </div>
-            {c.agency_pays ? <p className="pt-note-box">卸値を代理店に提示します。代理店が管理画面でカード決済し、お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
+            {c.agency_pays ? <p className="pt-note-box">卸値を代理店に提示します。カード与信を利用する案件では、運営が予約を確定するときに売上を確定します。お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
             <div className="pt-row">
               <Button disabled={!lines.length || lines.some((l) => !l.description.trim())} onClick={() => run(async () => { await api("POST", `ops/cases/${id}/quote`, { ...qf, lines }); setComposer(false); }, "下書きを作成しました。内容を確認して共有してください。")}>下書きとして保存</Button>
               <Button kind="link" onClick={() => setComposer(false)}>やめる</Button>

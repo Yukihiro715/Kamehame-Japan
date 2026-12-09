@@ -758,8 +758,8 @@ export const experiences: Experience[] = [
     // condition sheet (confirmed by the operator 2026-10-11) and its terms
     // page. Wholesale ¥14,400 per person incl. tax; the sale price follows
     // the owner's rule (wholesale + ¥4,500 ad cost, 20% margin, rounded up
-    // to ¥500 incl. tax): one guest ¥24,500 (2026-11-14). Children's price: the operator has none yet, so
-    // children are quoted. Cancellation from the operator's current terms
+    // to ¥500 incl. tax). The owner set the one-guest rate to ¥24,000 on 2026-12-08. Children's prices
+    // are quoted individually. Cancellation from the operator's current terms
     // was the spa's own; 2026-10-23 the owner set KAMEHAME's standard
     // instead (free until 7 days before, then the full price) and ruled out
     // date changes. Late arrival, extensions, treatments and the damage fee
@@ -774,13 +774,13 @@ export const experiences: Experience[] = [
       "A home spa in Nerima that takes one group a day. You start at the work table: a sachet of Japanese cypress and aromatic herbs, then three packs of your own herbal bath blend, mixed by hand with the staff showing you how. One pack is steeped in two litres of hot water and goes into the bath; the other two go home with you.",
       "Then the slow part. Wash, soak for about thirty minutes in the private hot-spring bath, change into a yukata, and take the rest of the time as you like: a nap, the herbal tea and spring water that come with the room, or a meal you brought along. The staff speak Japanese and work with translated materials and translation tools; a dedicated interpreter is not included.",
     ],
-    duration: "About 3.5 hours", price: "¥24,500", priceUnit: "group", group: "Private · 1–3 guests", ages: "Children by prior arrangement, with a guardian", area: "Tokyo (Nerima)",
+    duration: "About 3.5 hours", price: "¥24,000", priceUnit: "group", group: "Private · 1–3 guests", ages: "Children by prior arrangement, with a guardian", area: "Tokyo (Nerima)",
     img: "/images/nerima-herbal-bath.webp", alt: "The private bath and tea space of the home spa",
     thumb: "/images/nerima-herbal-bath-thumb.webp",
     gallery: [],
     galleryNote: "The operator's photo of the bath and tea space. More photos of the workshop are to come from the operator.",
     partySize: { min: 1, max: 3, default: 2 },
-    pricing: { tiers: [{ party: 1, total: 24500 }, { party: 2, total: 42000 }, { party: 3, total: 60000 }] },
+    pricing: { tiers: [{ party: 1, total: 24000 }, { party: 2, total: 42000 }, { party: 3, total: 60000 }] },
     availability: { daily: false, startTimes: ["11:00", "16:30"], defaultTime: "11:00", cutoffDays: 2, cutoffTime: "18:00", closedWeekdays: [2], maxAdvanceMonths: 3 },
     timeLabel: "Preferred start time",
     availabilityNote: "Sessions start at 11:00 or 16:30; normally closed on Tuesdays. One group a day, so each date is checked with the spa. Requests close two days before the date; dates up to three months ahead.",
@@ -836,7 +836,7 @@ export const experiences: Experience[] = [
     ],
     faq: [
       { q: "Is this a private experience?", a: "Yes. The spa takes one group a day, of one to three guests; larger groups can be asked about." },
-      { q: "How much is it?", a: "Group totals, tax included: ¥24,500 for one guest, ¥42,000 for two guests, or ¥60,000 for three guests. Includes the sachet, the three bath packs, the private bath, the herbal sauna, yukata, towels and tea. Children are quoted individually: tell us their ages when you request." },
+      { q: "How much is it?", a: "Group totals, tax included: ¥24,000 for one guest, ¥42,000 for two guests, or ¥60,000 for three guests. Includes the sachet, the three bath packs, the private bath, the herbal sauna, yukata, towels and tea. Children are quoted individually: tell us their ages when you request." },
       { q: "Is English spoken?", a: "The staff speak Japanese and use translated written materials and translation tools. An interpreter guide can be arranged for an extra charge; ask when you request." },
       { q: "Can children join?", a: "Yes, with a guardian, by prior arrangement. Tell us their ages and how many; the spa confirms participation and the price. Mixed bathing in the private bath is for children up to six." },
       { q: "Can we take the bath blends home?", a: "Yes: two of the three packs you make go home with you, packed on the day. Postal delivery is not offered." },

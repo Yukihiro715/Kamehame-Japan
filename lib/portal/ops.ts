@@ -147,12 +147,19 @@ export async function partnerList(db: SqlDb) {
 export async function hotelDetail(db: SqlDb, hotelId: string) {
   const hotel = await db.first<{ id: string; legal_entity_id: string; public_id: string; name: string; status: string; brochure_url: string | null; notes: string | null; created_at: string; site_kind: string; features_json: string | null }>(`SELECT id, legal_entity_id, public_id, name, status, brochure_url, notes, created_at, site_kind, features_json FROM hotels WHERE id = ?`, [hotelId]);
   if (!hotel) throw notFound();
-  const [entity, members, links, profiles] = await Promise.all([
+  const [entity, members, links, profiles, reservations] = await Promise.all([
     db.first<{ id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null }>(`SELECT id, name, registration_status, registration_number, address, partner_type, entity_kind, contact_email FROM partner_legal_entities WHERE id = ?`, [hotel.legal_entity_id]),
-    db.all<{ membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null }>(
-      `SELECT m.id AS membership_id, u.id AS user_id, u.email, u.name, m.role, u.status AS user_status, u.last_login_at FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL ORDER BY u.email`, [hotelId]),
+    db.all<{ membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null; password_set: number }>(
+      `SELECT m.id AS membership_id, u.id AS user_id, u.email, u.name, m.role, u.status AS user_status, u.last_login_at, EXISTS(SELECT 1 FROM partner_passwords pw WHERE pw.user_id=u.id) AS password_set FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL ORDER BY u.email`, [hotelId]),
     db.all<{ id: string; token: string; experience_slug: string | null; medium: string; kind: string; label: string | null; status: string; created_at: string; target_path: string }>(`SELECT id, token, experience_slug, medium, kind, label, status, created_at, target_path FROM referral_links WHERE hotel_id = ? ORDER BY created_at DESC`, [hotelId]),
     db.all<{ id: string; name: string; valid_from: string; valid_to: string | null }>(`SELECT p.id, p.name, ph.valid_from, ph.valid_to FROM settlement_profile_hotels ph JOIN settlement_profiles p ON p.id = ph.profile_id WHERE ph.hotel_id = ? ORDER BY ph.valid_from DESC`, [hotelId]),
+    db.first<{ total: number; pending: number; confirmed: number; completed: number; cancelled: number; noShow: number }>(`
+      SELECT COUNT(*) AS total, COUNT(CASE WHEN r.status IN ('provisional','arranging') THEN 1 END) AS pending,
+        COUNT(CASE WHEN r.status='confirmed' THEN 1 END) AS confirmed,
+        COUNT(CASE WHEN r.status='completed' THEN 1 END) AS completed,
+        COUNT(CASE WHEN r.status='cancelled' THEN 1 END) AS cancelled,
+        COUNT(CASE WHEN r.status='no_show' THEN 1 END) AS noShow
+      FROM reservation_referrals rr JOIN reservations r ON r.id=rr.reservation_id WHERE rr.hotel_id=?`, [hotelId]),
   ]);
   const accessCounts = await db.all<{ link_id: string; n: number }>(`SELECT link_id, COUNT(*) AS n FROM referral_events WHERE hotel_id = ? AND excluded = 0 GROUP BY link_id`, [hotelId]);
   const byLink = new Map(accessCounts.map((c) => [c.link_id, Number(c.n)]));
@@ -172,7 +179,7 @@ export async function hotelDetail(db: SqlDb, hotelId: string) {
     SELECT COUNT(*) paid, COALESCE(SUM(cancelled),0) cancelled,
       COALESCE((SELECT SUM(amount_delta_jpy) FROM refunds WHERE reservation_id IN (SELECT id FROM paid)),0) refunds,
       COALESCE(SUM(CASE WHEN cancelled THEN fee END),0) knownFees, COUNT(CASE WHEN cancelled AND fee IS NULL THEN 1 END) unknownFees FROM costs`,[hotelId]);
-  return { annualGross:gross?.n??0, wholesale, hotel: { ...hotel, features: parseFeatures(hotel.features_json) }, entity, members, links: links.map((l) => ({ ...l, accesses: byLink.get(l.id) ?? 0 })), profiles };
+  return { annualGross:gross?.n??0, wholesale, reservations, hotel: { ...hotel, features: parseFeatures(hotel.features_json) }, entity, members, links: links.map((l) => ({ ...l, accesses: byLink.get(l.id) ?? 0 })), profiles };
 }
 
 // ---- policies --------------------------------------------------------------

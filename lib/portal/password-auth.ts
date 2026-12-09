@@ -1,7 +1,7 @@
 import { validNewPassword } from "./password-policy";
 import { pick } from "./lang-pick";
 import { randomId, type SqlDb } from "@/lib/referral/db";
-import { normalizeEmail, validEmail, sha256Hex, SESSION_TTL_MS, bootstrapAdmin, type PortalKind, type Principal, type VerifyResult } from "./auth";
+import { normalizeEmail, validEmail, sha256Hex, SESSION_TTL_MS, bootstrapAdmin, createPasswordSetupLink, type PortalKind, type Principal, type VerifyResult } from "./auth";
 import { DEMO_EMAIL } from "./demo-config";
 import { sendPortalMail, type PortalMailEnv } from "./mail";
 
@@ -23,15 +23,13 @@ async function allowed(db: SqlDb, purpose: string, key: string, max: number, now
   return !!r && r.attempts <= max;
 }
 export async function requestPassword(db: SqlDb, env: PortalMailEnv, input: { email: unknown; ip: string; origin: string; kind?: PortalKind }, now = Date.now()) {
-  const kind = input.kind ?? "hotel", prefix = kind === "ops" ? "ops" : "partner";
+  const kind = input.kind ?? "hotel";
   const email = normalizeEmail(input.email);
   if (!await allowed(db, "reset-ip", input.ip, 20, now) || !await allowed(db, "reset-email", email, 3, now)) return { ok: true };
   if (kind === "ops") await bootstrapAdmin(db, env, email, now);
   const user = await eligible(db, email, kind);
   if (!user) return { ok: true };
-  const token = randomId() + randomId(), at = new Date(now).toISOString();
-  await db.run(`INSERT INTO ${prefix}_password_tokens VALUES (?,?,?,?,NULL)`, [await sha256Hex(token), user.id, new Date(now + 30 * 60000).toISOString(), at]);
-  const url = `${input.origin}/${kind === "ops" ? "ops" : "partner"}/login/#password-token=${token}`;
+  const url = await createPasswordSetupLink(db, kind, user.id, input.origin, now);
   const en = user.lang === "en" || user.lang === "es";
   await sendPortalMail(env, { to: email, subject: pick(user.lang, "【KAMEHAME JAPAN】パスワードの初回設定・再設定", "[KAMEHAME JAPAN] Set your password", "[KAMEHAME JAPAN] Cree su contraseña"), text: en ? `Set your password using the link below (valid for 30 minutes, one use).\n${url}\nIf you did not request this, ignore this email.` : `以下のリンクからパスワードを設定してください（30分間有効・1回限り）。\n${url}\n心当たりがない場合は、このメールを破棄してください。` });
   return { ok: true };

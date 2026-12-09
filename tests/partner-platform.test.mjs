@@ -19,8 +19,8 @@ const ORIGIN = "https://staging.example";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1";
 const now = new Date("2026-11-06T03:00:00Z").toISOString();
 
-function client(db, jar = new Map()) {
-  const env = { DB: db.d1, KH_ENV: "staging" };
+function client(db, jar = new Map(), overrides = {}) {
+  const env = { DB: db.d1, KH_ENV: "staging", ...overrides };
   return { db,
     async call(method, path, body) {
       const headers = new Headers();
@@ -117,4 +117,66 @@ test("link referral switched off: no new links or material, arrivals still reach
   assert.equal((await ops.call("POST", "ops/hotels/hA", { features: { refer: true } })).status, 200);
   assert.ok((await links.handleReferralArrival(db, { token: link.token, userAgent: UA })).setCookie);
   assert.equal((await front.call("POST", "hotel/materials", { hotel: "hA" })).status, 200);
+});
+
+test("the Prosent master and partner manager issue scoped accounts with single-use password setup", async (t) => {
+  const db = openTestDb();
+  await seed(db);
+  const { OPS_MASTER_EMAIL } = await vite.ssrLoadModule("/lib/portal/auth.ts");
+  const mail = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    mail.push(JSON.parse(init.body));
+    return Response.json({ id: "fixture" });
+  });
+  const env = { RESEND_API_KEY: "fixture-only", NOTIFY_ALLOWLIST: "@example.com,@prosent.co.jp" };
+  const master = client(db, new Map(), env);
+  const lastToken = () => /#password-token=([\w-]+)/.exec(mail.at(-1)?.text ?? "")?.[1];
+  async function setup(portal, email, kind) {
+    const token = lastToken();
+    assert.ok(token);
+    const password = "Fixture-Password-2468!";
+    assert.equal((await portal.call("POST", "auth/password-set", { token, password, kind })).status, 200);
+    assert.equal((await portal.call("POST", "auth/password-set", { token, password, kind })).status, 400);
+    assert.equal((await portal.call("POST", "auth/password-login", { email, password, kind })).status, 200);
+  }
+  assert.equal((await master.call("POST", "auth/password-request", { email: OPS_MASTER_EMAIL, kind: "ops" })).status, 200);
+  await setup(master, OPS_MASTER_EMAIL, "ops");
+  assert.equal((await master.call("GET", "ops/me")).body.isMaster, true);
+  await master.call("POST", "ops/hotels/hA", { features: { cases: true } });
+  const manager = client(db, new Map(), env);
+  const managerInvitation = await master.call("POST", "ops/hotels/hA/members", {
+    email: "manager@example.com", role: "partner_manager", enableStaff: true,
+  });
+  assert.equal(managerInvitation.status, 200);
+  assert.equal(managerInvitation.body.mail, "sent");
+  assert.ok(!JSON.stringify(managerInvitation.body).includes(lastToken()));
+  await setup(manager, "manager@example.com", "hotel");
+  assert.equal((await manager.call("GET", "hotel/staff?hotel=hA")).body.members[0].role, "partner_manager");
+  assert.equal((await manager.call("POST", "hotel/staff", { hotel: "another-site", email: "agent@example.com" })).status, 403);
+
+  const agent = client(db);
+  const invitation = await manager.call("POST", "hotel/staff", {
+    hotel: "hA", email: "agent@example.com", name: "Test Agent", role: "partner_manager",
+  });
+  assert.equal(invitation.status, 200);
+  assert.equal(invitation.body.mail, "sent");
+  assert.ok(!JSON.stringify(invitation.body).includes(lastToken()));
+  await setup(agent, "agent@example.com", "hotel");
+  const roster = (await manager.call("GET", "hotel/staff?hotel=hA")).body.members;
+  assert.equal(roster.find((member) => member.email === "agent@example.com").role, "partner_agent");
+  assert.equal(roster.find((member) => member.email === "agent@example.com").passwordSet, 1);
+  assert.equal((await agent.call("GET", "hotel/staff?hotel=hA")).status, 403);
+  assert.equal((await agent.call("POST", "hotel/staff", { hotel: "hA", email: "third@example.com" })).status, 403);
+
+  const { createReservation } = await vite.ssrLoadModule("/lib/referral/reservations.ts");
+  const booking = { flow: "experience", experienceSlug: "kanji-name-calligraphy", lines: [] };
+  const referral = { basis: "manual", hotelId: "hA", chainProfileId: "spA" };
+  const confirmed = await createReservation(db, { ...booking, requestId: "confirmed-fixture" }, referral);
+  await db.run("UPDATE reservations SET status='confirmed' WHERE id=?", [confirmed.id]);
+  await createReservation(db, { ...booking, requestId: "provisional-fixture" }, referral);
+  await createReservation(db, { ...booking, requestId: "unattributed-fixture" }, null);
+  assert.deepEqual((await master.call("GET", "ops/hotels/hA")).body.reservations,
+    { total: 2, pending: 1, confirmed: 1, completed: 0, cancelled: 0, noShow: 0 });
+  assert.equal((await master.call("GET", "ops/reservations?hotel=hA")).body.rows.length, 2);
 });

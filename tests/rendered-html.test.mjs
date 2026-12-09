@@ -641,7 +641,7 @@ test("published private spa: approved price and terms, no public address or oper
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, " ");
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
-    assert.ok(text.includes("¥24,500") && !text.includes("¥18,000") && !text.includes("¥14,400"), `sale price only on ${lang}`);
+    assert.ok(text.includes("¥24,000") && !text.includes("¥18,000") && !text.includes("¥14,400"), `sale price only on ${lang}`);
     assert.ok(text.includes(lang === "en" ? "Normally closed on Tuesdays" : "火曜定休"), `Tuesday closure on ${lang}`);
     assert.ok(text.includes(lang === "en" ? "camera" : "カメラ"), `camera disclosure on ${lang}`);
     assert.ok(text.includes(lang === "en" ? "Up to 7 days before the date" : "開催7日前まで"), `cancellation table on ${lang}`);
@@ -759,7 +759,7 @@ test('remaining advertising-inclusive prices render across languages and retain 
  for(const lang of ['en','ja','es','fr','zh-tw'])for(const [slug,prices,preview] of [
   ['kanji-name-calligraphy',['¥21,500','¥43,000'],false],
   ['yotsuya-tea-ceremony',['¥17,500','¥35,000','¥160,000'],false],
-  ['nerima-herbal-bath-private-spa',['¥24,500','¥42,000','¥60,000'],false],
+  ['nerima-herbal-bath-private-spa',['¥24,000','¥42,000','¥60,000'],false],
   ['setagaya-omotesenke-tea-ceremony',['¥25,000','¥16,000'],false],
   ['asakusa-soba-making-class',['¥16,000','¥14,500'],true],
   ['asakusa-ramen-making-class',['¥16,000','¥14,500'],true],

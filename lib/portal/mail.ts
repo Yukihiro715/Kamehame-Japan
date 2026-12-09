@@ -1,3 +1,4 @@
+import { pick } from "./lang-pick";
 /** Mail from the portals (sign-in codes, invitations, later statement notices).
  *
  *  Sent through Resend with the existing key. On the staging Worker nothing
@@ -61,41 +62,52 @@ export const loginCodeMail = (code: string, kind: "hotel" | "ops", lang: MailLan
   ].join("\n"),
 });
 
-export const inviteMail = (p: { name: string | null; loginUrl: string; scopeLabel: string; roleLabel: string; passwordLogin?: boolean; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
-  subject: "[KAMEHAME JAPAN] Your invitation to the partner portal",
-  text: [
-    `${p.name ? `Dear ${p.name},` : "Hello,"}`,
-    "",
-    `You have been registered on the KAMEHAME JAPAN partner portal (${p.scopeLabel}) as ${p.roleLabel}.`,
-    "",
-    p.passwordLogin ? "Open the login page and choose First-time setup / Forgot password to receive your personal password setup link." : "How to sign in:",
-    `1. Open ${p.loginUrl}`,
-    "2. Enter this e-mail address",
-    p.passwordLogin ? "3. Choose First-time setup / Forgot password and set a password from the emailed link." : "3. Enter the six-digit code you receive",
-    "",
-    p.passwordLogin ? "After setup, sign in with your email and password." : "There is no password: you sign in with an e-mailed code each time.",
-    "Questions? Write to hello@kamehame-japan.com.",
-    "",
-    SIGN_EN,
-  ].join("\n"),
-}) : ({
-  subject: "【KAMEHAME JAPAN】パートナー向け管理画面へのご招待",
-  text: [
-    `${p.name ? `${p.name} 様` : "ご担当者様"}`,
-    "",
-    `KAMEHAME JAPAN のパートナー向け管理画面（${p.scopeLabel}）に、${p.roleLabel}として登録しました。`,
-    "",
-    "サインインの手順:",
-    `1. ${p.loginUrl} を開く`,
-    "2. このメールアドレスを入力する",
-    p.passwordLogin ? "3.「初回設定・パスワードを忘れた方」からメールを受け取り、リンク先でパスワードを設定する" : "3. 届いた6桁のコードを入力する",
-    "",
-    p.passwordLogin ? "設定後は、ご自身のメールアドレスとパスワードでログインできます。" : "パスワードはありません。毎回メールのコードでサインインします。",
-    "ご不明な点は hello@kamehame-japan.com までご連絡ください。",
-    "",
-    "KAMEHAME JAPAN（株式会社プロセント）",
-  ].join("\n"),
-});
+export const inviteMail = (p: {
+  name: string | null; loginUrl: string; scopeLabel: string; roleLabel: string;
+  passwordLogin?: boolean; lang?: MailLang; setupUrl?: string; hasPassword?: boolean;
+}) => {
+  const recoveryJa = `期限が切れた場合は、${p.loginUrl} の「初回設定・パスワードを忘れた方」から再発行できます。`;
+  const recoveryEn = `If the link expires, request a new one from First-time setup / Forgot password at ${p.loginUrl}.`;
+  const recoveryEs = `Si el enlace caduca, solicite otro desde la opción para configurar o recuperar la contraseña en ${p.loginUrl}.`;
+  const login = p.setupUrl ? pick(p.lang,
+    `以下のリンクから初回パスワードを設定してください（30分間有効・1回限り）。
+${p.setupUrl}
+
+${recoveryJa}`,
+    `Set your password using this link (valid for 30 minutes, one use).
+${p.setupUrl}
+
+${recoveryEn}`,
+    `Configure su contraseña con este enlace (válido durante 30 minutos, de un solo uso).
+${p.setupUrl}
+
+${recoveryEs}`)
+    : p.hasPassword ? pick(p.lang,
+      `現在のメールアドレスとパスワードでサインインしてください。
+${p.loginUrl}`,
+      `Sign in using your existing email and password.
+${p.loginUrl}`,
+      `Inicie sesión con su correo electrónico y contraseña actuales.
+${p.loginUrl}`)
+    : p.passwordLogin ? pick(p.lang, recoveryJa, recoveryEn, recoveryEs)
+    : pick(p.lang, `${p.loginUrl} を開き、メールで届く6桁のコードでサインインしてください。`,
+      `Open ${p.loginUrl} and sign in with the six-digit code sent by email.`,
+      `Abra ${p.loginUrl} e inicie sesión con el código de seis dígitos recibido por correo.`);
+  return {
+    subject: pick(p.lang, "【KAMEHAME JAPAN】パートナー向け管理画面へのご招待", "[KAMEHAME JAPAN] Your invitation to the partner portal", "[KAMEHAME JAPAN] Invitación al portal de socios"),
+    text: [
+      pick(p.lang, p.name ? `${p.name} 様` : "ご担当者様", p.name ? `Dear ${p.name},` : "Hello,", p.name ? `Hola, ${p.name}:` : "Hola:"),
+      "",
+      pick(p.lang, `KAMEHAME JAPAN のパートナー向け管理画面（${p.scopeLabel}）に、${p.roleLabel}として登録しました。`,
+        `You have been registered on the KAMEHAME JAPAN partner portal (${p.scopeLabel}) as ${p.roleLabel}.`,
+        `Se le ha registrado en el portal de socios de KAMEHAME JAPAN (${p.scopeLabel}) con el rol ${p.roleLabel}.`),
+      "",
+      login,
+      "",
+      pick(p.lang, "ご不明な点は hello@kamehame-japan.com までご連絡ください。", "Questions? Write to hello@kamehame-japan.com.", "Si tiene preguntas, escriba a hello@kamehame-japan.com."),
+    ].join("\n"),
+  };
+};
 
 const yenJa = (n: number) => `${n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("ja-JP")}円`;
 const periodJa = (period: string) => { const [y, q] = period.split("-Q"); return `${y}年 第${q}四半期（${(Number(q) - 1) * 3 + 1}〜${Number(q) * 3}月）`; };
