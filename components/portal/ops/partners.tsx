@@ -5,7 +5,7 @@ import { PortalDialog } from "../help";
 import { usePortal } from "../shell";
 import { api, errorText } from "../client";
 import { Badge, Button, Card, Field, Loading, Notice, Table } from "../ui";
-import { ENTITY_KIND_JA, FEATURE_JA, FEATURE_KEYS, PARTNER_TYPE_JA, SITE_KIND_JA, type Features } from "@/lib/portal/partner";
+import { ENTITY_KIND_JA, TAX_REGISTRATION_JA, FEATURE_JA, FEATURE_KEYS, PARTNER_TYPE_JA, SITE_KIND_JA, type Features } from "@/lib/portal/partner";
 
 interface Entity { id: string; name: string; registration_status: string; registration_number: string | null; partner_type: string; entity_kind: string; contact_email: string | null }
 interface Hotel { id: string; legal_entity_id: string; public_id: string; name: string; status: string; site_kind: string; features: Features; referrals: number; profileId: string | null }
@@ -99,12 +99,12 @@ export function OpsPartners() {
             <Field label="精算明細の送付先メールアドレス（任意）"><input type="email" maxLength={254} value={le.statementEmail} onChange={e => setLe({ ...le, statementEmail: e.target.value })} /></Field>
             <Field label="連絡先メール（任意）"><input type="email" value={le.contactEmail} onChange={(e) => setLe({ ...le, contactEmail: e.target.value })} /></Field>
             <Field label="所在地"><input value={le.address} onChange={(e) => setLe({ ...le, address: e.target.value })} /></Field>
-            <Field label="登録番号（T+13桁、任意）" hint="番号の形式だけでは登録済みにしません。確認後に運営が状態を更新します。"><input value={le.registrationNumber} onChange={(e) => setLe({ ...le, registrationNumber: e.target.value })} /></Field>
+            <Field label="インボイス登録番号（任意）" hint="Tに続く13桁の番号を入力してください。"><input value={le.registrationNumber} onChange={(e) => setLe({ ...le, registrationNumber: e.target.value })} /></Field>
             <div className="pt-row"><Button type="submit" disabled={savingEntity || !le.name.trim() || !le.representativeName.trim() || !le.loginEmail.trim()}>{savingEntity ? "登録中…" : "登録"}</Button></div>
           </form>
         </PortalDialog>}
         <Card title="登録済みパートナー">
-          <Table head={["名称", "種別", "形態", "連絡先", "登録番号", "登録状態", ""]} rows={d.entities.map((e) => [e.name, PARTNER_TYPE_JA[e.partner_type as keyof typeof PARTNER_TYPE_JA] ?? e.partner_type, ENTITY_KIND_JA[e.entity_kind as keyof typeof ENTITY_KIND_JA] ?? e.entity_kind, e.contact_email ?? "—", e.registration_number ?? "—", e.registration_status, <Button key="branch" kind="secondary" small onClick={() => openBranch(e.id, "branch")}>店舗・支店を追加</Button>])} empty="なし" compact />
+          <Table head={["名称", "種別", "形態", "連絡先", "インボイス登録番号", "確認状況", ""]} rows={d.entities.map((e) => [e.name, PARTNER_TYPE_JA[e.partner_type as keyof typeof PARTNER_TYPE_JA] ?? e.partner_type, ENTITY_KIND_JA[e.entity_kind as keyof typeof ENTITY_KIND_JA] ?? e.entity_kind, e.contact_email ?? "—", e.registration_number ?? "—", TAX_REGISTRATION_JA[e.registration_status] ?? "未確認", <Button key="branch" kind="secondary" small onClick={() => openBranch(e.id, "branch")}>店舗・支店を追加</Button>])} empty="なし" compact />
         </Card>
         {branchEntity && <PortalDialog className="pt-partner-registration-dialog" closeInFooter={false} onClose={() => setBranchEntity("")} title={`${entityName(branchEntity)}の店舗・支店を追加`}>
           {err && <Notice tone="bad">{err}</Notice>}
