@@ -1,5 +1,7 @@
 "use client";
 
+import { WholesaleCardPayment } from "./wholesale-card-payment";
+
 import { GuestGuide } from "../guest-guide";
 import { CaseDate } from "./case-date";
 import { Nationality } from "./nationality";
@@ -41,7 +43,6 @@ export function HotelCaseDetail({
     [reason, setReason] = useState(""),
     [changing, setChanging] = useState(false),
     [sending, setSending] = useState(false);
-  const [paying, setPaying] = useState(false);
   const K = t().cases,
     C = t().common;
   const [d, setD] = useState<CaseDetail | null>(null),
@@ -187,31 +188,10 @@ export function HotelCaseDetail({
         {!me.demo && (
           <GuestGuide path={`hotel/cases/${id}/guest-guide`} en={en} />
         )}
-        {!!c.agency_pays &&
-          current?.status === "shared" &&
-          current.paymentMode === "stripe" &&
-          open && (
-            <Button
-              disabled={paying}
-              onClick={async () => {
-                setPaying(true);
-                setErr(null);
-                try {
-                  const result = await api<{ url: string }>(
-                    "POST",
-                    `hotel/cases/${id}/pay-wholesale`,
-                    { quoteId: current.id },
-                  );
-                  window.location.assign(result.url);
-                } catch (e) {
-                  setErr(errorText(e));
-                  setPaying(false);
-                }
-              }}
-            >
-              {tx("卸値をカードで支払う", "Pay wholesale amount", "Pagar el importe mayorista")}
-            </Button>
-          )}
+        {!me.demo && !!c.agency_pays && current?.status === "shared" && current.paymentMode === "stripe" && open && (
+          <WholesaleCardPayment key={current.id} caseId={id} quote={current}
+            manual={!current.hasCheckoutSession} enabled={!!d.cardAuthorizations || !!current.hasCheckoutSession} reload={load} />
+        )}
         {current?.shareUrl && (
           <div className="pt-generated-link">
             <span className="pt-small">{K.customerUrl}</span>

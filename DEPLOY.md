@@ -122,3 +122,19 @@ Resend 側では `kamehame-japan.com` をドメイン登録し(東京リージ�
 
 - ドメイン: .com の一般的な相場(初年度は割引が多い、更新は年1,500〜2,000円程度)
 - Cloudflare: Freeプラン ¥0(Workers無料枠は10万リクエスト/日で当面十分)
+
+## パートナー画面の地図・カード決済
+
+Google Cloud で Maps JavaScript API と Geocoding API を有効にし、JavaScript 用のベクター地図 ID を作成します。Worker に `PARTNER_GOOGLE_MAPS_KEY` と `PARTNER_GOOGLE_MAPS_ID` を Secret として設定してください。ブラウザー用のキーは両 API と、利用する本番・検証サイトの HTTP リファラーに制限します。
+
+旅行代理店が卸見積もりを支払う案件でカード与信を有効にするには、D1 に `0031_partner_card_authorizations.sql` を適用し、次の Worker 設定を登録します。
+
+| Worker 設定 | 用途 |
+| --- | --- |
+| `STRIPE_PARTNER_KEY` | Stripe の制限付きキー。Customers と Checkout Sessions の作成、Setup Intents と Payment Methods の読み取り、Payment Intents の読み取り・作成・更新を許可します。 |
+| `STRIPE_PARTNER_PUBLISHABLE_KEY` | 同じ Stripe アカウントの公開可能キー。仮予約時のカード認証に使います。 |
+| `STRIPE_PARTNER_WEBHOOK_SECRET` | 下記専用イベント送信先の署名シークレット。 |
+
+Stripe のイベント送信先を `/api/webhooks/stripe` に登録し、`checkout.session.completed`、`payment_intent.amount_capturable_updated`、`payment_intent.payment_failed`、`payment_intent.canceled`、`payment_intent.succeeded` を購読します。同じ Stripe アカウントの既存送信先が返金・異議申し立てを扱っている場合は、その購読を維持します。別アカウントの場合は専用送信先でも `charge.refunded` と `charge.dispute.*` のイベントを購読します。
+
+検証 Worker は `KH_ENV=staging` と Stripe Sandbox を使います。アカウント設定でカードを登録し、卸見積もりを共有して仮予約を行い、Stripe 上で売上未確定であることを確認します。運営の予約確定で一度だけ請求されること、取消・見積もり差替えで与信が解放されること、3D セキュアと期限切れの表示を確認します。与信期限までに確定できない場合は、見積もりを再発行してパートナーに改めて与信取得を依頼します。

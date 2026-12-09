@@ -1,83 +1,179 @@
 "use client";
-import { tx } from "../i18n";
 
-import { useEffect, useRef, useState } from "react";
-import { Loading, Notice } from "../ui";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { tx, type PortalLang } from "../i18n";
+import { Button, Loading, Notice } from "../ui";
 
-/** A point on the partner experience map. Exact pins come from the catalogue;
- *  the rest sit on their prefecture's centre, nudged apart so they stay clickable. */
-export interface MapPoint { slug: string; title: string; area: string; price: string; img: string; lat: number; lng: number; exact: boolean }
+export interface MapPoint { slug: string; title: string; lat: number; lng: number; exact: boolean }
+export interface MapConfig { key: string; id: string }
+type Libraries = google.maps.MapsLibrary & google.maps.MarkerLibrary & google.maps.GeocodingLibrary;
+let mapsPromise: Promise<Libraries> | undefined;
 
-const LEAFLET_JS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-const LEAFLET_CSS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
-
-type LeafletNS = typeof import("leaflet");
-let leafletPromise: Promise<LeafletNS> | null = null;
-/** Loads Leaflet once from the CDN; the portal bundle stays free of map code until the map view is opened. */
-function loadLeaflet(): Promise<LeafletNS> {
-  if (leafletPromise) return leafletPromise;
-  leafletPromise = new Promise((resolve, reject) => {
-    const w = window as unknown as { L?: LeafletNS };
-    if (w.L) { resolve(w.L); return; }
-    if (!document.querySelector(`link[href="${LEAFLET_CSS}"]`)) {
-      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LEAFLET_CSS; css.crossOrigin = "anonymous"; document.head.appendChild(css);
-    }
+function loadMaps(key: string, lang: PortalLang) {
+  mapsPromise ??= new Promise<void>((resolve, reject) => {
+    if (typeof window.google?.maps?.importLibrary === "function") { resolve(); return; }
     const script = document.createElement("script");
-    script.src = LEAFLET_JS; script.async = true; script.crossOrigin = "anonymous";
-    script.onload = () => (w.L ? resolve(w.L) : reject(new Error("Leaflet did not initialise")));
-    script.onerror = () => { leafletPromise = null; reject(new Error("map library failed to load")); };
+    const w = window as Window & { khMapsReady?: () => void; gm_authFailure?: () => void };
+    w.khMapsReady = () => { delete w.khMapsReady; resolve(); };
+    w.gm_authFailure = () => window.dispatchEvent(new Event("kh-maps-auth-failed"));
+    script.src = "https://maps.googleapis.com/maps/api/js?" + new URLSearchParams({
+      key, language: lang, region: "JP", loading: "async", callback: "khMapsReady", v: "weekly",
+    });
+    script.async = true;
+    script.onerror = () => { script.remove(); delete w.khMapsReady; reject(new Error("Google Maps unavailable")); };
     document.head.appendChild(script);
-  });
-  return leafletPromise;
+  }).then(async () => {
+    const [maps, marker, geocoding] = await Promise.all([
+      google.maps.importLibrary("maps"), google.maps.importLibrary("marker"), google.maps.importLibrary("geocoding"),
+    ]);
+    return { ...(maps as google.maps.MapsLibrary), ...(marker as google.maps.MarkerLibrary), ...(geocoding as google.maps.GeocodingLibrary) };
+  }).catch((error: unknown) => { mapsPromise = undefined; throw error; });
+  return mapsPromise;
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+const JAPAN = { lat: 36.2, lng: 137.5 };
+const coords = ({ lat, lng }: MapPoint) => ({ lat, lng });
 
-export function ExperienceMap({ points, en, onSelect }: { points: MapPoint[]; en: boolean; onSelect: (slug: string) => void }) {
+function fitPoints(map: google.maps.Map, points: MapPoint[]) {
+  if (!points.length) { map.setCenter(JAPAN); map.setZoom(5); return; }
+  if (points.length === 1) { map.setCenter(coords(points[0])); map.setZoom(12); return; }
+  const area = new google.maps.LatLngBounds();
+  for (const point of points) area.extend(coords(point));
+  map.fitBounds(area, 48);
+}
+
+export function ExperienceMap({ config, lang, points, renderCard }: {
+  config: MapConfig | null;
+  lang: PortalLang;
+  points: MapPoint[];
+  renderCard: (slug: string) => ReactNode;
+}) {
   const host = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<import("leaflet").Map | null>(null);
-  const layerRef = useRef<import("leaflet").LayerGroup | null>(null);
-  const select = useRef(onSelect);
-  useEffect(() => { select.current = onSelect; }, [onSelect]);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const list = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<google.maps.Map>();
+  const [libraries, setLibraries] = useState<Libraries>();
+  const [failed, setFailed] = useState(false);
+  const [bounds, setBounds] = useState<google.maps.LatLngBounds>();
+  const [selected, setSelected] = useState<string>();
+  const [place, setPlace] = useState("");
+  const [searchError, setSearchError] = useState("");
+  const [searching, setSearching] = useState(false);
+  const locationSearch = useRef(0);
 
   useEffect(() => {
+    if (!config) return;
     let live = true;
-    loadLeaflet().then((L) => {
-      if (!live || !host.current || mapRef.current) return;
-      const map = L.map(host.current, { scrollWheelZoom: false, zoomControl: true }).setView([36.2, 137.5], 5);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors' }).addTo(map);
-      mapRef.current = map; layerRef.current = L.layerGroup().addTo(map);
-      setState("ready");
-    }).catch(() => { if (live) setState("error"); });
-    return () => { live = false; };
-  }, []);
-  useEffect(() => () => { mapRef.current?.remove(); mapRef.current = null; layerRef.current = null; }, []);
+    const fail = () => { if (live) setFailed(true); };
+    window.addEventListener("kh-maps-auth-failed", fail);
+    loadMaps(config.key, lang).then((loaded) => {
+      if (!live || !host.current) return;
+      setMap(new loaded.Map(host.current, {
+        center: JAPAN, zoom: 5, mapId: config.id, gestureHandling: "cooperative",
+        mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
+      }));
+      setLibraries(loaded);
+    }).catch(fail);
+    return () => {
+      live = false;
+      window.removeEventListener("kh-maps-auth-failed", fail);
+    };
+  }, [config, lang]);
 
   useEffect(() => {
-    const map = mapRef.current, layer = layerRef.current;
-    if (state !== "ready" || !map || !layer) return;
-    const L = (window as unknown as { L: LeafletNS }).L;
-    layer.clearLayers();
-    if (!points.length) return;
-    const icon = (exact: boolean) => L.divIcon({ className: `pt-map-pin${exact ? "" : " pt-map-pin-area"}`, html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -10] });
-    for (const p of points) {
-      const marker = L.marker([p.lat, p.lng], { icon: icon(p.exact), title: p.title, keyboard: true });
-      const el = document.createElement("div");
-      el.className = "pt-map-popup";
-      el.innerHTML = `<img src="${esc(p.img)}" alt=""/><b>${esc(p.title)}</b><small>${esc(p.area)} · ${esc(p.price)}</small>${p.exact ? "" : `<small>${tx("位置はおおよそ(都道府県)です", "Approximate location (prefecture)", "Ubicación aproximada (prefectura)")}</small>`}<button type="button" class="pt-btn pt-btn-primary pt-btn-small">${tx("紹介用リンク・PDFを作成する", "Referral link & PDF", "Enlace de recomendación y PDF")}</button>`;
-      el.querySelector("button")!.addEventListener("click", () => select.current(p.slug));
-      marker.bindPopup(el, { maxWidth: 260 });
-      marker.addTo(layer);
-    }
-    const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
-    map.fitBounds(bounds.pad(0.25), { maxZoom: 11 });
-  }, [points, state, en]);
+    if (!map || failed) return;
+    const listener = map.addListener("idle", () => setBounds(map.getBounds()));
+    return () => listener.remove();
+  }, [map, failed]);
 
+  function resetLocation() {
+    locationSearch.current++;
+    setSearching(false);
+    setSearchError("");
+    if (map) fitPoints(map, points);
+  }
+
+  // Fit the catalogue on filter changes. Panning only updates the visible list.
+  useEffect(() => { if (map) fitPoints(map, points); }, [map, points]);
+
+  useEffect(() => {
+    if (!map || !libraries || failed) return;
+    const markers = points.map((p) => {
+      const pin = new libraries.PinElement({
+        background: p.exact ? "#d9641d" : "#f2b48a", borderColor: "#a63d09",
+        glyphColor: "#171a21", scale: p.slug === selected ? 1.22 : 0.92,
+      });
+      const marker = new libraries.AdvancedMarkerElement({ map, position: coords(p), title: p.title, gmpClickable: true, zIndex: p.slug === selected ? 1 : undefined });
+      marker.append(pin);
+      const select = () => {
+        setSelected(p.slug);
+        const card = list.current?.querySelector<HTMLElement>(`[data-experience="${CSS.escape(p.slug)}"]`);
+        card?.focus({ preventScroll: true });
+        card?.scrollIntoView({ block: "nearest" });
+      };
+      marker.addEventListener("gmp-click", select);
+      return { marker, select };
+    });
+    return () => {
+      for (const { marker, select } of markers) {
+        marker.removeEventListener("gmp-click", select);
+        marker.map = null;
+      }
+    };
+  }, [map, libraries, points, selected, failed]);
+
+  async function searchPlace(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!place.trim() || !libraries || !map) return;
+    const attempt = ++locationSearch.current;
+    setSearching(true);
+    setSearchError("");
+    try {
+      const { results } = await new libraries.Geocoder().geocode({
+        address: place.trim(), region: "jp", componentRestrictions: { country: "JP" },
+      });
+      if (attempt !== locationSearch.current || !host.current) return;
+      const result = results[0];
+      if (!result) throw new Error("No location");
+      const city = result.types.some((type) => ["locality", "administrative_area_level_1", "administrative_area_level_2"].includes(type));
+      if (city) map.fitBounds(result.geometry.viewport, 24);
+      else { map.setCenter(result.geometry.location); map.setZoom(12); }
+    } catch {
+      if (attempt === locationSearch.current && host.current) setSearchError(tx("場所を検索できませんでした。駅名や住所を確認してください。", "Location unavailable. Check the station name or address.", "No se pudo encontrar el lugar. Compruebe la estación o la dirección."));
+    } finally {
+      if (attempt === locationSearch.current && host.current) setSearching(false);
+    }
+  }
+
+  const mapError = !config || failed;
+  const visible = mapError || !bounds ? points : points.filter((point) => bounds.contains(coords(point)));
   return <div className="pt-map-wrap">
-    {state === "error" && <Notice tone="bad">{tx("地図を読み込めませんでした。通信状況を確認して再読み込みするか、カード表示をご利用ください。", "The map could not be loaded. Check your connection and try again, or use the card view.", "No se pudo cargar el mapa. Compruebe su conexión e inténtelo de nuevo, o use la vista de tarjetas.")}</Notice>}
-    {state === "loading" && <Loading text={tx("地図を読み込み中…", "Loading map…", "Cargando el mapa…")} />}
-    <div ref={host} className="pt-map" role="region" aria-label={tx("体験の地図", "Experience map", "Mapa de experiencias")} />
-    <p className="pt-small pt-muted">{tx("濃いピンは集合場所の位置、淡いピンは都道府県のおおよその位置です。各会場の住所は予約確定後にご案内します。", "Orange pins are exact meeting points; pale pins mark the prefecture only. The address of each venue comes with a confirmed booking.", "Los marcadores naranjas son puntos de encuentro exactos; los claros indican solo la prefectura. La dirección de cada lugar se facilita con la reserva confirmada.")}</p>
+    {mapError ? <Notice>{!config
+      ? tx("Google Mapsは設定中です。体験は下の一覧から検索できます。", "Google Maps is being set up. You can search the experiences below.", "Google Maps está en configuración. Puede buscar experiencias abajo.")
+      : tx("Google Mapsを読み込めませんでした。体験は下の一覧から検索できます。", "Google Maps could not load. You can search the experiences below.", "No se pudo cargar Google Maps. Puede buscar experiencias abajo.")}</Notice> :
+      <form className="pt-map-search" onSubmit={searchPlace}>
+        <label className="pt-search"><input type="search" required maxLength={180} value={place} onChange={(e) => setPlace(e.target.value)}
+          aria-label={tx("地図の場所を検索", "Search the map by location", "Buscar un lugar en el mapa")}
+          placeholder={tx("駅名・住所で地図を検索（例 東京駅）", "Search by station or address", "Buscar por estación o dirección")}/></label>
+        <Button type="submit" disabled={!map || searching}>{tx("地図を検索", "Search map", "Buscar")}</Button>
+        <Button kind="secondary" disabled={!map} onClick={resetLocation}>{tx("全体を表示", "Show all on map", "Mostrar todo en el mapa")}</Button>
+      </form>}
+    {searchError && <Notice tone="bad">{searchError}</Notice>}
+    <div className={mapError ? undefined : "pt-map-split"}>
+      {!mapError && <div>
+        {!map && <Loading text={tx("地図を読み込み中…", "Loading map…", "Cargando el mapa…")} />}
+        <div ref={host} className="pt-map" role="region" aria-label={tx("体験の地図", "Experience map", "Mapa de experiencias")} />
+        <p className="pt-small pt-muted">{tx("濃いピンは集合場所、淡いピンは都道府県のおおよその位置です。", "Dark pins mark meeting points. Light pins show approximate locations.", "Los marcadores oscuros indican puntos de encuentro y los claros ubicaciones aproximadas.")}</p>
+      </div>}
+      <section aria-label={tx("地図の検索結果", "Map results", "Resultados del mapa")}>
+        <p role="status" className="pt-small pt-muted">{tx(`表示中の体験 ${visible.length}件`, `${visible.length} experiences shown`, `${visible.length} experiencias visibles`)}</p>
+        <div ref={list} className={mapError ? "pt-catalog-grid" : "pt-map-results"}>
+          {visible.map((point) => <div key={point.slug} data-experience={point.slug} tabIndex={-1}
+            className={selected === point.slug ? "pt-map-selected" : undefined}>
+            {renderCard(point.slug)}
+          </div>)}
+          {!visible.length && <Notice>{tx("地図を移動するか、縮小して体験をお探しください。", "Move or zoom out on the map to find experiences.", "Mueva el mapa o reduzca el zoom para encontrar experiencias.")}</Notice>}
+        </div>
+      </section>
+    </div>
   </div>;
 }
