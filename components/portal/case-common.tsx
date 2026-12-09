@@ -132,7 +132,23 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
   useEffect(() => {
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
-    if (kind === "hotel" && latest) void api("POST", `${endpoint}/read-messages`, { messageId: latest }).catch(() => {});
+    if (!log || kind !== "hotel" || !latest) return;
+    let visible = false, pending = false, done = false, active = true;
+    const read = async () => {
+      if (!visible || document.hidden || pending || done) return;
+      pending = true;
+      try {
+        await api("POST", `${endpoint}/read-messages`, { messageId: latest });
+        done = true;
+        window.dispatchEvent(new Event("partner-chat-updated"));
+      } catch { /* Retry while this conversation remains visible. */ }
+      finally { pending = false; }
+    };
+    const observer = new IntersectionObserver(([entry]) => { if (active) { visible = entry.isIntersecting; void read(); } });
+    observer.observe(log);
+    const retry = window.setInterval(read, 20000);
+    document.addEventListener("visibilitychange", read);
+    return () => { active = false; observer.disconnect(); clearInterval(retry); document.removeEventListener("visibilitychange", read); };
   }, [kind, endpoint, latest]);
   const post = async () => {
     setBusy(true); setErr(null); setMailNote("");

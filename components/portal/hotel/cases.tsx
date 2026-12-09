@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, MessageCircle, Plus, Search } from "lucide-react";
 import { PortalDialog } from "../help";
 import { HotelCaseDetail } from "./case-detail";
 import { localDemoCases, type LocalDemoCase } from "./demo-cases";
@@ -104,6 +104,27 @@ export function HotelCases() {
       .catch((e) => { if (live) setErr(errorText(e)); });
     return () => { live = false; };
   }, [hotel, access.cases, me.demo, retry]);
+  useEffect(() => {
+    if (!hotel || !access.cases || me.demo) return;
+    let sequence = 0;
+    const refresh = async () => {
+      if (document.hidden) return;
+      const request = ++sequence;
+      try {
+        const cases = await pages<Case>("hotel/cases?hotel=" + hotel.id);
+        if (request === sequence) setData(previous => previous && { ...previous, cases });
+      } catch { /* Keep the last successful list during a temporary connection failure. */ }
+    };
+    const timer = window.setInterval(refresh, 20000);
+    window.addEventListener("partner-chat-updated", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      sequence++;
+      clearInterval(timer);
+      window.removeEventListener("partner-chat-updated", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [hotel, access.cases, me.demo]);
   if (err) return <><Notice tone="bad">{err}</Notice><Button onClick={() => setRetry(retry + 1)}>{t().common.retry}</Button></>;
   if (!data) return <Loading />;
   const resByRef = new Map(data.reservations.map((r) => [r.hotelRef, r]));
@@ -227,11 +248,12 @@ export function HotelCases() {
                   <td className="pt-case-reference"><button type="button" className="pt-case-open" onClick={() => { setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")} {r.assignee}</small>}</button></td>
                   <td className="pt-case-experience"><span className="pt-case-title">{r.title}</span>{url && <a className="pt-inline-link pt-small" href={url} target="_blank" rel="noreferrer">{tx("体験ページ", "View experience", "Ver experiencia")} ↗</a>}</td>
                   <td className="pt-case-date"><span className="pt-nowrap">{r.day ?? "—"}</span></td>
-                  <td className="pt-case-state"><small className="pt-mobile-caption">{tx("予約ステータス", "Booking status", "Estado de reserva")}</small><span className="pt-case-status">{r.status}</span>{r.unread && <small className="pt-case-unread">{tx("チャット未読", "Unread chat", "Chat sin leer")}</small>}</td>
+                  <td className="pt-case-state"><small className="pt-mobile-caption">{tx("予約ステータス", "Booking status", "Estado de reserva")}</small><span className="pt-case-status">{r.status}</span></td>
                   <td><small className="pt-mobile-caption">{tx("支払状況", "Payment status", "Estado del pago")}</small>{r.payment}</td>
                   <td className="num pt-case-amount-cell"><small>{tx("金額", "Amount", "Importe")}</small>{yen(r.amount)}</td>
                   <td className="num pt-case-commission-cell"><small>{tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)")}</small>{yen(r.commission)}</td>
-                  <td className="pt-case-actions-cell"><div className="pt-case-row-actions"><Button small kind="secondary" onClick={() => { setSelected(r); }}>{tx("案件を開く", "Open case", "Abrir caso")}</Button></div></td>
+                  <td className="pt-case-actions-cell"><div className="pt-case-row-actions">{r.caseId && !me.demo && <Link className="pt-row-chat" data-unread={r.unread || undefined} href={`/partner/chats/${encodeURIComponent(r.caseId)}/`}
+                    aria-label={r.unread ? tx("未読チャットを開く", "Open unread chat", "Abrir chat sin leer") : tx("チャットを開く", "Open chat", "Abrir chat")}><MessageCircle size={16} aria-hidden="true"/>{r.unread && <span>{tx("未読", "Unread", "Sin leer")}</span>}</Link>}<Button small kind="secondary" onClick={() => { setSelected(r); }}>{tx("案件を開く", "Open case", "Abrir caso")}</Button></div></td>
                 </tr>;
               })}
             </tbody>;

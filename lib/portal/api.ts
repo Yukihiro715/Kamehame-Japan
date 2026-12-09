@@ -342,6 +342,21 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const members = await ctx.db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [hotelId]);
     return json({ ok: true, hotel: hotelId, experiences: cases.experienceOptions("ja", await experienceCheckoutEnabled()), members, me: p.userId });
   }
+  if (head === "chats" && ctx.method === "GET") {
+    const site = hotelScope(ctx, p);
+    await requireCaseRole(ctx, p, site);
+    if (sub) {
+      if (p.demo) throw notFound();
+      const c = await cases.caseForPartner(ctx.db, p, sub);
+      if (c.site_id !== site) throw notFound();
+      return json({ ok: true, guest: c.customer_name, ref: c.public_ref, title: cases.experienceTitle(c.experience_slug),
+        titleEn: cases.experienceTitle(c.experience_slug, "en"), messages: await cases.caseMessages(ctx.db, c.id, "partner") });
+    }
+    const limit = Math.min(50, Math.max(1, int(q(ctx, "limit")) ?? 30));
+    const offset = Math.max(0, int(q(ctx, "offset")) ?? 0);
+    return json({ ok: true, ...(p.demo ? { rows: [], total: 0 } :
+      await cases.partnerChatInbox(ctx.db, p, site, q(ctx, "unread") === "1", limit, offset)) });
+  }
   if (head === "cases" && !sub) {
     if (ctx.method === "GET") {
       const hotelId = hotelScope(ctx, p);

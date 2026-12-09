@@ -676,6 +676,33 @@ export function displayStatus(c: Pick<CaseRow, "status">, res: ReservationSummar
   return c.status;
 }
 
+// Both the case ledger and inbox use this per-user read receipt.
+const partnerUnread = `EXISTS (SELECT 1 FROM case_messages m WHERE m.case_id=c.id AND m.visibility!='internal'
+                AND m.author_kind!='partner' AND m.rowid>COALESCE(
+                  (SELECT last_message_rowid FROM case_message_reads WHERE case_id=c.id AND user_id=?),0))`;
+
+export async function partnerChatInbox(db: SqlDb, p: Principal, site: string, unreadOnly: boolean, limit: number, offset: number) {
+  const own = !hasSiteRole(p, site, "partner_manager");
+  const rows = await db.all<{
+    id: string; ref: string; guest: string; slug: string | null; preview: string;
+    attachment: string | null; author: string; sentAt: string; unread: number; total: number;
+  }>(`WITH threads AS (
+      SELECT c.id,c.public_ref AS ref,c.customer_name AS guest,c.experience_slug AS slug,
+             m.rowid AS sequence,substr(m.body,1,160) AS preview,m.attachment_name AS attachment,
+             m.author_kind AS author,m.created_at AS sentAt,${partnerUnread} AS unread
+        FROM partner_cases c JOIN case_messages m ON m.rowid=(
+          SELECT MAX(last.rowid) FROM case_messages last WHERE last.case_id=c.id AND last.visibility!='internal')
+       WHERE c.site_id=? ${own ? "AND (c.created_by_user_id=? OR c.assignee_user_id=?)" : ""}
+    ) SELECT *,COUNT(*) OVER () AS total FROM threads ${unreadOnly ? "WHERE unread=1" : ""}
+      ORDER BY sequence DESC LIMIT ? OFFSET ?`,
+    [p.userId, site, ...(own ? [p.userId,p.userId] : []), limit, offset]);
+  return { total: rows[0]?.total ?? 0, rows: rows.map(r => ({
+    id: r.id, ref: r.ref, guest: r.guest, title: experienceTitle(r.slug), titleEn: experienceTitle(r.slug, "en"),
+    preview: r.author === "system" ? "" : r.preview, attachment: r.attachment, author: r.author,
+    sentAt: r.sentAt, unread: !!r.unread,
+  })) };
+}
+
 export interface CaseListRow { id: string; publicRef: string; partnerRef: string | null; siteId: string; siteName: string; kind: string; experienceSlug: string | null; experienceTitle: string; experienceTitleEn: string; preferredDate: string | null; guests: number | null; customerName: string; status: CaseStatus; statusJa: string; unread: boolean; assignee: string | null; assignedOps: string | null; createdAt: string; updatedAt: string; quoteVersion: number | null; totalJpy: number | null }
 
 export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: string; readerId?: string; status?: string; q?: string; open?: boolean; limit?: number; offset?: number }): Promise<{ rows: CaseListRow[]; total: number }> {
@@ -690,9 +717,7 @@ export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: str
   const [rows, total] = await Promise.all([
     db.all<CaseRow & { site_name: string; assignee_email: string | null; r_status: string | null; r_payment: string | null; r_amount: string | null; r_ref: string | null; unread: number; authorized: number; q_status: QuoteStatus | null; q_mode: PaymentMode | null; q_version: number | null; q_total: number | null }>(
       `SELECT c.*, h.name AS site_name, u.email AS assignee_email, r.status AS r_status, r.payment_status AS r_payment, r.amount_status AS r_amount, r.hotel_ref AS r_ref,
-              EXISTS (SELECT 1 FROM case_messages m WHERE m.case_id=c.id AND m.visibility!='internal'
-                AND m.author_kind!='partner' AND m.rowid>COALESCE(
-                  (SELECT last_message_rowid FROM case_message_reads WHERE case_id=c.id AND user_id=?),0)) AS unread,
+              ${partnerUnread} AS unread,
               EXISTS (SELECT 1 FROM partner_card_authorizations a
                 WHERE a.quote_id=q.id AND a.status='requires_capture' AND a.capture_before>?
                 AND (q.valid_until IS NULL OR q.valid_until>=?)) AS authorized,

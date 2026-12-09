@@ -362,6 +362,16 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
 
     await ops.call("POST", op + "/message", { body: "Private conversation", visibility: "partner" });
     assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, true);
+    const inbox = "hotel/chats?hotel=sA&unread=1";
+    await ops.call("POST", op + "/message", { body: "Operations only", visibility: "internal" });
+    const firstPage = (await agent.call("GET", inbox)).body;
+    assert.equal(firstPage.total, 1);
+    assert.equal(firstPage.rows[0].preview, "Private conversation");
+    assert.equal(firstPage.rows[0].id, id);
+    assert.equal((await other.call("GET", "hotel/chats?hotel=sB")).body.total, 0);
+    assert.equal((await other.call("GET", "hotel/chats/" + id + "?hotel=sB")).status, 404);
+    const visibleChat = (await agent.call("GET", "hotel/chats/" + id + "?hotel=sA")).body;
+    assert.deepEqual(visibleChat.messages.map(m => m.body), ["Private conversation"]);
     const thread = (await agent.call("GET", hotel + "/message")).body.messages;
     assert.equal(thread[0].body, "Private conversation");
     assert.equal((await other.call("GET", hotel + "/message")).status, 404);
@@ -369,6 +379,9 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.ok(!agent.mails.some(m => m.text.includes("Private conversation")));
     await agent.call("POST", hotel + "/read-messages", { messageId: thread[0].id });
     assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, false);
+
+    assert.equal((await agent.call("GET", inbox)).body.total, 0);
+    assert.equal((await agent.call("GET", "hotel/chats?hotel=sA")).body.total, 1);
 
     const quote = await ops.call("POST", op + "/quote", { lines: LINES });
     const shared = await ops.call("POST", `ops/quotes/${quote.body.id}/share`, {});
