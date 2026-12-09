@@ -3,10 +3,6 @@ import { googleAccessToken, read, type AdsEnv } from './ad-sources';
 import { metricNumber } from './metrics.mjs';
 
 const number=(v:unknown)=>{const n=metricNumber(v);if(n===null)throw new ApiError(502,'invalid_report','Googleから数値を取得できませんでした。');return n;};
-const revenueNumber=(value:string|undefined)=>{
- if(!value?.trim()||!Number.isFinite(Number(value)))throw new ApiError(502,'invalid_report');
- return Number(value);
-};
 const headers=(token:string)=>({Authorization:'Bearer '+token,'Content-Type':'application/json'});
 type SearchRow={keys?:string[];clicks:number;impressions:number;ctr:number;position:number};
 type SearchReport={rows?:SearchRow[];metadata?:{first_incomplete_date?:string}};
@@ -49,8 +45,14 @@ const bySessions=(a:GaRow,b:GaRow)=>b.sessions-a.sessions||a.key.localeCompare(b
 
 export async function analytics(env:AdsEnv,source:'aio'|'organic',start:string,end:string){
  const token=await googleAccessToken(env);
- async function report(dimensions:string[],dimensionFilter?:unknown,metrics=trafficMetrics){
+ async function report(label:string,dimensions:string[],dimensionFilter?:unknown,metrics=trafficMetrics){
   const includePurchases=metrics===ecommerceMetrics;
+  const invalidReport=()=>new ApiError(502,'invalid_report',`GA4の${label}レポートの形式が想定と異なります。`);
+  const reportNumber=(value:unknown)=>{
+   const parsed=metricNumber(value);
+   if(parsed===null)throw invalidReport();
+   return parsed;
+  };
   const rows:GaRow[]=[];
   for(let i=0;i<20;i++){
    const d=await read<GaReport>('https://analyticsdata.googleapis.com/v1beta/properties/554299976:runReport',{
@@ -58,40 +60,48 @@ export async function analytics(env:AdsEnv,source:'aio'|'organic',start:string,e
    },'GA4');
    if(d.metadata?.timeZone!=='Asia/Tokyo')throw new ApiError(422,'analytics_timezone_mismatch','GA4のタイムゾーンがAsia/Tokyoと一致しません。');
    if(d.metadata.dataLossFromOtherRow||d.metadata.subjectToThresholding||d.metadata.samplingMetadatas?.length||d.metadata.dataTruncationReasons?.length)throw new ApiError(502,'analytics_incomplete','GA4のデータにしきい値・サンプリング等の制限があります。期間を変更して再取得してください。');
-   if(d.metricHeaders?.map(h=>h.name).join(',')!==metrics.join(',')||(d.dimensionHeaders??[]).map(h=>h.name).join(',')!==dimensions.join(',')||(d.rows!==undefined&&!Array.isArray(d.rows)))throw new ApiError(502,'invalid_report');
+   if(d.rows!==undefined&&!Array.isArray(d.rows))throw invalidReport();
    const page=d.rows??[];
+   const count=reportNumber(d.rowCount??0);
+   const emptyReport=rows.length===0&&page.length===0&&count===0;
+   const metricHeaders=d.metricHeaders??[];
+   const dimensionHeaders=d.dimensionHeaders??[];
+   if(!Array.isArray(metricHeaders)||!Array.isArray(dimensionHeaders))throw invalidReport();
+   if((!emptyReport||metricHeaders.length>0)&&metricHeaders.map(h=>h.name).join(',')!==metrics.join(','))throw invalidReport();
+   if((!emptyReport||dimensionHeaders.length>0)&&dimensionHeaders.map(h=>h.name).join(',')!==dimensions.join(','))throw invalidReport();
    for(const r of page){
-    if(r.metricValues?.length!==metrics.length||(r.dimensionValues??[]).length!==dimensions.length)throw new ApiError(502,'invalid_report');
+    if(r.metricValues?.length!==metrics.length||(r.dimensionValues??[]).length!==dimensions.length)throw invalidReport();
     const [first,second,third,fourth]=r.metricValues;
     const key=r.dimensionValues?.[0]?.value??'';
+    const purchaseRevenue=fourth?.value;
+    if(includePurchases&&(!purchaseRevenue?.trim()||!Number.isFinite(Number(purchaseRevenue))))throw invalidReport();
     if(metrics===enquiryMetrics){
-     rows.push({key,sessions:0,keyEvents:0,enquiries:number(first.value)});
+     rows.push({key,sessions:0,keyEvents:0,enquiries:reportNumber(first.value)});
     }else{
-     rows.push({key,sessions:number(first.value),keyEvents:number(second.value),...(includePurchases?{
-      purchases:number(third.value),purchaseRevenue:revenueNumber(fourth.value),
+     rows.push({key,sessions:reportNumber(first.value),keyEvents:reportNumber(second.value),...(includePurchases?{
+      purchases:reportNumber(third.value),purchaseRevenue:Number(purchaseRevenue),
      }:{})});
     }
    }
-   const count=number(d.rowCount??0);
    if(rows.length===count)return rows;
    if(rows.length>count||!page.length)throw new ApiError(502,'invalid_pagination');
   }
   throw new ApiError(422,'too_many_analytics_rows','GA4データが多いため期間を短くしてください。');
  }
  if(source==='organic'){
-  const rows=await report([],{filter:{fieldName:'sessionDefaultChannelGroup',stringFilter:{matchType:'EXACT',value:'Organic Search'}}});
+  const rows=await report('自然検索',[],{filter:{fieldName:'sessionDefaultChannelGroup',stringFilter:{matchType:'EXACT',value:'Organic Search'}}});
   if(rows.length>1)throw new ApiError(502,'invalid_report');
   return {sessions:rows[0]?.sessions??0,conversions:rows[0]?.keyEvents??0,definition:'GA4 / Organic Search / キーイベント',timeZone:'Asia/Tokyo',propertyId:'554299976'};
  }
  const [all,summary,assistants,landingPages,paid,paidLandingPages,referralEnquiries,paidEnquiries]=await Promise.all([
-  report([]),
-  report([],aiReferral,ecommerceMetrics),
-  report(['sessionSource'],aiReferral,ecommerceMetrics),
-  report(['landingPage'],aiReferral,ecommerceMetrics),
-  report([],chatGptAds,ecommerceMetrics),
-  report(['landingPage'],chatGptAds,ecommerceMetrics),
-  report(['landingPage'],enquiryReports(aiReferral),enquiryMetrics),
-  report(['landingPage'],enquiryReports(chatGptAds),enquiryMetrics),
+  report('全流入',[]),
+  report('AI検索の合計',[],aiReferral,ecommerceMetrics),
+  report('AIサービス別',['sessionSource'],aiReferral,ecommerceMetrics),
+  report('AI検索の流入先ページ別',['landingPage'],aiReferral,ecommerceMetrics),
+  report('ChatGPT広告の合計',[],chatGptAds,ecommerceMetrics),
+  report('ChatGPT広告の流入先ページ別',['landingPage'],chatGptAds,ecommerceMetrics),
+  report('AI検索の問い合わせ',['landingPage'],enquiryReports(aiReferral),enquiryMetrics),
+  report('ChatGPT広告の問い合わせ',['landingPage'],enquiryReports(chatGptAds),enquiryMetrics),
  ]);
  if([all,summary,paid].some(rows=>rows.length>1))throw new ApiError(502,'invalid_report');
  const combine=(totals:GaRow|undefined,traffic:GaRow[],enquiries:GaRow[])=>{
