@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { OpsFrame } from "./ops/frame";
 import { Fragment, createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, MapPin, Menu, MessageCircle, FileText, PanelLeftClose, PanelLeftOpen, QrCode, Wallet, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, MapPin, Menu, MessageCircle, FileText, PanelLeftClose, PanelLeftOpen, QrCode, Settings, Wallet, X } from "lucide-react";
 import { partnerAccess, type PartnerSite } from "./partner-access";
 import { api, errorText } from "./client";
 import { asPortalLang, detectPortalLang, DICT, PORTAL_LANG_NAME, PORTAL_LANGS, setPortalLang, type PortalLang, tx } from "./i18n";
@@ -24,7 +24,7 @@ export const usePortal = () => { const c = useContext(Ctx); if (!c) throw new Er
 
 /** Partner navigation is labelled from the dictionary; operations stay Japanese. */
 const HOTEL_NAV: [string, keyof typeof DICT.ja.nav][] = [["/partner/", "dashboard"], ["/partner/experiences/", "experiences"], ["/partner/cases/", "cases"], ["/partner/chats/", "chats"], ["/partner/materials/", "materials"], ["/partner/settlement/", "settlement"], ["/partner/account/", "account"], ["/partner/guide/", "guide"]];
-const NAV_ICONS = { chats: MessageCircle, account: FileText, dashboard: LayoutDashboard, experiences: MapPin, cases: ClipboardList, reservations: CalendarDays, materials: QrCode, brochures: FileText, settlement: Wallet, guide: BookOpen };
+const NAV_ICONS = { chats: MessageCircle, account: Settings, dashboard: LayoutDashboard, experiences: MapPin, cases: ClipboardList, reservations: CalendarDays, materials: QrCode, brochures: FileText, settlement: Wallet, guide: BookOpen };
 const HOTEL_KEY = "kh-portal-hotel";
 const LANG_KEY = "kh-portal-lang";
 const SIDEBAR_KEY = "kh-portal-sidebar";

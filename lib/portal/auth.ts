@@ -12,11 +12,11 @@ export const OPS_ROLES: Role[] = ["ops_admin", "ops_booking", "ops_finance"];
 export const HOTEL_ROLES: Role[] = ["hotel_viewer", "hotel_billing", "partner_agent", "partner_manager"];
 /** Roles that take part in the booking relay (docs/PARTNER_PLATFORM_STAGE1.md 4.2). */
 export const CASE_ROLES: Role[] = ["partner_agent", "partner_manager"];
-export const ROLE_LABEL_EN: Record<Role, string> = { ops_admin: "Administrator", ops_booking: "Booking operations", ops_finance: "Finance", hotel_viewer: "Viewer", hotel_billing: "Billing contact", partner_agent: "Booking agent", partner_manager: "Site manager" };
-export const ROLE_LABEL: Record<Role, string> = { ops_admin: "管理者", ops_booking: "予約運営", ops_finance: "経理", hotel_viewer: "閲覧担当者", hotel_billing: "請求担当者", partner_agent: "取り次ぎ担当", partner_manager: "拠点管理者" };
+export const ROLE_LABEL_EN: Record<Role, string> = { ops_admin: "Administrator", ops_booking: "Booking operations", ops_finance: "Finance", hotel_viewer: "Viewer", hotel_billing: "Billing contact", partner_agent: "Member", partner_manager: "Administrator" };
+export const ROLE_LABEL: Record<Role, string> = { ops_admin: "管理者", ops_booking: "予約運営", ops_finance: "経理", hotel_viewer: "閲覧担当者", hotel_billing: "請求担当者", partner_agent: "メンバー", partner_manager: "管理者" };
 const ROLE_LABEL_ES: Record<Role, string> = {
   ops_admin: "Administrador", ops_booking: "Operaciones de reservas", ops_finance: "Finanzas",
-  hotel_viewer: "Consulta", hotel_billing: "Facturación", partner_agent: "Agente de reservas", partner_manager: "Administrador de sede",
+  hotel_viewer: "Consulta", hotel_billing: "Facturación", partner_agent: "Miembro", partner_manager: "Administrador",
 };
 
 export const SESSION_COOKIE: Record<PortalKind, string> = { hotel: "kh_sess_hotel", ops: "kh_sess_ops" };

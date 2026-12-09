@@ -61,7 +61,7 @@ export function WholesaleCardPayment({ caseId, quote, manual, enabled, reload }:
         : tx("卸値をカードで支払う", "Pay wholesale amount", "Pagar el importe mayorista")}
     </Button>
     {needsCard && <Notice tone="bad">
-      {tx("拠点の管理者が先にカードを登録してください。", "A site manager must register a card first.", "El administrador de la sede debe registrar una tarjeta primero.")}{" "}
+      {tx("管理者が先にカードを登録してください。", "A administrator must register a card first.", "El administrador de la sede debe registrar una tarjeta primero.")}{" "}
       <Link href="/partner/account/">{tx("アカウント設定", "Account settings", "Configuración de la cuenta")}</Link>
     </Notice>}
     {error && <Notice tone="bad">{error}</Notice>}

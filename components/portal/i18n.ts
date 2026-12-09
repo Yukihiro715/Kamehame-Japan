@@ -74,7 +74,7 @@ const ja = {
   },
   cases: {
     title: "取り次ぎ案件", newCase: "新しい案件を登録", openOnly: "進行中のみ", showAll: "終了分も表示",
-    intro: "お客様のご希望を登録すると、KAMEHAME JAPAN が空き確認と見積もりを行い、お客様向けの見積もり・決済ページを用意します。お客様が別の端末で決済しても、貴社からの紹介として記録されます。", managerNote: "拠点管理者のため、拠点の全案件が表示されます。", agentNote: "ご自身が登録または担当する案件が表示されます。",
+    intro: "お客様のご希望を登録すると、KAMEHAME JAPAN が空き確認と見積もりを行い、お客様向けの見積もり・決済ページを用意します。お客様が別の端末で決済しても、貴社からの紹介として記録されます。", managerNote: "管理者のため、拠点の全案件が表示されます。", agentNote: "ご自身が登録または担当する案件が表示されます。",
     noAccess: "この拠点では予約取り次ぎが使えないか、取り次ぎの役割が割り当てられていません。KAMEHAME JAPAN にお問い合わせください。",
     head: ["案件", "状態", "体験", "希望日", "人数", "お客様", "見積もり", "担当", "更新", ""], emptyOpen: "進行中の案件はありません。", emptyAll: "案件はまだありません。", version: (v: number) => `第${v}版`,
     newTitle: "案件を登録", wishes: "ご希望の内容", kind: "種類", kindExperience: "掲載中の体験・ツアー", kindFree: "自由相談（内容を備考に）", experience: "体験", date: "希望日", altDates: "代替日（カンマ区切り、最大5つ）", timePref: "時間帯の希望", timePh: "午後、10時ごろ など", guests: "人数", lang: "お客様の希望言語", requirements: "希望条件・備考", requirementsPh: "食事制限、記念日、移動の都合、予算感など", extraH: "この商品の追加項目",
@@ -168,7 +168,7 @@ const en: Dict = {
   },
   cases: {
     title: "Booking requests", newCase: "New request", openOnly: "Open only", showAll: "Show closed too",
-    intro: "Register what your customer would like; KAMEHAME JAPAN checks availability, prepares a quote and a page where the customer can review and pay. Bookings that come from a request are attributed to your site regardless of cookies or devices.", managerNote: "As site manager you see every request of the site.", agentNote: "You see the requests you registered or are assigned to.",
+    intro: "Register what your customer would like; KAMEHAME JAPAN checks availability, prepares a quote and a page where the customer can review and pay. Bookings that come from a request are attributed to your site regardless of cookies or devices.", managerNote: "As administrator you see every request of the site.", agentNote: "You see the requests you registered or are assigned to.",
     noAccess: "Booking requests are not enabled for this site, or your account has no booking role. Please contact KAMEHAME JAPAN.",
     head: ["Request", "Status", "Experience", "Date", "Guests", "Customer", "Quote", "Agent", "Updated", ""], emptyOpen: "No open requests.", emptyAll: "No requests yet.", version: (v: number) => `v${v}`,
     newTitle: "New booking request", wishes: "What the customer would like", kind: "Type", kindExperience: "A listed experience or tour", kindFree: "Open request (describe it in the notes)", experience: "Experience", date: "Preferred date", altDates: "Alternative dates (comma separated, up to 5)", timePref: "Preferred time", timePh: "afternoon, around 10:00…", guests: "Guests", lang: "Customer's language", requirements: "Requirements and notes", requirementsPh: "Dietary needs, an anniversary, travel logistics, budget…", extraH: "Details for this product",

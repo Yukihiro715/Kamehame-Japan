@@ -334,11 +334,13 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     }
     const hotel = await ctx.db.first<{ name: string; status: string }>("SELECT name,status FROM hotels WHERE id=?", [site]);
     if (hotel?.status !== "active") throw bad("site_inactive");
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (!name || name.length > 120) throw bad("invalid_name", "担当者名を120文字以内で入力してください。");
     const email = normalizeEmail(body.email);
     if (!validEmail(email) || email === DEMO_EMAIL) throw bad("invalid_email");
     if (await ctx.db.first("SELECT 1 FROM users WHERE email=? AND status='disabled'", [email])) throw forbidden();
     const r = await inviteMember(ctx.db, ctx.env, {
-      email, name: body.name, role: "partner_agent", scopeType: "hotel", scopeId: site, by: p.email,
+      email, name, role: "partner_agent", scopeType: "hotel", scopeId: site, by: p.email,
       loginOrigin: await publicOrigin(ctx), scopeLabel: hotel.name, lang: body.lang, allowReactivation: false,
     });
     return json({ ok: true, mail: r.mail });

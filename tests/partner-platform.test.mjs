@@ -155,6 +155,9 @@ test("the Prosent master and partner manager issue scoped accounts with single-u
   assert.equal((await manager.call("GET", "hotel/staff?hotel=hA")).body.members[0].role, "partner_manager");
   assert.equal((await manager.call("POST", "hotel/staff", { hotel: "another-site", email: "agent@example.com" })).status, 403);
 
+  const missingName = await manager.call("POST", "hotel/staff", { hotel: "hA", name: "  ", email: "unnamed@example.com" });
+  assert.equal(missingName.status, 400);
+  assert.equal(await db.first("SELECT id FROM users WHERE email='unnamed@example.com'"), null);
   const agent = client(db);
   const invitation = await manager.call("POST", "hotel/staff", {
     hotel: "hA", email: "agent@example.com", name: "Test Agent", role: "partner_manager",

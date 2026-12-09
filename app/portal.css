@@ -863,6 +863,9 @@ dialog.pt-share-link-only { height: auto; }
 .pt-card-state[data-state="registered"] { color: #215c3a; background: #e8f4ec; }
 .pt-card-registration .pt-btn { width: auto; }
 
+.pt-team-invite form { display: grid; gap: 16px; }
+.pt-team-invite form > p { margin: 0; }
+.pt-team-invite form > .pt-row { justify-content: flex-end; }
 .pt-account-panels:not([hidden]) { display: grid; gap: 20px; }
 
 /* Partner chat inbox and message notifications */

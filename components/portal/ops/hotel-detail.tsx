@@ -16,7 +16,7 @@ interface Detail {
   links: { id: string; token: string; experience_slug: string | null; medium: string; kind: string; label: string | null; status: string; created_at: string; url: string; accesses: number }[];
   profiles: { id: string; name: string; valid_from: string; valid_to: string | null }[];
 }
-const ROLE: Record<string, string> = { hotel_viewer: "閲覧担当者", hotel_billing: "請求担当者", partner_agent: "取り次ぎ担当", partner_manager: "拠点管理者" };
+const ROLE: Record<string, string> = { hotel_viewer: "閲覧担当者", hotel_billing: "請求担当者", partner_agent: "メンバー", partner_manager: "管理者" };
 const MEDIUM: Record<string, string> = { brochure: "パンフレット", room_tv: "客室TV", front: "フロント", web: "Web", other: "共通（パートナー自身が発行）" };
 const STATUS: Record<string, [string, "ok" | "warn" | "bad"]> = { active: ["提携中", "ok"], suspended: ["一時停止", "warn"], terminated: ["提携終了", "bad"] };
 
@@ -90,15 +90,15 @@ export function OpsHotelDetail({ id }: { id: string }) {
         }}>
           <Field label="メールアドレス"><input required type="email" maxLength={254} value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} /></Field>
           <Field label="氏名（任意）"><input maxLength={120} value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} /></Field>
-          <Field label="役割" hint="取り次ぎ担当と拠点管理者を発行するには、上の「予約取り次ぎ」を有効にしてください。">
+          <Field label="役割" hint="メンバーと管理者を発行するには、上の「予約取り次ぎ」を有効にしてください。">
             <select value={inviteRole} onChange={(e) => setInv({ ...inv, role: e.target.value })}>
-              <option value="partner_manager" disabled={!d.hotel.features.cases}>拠点管理者</option>
-              <option value="partner_agent" disabled={!d.hotel.features.cases}>取り次ぎ担当</option>
+              <option value="partner_manager" disabled={!d.hotel.features.cases}>管理者</option>
+              <option value="partner_agent" disabled={!d.hotel.features.cases}>メンバー</option>
               <option value="hotel_viewer">閲覧担当者</option>
               <option value="hotel_billing">請求担当者</option>
             </select>
           </Field>
-          {inviteRole === "partner_manager" && <p className="pt-muted">拠点管理者は、この拠点の取り次ぎ担当者を招待できます。</p>}
+          {inviteRole === "partner_manager" && <p className="pt-muted">管理者は、この拠点のメンバーを招待できます。</p>}
           <div className="pt-row"><Button type="submit" disabled={inviting || d.hotel.status !== "active"}>アカウントを発行して招待する</Button></div>
         </form>}
         {inviteOutcome === "sent" && <Notice tone="ok">アカウントを発行し、招待メールを送信しました。</Notice>}

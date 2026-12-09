@@ -158,7 +158,7 @@ function BookingDialog({ experience, onClose }: { experience: Term; onClose: () 
           <p>{tx("予約にはクレジットカードの登録が必要です。登録後、この体験の予約手続きに進めます。", "Register a credit card before booking this experience.", "Registre una tarjeta de crédito para reservar esta experiencia.")}</p>
           {canRegister
             ? <Link className="pt-btn pt-btn-primary pt-card-setup-link" href="/partner/account/#booking-card">{tx("カードを登録する", "Register a card", "Registrar una tarjeta")}</Link>
-            : <p>{tx("拠点の管理者にカード登録を依頼してください。", "Ask your site manager to register a card.", "Pida al administrador de su sede que registre una tarjeta.")}</p>}
+            : <p>{tx("管理者にカード登録を依頼してください。", "Ask your administrator to register a card.", "Pida al administrador de su sede que registre una tarjeta.")}</p>}
         </>}
     </PortalDialog>;
   }
