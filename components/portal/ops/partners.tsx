@@ -85,7 +85,7 @@ export function OpsPartners() {
         <div className="pt-row"><Button disabled={sending} onClick={sendInvitation}>{sending ? "送信中…" : "招待メールを送る"}</Button><Button kind="secondary" disabled={sending} onClick={() => setInvitation(null)}>あとで</Button></div>
       </PortalDialog>}
       <Card title="パートナーの店舗・支店一覧" actions={<Button onClick={() => { setErr(null); setRegisterOpen(true); }}>パートナー登録</Button>}>
-        <Table head={["店舗・支店名", "担当者", "店舗・支店ID", "種別", "契約先", "機能", "状態", "紹介予約", "精算設定", ""]} rows={d.hotels.map((x) => [x.name, <a key="members" className="pt-btn pt-btn-secondary pt-btn-small" href={`/ops/hotels/${x.id}/#partner-accounts`}>{me.roles?.includes("ops_admin") ? "担当者を招待・管理" : "担当者を確認"}</a>, x.public_id, SITE_KIND_JA[x.site_kind as keyof typeof SITE_KIND_JA] ?? x.site_kind, entityName(x.legal_entity_id), FEATURE_KEYS.filter((k) => x.features?.[k]).map((k) => FEATURE_JA[k]).join("・") || "—", <Badge key="s" tone={STATUS[x.status]?.[1] ?? "neutral"}>{STATUS[x.status]?.[0] ?? x.status}</Badge>, x.referrals, d.profiles.find((pr) => pr.id === x.profileId)?.name ?? <span className="pt-muted">未設定</span>, <div className="pt-row" key="actions"><a href={`/ops/hotels/${x.id}/`}>詳細</a><Button kind="secondary" small onClick={() => openBranch(x.legal_entity_id, "branch")}>支店を追加</Button></div>])} empty="店舗・支店はまだ登録されていません。" />
+        <Table head={["店舗・支店名", "担当者", "店舗・支店ID", "種別", "契約先", "機能", "状態", "紹介予約", "精算設定", ""]} rows={d.hotels.map((x) => [x.name, <a key="members" className="pt-btn pt-btn-secondary pt-btn-small" href={`/ops/hotels/${x.id}/#partner-accounts`}>{me.roles?.includes("ops_admin") ? "担当者を招待・管理" : "担当者を確認"}</a>, x.public_id, SITE_KIND_JA[x.site_kind as keyof typeof SITE_KIND_JA] ?? x.site_kind, entityName(x.legal_entity_id), FEATURE_KEYS.filter((k) => x.features?.[k]).map((k) => FEATURE_JA[k]).join("・") || "—", <Badge key="s" tone={STATUS[x.status]?.[1] ?? "neutral"}>{STATUS[x.status]?.[0] ?? x.status}</Badge>, x.referrals, d.profiles.find((pr) => pr.id === x.profileId)?.name ?? <span className="pt-muted">未設定</span>, <div className="pt-row" key="actions"><a href={`/ops/hotels/${x.id}/#partner-settings`}>契約情報・利用設定</a><Button kind="secondary" small onClick={() => openBranch(x.legal_entity_id, "branch")}>支店を追加</Button></div>])} empty="店舗・支店はまだ登録されていません。" />
       </Card>
       <div className="pt-contract-registration">
         {registerOpen && <PortalDialog title="パートナー登録" className="pt-partner-registration-dialog" closeInFooter={false} onClose={() => { if (!savingEntity) setRegisterOpen(false); }}>
@@ -117,8 +117,8 @@ export function OpsPartners() {
           </div>
         </PortalDialog>}
       </div>
-      <Card title="精算・振込設定（複数拠点の一括）">
-        <p className="pt-note-box">基本は1施設1設定（施設登録時に自動作成）。同じ契約法人の複数施設をまとめて精算・振込する場合だけ、ここで一括設定を作ります。選んだ施設の現在の設定は、適用開始日で終了します。最低振込額 3,000 円と繰越は設定ごとに判定します。</p>
+      <Card title="複数の店舗・支店の精算をまとめる">
+        <p className="pt-note-box">登録時は店舗・支店ごとに精算します。同じ契約先で振込をまとめる場合は、対象の店舗・支店と適用開始日を選んでください。開始日からは、最低振込額3,000円と繰越をまとめて判定します。</p>
         <div className="pt-form">
           <Field label="契約先"><select value={p.legalEntityId} onChange={(e) => setP({ ...p, legalEntityId: e.target.value, hotelIds: [] })}><option value="">選ぶ</option>{d.entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></Field>
           <Field label="設定名"><input value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></Field>
@@ -131,7 +131,7 @@ export function OpsPartners() {
           <div className="pt-row"><Button disabled={!p.legalEntityId || !p.name || p.hotelIds.length < 2} onClick={() => run(() => api("POST", "ops/profiles", p), "精算設定を作成しました。")}>一括設定を作る</Button></div>
         </div>
         {bank && <Notice tone="info"><b>{bank.name}</b><p>{bank.value}</p><Button kind="link" onClick={()=>setBank(null)}>閉じる</Button></Notice>}
-        <Table head={["設定名", "契約先", "対象拠点", "適用", "最低振込額", "振込先（経理・管理者）"]} rows={d.profiles.map((pr) => [pr.name, entityName(pr.legal_entity_id), pr.hotelIds.map((id) => d.hotels.find((x) => x.id === id)?.name ?? id).join("、") || "—", `${pr.valid_from}〜${pr.valid_to ?? ""}`, `¥${pr.min_payout_jpy.toLocaleString()}`, <Button key="bank" kind="link" onClick={async()=>{setBank(null);try {const r=await api<{bank:{bank:string;branch:string;type:string;number:string;holder:string}|null}>("GET",`ops/bank/${pr.id}`);setBank({name:pr.name,value:r.bank?`${r.bank.bank} ${r.bank.branch} ${r.bank.type === "ordinary" ? "普通" : "当座"} ${r.bank.number} ${r.bank.holder}`:"未登録"});}catch(e){setErr(errorText(e));}}}>口座を確認</Button>])} empty="なし" compact />
+        <Table head={["設定名", "契約先", "対象の店舗・支店", "適用", "最低振込額", "振込先（経理・管理者）"]} rows={d.profiles.map((pr) => [pr.name, entityName(pr.legal_entity_id), pr.hotelIds.map((id) => d.hotels.find((x) => x.id === id)?.name ?? id).join("、") || "—", `${pr.valid_from}〜${pr.valid_to ?? ""}`, `¥${pr.min_payout_jpy.toLocaleString()}`, <Button key="bank" kind="link" onClick={async()=>{setBank(null);try {const r=await api<{bank:{bank:string;branch:string;type:string;number:string;holder:string}|null}>("GET",`ops/bank/${pr.id}`);setBank({name:pr.name,value:r.bank?`${r.bank.bank} ${r.bank.branch} ${r.bank.type === "ordinary" ? "普通" : "当座"} ${r.bank.number} ${r.bank.holder}`:"未登録"});}catch(e){setErr(errorText(e));}}}>口座を確認</Button>])} empty="なし" compact />
       </Card>
     </>
   );
