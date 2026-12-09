@@ -87,11 +87,20 @@ export function HotelCases() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- demo cases live in this tab's storage, read after mount
     setLinkedId(new URLSearchParams(window.location.search).get(me.demo ? "demo" : "case") ?? "");
     if (me.demo) setDemoRows(localDemoCases());
-    api<{ experiences: { slug: string; img: string; city: string }[] }>("GET", "hotel/experiences?hotel=" + hotel.id)
-      .then((r) => { if (live) setCatalog(Object.fromEntries(r.experiences.map((x) => [x.slug, x]))); })
-      .catch(() => { if (live) setCatalog({}); });
-    Promise.all([access.cases ? pages<Case>("hotel/cases?hotel=" + hotel.id) : Promise.resolve([]), pages<HotelReservationRow>("hotel/reservations?hotel=" + hotel.id)])
-      .then(([cases, reservations]) => { if (live) { setData({ cases, reservations }); setErr(""); } })
+    const catalogRequest = api<{ experiences: { slug: string; img: string; city: string }[] }>("GET", "hotel/experiences?hotel=" + hotel.id)
+      .then((r) => Object.fromEntries(r.experiences.map((x) => [x.slug, x])))
+      .catch(() => ({}));
+    Promise.all([
+      access.cases ? pages<Case>("hotel/cases?hotel=" + hotel.id) : Promise.resolve([]),
+      pages<HotelReservationRow>("hotel/reservations?hotel=" + hotel.id),
+      catalogRequest,
+    ])
+      .then(([cases, reservations, catalog]) => {
+        if (!live) return;
+        setCatalog(catalog);
+        setData({ cases, reservations });
+        setErr("");
+      })
       .catch((e) => { if (live) setErr(errorText(e)); });
     return () => { live = false; };
   }, [hotel, access.cases, me.demo, retry]);

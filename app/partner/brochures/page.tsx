@@ -1,3 +1,3 @@
-import { PortalShell } from "@/components/portal/shell";
+import { PartnerPage } from "@/components/portal/shell";
 import { HotelBrochures } from "@/components/portal/hotel/brochures";
-export default function Page() { return <PortalShell kind="hotel" titleKey="nav.brochures"><HotelBrochures/></PortalShell>; }
+export default function Page() { return <PartnerPage titleKey="nav.brochures"><HotelBrochures/></PartnerPage>; }

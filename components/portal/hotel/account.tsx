@@ -7,6 +7,8 @@ import { Badge, Button, Card, Field, Loading, Notice, Table } from "../ui";
 import { api, errorText } from "../client";
 export function PartnerAccount() {
   const { hotel, me, lang } = usePortal();
+  const [cardLoaded, setCardLoaded] = useState(false);
+  const [teamLoaded, setTeamLoaded] = useState(false);
   const manage = hotel?.features?.cases && me.memberships?.some(
     (m) => m.role === "partner_manager" && m.scopeId === hotel.id && m.scopeType === "hotel",
   );
@@ -16,21 +18,24 @@ export function PartnerAccount() {
         {tx("担当者登録は権限を持つ管理者が利用できます。", "Member management requires manager access.", "La gestión de miembros requiere permisos de administrador.")}
       </Notice>
     );
-  return (<>
-    {!me.demo && hotel?.partner_type === "agency" && <div id="booking-card"><CardSettings key={hotel.id} site={hotel.id} /></div>}
-    {hotel && (me.demo ? <Card title={tx("担当者アカウント", "Team accounts", "Cuentas del equipo")}>
-      <p className="pt-small pt-muted">
-        {tx("本番アカウントでは、拠点管理者が担当者を招待できます。", "Site managers can invite team members on a live account.", "Los administradores de sede pueden invitar a miembros en una cuenta real.")}
-      </p>
-    </Card> : hotel.features?.members
-      ? <PartnerTeam key={hotel.id} site={hotel.id} lang={lang} active={hotel.status === "active"}/>
-      : <Notice>{tx("担当者追加を利用するには、KAMEHAME JAPAN に拠点のメンバー管理の有効化をご依頼ください。", "Ask KAMEHAME JAPAN to enable team management for this site.", "Solicite a KAMEHAME JAPAN que habilite la gestión del equipo para esta sede.")}</Notice>)}
-  </>);
+  const showCard = !me.demo && hotel?.partner_type === "agency";
+  const ready = me.demo || (teamLoaded && (!showCard || cardLoaded));
+  return <>
+    {!ready && <Loading />}
+    <div className="pt-account-panels" hidden={!ready}>
+      {showCard && <div id="booking-card"><CardSettings site={hotel.id} onLoaded={setCardLoaded} /></div>}
+      {hotel && (me.demo ? <Card title={tx("担当者アカウント", "Team accounts", "Cuentas del equipo")}>
+        <p className="pt-small pt-muted">
+          {tx("本番アカウントでは、拠点管理者が担当者を招待できます。", "Site managers can invite team members on a live account.", "Los administradores de sede pueden invitar a miembros en una cuenta real.")}
+        </p>
+      </Card> : <PartnerTeam onLoaded={setTeamLoaded} site={hotel.id} lang={lang} active={hotel.status === "active"}/>)}
+    </div>
+  </>;
 }
 
 interface TeamMember { userId: string; name: string | null; email: string; role: string; status: string; passwordSet: number }
 
-function PartnerTeam({ site, lang, active }: { site: string; lang: string; active: boolean }) {
+function PartnerTeam({ site, lang, active, onLoaded }: { site: string; lang: string; active: boolean; onLoaded: (ready: boolean) => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,11 +47,12 @@ function PartnerTeam({ site, lang, active }: { site: string; lang: string; activ
     let live = true;
     api<{ members: TeamMember[] }>("GET", `hotel/staff?hotel=${encodeURIComponent(site)}`)
       .then((r) => { if (live) setMembers(r.members); })
-      .catch((e: unknown) => { if (live) setError(errorText(e)); });
+      .catch((e: unknown) => { if (live) setError(errorText(e)); })
+      .finally(() => { if (live) onLoaded(true); });
     return () => { live = false; };
-  }, [site, version]);
+  }, [site, version, onLoaded]);
   return <Card title={tx("担当者アカウント", "Team accounts", "Cuentas del equipo")}>
-    <p className="pt-small pt-muted">{tx("この拠点の予約取り次ぎ担当者を招待できます。招待された方は、メールのリンクからご自身のパスワードを設定します。", "Invite a booking agent to this site. New users set their own password from the email link.", "Invite a un agente de reservas para esta sede. Los usuarios nuevos crean su contraseña desde el enlace del correo.")}</p>
+    <p className="pt-small pt-muted">{tx("拠点管理者は、この拠点の取り次ぎ担当者を招待できます。取り次ぎ担当者は予約・案件を扱えます。招待された方は、メールのリンクからご自身のパスワードを設定します。", "Invite a booking agent to this site. New users set their own password from the email link.", "Invite a un agente de reservas para esta sede. Los usuarios nuevos crean su contraseña desde el enlace del correo.")}</p>
     {members ? <Table compact head={[tx("氏名・メールアドレス", "Name and email", "Nombre y correo"), tx("権限", "Role", "Rol"), tx("状態", "Status", "Estado")]}
       rows={members.map((member) => [
         <span key="member">{member.name && <>{member.name}<br/></>}{member.email}</span>,

@@ -8,24 +8,26 @@ import { ApiError } from "./util";
 export type PartnerType = "hotel" | "agency" | "guide" | "other";
 export type EntityKind = "company" | "individual";
 export type SiteKind = "hotel" | "branch" | "guide" | "other";
-export type FeatureKey = "refer" | "cases" | "settlement" | "members";
-export type Features = Record<FeatureKey, boolean>;
+export type FeatureKey = "refer" | "cases" | "settlement";
+export type Features = Record<FeatureKey, boolean> & { members: boolean };
 
 export const PARTNER_TYPES: PartnerType[] = ["hotel", "agency", "guide", "other"];
 export const ENTITY_KINDS: EntityKind[] = ["company", "individual"];
 export const SITE_KINDS: SiteKind[] = ["hotel", "branch", "guide", "other"];
-export const FEATURE_KEYS: FeatureKey[] = ["refer", "cases", "settlement", "members"];
+export const FEATURE_KEYS: FeatureKey[] = ["refer", "cases", "settlement"];
 export const PARTNER_TYPE_JA: Record<PartnerType, string> = { hotel: "ホテル", agency: "旅行代理店", guide: "ガイド", other: "その他" };
 export const ENTITY_KIND_JA: Record<EntityKind, string> = { company: "法人", individual: "個人" };
 export const SITE_KIND_JA: Record<SiteKind, string> = { hotel: "施設", branch: "支店・拠点", guide: "ガイド本人", other: "その他" };
-export const FEATURE_JA: Record<FeatureKey, string> = { refer: "リンク紹介", cases: "予約取り次ぎ", settlement: "精算閲覧・確認", members: "メンバー管理" };
+export const FEATURE_JA: Record<FeatureKey, string> = { refer: "リンク紹介", cases: "予約取り次ぎ", settlement: "精算閲覧・確認" };
 
 export const DEFAULT_FEATURES: Features = { refer: true, cases: false, settlement: true, members: false };
 
 export function parseFeatures(json: string | null | undefined): Features {
   try {
     const v = json ? JSON.parse(json) as Partial<Record<FeatureKey, unknown>> : {};
-    return Object.fromEntries(FEATURE_KEYS.map((k) => [k, k in v ? v[k] === true : DEFAULT_FEATURES[k]])) as Features;
+    const features = Object.fromEntries(FEATURE_KEYS.map((k) => [k, k in v ? v[k] === true : DEFAULT_FEATURES[k]])) as Record<FeatureKey, boolean>;
+    // Older clients read this capability. Invitations now follow the site manager role at booking sites.
+    return { ...features, members: features.cases };
   } catch { return { ...DEFAULT_FEATURES }; }
 }
 export const featuresJson = (f: Partial<Features>) => JSON.stringify(Object.fromEntries(FEATURE_KEYS.map((k) => [k, f[k] === true])));

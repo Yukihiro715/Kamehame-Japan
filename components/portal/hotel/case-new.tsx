@@ -5,6 +5,7 @@ import { CaseDate } from "./case-date";
 import { Nationality } from "./nationality";
 import { addLocalDemoCase } from "./demo-cases";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { api, errorText } from "../client";
 import { portalLang, t, tx } from "../i18n";
@@ -39,6 +40,7 @@ interface Options {
 
 /** Register a case (要件 5-1): the experience or a free consultation, the wishes, the customer's name and contact, the partner's own reference. */
 export function HotelCaseNew({ experience }: { experience?: string } = {}) {
+  const router = useRouter();
   const { hotel, me } = usePortal();
   const K = t().cases,
     S = t().status,
@@ -168,7 +170,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           extra: Object.fromEntries(fields.filter((x) => extra[x.key]).map((x) => [extraLabel(x), x.type === "select" ? (optionLabel(x.options?.find((o) => o.value === extra[x.key]) ?? { value: extra[x.key], label: extra[x.key] })) : extra[x.key]])),
           area: chosen?.area ?? null, price: chosen?.price ?? null,
         });
-        window.location.assign("/partner/cases/?demo=" + id);
+        router.push("/partner/cases/?demo=" + id);
         return;
       }
       const r = await api<{ id: string }>("POST", "hotel/cases", {
@@ -180,7 +182,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         altDates: f.altDates,
         extra,
       });
-      window.location.assign(`/partner/cases/?case=${encodeURIComponent(r.id)}`);
+      router.push(`/partner/cases/?case=${encodeURIComponent(r.id)}`);
     } catch (e) {
       setErr(errorText(e));
       setBusy(false);

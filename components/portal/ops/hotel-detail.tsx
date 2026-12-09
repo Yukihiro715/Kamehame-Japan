@@ -24,7 +24,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
   const { me } = usePortal();
   const canIssue = me.roles?.includes("ops_admin");
   const [d, setD] = useState<Detail | null>(null), [err, setErr] = useState<string | null>(null), [msg, setMsg] = useState<string | null>(null);
-  const [inv, setInv] = useState({ email: "", name: "", role: "partner_manager", enableStaff: true });
+  const [inv, setInv] = useState({ email: "", name: "", role: "partner_manager" });
   const [inviting, setInviting] = useState(false);
   const [inviteOutcome, setInviteOutcome] = useState<string | null>(null);
   const [lk, setLk] = useState({ medium: "brochure", kind: "qr", experience: "", label: "" });
@@ -98,10 +98,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
               <option value="hotel_billing">請求担当者</option>
             </select>
           </Field>
-          {inviteRole === "partner_manager" && !d.hotel.features.members && <label className="pt-check">
-            <input type="checkbox" checked={inv.enableStaff} onChange={(e) => setInv({ ...inv, enableStaff: e.target.checked })} />
-            この拠点の管理者による担当者追加を有効にする
-          </label>}
+          {inviteRole === "partner_manager" && <p className="pt-muted">拠点管理者は、この拠点の取り次ぎ担当者を招待できます。</p>}
           <div className="pt-row"><Button type="submit" disabled={inviting || d.hotel.status !== "active"}>アカウントを発行して招待する</Button></div>
         </form>}
         {inviteOutcome === "sent" && <Notice tone="ok">アカウントを発行し、招待メールを送信しました。</Notice>}

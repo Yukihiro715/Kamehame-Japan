@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "../portal.css";
+import { PortalShell } from "@/components/portal/shell";
 
 /** The hotel partner portal (docs/HOTEL_REFERRAL.md). Japanese only, never
  *  indexed, nothing hotel-specific in the HTML: every page signs in through
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function HotelLayout({ children }: { children: React.ReactNode }) {
-  return <div lang="ja">{children}</div>;
+  return <div lang="ja"><PortalShell kind="hotel">{children}</PortalShell></div>;
 }

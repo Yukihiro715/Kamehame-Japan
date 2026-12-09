@@ -99,7 +99,7 @@ export function HotelExperiences() {
         {x.priceNote && !en && !compact && <p className="pt-experience-meta">{x.priceNote}</p>}
         {!compact && x.bookingMode !== "request" && <Badge tone="neutral">{label(S.bookingModeTag, x.bookingMode)}</Badge>}
         <div className="pt-experience-actions">
-          {relay && <Button disabled={x.bookingPaused} onClick={() => setSelected(x)}>{x.bookingPaused ? tx("予約受付停止中", "Bookings paused", "Reservas suspendidas") : tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
+          {relay && <Button disabled={x.bookingPaused || selected !== null} onClick={() => setSelected(x)}>{selected?.slug === x.slug ? t().common.loading : x.bookingPaused ? tx("予約受付停止中", "Bookings paused", "Reservas suspendidas") : tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
           {(access.refer || canBrochure) && <Button kind="secondary" onClick={() => setShare(x)}>{shareLabel}</Button>}
           <a className="pt-experience-public" href={`https://kamehame-japan.com${publicPath}`} target="_blank" rel="noopener noreferrer">
             {tx("一般向けサイトで詳細を見る", "View on the public site", "Ver detalles en el sitio público")}<ArrowUpRight size={13} aria-hidden="true" />
@@ -148,10 +148,11 @@ function BookingDialog({ experience, onClose }: { experience: Term; onClose: () 
   }, [requiresCard, site]);
 
   const title = en ? experience.titleEn : experience.title;
+  if (requiresCard && !card && !error) return null;
   if (requiresCard && !card?.registered) {
     const canRegister = me.memberships?.some((m) => m.scopeType === "hotel" && m.scopeId === site && m.role === "partner_manager");
     return <PortalDialog title={card?.enabled ? tx("クレジットカードの登録が必要です", "Register a credit card first", "Registre primero una tarjeta de crédito") : title} onClose={onClose} subtitle={card?.enabled ? title : undefined}>
-      {error ? <Notice tone="bad">{error}</Notice> : !card ? <Loading /> : !card.enabled ?
+      {error ? <Notice tone="bad">{error}</Notice> : !card?.enabled ?
         <Notice>{tx("カード決済は準備中です。運営にお問い合わせください。", "Card payments are being set up. Contact our team.", "El pago con tarjeta está en preparación. Contacte con nuestro equipo.")}</Notice> :
         <>
           <p>{tx("予約にはクレジットカードの登録が必要です。登録後、この体験の予約手続きに進めます。", "Register a credit card before booking this experience.", "Registre una tarjeta de crédito para reservar esta experiencia.")}</p>

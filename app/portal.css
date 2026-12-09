@@ -168,12 +168,13 @@
 .pt-brand-symbol { position: relative; font-size: 40px; color: #ffa35e; letter-spacing: -3px; line-height: 1; }
 .pt-brand-symbol span { font-size: 22px; position: absolute; right: -8px; top: -9px; }
 .pt-partner .pt-nav-label { margin: 48px 11px 14px; font-size: 10px; letter-spacing: .08em; color: #b6a699; }
-.pt-sidebar nav { display: grid; gap: 6px; }
+.pt-sidebar nav { flex: 1 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.pt-sidebar nav a[data-guide] { margin-top: auto; }
 .pt-sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 12px 13px; color: #dbd0c6; border-radius: 8px; font-size: 13px; min-height: 46px; }
 .pt-sidebar nav a svg { flex-shrink: 0; }
 .pt-sidebar nav a:hover { background: #41362e; color: #fff; }
 .pt-sidebar nav a.on { background: #ffab6a; color: #382111; font-weight: 700; }
-.pt-sidebar-bottom { margin-top: auto; padding: 48px 12px 0; }
+.pt-sidebar-bottom { padding: 18px 12px 0; }
 .pt-sidebar-bottom > span { display: block; font-size: 11px; letter-spacing: 1px; color: #dacaba; }
 .pt-partner .pt-sidebar-bottom p { font-size: 11px; color: #b6a699; margin: 8px 0 20px; }
 .pt-sidebar-bottom a { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; color: #f4dfcd; padding-top: 18px; border-top: 1px solid #534439; }
@@ -848,3 +849,16 @@ dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }
 .pt-support-chat .pt-chat-controls button:disabled { opacity: 1; background: #656669; color: #e5e5e5; }
 .pt-support-chat .pt-chat-receipt { padding: 8px 12px; }
 @media (max-width: 1050px) { .pt-case-table .pt-mobile-caption { display: block; } }
+
+.pt-portal-start { display: grid; place-content: center; justify-items: center; gap: 10px; background: #f7f8fa; color: #514a43; }
+.pt-portal-start .pt-loading { margin: 0; padding: 0; }
+.pt-partner .pt-main > .pt-loading, .pt-case-modal .pt-loading { display: grid; place-content: center; min-height: 10rem; margin: 0; }
+dialog.pt-case-modal { height: min(48rem, calc(100dvh - 24px)); scrollbar-gutter: stable; }
+.pt-case-modal > .pt-help-content { min-height: 100%; align-content: start; }
+dialog.pt-share-link-only { height: auto; }
+.pt-card-registration { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.pt-card-state { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px; font-weight: 600; background: #fff2de; color: #78430d; }
+.pt-card-state[data-state="registered"] { color: #215c3a; background: #e8f4ec; }
+.pt-card-registration .pt-btn { width: auto; }
+
+.pt-account-panels:not([hidden]) { display: grid; gap: 20px; }

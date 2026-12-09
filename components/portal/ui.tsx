@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { t } from "./i18n";
 import { InfoHelp } from "./help";
@@ -17,8 +18,8 @@ export function Card({ title, children, actions, className = "" }: { title?: Rea
 export function Stat({ label, value, note, tone, href, help }: { label: string; value: ReactNode; note?: ReactNode; help?: ReactNode; tone?: "muted" | "accent" | "warn"; href?: string }) {
   const content = <><span className="pt-stat-l">{label}{href && <ArrowUpRight size={16} aria-hidden="true"/>}</span><b className="pt-stat-v">{value}</b>{note && <small className="pt-stat-n">{note}</small>}</>;
   const className = `pt-stat${tone ? ` pt-stat-${tone}` : ""}`;
-  if (help) return <div className={className}><span className="pt-stat-l"><span>{label}</span><InfoHelp label={label}>{help}</InfoHelp></span>{href ? <a className="pt-stat-value-link" href={href}><b className="pt-stat-v">{value}</b><ArrowUpRight size={16} aria-hidden="true"/></a> : <b className="pt-stat-v">{value}</b>}{note && <small className="pt-stat-n">{note}</small>}</div>;
-  return href ? <a className={`${className} pt-stat-link`} href={href}>{content}</a> : <div className={className}>{content}</div>;
+  if (help) return <div className={className}><span className="pt-stat-l"><span>{label}</span><InfoHelp label={label}>{help}</InfoHelp></span>{href ? <Link className="pt-stat-value-link" href={href}><b className="pt-stat-v">{value}</b><ArrowUpRight size={16} aria-hidden="true"/></Link> : <b className="pt-stat-v">{value}</b>}{note && <small className="pt-stat-n">{note}</small>}</div>;
+  return href ? <Link className={`${className} pt-stat-link`} href={href}>{content}</Link> : <div className={className}>{content}</div>;
 }
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "ok" | "warn" | "bad" | "info" }) {

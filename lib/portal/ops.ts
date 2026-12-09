@@ -90,7 +90,9 @@ export async function updateHotel(db: SqlDb, hotelId: string, input: { status?: 
   if (input.features !== undefined) {
     if (!input.features || typeof input.features !== "object") throw bad("bad_features");
     const cur = parseFeatures(h.features_json), patch = input.features as Partial<Record<string, unknown>>;
-    features = Object.fromEntries(FEATURE_KEYS.map((k) => [k, k in patch ? patch[k] === true : cur[k]])) as Features;
+    features = { ...cur };
+    for (const key of FEATURE_KEYS) if (key in patch) features[key] = patch[key] === true;
+    features.members = features.cases;
     sets.push("features_json = ?"); params.push(featuresJson(features));
   }
   if (input.status !== undefined) { const s = str(input.status, 20); if (!["active", "suspended", "terminated"].includes(s)) throw bad("bad_status"); sets.push("status = ?"); params.push(s); }

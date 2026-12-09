@@ -80,7 +80,7 @@ test("T-N01: type and features are independent; T-N02: an agency without branche
   // Switch the relay on without touching the type: the role can now be given.
   assert.equal((await ops.call("POST", `ops/hotels/${agency.site.id}`, { features: { cases: true } })).status, 200);
   const d2 = (await ops.call("GET", `ops/hotels/${agency.site.id}`)).body;
-  assert.deepEqual(d2.hotel.features, { refer: true, cases: true, settlement: true, members: false }); assert.equal(d2.entity.partner_type, "agency");
+  assert.deepEqual(d2.hotel.features, { refer: true, cases: true, settlement: true, members: true }); assert.equal(d2.entity.partner_type, "agency");
   assert.equal((await ops.call("POST", `ops/hotels/${agency.site.id}/members`, { email: "a@sakura.example", role: "partner_manager" })).status, 200);
   // A hotel may relay bookings too.
   assert.equal((await ops.call("POST", "ops/hotels/hA", { features: { cases: true } })).status, 200);
@@ -146,7 +146,7 @@ test("the Prosent master and partner manager issue scoped accounts with single-u
   await master.call("POST", "ops/hotels/hA", { features: { cases: true } });
   const manager = client(db, new Map(), env);
   const managerInvitation = await master.call("POST", "ops/hotels/hA/members", {
-    email: "manager@example.com", role: "partner_manager", enableStaff: true,
+    email: "manager@example.com", role: "partner_manager",
   });
   assert.equal(managerInvitation.status, 200);
   assert.equal(managerInvitation.body.mail, "sent");

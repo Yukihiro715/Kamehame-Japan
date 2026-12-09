@@ -315,7 +315,6 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const body = ctx.method === "POST" ? await readJson(ctx.request) : undefined;
     const site = hotelScope(ctx, p, body);
     if (!hasSiteRole(p, site, "partner_manager")) throw forbidden();
-    await requireFeature(ctx.db, site, "members");
     await requireFeature(ctx.db, site, "cases");
     if (!body) {
       const members = await ctx.db.all(`SELECT u.id AS userId, u.email, u.name,
@@ -743,9 +742,6 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
       if (!validEmail(email) || email === DEMO_EMAIL) throw bad("invalid_email");
       if (CASE_ROLES.includes(role)) await requireFeature(ctx.db, id, "cases");
       const r = await inviteMember(ctx.db, ctx.env, { email, name: b.name, role, scopeType: "hotel", scopeId: id, by: p.email, loginOrigin: await publicOrigin(ctx), scopeLabel: h.name, lang: b.lang });
-      if (role === "partner_manager" && b.enableStaff === true) {
-        await ops.updateHotel(ctx.db, id, { features: { members: true }, by: p.email });
-      }
       return json({ ok: true, ...r });
     }
     if (id && action === "links" && post) {
