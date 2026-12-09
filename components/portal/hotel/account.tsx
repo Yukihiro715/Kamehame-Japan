@@ -1,5 +1,6 @@
 "use client";
 import { tx } from "../i18n";
+import { CardSettings } from "./card-settings";
 import { GuestGuideDefault } from "../guest-guide";
 import { useState, useEffect } from "react";
 import { usePortal } from "../shell";
@@ -50,6 +51,7 @@ export function PartnerAccount() {
       </Notice>
     );
   return (<>
+    {!me.demo && hotel?.partner_type === "agency" && <CardSettings key={hotel.id} site={hotel.id} />}
     {me.demo ? (
       <Card title={tx("お客様への案内送信", "Guest guide delivery", "Envío de la guía al huésped")}>
         <label className="pt-check">

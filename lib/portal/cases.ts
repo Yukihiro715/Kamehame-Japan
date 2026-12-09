@@ -1,3 +1,4 @@
+import { closePartnerAuthorization, type PartnerPaymentEnv } from "./partner-payments";
 import { partnerExperienceOrder } from "./experience-sort";
 /** The booking relay (docs/PARTNER_PLATFORM_STAGE1.md 4.5): a partner's case,
  *  the quotes operations make for it, the customer's shared page and the
@@ -246,7 +247,7 @@ export async function updateCase(db: SqlDb, id: string, input: Partial<NewCaseIn
 }
 
 /** Operations move the case along by hand where no event does it; cancellation and "unavailable" need a reason. */
-export async function setCaseStatus(db: SqlDb, id: string, input: { status: unknown; reason?: unknown; by: string; actor: "ops" | "partner" }, now = Date.now()) {
+export async function setCaseStatus(db: SqlDb, id: string, input: { status: unknown; reason?: unknown; by: string; actor: "ops" | "partner" }, now = Date.now(), env?: StripeEnv) {
   const c = await getCase(db, id);
   const status = str(input.status, 30) as CaseStatus;
   const reason = str(input.reason, 500) || null;
@@ -258,6 +259,10 @@ export async function setCaseStatus(db: SqlDb, id: string, input: { status: unkn
   }
   if (["cancelled", "unavailable"].includes(status) && !reason) throw bad("reason_required");
   if (c.status === "performed") throw bad("case_closed");
+  if (env && c.agency_pays && ["cancelled", "unavailable"].includes(status)) {
+    const shared = await db.all<QuoteRow>("SELECT * FROM case_quotes WHERE case_id = ? AND status = 'shared'", [id]);
+    for (const quote of shared) await closePartnerAuthorization(db, env, c, quote);
+  }
   const at = now_(now);
   const statements: SqlStatement[] = [
     { sql: `UPDATE partner_cases SET status = ?, status_reason = ?, updated_at = ? WHERE id = ?`, params: [status, reason, at, id] },
@@ -365,7 +370,7 @@ export async function createQuote(db: SqlDb, caseId: string, input: QuoteInput &
   return { id, version };
 }
 
-export interface StripeEnv { STRIPE_CHECKOUT_KEY?: string; STRIPE_READ_KEY?: string; KH_ENV?: string }
+export interface StripeEnv extends PartnerPaymentEnv { STRIPE_CHECKOUT_KEY?: string; STRIPE_READ_KEY?: string; KH_ENV?: string }
 const STRIPE_VERSION = "2026-08-26.dahlia";
 const stripeConfigured = (env: StripeEnv) => !!env.STRIPE_CHECKOUT_KEY;
 
@@ -407,6 +412,7 @@ export async function shareQuote(db: SqlDb, env: StripeEnv, quoteId: string, inp
   const prev = await db.all<QuoteRow>(`SELECT * FROM case_quotes WHERE case_id = ? AND status = 'shared'`, [q.case_id]);
   let expire: "expired" | "skipped" | "failed" = "skipped";
   for (const p of prev) {
+    await closePartnerAuthorization(db, env, c, p);
     const r = await expireStripeSession(env, p.stripe_session_id, fetchImpl);
     if (r === "failed") expire = "failed"; else if (r === "expired" && expire !== "failed") expire = "expired";
     await db.batch([
@@ -451,6 +457,7 @@ export async function shareQuote(db: SqlDb, env: StripeEnv, quoteId: string, inp
 export async function voidQuote(db: SqlDb, env: StripeEnv, quoteId: string, input: { reason?: unknown; by: string }, now = Date.now(), fetchImpl: typeof fetch = fetch) {
   const q = await getQuote(db, quoteId);
   if (!["draft", "shared"].includes(q.status)) throw bad("not_open");
+  if (q.status === "shared") await closePartnerAuthorization(db, env, await getCase(db, q.case_id), q);
   const at = now_(now);
   const r = await expireStripeSession(env, q.stripe_session_id, fetchImpl);
   await db.batch([
@@ -466,6 +473,11 @@ export async function expireQuotes(db: SqlDb, env: StripeEnv, now = Date.now(), 
   const rows = await db.all<QuoteRow>(`SELECT * FROM case_quotes WHERE status = 'shared' AND valid_until IS NOT NULL AND valid_until < ?`, [jstDate(now)]);
   const at = now_(now);
   for (const q of rows) {
+    try { await closePartnerAuthorization(db, env, await getCase(db, q.case_id), q); }
+    catch (error) {
+      console.error("Could not close expired quote authorization", q.id, error instanceof ApiError ? error.code : "stripe_error");
+      continue;
+    }
     const r = await expireStripeSession(env, q.stripe_session_id, fetchImpl);
     await db.batch([
       { sql: `UPDATE case_quotes SET status = 'expired', expired_at = ?, checkout_url = NULL WHERE id = ? AND status = 'shared'`, params: [at, q.id] },
@@ -648,6 +660,8 @@ export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: str
 }
 
 export interface QuoteView {
+  hasCheckoutSession?: boolean;
+  authorization?: { status: string; captureBefore: string | null; expired: boolean } | null;
   id: string; version: number; status: QuoteStatus; statusJa: string; title: string; lines: QuoteLine[]; totalJpy: number; onsiteJpy: number;
   includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: PaymentMode; paymentModeJa: string;
   shareUrl: string | null; createdBy: string; createdAt: string; sharedAt: string | null; paidAt: string | null; stripeSessionId: string | null;
@@ -669,13 +683,15 @@ export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner
     `SELECT c.*, h.name AS site_name, h.public_id AS site_public_id, le.name AS entity_name, cu.email AS created_by, au.email AS assignee
        FROM partner_cases c JOIN hotels h ON h.id = c.site_id JOIN partner_legal_entities le ON le.id = c.legal_entity_id LEFT JOIN users cu ON cu.id = c.created_by_user_id LEFT JOIN users au ON au.id = c.assignee_user_id WHERE c.id = ?`, [id]);
   if (!c) throw notFound();
-  const [quotes, messages, res, entry, members, policy] = await Promise.all([
+  const [quotes, messages, res, entry, members, policy, authorizations] = await Promise.all([
     db.all<QuoteRow>(`SELECT * FROM case_quotes WHERE case_id = ? ORDER BY version DESC`, [id]),
     db.all<MessageRow>(viewer === "ops" ? `SELECT * FROM case_messages WHERE case_id = ? ORDER BY created_at` : `SELECT * FROM case_messages WHERE case_id = ? AND visibility != 'internal' ORDER BY created_at`, [id]),
     c.reservation_id ? db.first<ReservationSummary>(`SELECT id, hotel_ref, status, payment_status, amount_status, experience_date FROM reservations WHERE id = ?`, [c.reservation_id]) : Promise.resolve(null),
     c.reservation_id ? db.first<EntrySummary>(`SELECT base_net_jpy, rate_bp, commission_net_jpy, status, hold_reason FROM commission_entries WHERE reservation_id = ?`, [c.reservation_id]) : Promise.resolve(null),
     db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [c.site_id]),
     c.experience_slug ? policyFor(db, c.experience_slug, now, c.site_id) : Promise.resolve(null),
+    c.agency_pays ? db.all<{ quote_id: string; status: string; capture_before: string | null }>(
+      "SELECT a.quote_id,a.status,a.capture_before FROM partner_card_authorizations a JOIN case_quotes q ON q.id=a.quote_id WHERE q.case_id=?", [id]) : Promise.resolve([]),
   ]);
   // Partners see what was shared with them; drafts, and drafts dropped before a share, stay with operations.
   const visible = viewer === "ops" ? quotes : quotes.filter((q) => q.status !== "draft" && !(q.status === "void" && !q.shared_at));
@@ -687,7 +703,11 @@ export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner
     quotes: visible.map((q) => {
       const lines = parseLines(q.lines_json);
       const base = lines.filter((l) => l.commissionable).reduce((s, l) => s + netFromGross(l.grossJpy, l.taxRateBp), 0);
+      const authorization = authorizations.find((a) => a.quote_id === q.id);
       return {
+        hasCheckoutSession: !!q.stripe_session_id,
+        authorization: authorization ? { status: authorization.status, captureBefore: authorization.capture_before,
+          expired: (!!authorization.capture_before && Date.parse(authorization.capture_before) <= now) || (!!q.valid_until && q.valid_until < jstDate(now)) } : null,
         id: q.id, version: q.version, status: q.status, statusJa: QUOTE_STATUS_JA[q.status], title: q.title, lines, totalJpy: q.total_jpy, onsiteJpy: q.onsite_jpy,
         includes: q.includes, excludes: q.excludes, onsiteNote: q.onsite_note, cancelTerms: q.cancel_terms, confirmationNote: q.confirmation_note, validUntil: q.valid_until, paymentMode: q.payment_mode, paymentModeJa: PAYMENT_MODE_JA[q.payment_mode],
         shareUrl: !c.agency_pays && q.share_token && ["shared", "paid"].includes(q.status) ? `${origin}/${c.lang && isLang(c.lang) ? c.lang : "en"}/quote/${q.share_token}/` : null,
