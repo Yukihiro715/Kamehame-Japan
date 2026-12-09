@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, MessageCircle, Plus, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, MessageCircle, Plus, Search } from "lucide-react";
 import { PortalDialog } from "../help";
 import { HotelCaseDetail } from "./case-detail";
 import { localDemoCases, type LocalDemoCase } from "./demo-cases";
@@ -27,6 +27,7 @@ type Case = {
   preferredDate: string | null;
   status: string;
   paymentStatus?: string;
+  commissionGross?: number | null;
   unread?: boolean;
   authorized?: boolean;
   updatedAt: string;
@@ -142,7 +143,7 @@ export function HotelCases() {
       unread: c.unread,
       open: ["received", "checking", "proposed", "awaiting_customer", "awaiting_payment", "paid"].includes(c.status),
       href: "/partner/cases/" + c.id + "/", source: tx("代理手配", "Partner request", "Solicitud del socio"), updated: c.updatedAt,
-      amount: c.totalJpy, commission: r?.commissionGrossRef ?? null, assignee: c.assignee, partnerRef: c.partnerRef,
+      amount: c.totalJpy, commission: ["paid", "partially_refunded", "refunded"].includes(payment) ? c.commissionGross ?? r?.commissionGrossRef ?? null : null, assignee: c.assignee, partnerRef: c.partnerRef,
     };
   });
   for (const r of resByRef.values())
@@ -151,7 +152,7 @@ export function HotelCases() {
       status: label(t().status.reservation, r.status), payment: label(t().status.payment, r.paymentStatus),
       confirmed: ["confirmed", "completed"].includes(r.status), open: ["provisional", "arranging"].includes(r.status),
       href: "/partner/reservations/?ref=" + encodeURIComponent(r.hotelRef), source: tx("紹介予約", "Referral booking", "Reserva por recomendación"),
-      updated: r.createdAt, amount: r.bookingGross, commission: r.commissionGrossRef,
+      updated: r.createdAt, amount: r.bookingGross, commission: ["paid", "partially_refunded", "refunded"].includes(r.paymentStatus) ? r.commissionGrossRef : null,
     });
   for (const sample of demoRows)
     items.push({
@@ -190,6 +191,7 @@ export function HotelCases() {
     confirmed: tx("予約確定", "Confirmed", "Confirmadas"),
   };
   const productUrl = (r: Item) => {
+    if (r.slug === "mt-fuji-golf-day") return `/${tx("ja","en","es")}/golf-tours/`;
     const product = r.slug === "golf-bus" ? { img: "/images/golf-bus/hero-wide.webp", city: "" } : r.slug ? catalog[r.slug] : null;
     return product ? `/${tx("ja", "en", "es")}/${product.city ? product.city + "/" : ""}${encodeURIComponent(r.slug!)}/` : null;
   };
@@ -246,7 +248,7 @@ export function HotelCases() {
                 return <tr key={r.href + r.ref} className="pt-case-tr">
                   <td className="pt-case-updated"><small>{tx("更新", "Updated", "Actualizado")} {jst(r.updated, false)}</small></td>
                   <td className="pt-case-reference"><button type="button" className="pt-case-open" onClick={() => { setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")} {r.assignee}</small>}</button></td>
-                  <td className="pt-case-experience"><span className="pt-case-title">{r.title}</span>{url && <a className="pt-inline-link pt-small" href={url} target="_blank" rel="noreferrer">{tx("体験ページ", "View experience", "Ver experiencia")} ↗</a>}</td>
+                  <td className="pt-case-experience">{url ? <a className="pt-product-title-link" href={url} target="_blank" rel="noopener noreferrer">{r.title} <ExternalLink size={14} aria-hidden="true"/></a> : r.title}</td>
                   <td className="pt-case-date"><span className="pt-nowrap">{r.day ?? "—"}</span></td>
                   <td className="pt-case-state"><small className="pt-mobile-caption">{tx("予約ステータス", "Booking status", "Estado de reserva")}</small><span className="pt-case-status">{r.status}</span></td>
                   <td><small className="pt-mobile-caption">{tx("支払状況", "Payment status", "Estado del pago")}</small>{r.payment}</td>

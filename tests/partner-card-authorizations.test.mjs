@@ -179,8 +179,8 @@ test("saved card authorization leaves the ledger unpaid until a single capture c
   assert.equal((await db.first("SELECT COUNT(*) AS n FROM payments WHERE reservation_id=?", [c.reservation_id])).n, 1);
   assert.equal((await cases.getCase(db, id)).status_reason, "Venue confirmed");
   const messages = await cases.caseMessages(db, id, "partner");
-  assert.equal(messages.length, 1);
-  assert.deepEqual(JSON.parse(messages[0].body), { amount: 7000, date: "2027-02-01", time: "10:30", guests: 2 });
+  assert.deepEqual(messages.map(m => m.id), ["quote-shared:" + q.id, "booking-confirmed:" + id]);
+  assert.deepEqual(JSON.parse(messages[1].body), { amount: 7000, date: "2027-02-01", time: "10:30", guests: 2 });
 });
 
 test("an expired authorization cannot be captured and replacing or canceling the quote releases its hold", async (t) => {
@@ -217,11 +217,11 @@ test("quote payment precedes venue confirmation, including a repeated Stripe not
   assert.equal(detail.case.displayStatus, "paid");
   assert.equal(detail.reservation.status, "provisional");
   assert.equal(detail.reservation.payment_status, "paid");
-  assert.equal(detail.messages.length, 0);
+  assert.deepEqual(detail.messages.map(m => m.id), ["quote-shared:" + q.id, "quote-payment:" + q.id]);
   assert.equal((await confirm({ note: "Venue confirmed" })).status, 200);
   assert.equal((await confirm({})).status, 200);
   assert.equal((await cases.getCase(db, id)).status, "confirmed");
-  assert.equal((await cases.caseMessages(db, id, "partner")).length, 1);
+  assert.deepEqual((await cases.caseMessages(db, id, "partner")).map(m => m.id), ["quote-shared:" + q.id, "quote-payment:" + q.id, "booking-confirmed:" + id]);
   assert.equal(stripe.calls.filter(c => c.path.endsWith("/capture")).length, 0);
   assert.equal((await db.first("SELECT count(*) AS n FROM payments WHERE reservation_id=?", [c.reservation_id])).n, 1);
 });

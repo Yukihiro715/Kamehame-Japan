@@ -1,5 +1,6 @@
 "use client";
 import { tx } from "../i18n";
+import { PersonalSettings } from "./personal-settings";
 import { CardSettings } from "./card-settings";
 import { useState, useEffect } from "react";
 import { usePortal } from "../shell";
@@ -12,17 +13,13 @@ export function PartnerAccount() {
   const manage = hotel?.features?.cases && me.memberships?.some(
     (m) => m.role === "partner_manager" && m.scopeId === hotel.id && m.scopeType === "hotel",
   );
-  if (!manage)
-    return (
-      <Notice>
-        {tx("担当者登録は権限を持つ管理者が利用できます。", "Member management requires manager access.", "La gestión de miembros requiere permisos de administrador.")}
-      </Notice>
-    );
+  if (!manage) return <PersonalSettings />;
   const showCard = !me.demo && hotel?.partner_type === "agency";
   const ready = me.demo || (teamLoaded && (!showCard || cardLoaded));
   return <>
     {!ready && <Loading />}
     <div className="pt-account-panels" hidden={!ready}>
+      <PersonalSettings />
       {showCard && <div id="booking-card"><CardSettings site={hotel.id} onLoaded={setCardLoaded} /></div>}
       {hotel && (me.demo ? <Card title={tx("担当者アカウント", "Team accounts", "Cuentas del equipo")}>
         <p className="pt-small pt-muted">

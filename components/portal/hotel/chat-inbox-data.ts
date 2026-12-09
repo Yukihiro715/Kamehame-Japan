@@ -5,13 +5,13 @@ import { api, errorText } from "../client";
 
 export interface ChatSummary {
   id: string; ref: string; guest: string; title: string; titleEn: string;
-  author: string; preview: string; attachment: string | null; sentAt: string; unread: boolean;
+  author: string; preview: string; attachment: string | null; sentAt: string; unread: boolean; unreadCount: number; waiting: boolean;
 }
-export type InboxPage = { rows: ChatSummary[]; total: number };
+export type InboxPage = { rows: ChatSummary[]; counts?: Record<string,number>; total: number };
 export const chatPath = (id: string) => `/partner/chats/${encodeURIComponent(id)}/`;
 
-export function useInboxPage(site: string, unread: boolean, limit: number, offset = 0) {
-  const path = `hotel/chats?hotel=${encodeURIComponent(site)}&unread=${unread ? 1 : 0}&limit=${limit}&offset=${offset}`;
+export function useInboxPage(site: string, unread: boolean, limit: number, offset = 0, search = "", waiting = false) {
+  const path = `hotel/chats?hotel=${encodeURIComponent(site)}&unread=${unread ? 1 : 0}&limit=${limit}&offset=${offset}&search=${encodeURIComponent(search)}&waiting=${waiting ? 1 : 0}`;
   const [result, setResult] = useState<{ path: string; data?: InboxPage; error?: string }>();
   const [revision, setRevision] = useState(0);
   useEffect(() => {

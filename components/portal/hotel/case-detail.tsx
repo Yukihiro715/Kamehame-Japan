@@ -1,12 +1,12 @@
 "use client";
 
-import { WholesaleCardPayment } from "./wholesale-card-payment";
+import { chatPath } from "./chat-inbox-data";
 
 import { GuestGuide } from "../guest-guide";
-import { CaseDate } from "./case-date";
+
 import { Nationality } from "./nationality";
 import { usePortal } from "../shell";
-import { AgencyProposal } from "./proposal";
+
 import { ArrowLeft, CalendarDays, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -18,13 +18,11 @@ import {
   Field,
   Loading,
   Notice,
-  ReasonAction,
+
 } from "../ui";
 import {
   CaseFacts,
   CaseLedger,
-  CaseMessages,
-  QuoteCard,
 
   caseTitle,
   type CaseDetail,
@@ -40,11 +38,6 @@ export function HotelCaseDetail({
 }) {
   const { lang, me } = usePortal();
   const en = lang !== "ja";
-  const [newDate, setNewDate] = useState<string[]>([]),
-    [reason, setReason] = useState(""),
-    [changing, setChanging] = useState(false),
-    [sending, setSending] = useState(false);
-  const closeDateChange = () => { setChanging(false); setNewDate([]); setReason(""); };
   const K = t().cases,
     C = t().common;
   const [d, setD] = useState<CaseDetail | null>(null),
@@ -144,91 +137,11 @@ export function HotelCaseDetail({
           <div><small>{tx("支払状況", "Payment status", "Estado del pago")}</small><strong>{held ? tx("カード与信済み", "Card authorized", "Tarjeta autorizada") : label(t().status.payment, d.reservation?.payment_status ?? "unpaid")}</strong></div>
         </div>
         <p>{closed && c.status_reason ? c.status_reason : next}</p>
-        {cardStep && !held && !expired && <a className="pt-inline-link" href="#booking-offer">{tx("予約条件と金額を確認する", "Review terms and amount", "Revisar condiciones e importe")} ↓</a>}
         {!closed && <ol>{stages.map((stage, index) => <li key={stage} aria-current={index === progress ? "step" : undefined} className={index < progress ? "complete" : undefined}>{stage}</li>)}</ol>}
       </section>
-      <div className="pt-case-tools">
-        {!me.demo && !closed && c.displayStatus !== "performed" && <Button kind="secondary" small onClick={() => changing ? closeDateChange() : setChanging(true)}>{tx("日程変更を依頼", "Request date change", "Solicitar cambio de fecha")}</Button>}
-        {open && !me.demo && (
-            <ReasonAction
-              label={K.withdraw}
-              kind="danger"
-              confirmLabel={K.withdrawConfirm}
-              placeholder={K.withdrawPh}
-              onConfirm={(reason) =>
-                run(
-                  () => api("POST", `hotel/cases/${id}/cancel`, { reason }),
-                  K.withdrawn,
-                )
-              }
-            />
-        )}
-      </div>
-      {changing && (
-        <form
-          className="pt-request-form pt-change-dates"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!newDate[0] || sending) return;
-            setSending(true);
-            await run(
-              async () => {
-                await api("POST", `hotel/cases/${id}/message`, {
-                  body:
-                    (tx("日程変更希望：", "Date change request: ", "Solicitud de cambio de fecha: ")) +
-                    newDate[0] +
-                    (reason ? "\n" + reason : ""),
-                });
-                closeDateChange();
-              },
-              tx("日程変更の依頼を送りました。", "Date change request sent.", "Solicitud de cambio de fecha enviada."),
-            );
-            setSending(false);
-          }}
-        >
-          <CaseDate
-            schedule={d.schedule}
-            en={en}
-            label={
-              tx("変更希望日（必須）", "Preferred new date (required)", "Nueva fecha preferida (obligatorio)")
-            }
-            values={newDate}
-            onChange={setNewDate}
-          />
-          <Field
-            label={tx("希望時間・補足（任意）", "Details (optional)", "Detalles (opcional)")}
-          >
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              maxLength={1500}
-            />
-          </Field>
-          <div className="pt-row">
-            <Button type="submit" disabled={!newDate.length || sending}>
-              {tx("変更を依頼する", "Send request", "Enviar solicitud")}
-            </Button>
-            <Button kind="link" onClick={closeDateChange}>
-              {C.cancel}
-            </Button>
-          </div>
-        </form>
-      )}
       <div className="pt-booking-columns">
         <div className="pt-booking-primary">
-          <Card className="pt-support-chat" title={<><MessageCircle size={20}/> {tx("KAMEHAMEサポートとのチャット", "Chat with KAMEHAME Support", "Chat con soporte KAMEHAME")}</>}>
-            <CaseMessages key={id} kind="hotel" caseId={id} messages={d.messages} onPosted={load} />
-          </Card>
-          {d.quotes.length > 0 && <Card title={<span id="booking-offer">{tx("提示された予約条件", "Booking offer", "Condiciones de reserva")}</span>}>
-            {current && <QuoteCard q={current} kind="hotel" />}
-            {!me.demo && !!c.agency_pays && current?.status === "shared" && current.paymentMode === "stripe" && open && (
-              <WholesaleCardPayment key={current.id} caseId={id} quote={current}
-                manual={!current.hasCheckoutSession} enabled={!!d.cardAuthorizations || !!current.hasCheckoutSession} reload={load} />
-            )}
-
-            {d.quotes.some(q => q.id !== current?.id) && <details><summary>{tx("過去の提示条件", "Previous offers", "Ofertas anteriores")}</summary>{d.quotes.filter(q => q.id !== current?.id).map(q => <QuoteCard key={q.id} q={q} kind="hotel" />)}</details>}
-            {!!c.agency_pays && current && <details><summary>{tx("お客様向け提案書を作成", "Create guest proposal", "Crear propuesta para el cliente")}</summary><AgencyProposal c={c} q={current} en={lang === "en"} /></details>}
-          </Card>}
+          {!me.demo && <Link className="pt-case-chat-entry" href={chatPath(id)}><MessageCircle size={20}/>{cardStep && !held && !expired ? tx("チャットで見積もりを確認する", "Review quote in chat", "Revisar el presupuesto en el chat") : tx("KAMEHAMEサポートとのチャットを開く", "Open support chat", "Abrir chat con soporte")} →</Link>}
         </div>
         <div className="pt-booking-secondary">
           <Card title={tx("予約・お客様情報", "Booking and guest details", "Reserva y cliente")} actions={open && !me.demo && !edit && <Button kind="link" small onClick={editGuest}>{tx("編集", "Edit", "Editar")}</Button>}>

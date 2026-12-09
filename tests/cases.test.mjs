@@ -375,7 +375,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     const thread = (await agent.call("GET", hotel + "/message")).body.messages;
     assert.equal(thread[0].body, "Private conversation");
     assert.equal((await other.call("GET", hotel + "/message")).status, 404);
-    assert.ok(agent.mails.some(m => m.to.includes("agent@agency.example") && m.text.includes("/partner/cases/" + id)));
+    assert.ok(agent.mails.some(m => m.to.includes("agent@agency.example") && m.text.includes("/partner/chats/" + id)));
     assert.ok(!agent.mails.some(m => m.text.includes("Private conversation")));
     await agent.call("POST", hotel + "/read-messages", { messageId: thread[0].id });
     assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, false);
@@ -383,8 +383,16 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal((await agent.call("GET", inbox)).body.total, 0);
     assert.equal((await agent.call("GET", "hotel/chats?hotel=sA")).body.total, 1);
 
+    await agent.call("POST", hotel + "/message", { body: "Could we change the date?" });
+    assert.equal((await agent.call("GET", "hotel/chats?hotel=sA&search=Guide&waiting=1")).body.rows[0].id, id);
+    assert.equal((await agent.call("GET", "hotel/chats?hotel=sA&search=Nobody&waiting=1")).body.total, 0);
     const quote = await ops.call("POST", op + "/quote", { lines: LINES });
     const shared = await ops.call("POST", `ops/quotes/${quote.body.id}/share`, {});
+    const chatQuote = (await agent.call("GET","hotel/chats/" + id + "?hotel=sA")).body;
+    assert.equal(chatQuote.quotes[0].id,quote.body.id);
+    assert.equal(chatQuote.messages.filter(m => m.id === "quote-shared:" + quote.body.id).length,1);
+    assert.equal((await agent.call("GET",inbox)).body.rows[0].unreadCount,1);
+    assert.equal((await agent.call("GET","hotel/chats?hotel=sA&waiting=1")).body.total,0);
     await db.run("UPDATE case_quotes SET stripe_session_id='cs_fixture_legacy' WHERE id=?", [quote.body.id]);
     assert.equal((await ops.call("POST", op + "/confirm", {})).status, 400);
     assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guest" })).status, 400);
@@ -396,7 +404,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     ]);
     assert.equal((await ops.call("POST", op + "/confirm", {})).status, 200);
     assert.equal((await ops.call("POST", op + "/confirm", {})).status, 200);
-    assert.equal((await agent.call("GET", hotel + "/message")).body.messages.filter(m => m.author_kind === "system").length, 1);
+    assert.equal((await agent.call("GET", hotel + "/message")).body.messages.filter(m => m.id.startsWith("booking-confirmed:")).length, 1);
     assert.equal(agent.mails.filter(m => m.to.includes("guest@customer.example")).length, 0, "old automatic settings are ignored");
     const details = (await agent.call("GET", hotel + "/guest-guide")).body;
     assert.equal(details.ticket.time, "10:30");

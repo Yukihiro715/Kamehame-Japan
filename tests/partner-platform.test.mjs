@@ -169,6 +169,22 @@ test("the Prosent master and partner manager issue scoped accounts with single-u
   assert.equal((await agent.call("GET", "hotel/staff?hotel=hA")).status, 403);
   assert.equal((await agent.call("POST", "hotel/staff", { hotel: "hA", email: "third@example.com" })).status, 403);
 
+  const otherDevice = client(db);
+  const credentials = {kind:"hotel",email:"agent@example.com",password:"Fixture-Password-2468!"};
+  const changed = "Second-Fixture-Password!";
+  assert.equal((await otherDevice.call("POST","auth/password-login",credentials)).status,200);
+  await manager.call("POST","auth/password-request",{email:credentials.email,kind:"hotel"});
+  const pendingToken = lastToken();
+  assert.ok(pendingToken);
+  assert.equal((await agent.call("POST","auth/partner-password-change",{currentPassword:"incorrect",password:changed})).status,400);
+  assert.equal((await agent.call("GET","hotel/me")).status,200);
+  assert.equal((await agent.call("POST","auth/partner-password-change",{currentPassword:credentials.password,password:changed})).status,200);
+  assert.equal((await otherDevice.call("GET","hotel/me")).status,401);
+  assert.equal((await agent.call("POST","auth/password-set",{kind:"hotel",token:pendingToken,password:credentials.password})).status,400);
+  assert.notEqual((await agent.call("POST","auth/password-login",credentials)).status,200);
+  assert.equal((await agent.call("POST","auth/password-login",{...credentials,password:changed})).status,200);
+  assert.equal((await manager.call("GET","hotel/me")).status,200);
+
   const { createReservation } = await vite.ssrLoadModule("/lib/referral/reservations.ts");
   const booking = { flow: "experience", experienceSlug: "kanji-name-calligraphy", lines: [] };
   const referral = { basis: "manual", hotelId: "hA", chainProfileId: "spA" };

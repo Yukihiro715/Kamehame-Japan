@@ -109,6 +109,9 @@ async function syncIntent(db: SqlDb, intent: Stripe.PaymentIntent, row: Authoriz
       await db.batch([
         { sql: "UPDATE case_quotes SET status='paid', paid_at=COALESCE(paid_at,?) WHERE id=? AND status='shared'", params: [at, q.id] },
         { sql: "UPDATE partner_cases SET status='paid', updated_at=? WHERE id=? AND status NOT IN ('paid','confirmed','performed','cancelled','unavailable')", params: [at, q.case_id] },
+        { sql: `INSERT INTO case_messages(id,case_id,visibility,author_kind,body,created_at)
+                VALUES (?,?,'partner','system',?,?) ON CONFLICT(id) DO NOTHING`,
+          params: ["quote-payment:" + q.id, q.case_id, `税込 ¥${q.total_jpy.toLocaleString("ja-JP")} の決済が完了しました。体験先の手配確定待ちです。`, at] },
       ]);
     } else {
       await db.batch([

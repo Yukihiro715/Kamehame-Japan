@@ -10,7 +10,7 @@ import { brochureExperiences, readBrochureConfig, saveBrochureBrand, saveBrochur
 import { deliverTicket, guideSettings, saveGuide } from "./guest-guide";
 import { saveBank, readBank } from "./bank";
 import { demoDashboard, demoPopularity, demoReservations, demoBalance, demoQuarters, demoCases, demoCase } from "./demo-data";
-import { passwordLogin, requestPassword, setPassword, provisionPassword, changeInitialPassword } from "./password-auth";
+import { passwordLogin, requestPassword, setPassword, provisionPassword, changeInitialPassword, changePartnerPassword } from "./password-auth";
 /** The portal API: one entry point, routed by path, every handler scoped on
  *  the server. Mounted at /api/portal/<path> (app/api/portal/[...path]/route.ts).
  *
@@ -86,6 +86,12 @@ async function auth(ctx: Ctx, path: string[]): Promise<Response> {
   if (ctx.method !== "POST") throw notFound();
   const body = await readJson(ctx.request);
   const ip = ctx.request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (path[0] === "partner-password-change") {
+    const p = await requireHotelUser(ctx);
+    if (p.demo) throw forbidden();
+    if (!await changePartnerPassword(ctx.db, p, body.currentPassword, body.password, ip)) throw bad("password_change_invalid");
+    return json({ ok: true }, 200, { "set-cookie": sessionCookie("hotel", "", ctx.secure, 0) });
+  }
   if (path[0] === "password-change-initial") {
     const p = await principalFromRequest(ctx.db, ctx.request, "ops");
     if (!p) throw new ApiError(401,"unauthenticated");
@@ -349,13 +355,19 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
       if (p.demo) throw notFound();
       const c = await cases.caseForPartner(ctx.db, p, sub);
       if (c.site_id !== site) throw notFound();
-      return json({ ok: true, guest: c.customer_name, ref: c.public_ref, title: cases.experienceTitle(c.experience_slug),
-        titleEn: cases.experienceTitle(c.experience_slug, "en"), messages: await cases.caseMessages(ctx.db, c.id, "partner") });
+      const detail = await cases.caseDetail(ctx.db, c.id, "partner", await publicOrigin(ctx));
+      const guide = await ctx.db.first<{ instructions: string }>("SELECT instructions FROM case_guest_guides WHERE case_id=?", [c.id]);
+      const product = catalogFor("ja").experiences.find(x => x.slug === c.experience_slug && x.status === "live");
+      const publicPath = c.experience_slug === "golf-bus" ? "golf-bus" : product?.slug === "mt-fuji-golf-day" ? "golf-tours" : product ? `${product.city}/${product.slug}` : null;
+      return json({ ok: true, publicPath, meetingInstructions: guide?.instructions ?? "", guest: c.customer_name, ref: c.public_ref,
+        title: detail.case.experienceTitle, titleEn: detail.case.experienceTitleEn, case: detail.case, quotes: detail.quotes,
+        messages: detail.messages, reservation: detail.reservation, entry: detail.entry, schedule: detail.schedule,
+        cardAuthorizations: partnerPayments.partnerPaymentsEnabled(ctx.env) });
     }
     const limit = Math.min(50, Math.max(1, int(q(ctx, "limit")) ?? 30));
     const offset = Math.max(0, int(q(ctx, "offset")) ?? 0);
     return json({ ok: true, ...(p.demo ? { rows: [], total: 0 } :
-      await cases.partnerChatInbox(ctx.db, p, site, q(ctx, "unread") === "1", limit, offset)) });
+      await cases.partnerChatInbox(ctx.db, p, site, q(ctx, "unread") === "1", limit, offset, (q(ctx,"search") ?? "").trim().slice(0,120), q(ctx,"waiting") === "1")) });
   }
   if (head === "cases" && !sub) {
     if (ctx.method === "GET") {

@@ -19,6 +19,7 @@ async function opsRecipient(db: SqlDb, env: NotifyEnv): Promise<string | null> {
   return v && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : null;
 }
 const partnerUrl = (origin: string, id: string) => `${origin}/partner/cases/${id}/`;
+const chatUrl = (origin: string, id: string) => `${origin}/partner/chats/${id}/`;
 const opsUrl = (origin: string, id: string) => `${origin}/ops/cases/${id}/`;
 
 export type CaseEvent =
@@ -41,7 +42,7 @@ export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, orig
       await send(ops, caseCreatedMail({ publicRef: c.public_ref, siteName: (await db.first<{ name: string }>(`SELECT name FROM hotels WHERE id = ?`, [c.site_id]))?.name ?? "", experienceTitle: title, preferredDate: c.preferred_date, guests: c.guests, url: opsUrl(origin, c.id) }));
       break;
     case "quote_shared":
-      for (const { to, lang } of partners) await send(to, quoteSharedMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), totalJpy: ev.totalJpy, validUntil: ev.validUntil, paymentMode: lang === "ja" ? ev.paymentModeJa : ev.paymentModeEn, url: partnerUrl(origin, c.id), lang }));
+      for (const { to, lang } of partners) await send(to, quoteSharedMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), totalJpy: ev.totalJpy, validUntil: ev.validUntil, paymentMode: lang === "ja" ? ev.paymentModeJa : ev.paymentModeEn, url: chatUrl(origin, c.id), lang }));
       if (ev.toCustomer && c.customer_email) await send(c.customer_email, quoteCustomerMail({ lang: c.lang ?? "en", customerName: c.customer_name, experienceTitle: experienceTitle(c.experience_slug, c.lang === "ja" ? "ja" : "en"), totalJpy: ev.totalJpy, validUntil: ev.validUntil, url: ev.shareUrl }));
       break;
     case "paid":
@@ -58,7 +59,7 @@ export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, orig
       break;
     }
     case "message":
-      if (ev.from === "ops") for (const { to, lang } of partners) await send(to, caseMessageMail({ publicRef: c.public_ref, from: "ops", experienceTitle: titleIn(lang), url: partnerUrl(origin, c.id), lang }));
+      if (ev.from === "ops") for (const { to, lang } of partners) await send(to, caseMessageMail({ publicRef: c.public_ref, from: "ops", experienceTitle: titleIn(lang), url: chatUrl(origin, c.id), lang }));
       else await send(ops, caseMessageMail({ publicRef: c.public_ref, from: "partner", experienceTitle: title, url: opsUrl(origin, c.id) }));
       break;
   }

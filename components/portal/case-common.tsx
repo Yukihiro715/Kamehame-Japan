@@ -57,11 +57,10 @@ export function CaseFacts({ c, showCustomer = true }: { c: CaseView; showCustome
 const ExtraRow = ({ k, v }: { k: string; v: string }) => <><dt>{k}</dt><dd>{v}</dd></>;
 
 /** One quote version. Partners see the commission preview; customers never see this card. */
-export function QuoteCard({ q, kind, actions }: { q: QuoteView; kind: Kind; actions?: ReactNode }) {
+export function QuoteCard({ q, kind, actions, paidEntry }: { q: QuoteView; kind: Kind; actions?: ReactNode; paidEntry?: CaseDetail["entry"] }) {
   const Q = t().cases.quote, S = t().status, C = t().common;
   const [copied, setCopied] = useState(false);
-  const estimate = q.commission.estimateNetJpy;
-  const grossEstimate = estimate === null ? null : yen(estimate + taxOnTotal(estimate, 1000));
+
   const copy = async () => { if (!q.shareUrl) return; try { await navigator.clipboard.writeText(q.shareUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(C.copy, q.shareUrl); } };
   return (
     <div className="pt-quote">
@@ -85,7 +84,8 @@ export function QuoteCard({ q, kind, actions }: { q: QuoteView; kind: Kind; acti
         {q.onsiteNote && <><dt>{Q.onsiteNote}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.onsiteNote}</dd></>}
         {q.cancelTerms && <><dt>{Q.cancel}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.cancelTerms}</dd></>}
         {q.confirmationNote && <><dt>{Q.confirmation}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.confirmationNote}</dd></>}
-        <dt>{Q.commissionL}</dt><dd>{q.commission.policyMissing ? <span className="pt-muted">{Q.noPolicy}</span> : kind === "hotel" && grossEstimate !== null ? tx(`${pct(q.commission.rateBp)} · 税込目安 ${grossEstimate}`, `${pct(q.commission.rateBp)} · Est. incl. tax ${grossEstimate}`, `${pct(q.commission.rateBp)} · Aprox. con impuestos ${grossEstimate}`) : Q.commissionV(yen(q.commission.baseNetJpy), pct(q.commission.rateBp), yen(q.commission.estimateNetJpy))}</dd>
+        {kind === "ops" && <><dt>{Q.commissionL}</dt><dd>{q.commission.policyMissing ? Q.noPolicy : Q.commissionV(yen(q.commission.baseNetJpy), pct(q.commission.rateBp), yen(q.commission.estimateNetJpy))}</dd></>}
+        {kind === "hotel" && q.status === "paid" && paidEntry && <><dt>{tx("コミッション（税込目安）","Est. commission incl. tax","Comisión aprox. con impuestos")}</dt><dd>{yen(paidEntry.commission_net_jpy + taxOnTotal(paidEntry.commission_net_jpy, 1000))} · {pct(paidEntry.rate_bp)}</dd></>}
       </dl>
       {q.shareUrl && (
         <div className="pt-row">
@@ -108,8 +108,9 @@ export async function uploadCaseFile(kind: Kind, caseId: string, file: File): Pr
 }
 
 /** The thread: every message the viewer may see, and a composer. Operations choose the visibility; partners write to operations (and the customer when asked). */
-export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind; caseId: string; messages: MessageRow[]; onPosted: () => Promise<void> | void }) {
+export function CaseMessages({ kind, caseId, messages, onPosted, offers }: { kind: Kind; caseId: string; messages: MessageRow[]; offers?: { id: string; at: string; content: ReactNode }[]; onPosted: () => Promise<void> | void }) {
   const [body, setBody] = useState(""), [visibility, setVisibility] = useState<MessageRow["visibility"]>("partner"), [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [hasFile, setHasFile] = useState(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [filename, setFilename] = useState("");
   const [mailNote, setMailNote] = useState("");
@@ -118,7 +119,14 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
   const [updates, setUpdates] = useState<MessageRow[]>([]);
   const entries = updates.length > messages.length ? updates : messages;
   const latest = entries.at(-1)?.id;
+  const followLatest = useRef(true);
+  const timeline = [
+    ...entries.filter(m => !offers?.some(o => m.id === o.id)).map(m => ({ id: m.id, at: m.created_at, message: m, offer: null as ReactNode })),
+    ...(offers ?? []).map(o => ({ id: o.id, at: o.at, offer: o.content, message: null })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+  const parentRefresh = offers !== undefined;
   useEffect(() => {
+    if (parentRefresh) return;
     let active = true;
     const check = () => {
       if (document.visibilityState !== "visible") return;
@@ -128,10 +136,10 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
     const timer = window.setInterval(check, 20000);
     document.addEventListener("visibilitychange", check);
     return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", check); };
-  }, [endpoint]);
+  }, [endpoint, parentRefresh]);
   useEffect(() => {
     const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
+    if (log && followLatest.current) log.scrollTop = log.scrollHeight;
     if (!log || kind !== "hotel" || !latest) return;
     let visible = false, pending = false, done = false, active = true;
     const read = async () => {
@@ -165,6 +173,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
           setMailNote(tx("投稿しました。検証環境の送信制限により、一部のメール通知を省略しました。", "Message posted. The staging recipient list limits email notifications.", "Mensaje publicado. La lista de destinatarios del entorno de pruebas limita los avisos por correo."));
         }
       }
+      followLatest.current = true;
       setBody(""); setFilename(""); setHasFile(false); if (fileRef.current) fileRef.current.value = "";
       await onPosted();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
@@ -182,24 +191,38 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
   };
   return (
     <div className="pt-thread">
-      <div className={entries.length ? "pt-chat-scroll" : "pt-chat-scroll pt-chat-idle"} ref={logRef} role="log" aria-label={tx("案件チャット", "Case chat", "Chat del caso")}>
-        {entries.length === 0 && <p className="pt-chat-empty">{kind === "hotel" ? tx("この体験について、日程や条件をサポートに相談できます。", "Ask support about dates or terms for this experience.", "Consulte las fechas o condiciones con soporte.") : M.none}</p>}
-        {entries.map((m, index) => (
-        <Fragment key={m.id}>
-        {(index === 0 || jst(entries[index - 1].created_at, false) !== jst(m.created_at, false)) &&
-          <time className="pt-chat-date" dateTime={m.created_at}>{jst(m.created_at, false)}</time>}
-        <div className={`pt-msg pt-msg-${m.author_kind}${m.visibility === "internal" ? " pt-msg-internal" : ""}`}>
+      <div className={timeline.length ? "pt-chat-scroll" : "pt-chat-scroll pt-chat-idle"} ref={logRef} onScroll={e => { const el=e.currentTarget; followLatest.current=el.scrollHeight-el.scrollTop-el.clientHeight < 40; }} role="log" aria-label={tx("案件チャット", "Case chat", "Chat del caso")}>
+        {timeline.length === 0 && <p className="pt-chat-empty">{kind === "hotel" ? tx("この体験について、日程や条件をサポートに相談できます。", "Ask support about dates or terms for this experience.", "Consulte las fechas o condiciones con soporte.") : M.none}</p>}
+        {timeline.map(({id, at, message: m, offer}, index) => (
+        <Fragment key={id}>
+        {(index === 0 || jst(timeline[index - 1].at, false) !== jst(at, false)) &&
+          <time className="pt-chat-date" dateTime={at}>{jst(at, false)}</time>}
+        {m ? <div data-grouped={kind === "hotel" && m.author_kind !== "system" && timeline[index+1]?.message?.author_kind === m.author_kind && timeline[index+1]?.message?.author_email === m.author_email && Math.abs(Date.parse(timeline[index+1].at)-Date.parse(at)) < 60000 || undefined} className={`pt-msg pt-msg-${m.author_kind}${m.visibility === "internal" ? " pt-msg-internal" : ""}`}>
           <div className="pt-chat-byline"><strong>{m.author_kind === "ops" ? tx("KAMEHAMEサポート", "KAMEHAME Support", "Soporte KAMEHAME") : m.author_kind === "partner" ? M.partner : M.system}</strong><time dateTime={m.created_at} title={jst(m.created_at)}>{clock.format(new Date(m.created_at))}</time>
             {kind === "ops" && m.author_email && <span>{m.author_email}</span>}
             {(kind === "ops" || m.visibility === "customer") && <Badge tone={m.visibility === "internal" ? "bad" : "info"}>{label(S.visibility, m.visibility)}</Badge>}
           </div>
           {m.body && <p className="pt-chat-body">{messageText(m)}</p>}
           {m.attachment_key && <p className="pt-small" style={{ margin: 0 }}>📎 <a href={`/api/portal/${kind}/case-file?key=${encodeURIComponent(m.attachment_key)}`} target="_blank" rel="noreferrer">{m.attachment_name}</a>{m.attachment_size ? <span className="pt-muted">（{Math.round(m.attachment_size / 1024)} KB）</span> : null}</p>}
-        </div>
+        </div> : offer}
         </Fragment>
       ))}</div>
-      <div className={kind === "hotel" ? "pt-chat-compose" : "pt-form"}>
-        <Field label={kind === "ops" ? "CSからのメッセージ" : tx("メッセージ", "Message", "Mensaje")}><textarea rows={2} disabled={busy} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "ops" ? M.composePhOps : M.composePh} /></Field>
+      {kind === "hotel" ? <div className="pt-partner-composer">
+        <div className="pt-chat-suggestions">{[
+          tx("人数を変更したい", "Change group size", "Cambiar el número de personas"),
+          tx("日程を相談したい", "Discuss dates", "Consultar fechas"),
+          tx("お客様からの回答", "Guest response", "Respuesta del cliente"),
+        ].map(prompt => <button type="button" key={prompt} disabled={busy} onClick={() => { setBody(v => v ? v + "\n" + prompt : prompt); inputRef.current?.focus(); }}>{prompt}</button>)}</div>
+        <div className="pt-chat-input-bar">
+          <label className="pt-chat-attach" title={M.attach}><Paperclip size={21}/><input ref={fileRef} aria-label={M.attach} type="file" disabled={busy} accept="application/pdf,image/*,text/plain" onChange={e => { const file=e.target.files?.[0]; setFilename(file?.name ?? ""); setHasFile(!!file); }}/></label>
+          <textarea rows={1} ref={inputRef} aria-label={tx("メッセージ","Message","Mensaje")} placeholder={tx("メッセージを入力","Write a message","Escribe un mensaje")} value={body} disabled={busy}
+            onChange={e => setBody(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) { e.preventDefault(); if (!busy && (body.trim() || hasFile)) void post(); } }}/>
+          <button type="button" className="pt-chat-send" aria-label={C.send} disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}><Send size={19}/></button>
+        </div>
+        {filename && <small>{filename}</small>}
+        <small>{M.attach} · {tx("Enterで送信、Shift+Enterで改行", "Enter to send, Shift+Enter for a new line", "Enter para enviar, Shift+Enter para otra línea")}</small>
+      </div> : <div className="pt-form">
+        <Field label="CSからのメッセージ"><textarea rows={2} disabled={busy} value={body} onChange={e => setBody(e.target.value)} placeholder={M.composePhOps}/></Field>
         {kind === "ops" && <Field label={M.visibility}>
           <select disabled={busy} value={visibility} onChange={(e) => setVisibility(e.target.value as MessageRow["visibility"])}>
             <option value="internal">{M.visInternal}</option>
@@ -213,7 +236,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
           </label>
           <Button disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}><Send size={16} aria-hidden="true"/><span>{busy ? C.sending : C.send}</span></Button>
         </div>
-      </div>
+      </div>}
       {mailNote && <p className="pt-chat-receipt" role="status">{mailNote}</p>}
       {err && <Notice tone="bad">{err}</Notice>}
     </div>
@@ -231,7 +254,7 @@ export function CaseLedger({ d, kind }: { d: CaseDetail; kind: Kind }) {
       <dt>{tx("予約番号", "Booking number", "Número de reserva")}</dt><dd>{r.hotel_ref ?? "—"}</dd>
       <dt>{tx("決済状況", "Payment status", "Estado del pago")}</dt><dd>{label(S.payment, r.payment_status)} {r.amount_status === "pending" && <Badge tone="warn">{K.amountCheck}</Badge>}</dd>
       {offer && <><dt>{tx("提示金額（税込）", "Offer incl. tax", "Importe con impuestos")}</dt><dd>{yen(offer.totalJpy)}</dd></>}
-      {e && <><dt>{tx("コミッション（税込目安）", "Est. commission incl. tax", "Comisión aprox. con impuestos")}</dt><dd><strong>{yen(e.commission_net_jpy + taxOnTotal(e.commission_net_jpy, 1000))}</strong> · {pct(e.rate_bp)}</dd>
+      {e && ["paid", "partially_refunded", "refunded"].includes(r.payment_status) && <><dt>{tx("コミッション（税込目安）", "Est. commission incl. tax", "Comisión aprox. con impuestos")}</dt><dd><strong>{yen(e.commission_net_jpy + taxOnTotal(e.commission_net_jpy, 1000))}</strong> · {pct(e.rate_bp)}</dd>
       <dt>{tx("精算状況", "Settlement status", "Estado de liquidación")}</dt><dd>{label(S.entry, e.status)}{e.hold_reason && ` · ${e.hold_reason.split(",").map(h => label(S.hold,h)).join("、")}`}</dd></>}
     </dl>;
   }

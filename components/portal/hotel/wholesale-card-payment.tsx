@@ -54,10 +54,10 @@ export function WholesaleCardPayment({ caseId, quote, manual, enabled, reload }:
   </Notice>;
   if (!enabled) return <Notice>{tx("カード決済は準備中です。", "Card payments are being set up.", "El pago con tarjeta está en preparación.")}</Notice>;
   return <div>
-    {quote.payOnAgreement && <p className="pt-small">{tx("お支払い後、KAMEHAMEサポートが体験先の手配を確定し、お知らせします。", "After payment, support will confirm the arrangements with the venue and notify you.", "Tras el pago, soporte confirmará la reserva con el proveedor y le avisará.")}</p>}
+    {quote.payOnAgreement && <p className="pt-small">{tx(`合意すると登録済みのカードに税込 ${yen(quote.totalJpy)} を請求します。決済後は「手配確定待ち」となり、体験先の手配が確定するとサポートからご連絡します。`, `Accepting charges ${yen(quote.totalJpy)} including tax to the registered card. Support will notify you when the venue confirms.`, `Al aceptar se cobrarán ${yen(quote.totalJpy)} con impuestos a la tarjeta registrada. Soporte avisará cuando el proveedor confirme.`)}</p>}
     {manual && !quote.payOnAgreement && <p className="pt-small pt-muted">{tx("登録済みカードで見積金額の利用枠を確保します。運営が予約を確定した時点でカードに請求します。", "We will hold the quoted amount on the registered card and charge it when the booking is confirmed.", "Retendremos el importe en la tarjeta registrada y lo cobraremos al confirmar la reserva.")}</p>}
     <Button disabled={busy} onClick={authorize}>
-      {quote.payOnAgreement ? tx(`見積もりに合意して ${yen(quote.totalJpy)} を支払う`, `Accept quote and pay ${yen(quote.totalJpy)}`, `Aceptar presupuesto y pagar ${yen(quote.totalJpy)}`) : manual ? tx(`${yen(quote.totalJpy)} の与信を確保して仮予約`, `Authorize ${yen(quote.totalJpy)} and reserve`, `Autorizar ${yen(quote.totalJpy)} y reservar`)
+      {quote.payOnAgreement ? tx("見積もりに合意して予約を確定する", "Accept quote and confirm booking", "Aceptar presupuesto y confirmar la reserva") : manual ? tx(`${yen(quote.totalJpy)} の与信を確保して仮予約`, `Authorize ${yen(quote.totalJpy)} and reserve`, `Autorizar ${yen(quote.totalJpy)} y reservar`)
         : tx("卸値をカードで支払う", "Pay wholesale amount", "Pagar el importe mayorista")}
     </Button>
     {needsCard && <Notice tone="bad">
