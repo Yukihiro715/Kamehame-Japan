@@ -62,7 +62,7 @@ export interface ExperienceTerms {
   slug: string; title: string; titleEn: string; tagline: string; city: string; area: string; areaEn: string; duration: string; durationEn: string; group: string; groupEn: string; img: string;
   basePrice: string; priceUnit: "person" | "group"; priceNote?: string;
   referable: boolean; rateBp: number | null; referenceAvgJpy: number | null; referenceNote: string | null; referenceIsEstimate: boolean;
-  commissionExampleNet: number | null; policyFrom: string | null; siteStatus: string;
+  commissionExampleNet: number | null; commissionExampleGross: number | null; policyFrom: string | null; siteStatus: string;
   /** The product's own map pin when the catalogue has coordinates (the portal map falls back to the city). */
   lat?: number; lng?: number;
 }
@@ -82,12 +82,14 @@ export async function experienceTerms(db: SqlDb, now = Date.now(), hotelId: stri
     const lp = listPrice(x, "ja");
     const referable = !!p && !!p.referral_enabled;
     const base = p?.unit_price_excl_tax_jpy ?? (p && /^¥[\d,]+$/.test(lp.price) ? netFromGross(Number(lp.price.replace(/[¥,]/g, "")), p.tax_rate_bp) : null);
+    const commissionExampleNet = referable && base !== null ? commissionNet([{ netJpy: base, rateBp: p!.rate_bp }]) : null;
     return {
       slug: x.slug, title: x.title, titleEn: xe.title, tagline: x.tagline, city: x.city, area: x.area, areaEn: xe.area, duration: x.duration, durationEn: xe.duration, group: x.group, groupEn: xe.group, img: x.img,
       basePrice: lp.price, priceUnit: lp.unit, priceNote: lp.note,
       referable, rateBp: referable ? p!.rate_bp : null,
       referenceAvgJpy: p?.reference_avg_jpy ?? null, referenceNote: p?.reference_note ?? null, referenceIsEstimate: true,
-      commissionExampleNet: referable && base !== null ? commissionNet([{ netJpy: base, rateBp: p!.rate_bp }]) : null,
+      commissionExampleNet,
+      commissionExampleGross: commissionExampleNet === null ? null : commissionExampleNet + taxOnTotal(commissionExampleNet, 1000),
       policyFrom: p?.valid_from ?? null, siteStatus: x.status ?? "live",
       ...(x.map && "lat" in x.map ? { lat: x.map.lat, lng: x.map.lng } : {}),
     };

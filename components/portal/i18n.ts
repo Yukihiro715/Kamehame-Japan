@@ -49,7 +49,7 @@ const ja = {
   experiences: {
     title: "体験一覧と紹介条件", referable: "紹介可", notReferable: "紹介対象外・設定待ち",
     note: "リクエスト予約は空き確認後に確定します。見積もり型は人数・条件に応じて料金をご案内します。基本料金は税込です。コミッションは「割引後の対象料金（税抜）× コミッション率」で、現地払い・追加オプション・別途手配費は含みません。目安は基本料金1単位で計算したもので、実際の人数・割引で変わります。参考予約単価は実績がない間は運営の入力値です。",
-    basePrice: "基本料金", perGroup: "（税込・1組）", perPerson: "（税込・1名）", refAvg: "参考予約単価", rate: "コミッション率", example: "コミッションの目安（税抜）", linkUrl: "紹介URL", getQr: "QRを取得", getLink: "この体験の紹介リンクを取得",
+    basePrice: "基本料金", perGroup: "（税込・1組）", perPerson: "（税込・1名）", refAvg: "参考予約単価", rate: "コミッション率", example: "コミッションの目安（税込）", linkUrl: "紹介URL", getQr: "QRを取得", getLink: "この体験の紹介リンクを取得",
   },
   materials: {
     allTitle: "全体験一覧へのQRコードとリンク", note: "QRは印刷物に、リンクはメールやWebに。QRとリンクは別の識別子で、どちらから来たかを区別します（QR用URLをそのまま共有された場合もQR経由に数えます）。印刷後に掲載する体験を変えても、同じQRのまま使えます。QRにお客様や口座の情報は入りません。",
@@ -143,7 +143,7 @@ const en: Dict = {
   experiences: {
     title: "Experiences and referral terms", referable: "Referable", notReferable: "Not referable yet",
     note: "Bookings marked On request are confirmed after we check availability. For quoted experiences, pricing depends on the group size and requirements. Base prices include tax. Commission is the commissionable price after discounts (tax excluded) × the referral rate; on-site payments, options and arrangement fees are excluded. The example uses one unit of the base price; the real figure depends on the party and discounts. The reference booking value is an operations estimate until there is history.",
-    basePrice: "Base price", perGroup: "(tax incl., per group)", perPerson: "(tax incl., per person)", refAvg: "Reference booking value", rate: "Referral rate", example: "Commission example (tax excl.)", linkUrl: "Referral URL", getQr: "Get the QR", getLink: "Get a referral link for this experience",
+    basePrice: "Base price", perGroup: "(tax incl., per group)", perPerson: "(tax incl., per person)", refAvg: "Reference booking value", rate: "Referral rate", example: "Commission estimate (tax incl.)", linkUrl: "Referral URL", getQr: "Get the QR", getLink: "Get a referral link for this experience",
   },
   materials: {
     allTitle: "QR code and link to all experiences", note: "Use the QR on printed material and the link in e-mails or on the web. They carry different identifiers, so we can tell which one a guest used (a shared QR URL still counts as the QR). You can change the experiences on offer after printing; the QR stays valid. The QR holds no customer or bank details.",

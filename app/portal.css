@@ -582,10 +582,10 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
 .pt-case-modal .pt-help-content > div { min-width: 0; padding: 16px 20px; }
 .pt-request-form { --pt-request-control-height: 44px; display: grid; gap: 18px; }
 .pt-request-form .pt-form { align-items: start; grid-template-columns: repeat(2,minmax(0,1fr)); }
-.pt-request-form .pt-field, .pt-date-field, .pt-guest-field { min-width: 0; }
+.pt-request-form .pt-field, .pt-date-field { min-width: 0; }
 .pt-request-form .pt-field :is(input,select,textarea) { width: 100%; min-width: 0; }
 .pt-request-form .pt-field :is(input,select),
-.pt-request-form .pt-guest-stepper :is(button,input),
+.pt-request-form .pt-guest-stepper button,
 .pt-request-form .pt-date-field > button {
   box-sizing: border-box;
   height: var(--pt-request-control-height);
@@ -595,7 +595,7 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
 .pt-case-submit { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 .pt-case-payment-note { flex: 0 0 100%; margin: 0; font-size: 13px; line-height: 1.55; }
 .pt-required { margin-inline-start: 8px; padding: 2px 5px; border-radius: 4px; color: #a83d00; background: #fff2e8; font-size: .86em; }
-.pt-date-field, .pt-guest-field { display: grid; gap: 7px; }
+.pt-date-field { display: grid; gap: 7px; }
 .pt-date-field > button { display: flex; align-items: center; gap: 8px; min-height: 44px; justify-content: start; text-align: start; white-space: nowrap; }
 .pt-date-field > button svg { flex: none; }
 .pt-date-field > button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

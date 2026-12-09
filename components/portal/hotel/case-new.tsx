@@ -296,7 +296,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               />
             )}
           </Field>
-          <div className="pt-guest-field">
+          <div className="pt-field">
             <label className="pt-field-l" htmlFor="case-guests">
               {required(K.guests)}
             </label>
