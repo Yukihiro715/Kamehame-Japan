@@ -388,9 +388,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
       if (partnerPayments.usesPartnerAuthorization(ctx.env, c, quote)) {
         return json({ ok: true, ...await partnerPayments.openPartnerAuthorization(ctx.db, ctx.env, c, quote) });
       }
-      if (!quote.stripe_session_id && await ctx.db.first("SELECT 1 FROM partner_card_authorizations WHERE quote_id=?", [quote.id])) {
-        throw bad("partner_payment_unavailable");
-      }
+      if (!quote.stripe_session_id) throw new ApiError(503, "partner_payment_unavailable");
       if (!quote.share_token) throw notFound();
       const result = await cases.openQuoteCheckout(ctx.db, ctx.env, quote.share_token, origin, Date.now(), fetch, { caseId: id, email: p.email });
       if (!result.ok) throw bad(result.error);
@@ -603,12 +601,13 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
             "SELECT * FROM case_quotes WHERE case_id=? AND status='shared' ORDER BY version DESC LIMIT 1", [id]) : null;
           const hasAuthorization = quote && await ctx.db.first("SELECT 1 FROM partner_card_authorizations WHERE quote_id=?", [quote.id]);
           if (c.agency_pays && !quote && c.status !== "paid" && await ctx.db.first(
-            `SELECT 1 FROM case_quotes q WHERE case_id=? AND payment_mode='stripe' AND total_jpy>0 AND shared_at IS NOT NULL
-              AND (? OR EXISTS (SELECT 1 FROM partner_card_authorizations a WHERE a.quote_id=q.id))`, [id, partnerPayments.partnerPaymentsEnabled(ctx.env)])) {
+            `SELECT 1 FROM case_quotes WHERE case_id=? AND payment_mode='stripe' AND total_jpy>0 AND shared_at IS NOT NULL
+              AND stripe_session_id IS NULL`, [id])) {
             throw bad("partner_authorization_required", "有効な見積もりとカード与信が必要です");
           }
           let send = true;
-          if (quote && (hasAuthorization || partnerPayments.usesPartnerAuthorization(ctx.env, c, quote))) {
+          if (quote && (hasAuthorization || (quote.payment_mode === "stripe" && !quote.stripe_session_id))) {
+            if (!partnerPayments.partnerPaymentsEnabled(ctx.env)) throw new ApiError(503, "partner_payment_unavailable");
             send = !!await partnerPayments.capturePartnerAuthorization(ctx.db, ctx.env, quote, b.note, p.email);
           } else {
             await cases.confirmCase(ctx.db, id, { note: b.note, by: p.email });
@@ -773,8 +772,7 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
           const linked = await ctx.db.first<{ id: string; status: string }>(`SELECT c.id,c.status FROM partner_cases c
             JOIN reservations r ON r.id=c.reservation_id WHERE r.id=? AND c.agency_pays=1 AND r.payment_status='unpaid'
             AND EXISTS (SELECT 1 FROM case_quotes q WHERE q.case_id=c.id AND q.payment_mode='stripe' AND q.shared_at IS NOT NULL
-              AND (? AND q.stripe_session_id IS NULL OR EXISTS (SELECT 1 FROM partner_card_authorizations a WHERE a.quote_id=q.id)))`,
-            [id, partnerPayments.partnerPaymentsEnabled(ctx.env)]);
+              AND (q.stripe_session_id IS NULL OR EXISTS (SELECT 1 FROM partner_card_authorizations a WHERE a.quote_id=q.id)))`, [id]);
           if (linked && action === "outcome" && b.outcome === "cancelled") {
             await cases.setCaseStatus(ctx.db, linked.id, { status: "cancelled", reason: b.reason, by: p.email, actor: "ops" }, Date.now(), ctx.env);
           } else if (linked && (action === "attendance" || b.outcome === "confirmed" || b.outcome === "no_show")) {

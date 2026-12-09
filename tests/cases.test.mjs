@@ -325,6 +325,9 @@ test("agency wholesale quote is payable only through its partner case and earns 
     assert.equal(await C.quoteByToken(db,shared.body.token,T),null);
     assert.equal(shared.body.quotes[0].commission.estimateNetJpy,0);
     assert.ok(!agent.mails.some(m=>m.to.includes("guest@customer.example")));
+    const unavailable = await agent.call("POST", `hotel/cases/${id}/pay-wholesale`, { quoteId: quote.body.id });
+    assert.equal(unavailable.status, 503, "unconfigured authorization must not open a legacy Checkout");
+    await db.run("UPDATE case_quotes SET stripe_session_id='cs_fixture_legacy' WHERE id=?", [quote.body.id]);
     const pay=await agent.call("POST",`hotel/cases/${id}/pay-wholesale`,{quoteId:quote.body.id});
     assert.equal(pay.status,200,JSON.stringify(pay.body));
     assert.match(pay.body.url,/checkout.stripe.com/);
@@ -347,6 +350,8 @@ test("guest guide requires payment and confirmation, supports overrides, and sen
     await agent.call("POST",hotel+"/guest-guide",{mode:"manual",instructions:"Untrusted replacement"});
     const quote=await ops.call("POST",op+"/quote",{lines:LINES});
     const shared=await ops.call("POST",`ops/quotes/${quote.body.id}/share`,{});
+    // This case uses the pre-authorization-era Checkout and confirmation flow.
+    await db.run("UPDATE case_quotes SET stripe_session_id='cs_fixture_legacy' WHERE id=?", [quote.body.id]);
     assert.equal((await ops.call("POST",op+"/confirm",{})).status,200);
     assert.equal((await agent.call("GET",hotel+"/guest-guide")).body.url,null);
     assert.equal(agent.mails.filter(m=>m.to.includes("guide@customer.example")).length,0);

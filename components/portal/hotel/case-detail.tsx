@@ -190,7 +190,7 @@ export function HotelCaseDetail({
         )}
         {!me.demo && !!c.agency_pays && current?.status === "shared" && current.paymentMode === "stripe" && open && (
           <WholesaleCardPayment key={current.id} caseId={id} quote={current}
-            manual={!!current.authorization || (!!d.cardAuthorizations && !current.hasCheckoutSession)} reload={load} />
+            manual={!current.hasCheckoutSession} enabled={!!d.cardAuthorizations || !!current.hasCheckoutSession} reload={load} />
         )}
         {current?.shareUrl && (
           <div className="pt-generated-link">

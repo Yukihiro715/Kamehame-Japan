@@ -147,7 +147,9 @@ export function ExperienceMap({ config, lang, points, renderCard }: {
   const mapError = !config || failed;
   const visible = mapError || !bounds ? points : points.filter((point) => bounds.contains(coords(point)));
   return <div className="pt-map-wrap">
-    {mapError ? <Notice>{tx("地図を利用できません。下の一覧から体験をお探しください。", "The map is unavailable. You can still browse the experiences below.", "El mapa no está disponible. Puede consultar las experiencias abajo.")}</Notice> :
+    {mapError ? <Notice>{!config
+      ? tx("Google Mapsは設定中です。体験は下の一覧から検索できます。", "Google Maps is being set up. You can search the experiences below.", "Google Maps está en configuración. Puede buscar experiencias abajo.")
+      : tx("Google Mapsを読み込めませんでした。体験は下の一覧から検索できます。", "Google Maps could not load. You can search the experiences below.", "No se pudo cargar Google Maps. Puede buscar experiencias abajo.")}</Notice> :
       <form className="pt-map-search" onSubmit={searchPlace}>
         <label className="pt-search"><input type="search" required maxLength={180} value={place} onChange={(e) => setPlace(e.target.value)}
           aria-label={tx("地図の場所を検索", "Search the map by location", "Buscar un lugar en el mapa")}

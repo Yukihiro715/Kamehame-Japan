@@ -7,8 +7,8 @@ import { tx } from "../i18n";
 import { Button, Notice } from "../ui";
 import type { QuoteView } from "../case-common";
 
-export function WholesaleCardPayment({ caseId, quote, manual, reload }: {
-  caseId: string; quote: QuoteView; manual: boolean; reload: () => Promise<unknown>;
+export function WholesaleCardPayment({ caseId, quote, manual, enabled, reload }: {
+  caseId: string; quote: QuoteView; manual: boolean; enabled: boolean; reload: () => Promise<unknown>;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -52,6 +52,7 @@ export function WholesaleCardPayment({ caseId, quote, manual, reload }: {
   if (status === "canceled" || status === "closed" || quote.authorization?.expired) return <Notice>
     {tx("カード与信が失効しました。運営に見積もりの再発行をご依頼ください。", "The authorization expired. Ask KAMEHAME JAPAN to issue a new quote.", "La autorización caducó. Pida a KAMEHAME JAPAN un nuevo presupuesto.")}
   </Notice>;
+  if (!enabled) return <Notice>{tx("カード決済は準備中です。", "Card payments are being set up.", "El pago con tarjeta está en preparación.")}</Notice>;
   return <div>
     {manual && <p className="pt-small pt-muted">{tx("登録済みカードで見積金額の利用枠を確保します。運営が予約を確定した時点でカードに請求します。", "We will hold the quoted amount on the registered card and charge it when the booking is confirmed.", "Retendremos el importe en la tarjeta registrada y lo cobraremos al confirmar la reserva.")}</p>}
     <Button disabled={busy} onClick={authorize}>

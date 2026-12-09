@@ -125,7 +125,7 @@ Resend 側では `kamehame-japan.com` をドメイン登録し(東京リージ�
 
 ## パートナー画面の地図・カード決済
 
-Google Cloud で Maps JavaScript API と Geocoding API を有効にし、JavaScript 用のベクター地図 ID を作成します。Worker に `PARTNER_GOOGLE_MAPS_KEY` と `PARTNER_GOOGLE_MAPS_ID` を設定してください。ブラウザー用のキーは両 API と、利用する本番・検証サイトの HTTP リファラーに制限します。
+Google Cloud で Maps JavaScript API と Geocoding API を有効にし、JavaScript 用のベクター地図 ID を作成します。Worker に `PARTNER_GOOGLE_MAPS_KEY` と `PARTNER_GOOGLE_MAPS_ID` を Secret として設定してください。ブラウザー用のキーは両 API と、利用する本番・検証サイトの HTTP リファラーに制限します。
 
 旅行代理店が卸見積もりを支払う案件でカード与信を有効にするには、D1 に `0031_partner_card_authorizations.sql` を適用し、次の Worker 設定を登録します。
 
