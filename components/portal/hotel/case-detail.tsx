@@ -1,5 +1,8 @@
 "use client";
 
+import { ChatCaseActions } from "./chat-case-actions";
+import { PartnerThreadMessages } from "./chats";
+import { partnerStage, stageLabel } from "./case-stage";
 import { chatPath } from "./chat-inbox-data";
 
 import { GuestGuide } from "../guest-guide";
@@ -61,6 +64,10 @@ export function HotelCaseDetail({
   );
   useEffect(() => {
     void load();
+    const refresh = () => { if (!document.hidden) void load(); };
+    const timer = window.setInterval(refresh, 20000);
+    document.addEventListener("visibilitychange",refresh);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange",refresh); };
   }, [load]);
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     setErr(null);
@@ -101,15 +108,8 @@ export function HotelCaseDetail({
   const expired = auth?.expired || auth?.status === "closed" || auth?.status === "canceled";
   const cardStep = !!c.agency_pays && current?.paymentMode === "stripe" && c.displayStatus === "awaiting_payment";
   const progress = closed ? -1 : confirmed ? 3 : held || c.displayStatus === "paid" ? 2 : ["proposed", "awaiting_payment", "awaiting_customer"].includes(c.displayStatus) ? 1 : 0;
-  const stages = [
-    tx("受付・空き確認", "Availability", "Disponibilidad"),
-    tx("条件確認", "Review terms", "Revisar condiciones"),
-    tx("手配確定待ち", "Awaiting booking confirmation", "Pendiente de confirmación"),
-    tx("予約確定", "Confirmed", "Reserva confirmada"),
-  ];
-  const status = c.displayStatus === "paid" ? stages[2] : cardStep && held ? tx("与信済み・予約確定待ち", "Authorized · awaiting confirmation", "Autorizada · pendiente de confirmación")
-    : cardStep && expired ? tx("与信の再手配待ち", "Awaiting renewed authorization", "Pendiente de nueva autorización")
-    : cardStep ? tx("見積もり確認待ち", "Awaiting quote approval", "Pendiente de aprobación") : label(t().status.kase, c.displayStatus);
+  const stages = ["availability","terms","arrangement","confirmed"].map(stageLabel);
+  const status = stageLabel(partnerStage(c.displayStatus, held));
   const next = c.displayStatus === "paid" ? tx("お支払いを受け付けました。KAMEHAMEサポートが体験先と手配を確定し、ご連絡します。", "Payment received. Support will confirm the arrangements with the venue and notify you.", "Pago recibido. Soporte confirmará la reserva con el proveedor y le avisará.") : cardStep
     ? held ? tx("KAMEHAMEサポートが予約を確定すると、登録済みカードに請求されます。", "Support will confirm the booking and charge the registered card.", "Soporte confirmará la reserva y cobrará a la tarjeta registrada.")
       : expired ? tx("KAMEHAMEサポートに条件の再発行をご依頼ください。", "Ask support to reissue the offer.", "Solicite a soporte una nueva oferta.")
@@ -141,9 +141,12 @@ export function HotelCaseDetail({
       </section>
       <div className="pt-booking-columns">
         <div className="pt-booking-primary">
-          {!me.demo && <Link className="pt-case-chat-entry" href={chatPath(id)}><MessageCircle size={20}/>{cardStep && !held && !expired ? tx("チャットで見積もりを確認する", "Review quote in chat", "Revisar el presupuesto en el chat") : tx("KAMEHAMEサポートとのチャットを開く", "Open support chat", "Abrir chat con soporte")}</Link>}
+          {!me.demo && <Card className="pt-support-chat" title={tx("KAMEHAMEサポートとのチャット","Support chat","Chat con soporte")} actions={<Link className="pt-inline-link" href={chatPath(id)}><MessageCircle size={16}/> {t().nav.chats}</Link>}>
+            <PartnerThreadMessages id={id} data={d} reload={load}/>
+          </Card>}
         </div>
         <div className="pt-booking-secondary">
+          {!me.demo && <ChatCaseActions d={d} reload={load}/>}
           <Card title={tx("予約・お客様情報", "Booking and guest details", "Reserva y cliente")} actions={open && !me.demo && !edit && <Button kind="link" small onClick={editGuest}>{tx("編集", "Edit", "Editar")}</Button>}>
             {!edit ? (
               <CaseFacts c={c} />

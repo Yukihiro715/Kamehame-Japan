@@ -1013,3 +1013,43 @@ dialog.pt-share-link-only { height: auto; }
 }
 .pt-chat-offer > div > .pt-small { margin: 12px 0 8px; }
 .pt-chat-offer > details { margin-top: 9px; }
+
+.pt-loading-bars { display:grid; gap:10px; width:min(32rem,85%); margin:0 auto 12px; }
+.pt-loading-bars i { height:12px; background:#e9e6e2; border-radius:4px; }
+.pt-loading-bars i:first-child { width:52%; }
+.pt-loading-bars i:last-child { width:74%; }
+.pt-partner .pt-main > .pt-loading { display:block; padding:32px 1rem; text-align:center; }
+.pt-booking-primary .pt-chat-scroll { max-height:55dvh; overflow-y:auto; }
+#payout-bank { scroll-margin-top:6rem; }
+
+.pt-experience-rows { display:grid; gap:6px; }
+.pt-experience-rows .pt-experience-card { display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; padding:10px; }
+.pt-experience-rows .pt-experience-image { width:64px; height:64px; border-radius:6px; }
+.pt-experience-rows .pt-experience-image > span { display:none; }
+.pt-experience-rows .pt-experience-body { display:grid; grid-template-columns:minmax(10rem,1.6fr) minmax(7rem,1fr) minmax(8rem,1fr) minmax(9rem,1fr); align-items:center; padding:0; gap:4px 12px; }
+.pt-experience-rows .pt-experience-area { grid-area:1/1; }
+.pt-experience-rows h2 { grid-area:2/1; font-size:1rem; margin:0; }
+.pt-experience-rows .pt-experience-price { grid-area:1/2/span 2; }
+.pt-experience-rows .pt-referral-terms { grid-area:1/3/span 2; margin:0; }
+.pt-experience-rows .pt-experience-actions { grid-area:1/4/span 2; margin:0; }
+.pt-experience-rows .pt-experience-body > :is(.pt-experience-meta,.pt-badge) { grid-column:1; margin:0; font-size:.75rem; }
+.pt-experience-rows .pt-btn { min-height:32px; padding:4px 9px; }
+@media(max-width:1050px) {
+  .pt-experience-rows .pt-experience-body { display:flex; align-items:flex-start; flex-direction:column; }
+  .pt-experience-rows .pt-experience-actions { display:flex; flex-wrap:wrap; }
+  .pt-experience-rows .pt-referral-terms { width:100%; }
+}
+.pt-partner :is(small,th,.pt-small,.pt-badge,.pt-experience-meta,.pt-stat-n,.pt-chat-history time) { font-size:max(12px,.78rem); }
+.pt-no-reply { display:inline-flex; align-items:center; gap:.4rem; font-size:.82rem; cursor:pointer; }
+.pt-nav-count { border-radius:1rem; padding:1px 6px; font-size:12px; color:#672d14; background:#ffe3cb; }
+.pt-chat-offer .pt-quote .num { white-space:nowrap; overflow-wrap:normal; }
+@media(max-width:600px) {
+  .pt-chat-offer .pt-table { width:max-content; min-width:100%; table-layout:auto; }
+  .pt-conversation > header > div { min-width:0; flex:1; }
+  .pt-conversation > header :is(.pt-mobile-chat-control,.pt-mobile-conditions) { white-space:nowrap; flex-shrink:0; }
+  .pt-partner .pt-top:has(.pt-user select:not(.pt-lang)) { display:grid; grid-template-columns:auto auto 1fr; gap:6px; }
+  .pt-partner .pt-top .pt-user:has(select:not(.pt-lang)) { display:contents; }
+  .pt-partner .pt-user select:not(.pt-lang) { grid-column:3; max-width:100%; }
+  .pt-partner .pt-top:has(select:not(.pt-lang)) .pt-lang { grid-column:2; width:auto; max-width:100%; }
+  .pt-partner .pt-top:has(select:not(.pt-lang)) .pt-user .pt-btn { justify-self:end; }
+}

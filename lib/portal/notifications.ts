@@ -34,12 +34,12 @@ export async function partnerNotifications(db: SqlDb, p: Principal, site: string
       params.push(p.userId, site, ...(own ? [p.userId,p.userId] : []));
     }
   }
-  const result = await db.all<PartnerNotice & {total: number}>(
+  const result = await db.all<PartnerNotice & {total: number; unreadChats:number}>(
     `WITH notices AS (${sources.join(" UNION ALL ")}), page AS (
        SELECT * FROM notices ORDER BY createdAt DESC,kind,id LIMIT ? OFFSET ?
-     ) SELECT page.*,counts.total FROM (SELECT count(*) AS total FROM notices) counts
+     ) SELECT page.*,counts.total,counts.unreadChats FROM (SELECT count(*) AS total,count(*) FILTER (WHERE kind!='announcement') AS unreadChats FROM notices) counts
        LEFT JOIN page ON TRUE ORDER BY createdAt DESC,kind,id`, [...params, limit, offset]);
-  return { rows: result.filter(row => row.id).map(({ id, kind, title, detail, createdAt }) => ({ id, kind, title, detail, createdAt })), total: result[0].total };
+  return { rows: result.filter(row => row.id).map(({ id, kind, title, detail, createdAt }) => ({ id, kind, title, detail, createdAt })), total: result[0].total, unreadChats:result[0].unreadChats };
 }
 
 export async function readAnnouncement(db: SqlDb, p: Principal, site: string, id: string) {

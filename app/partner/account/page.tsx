@@ -7,3 +7,5 @@ export default function Page() {
     </PartnerPage>
   );
 }
+
+export const metadata = { title: "アカウント設定 | KAMEHAME JAPAN" };

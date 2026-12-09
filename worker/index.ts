@@ -234,11 +234,14 @@ const worker = {
     // The document language: the app's root layout cannot see the locale
     // segment of the URL, so it reads it from this header (app/layout.tsx).
     const lang = /^\/partners-lp(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw)(?:\/|$)/)?.[1];
+    const portalArea = url.pathname.match(/^\/(partner|ops)(?:\/|\.rsc$|$)/)?.[1];
     const siteGolfPage = isSiteGolfReviewPage(url.hostname, url.pathname, env.KH_ENV);
     let req = request;
-    if (lang || siteGolfPage || request.headers.has(SITE_GOLF_REVIEW_HEADER)) {
+    if (portalArea || request.headers.has("x-kh-portal-area") || lang || siteGolfPage || request.headers.has(SITE_GOLF_REVIEW_HEADER)) {
       const headers = new Headers(request.headers);
-      if (lang) headers.set("x-kh-lang", lang);
+      headers.delete("x-kh-portal-area");
+      if (portalArea) headers.set("x-kh-portal-area", portalArea);
+      if (lang || portalArea) headers.set("x-kh-lang", lang ?? "ja");
       // Only this Worker may say the current request is a published site page.
       headers.delete(SITE_GOLF_REVIEW_HEADER);
       if (siteGolfPage) headers.set(SITE_GOLF_REVIEW_HEADER, "1");
@@ -246,7 +249,7 @@ const worker = {
     }
     const res = await handler.fetch(req, env, ctx);
     const out = withSecurityHeaders(closeDocumentLast(res));
-    if (siteGolfPage) out.headers.set("cache-control", "no-store");
+    if (portalArea || siteGolfPage) out.headers.set("cache-control", "no-store");
     if (PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
   },

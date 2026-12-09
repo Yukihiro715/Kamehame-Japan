@@ -29,7 +29,7 @@ import { notifyCase } from "./case-notify";
 import * as settle from "./settlement";
 import { disputeResolvedMail, mailLangOf, payoutPaidMail, sendPortalMail, statementIssuedMail, type MailLang } from "./mail";
 import { d1Db, isD1Like, jstDate, type SqlDb } from "@/lib/referral/db";
-import { OPS_MASTER_EMAIL, CASE_ROLES, canSeeHotel, canSeeProfile, hasSiteRole, hotelIdsOf, inviteMember, opsRole, principalFromRequest, normalizeEmail, validEmail, revokeMembership, disableUser, sessionCookie, signOut, HOTEL_ROLES, OPS_ROLES, type Principal, type Role } from "./auth";
+import { OPS_MASTER_EMAIL, CASE_ROLES, canSeeHotel, canSeeProfile, hasSiteRole, hotelIdsOf, inviteMember, sendMembershipInvite, opsRole, principalFromRequest, normalizeEmail, validEmail, revokeMembership, disableUser, sessionCookie, signOut, HOTEL_ROLES, OPS_ROLES, type Principal, type Role } from "./auth";
 import { targetFor, createLink, linksOfHotel, materialLinks, publicLinkUrl, setLinkStatus, MEDIUMS, type Medium } from "./links-admin";
 import { experienceTerms, experiencePopularity, hotelDashboard, hotelReservations } from "./metrics";
 import * as ops from "./ops";
@@ -38,7 +38,7 @@ import type { GolfpaqEnquiryEnv } from "@/lib/golfpaq-enquiry";
 import { readGolfpaqSnapshot } from "@/lib/golfpaq";
 import { courseList, loadAutoNames, saveCourse } from "@/lib/golf-courses-db";
 import { qrPng, qrSvg } from "./qr";
-import { ApiError, bad, forbidden, int, isoDate, json, notFound, presetPeriod, readJson, resolvePublicOrigin, str } from "./util";
+import { ApiError, bad, forbidden, int, isoDate, json, notFound, periodBounds, presetPeriod, readJson, resolvePublicOrigin, str } from "./util";
 import type { PortalMailEnv } from "./mail";
 
 export type PortalEnv = BusinessEnv & PortalMailEnv & GolfpaqEnquiryEnv & cases.StripeEnv & { DB?: unknown; MEDIA?: unknown; PORTAL_BANK_KEY?: string; PARTNER_GOOGLE_MAPS_KEY?: string; PARTNER_GOOGLE_MAPS_ID?: string };
@@ -224,7 +224,35 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
   }
   if (head === "dashboard" && ctx.method === "GET") {
     const hotelId = hotelScope(ctx, p);
-    return json({ ok: true, hotel: hotelId, ...(p.demo ? demoDashboard(period(ctx)) : await hotelDashboard(ctx.db, hotelId, period(ctx))) });
+    const range = period(ctx);
+    if (p.demo) return json({ok:true, hotel:hotelId, ...demoDashboard(range)});
+    const features = parseFeatures((await ctx.db.first<{features_json:string}>("SELECT features_json FROM hotels WHERE id=?", [hotelId]))?.features_json);
+    const canViewCases = features.cases && hasSiteRole(p,hotelId,...CASE_ROLES);
+    const {start,end} = periodBounds(range.from,range.to);
+    const [metrics, counts, bank, inbox] = await Promise.all([
+      hotelDashboard(ctx.db,hotelId,range),
+      ctx.db.first<{open:number; confirmed:number}>(`WITH visible AS (
+        SELECT c.created_at,c.reservation_id,c.status FROM partner_cases c WHERE c.site_id=? AND ?=1
+        AND (?=1 OR c.created_by_user_id=? OR c.assignee_user_id=?)
+      ), bookings AS (
+        SELECT c.created_at,CASE WHEN c.status IN ('cancelled','unavailable') OR r.status IN ('cancelled','no_show') THEN 'closed'
+          WHEN r.status IN ('confirmed','completed') OR c.status IN ('confirmed','performed') THEN 'confirmed' ELSE 'open' END stage
+        FROM visible c LEFT JOIN reservations r ON r.id=c.reservation_id
+        UNION ALL SELECT r.created_at,CASE WHEN r.status IN ('confirmed','completed') THEN 'confirmed'
+          WHEN r.status IN ('provisional','arranging') THEN 'open' ELSE 'closed' END
+        FROM reservations r JOIN reservation_referrals rr ON rr.reservation_id=r.id
+        WHERE rr.hotel_id=? AND rr.status!='removed' AND NOT EXISTS(SELECT 1 FROM visible c WHERE c.reservation_id=r.id)
+      ) SELECT COUNT(CASE WHEN stage='open' THEN 1 END) AS open,COUNT(CASE WHEN stage='confirmed' THEN 1 END) AS confirmed
+        FROM bookings WHERE created_at>=? AND created_at<?`,[hotelId,Number(canViewCases),Number(hasSiteRole(p,hotelId,"partner_manager")),p.userId,p.userId,hotelId,start,end]),
+      features.settlement ? ctx.db.first<{id:string; registered:number}>(`SELECT p.id,p.bank_details_masked IS NOT NULL AS registered
+        FROM settlement_profile_hotels h JOIN settlement_profiles p ON p.id=h.profile_id WHERE h.hotel_id=? AND h.valid_from<=?
+        AND (h.valid_to IS NULL OR h.valid_to>?) AND (p.valid_to IS NULL OR p.valid_to>?) ORDER BY h.valid_from DESC LIMIT 1`,[hotelId,jstDate(),jstDate(),jstDate()]) : null,
+      canViewCases ? cases.partnerChatInbox(ctx.db,p,hotelId,true,3,0,"",false) : null,
+    ]);
+    return json({ok:true, hotel:hotelId, ...metrics, bookingCounts:counts, tasks:{
+      unread:inbox?.total ?? 0, conversations:inbox?.rows ?? [], bank:!features.settlement || bank?.registered ? null :
+        !bank ? "no-profile" : await canSeeProfile(ctx.db,p,bank.id) ? "register" : "ask-billing",
+    }});
   }
   if (head === "experiences" && ctx.method === "GET") {
     const hotelId = hotelScope(ctx, p);
@@ -302,12 +330,18 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const hotelId = hotelScope(ctx, p);
     await requireFeature(ctx.db, hotelId, "settlement");
     if (p.demo) return json({ ok: true, hotel: hotelId, quarters: demoQuarters(), balance: demoBalance, profile: { id: "demo-profile", name: "デモ用の精算設定（サンプル）", min_payout_jpy: 3000, bank_details_masked: "サンプル銀行 本店 普通 ****1234", dispute_days: 14, fee_borne_by: "company", bank_fee_jpy: 0 }, billing: false, statements: [] });
-    const dash = await hotelDashboard(ctx.db, hotelId, presetPeriod("this_quarter")!);
-    const profile = await ctx.db.first<{ id: string; name: string; min_payout_jpy: number; bank_details_masked: string | null; payee_name: string | null; dispute_days: number; fee_borne_by: string; bank_fee_jpy: number }>(
+    const balancePromise = Promise.all([
+      ctx.db.first<{net:number}>(`SELECT COALESCE(SUM(commission_net_jpy),0) net FROM commission_entries WHERE hotel_id=? AND status IN ('confirmed','adjusted') AND statement_id IS NULL`,[hotelId]),
+      settle.paidTotalForHotel(ctx.db,hotelId),
+    ]).then(([row,paid])=>({unpaidNet:row?.net ?? 0,unpaidTaxRef:Math.round((row?.net ?? 0)/10),paid}));
+    const profilePromise = ctx.db.first<{ id: string; name: string; min_payout_jpy: number; bank_details_masked: string | null; payee_name: string | null; dispute_days: number; fee_borne_by: string; bank_fee_jpy: number }>(
       `SELECT p.id, p.name, p.min_payout_jpy, p.bank_details_masked, p.payee_name, p.dispute_days, p.fee_borne_by, p.bank_fee_jpy FROM settlement_profile_hotels ph JOIN settlement_profiles p ON p.id = ph.profile_id WHERE ph.hotel_id = ? AND ph.valid_from <= ? AND (ph.valid_to IS NULL OR ph.valid_to > ?) AND (p.valid_to IS NULL OR p.valid_to > ?) ORDER BY ph.valid_from DESC LIMIT 1`, [hotelId, jstDate(), jstDate(), jstDate()]);
-    const history = await ctx.db.all<{profile_id:string}>(`SELECT DISTINCT profile_id FROM settlement_profile_hotels WHERE hotel_id=? AND valid_from<=?`,[hotelId,jstDate()]);
-    const statements = await settle.statementsOfProfiles(ctx.db, history.map(r=>r.profile_id));
-    return json({ ok: true, hotel: hotelId, quarters: await settle.partnerQuarterPayments(ctx.db, hotelId, statements), balance: dash.balance, profile, billing: profile ? await canSeeProfile(ctx.db, p, profile.id) : false, statements });
+    const historyPromise = ctx.db.all<{profile_id:string}>(`SELECT DISTINCT profile_id FROM settlement_profile_hotels WHERE hotel_id=? AND valid_from<=?`,[hotelId,jstDate()]);
+    const statementsPromise = historyPromise.then(history=>settle.statementsOfProfiles(ctx.db,history.map(r=>r.profile_id)));
+    const [profile,statements,balance,billing,quarters] = await Promise.all([profilePromise,statementsPromise,balancePromise,
+      profilePromise.then(profile=>profile ? canSeeProfile(ctx.db,p,profile.id) : false),
+      statementsPromise.then(statements=>settle.partnerQuarterPayments(ctx.db,hotelId,statements))]);
+    return json({ ok: true, hotel: hotelId, quarters, balance, profile, billing, statements });
   }
   if (head === "statements" && sub) {
     const [, id, action] = path;
@@ -323,7 +357,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const site = hotelScope(ctx, p, body);
     if (!hasSiteRole(p, site, "partner_manager")) throw forbidden();
     await requireFeature(ctx.db, site, "cases");
-    if (!body) {
+    if (!body && !sub) {
       const members = await ctx.db.all(`SELECT u.id AS userId, u.email, u.name,
         CASE WHEN MAX(m.role='partner_manager') THEN 'partner_manager' ELSE 'partner_agent' END AS role, u.status,
         EXISTS(SELECT 1 FROM partner_passwords pw WHERE pw.user_id=u.id) AS passwordSet
@@ -333,6 +367,19 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
       return json({ ok: true, members });
     }
     const hotel = await ctx.db.first<{ name: string; status: string }>("SELECT name,status FROM hotels WHERE id=?", [site]);
+    if (!body || !hotel) throw notFound();
+    if (sub) {
+      const member = await ctx.db.first<{id:string; user_id:string; email:string; name:string; status:string}>(`SELECT m.id,m.user_id,u.email,u.name,u.status FROM memberships m JOIN users u ON u.id=m.user_id
+        WHERE m.scope_type='hotel' AND m.scope_id=? AND m.role='partner_agent' AND m.user_id=? AND m.revoked_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM memberships a WHERE a.scope_type='hotel' AND a.scope_id=m.scope_id AND a.user_id=m.user_id AND a.role='partner_manager' AND a.revoked_at IS NULL)`, [site,sub]);
+      if (!member || member.user_id === p.userId) throw notFound();
+      if (path[2] === "remove") return json({ok: await revokeMembership(ctx.db, member.id, p.email)});
+      if (path[2] !== "resend" || hotel.status !== "active" || member.status === "disabled") throw forbidden();
+      if (await ctx.db.first("SELECT 1 FROM partner_passwords WHERE user_id=?", [sub])) throw bad("already_configured");
+      const mail = await sendMembershipInvite(ctx.db, ctx.env, {email:member.email, name:member.name, role:"partner_agent", scopeType:"hotel", scopeId:site,
+        by:p.email, loginOrigin:await publicOrigin(ctx), scopeLabel:hotel.name, lang:body.lang}, sub, member.id);
+      return json({ok:true, mail});
+    }
     if (hotel?.status !== "active") throw bad("site_inactive");
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name || name.length > 120) throw bad("invalid_name", "担当者名を120文字以内で入力してください。");
@@ -349,7 +396,8 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const hotelId = hotelScope(ctx, p);
     await requireCaseRole(ctx, p, hotelId);
     const members = await ctx.db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [hotelId]);
-    return json({ ok: true, hotel: hotelId, experiences: cases.experienceOptions("ja", await experienceCheckoutEnabled()), members, me: p.userId });
+    const experiences = cases.experienceOptions("ja",await experienceCheckoutEnabled());
+    return json({ok:true,hotel:hotelId,experiences,members,me:p.userId});
   }
   if (head === "notifications") {
     const site = hotelScope(ctx, p);
@@ -462,9 +510,9 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     if (action === "cancel") { await cases.setCaseStatus(ctx.db, id, { status: "cancelled", reason: b.reason, by: p.email, actor: "partner" }, Date.now(), ctx.env); return json({ ok: true, ...(await cases.caseDetail(ctx.db, id, "partner", origin)) }); }
     if (action === "message") {
       const attachment = b.attachment && typeof b.attachment === "object" ? b.attachment as { key: string; name: string; type: string; size: number } : null;
-      await cases.addMessage(ctx.db, id, { visibility: b.visibility ?? "partner", authorKind: "partner", authorEmail: p.email, body: b.body, attachment });
-      const mails = await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "partner" });
-      return json({ ok: true, mails, ...(await cases.caseDetail(ctx.db, id, "partner", origin)) });
+      await cases.addMessage(ctx.db, id, { visibility: b.visibility ?? "partner", authorKind: "partner", authorEmail: p.email, body: b.body, noReply:b.noReply===true, attachment });
+      await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "partner" });
+      return json({ ok: true, ...(await cases.caseDetail(ctx.db, id, "partner", origin)) });
     }
     if (action === "upload") return json({ ok: true, file: await cases.putCaseFile(isBucket(ctx.env.MEDIA) ? ctx.env.MEDIA : null, id, ctx.request) });
     throw notFound();

@@ -46,7 +46,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
       <Card title={<span>{c.public_ref} · {c.experienceTitle} <StatusBadge status={c.displayStatus} label={c.displayStatusJa} /></span>} actions={<Link className="pt-btn pt-btn-link pt-btn-small" href="/ops/cases/">一覧へ</Link>}>
         <p className="pt-small pt-muted">{c.entityName} / {c.siteName}（{c.sitePublicId}） · 登録 {jst(c.created_at)} by {c.createdBy ?? "—"} · 担当（運営） {c.assigned_ops ?? "—"}{c.status_reason ? ` · ${c.status_reason}` : ""}</p>
         {!edit ? <CaseFacts c={c} /> : (
-          <div className="pt-form">
+          <div id="case-edit-fields" className="pt-form">
             <Field label="体験（自由相談に商品を割り当てる）"><select value={f.experience} onChange={(e) => setF({ ...f, experience: e.target.value })}><option value="">未定</option>{opt?.experiences.map((x) => <option key={x.slug} value={x.slug}>{x.title}</option>)}</select></Field>
             <Field label="希望日"><input type="date" value={f.preferredDate} onChange={(e) => setF({ ...f, preferredDate: e.target.value })} /></Field>
             <Field label="実施時刻（日本時間）"><input type="time" value={f.timePref} onChange={e => setF({ ...f, timePref: e.target.value })} /></Field>
@@ -101,7 +101,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
         </> : <Notice tone="bad">カードの与信期限が過ぎました。見積もりを再発行してください。</Notice>}
       </Card>}
       {authorization?.status === "canceled" && <Notice tone="bad">カード与信が失効しました。見積もりを再発行してください。</Notice>}
-      <Card title={c.agency_pays?"旅行代理店への卸見積":"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small onClick={() => { if (current) { setQf(v => ({ ...v, remarks: current.remarks ?? "" })); prefill(current.lines); } else setComposer(true); }}>{d.quotes.length ? "見積もりを作り直す" : "見積もりを作る"}</Button> : undefined}>
+      <Card title={"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small onClick={() => { if (current) { setQf(v => ({ ...v, remarks: current.remarks ?? "" })); prefill(current.lines); } else setComposer(true); }}>{d.quotes.length ? "見積もりを作り直す" : "見積もりを作る"}</Button> : undefined}>
         {composer && (
           <div className="pt-quote pt-quote-edit">
             <div className="pt-form">
@@ -119,7 +119,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
                     <td><input type="number" min={0} value={l.unitJpy} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, unitJpy: Number(e.target.value) } : x))} style={{ width: 110 }} /></td>
                     <td><input type="number" min={1} max={99} value={l.quantity} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, quantity: Number(e.target.value) } : x))} style={{ width: 64 }} /></td>
                     <td><select value={l.taxRateBp} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, taxRateBp: Number(e.target.value) } : x))}><option value={1000}>10%</option><option value={800}>8%</option><option value={0}>0%</option></select></td>
-                    <td><input type="checkbox" checked={!c.agency_pays && l.commissionable} disabled={!!c.agency_pays || l.kind === "onsite"} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, commissionable: e.target.checked } : x))} /></td>
+                    <td>{l.kind === "onsite" ? "現地払い" : "5%"}</td>
                     <td><Button kind="link" small onClick={() => setLines(lines.filter((_, j) => j !== i))}>削除</Button></td>
                   </tr>
                 ))}
@@ -134,7 +134,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
               <Field label="キャンセル条件"><textarea value={qf.cancelTerms} onChange={(e) => setQf({ ...qf, cancelTerms: e.target.value })} /></Field>
               <Field label="空き枠・予約確定の条件"><textarea value={qf.confirmationNote} onChange={(e) => setQf({ ...qf, confirmationNote: e.target.value })} placeholder="決済後に会場の空きを確保して確定します、など" /></Field>
             </div>
-            {c.agency_pays ? <p className="pt-note-box">卸値を代理店に提示します。代理店が見積もりに合意して支払うと、運営で手配確定を登録できます。お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
+            {c.agency_pays ? <p className="pt-note-box">KAMEHAMEの予約額を代理店に提示します。コミッションは予約額の5%です。代理店が見積もりに合意して支払うと、運営で手配確定を登録できます。お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
             <div className="pt-row">
               <Button disabled={!lines.length || lines.some((l) => !l.description.trim())} onClick={() => run(async () => { await api("POST", `ops/cases/${id}/quote`, { ...qf, lines }); setComposer(false); }, "下書きを作成しました。内容を確認して共有してください。")}>下書きとして保存</Button>
               <Button kind="link" onClick={() => setComposer(false)}>キャンセル</Button>
@@ -159,7 +159,8 @@ export function OpsCaseDetail({ id }: { id: string }) {
       </Card>
       <Card title="予約台帳・紹介料"><CaseLedger d={d} kind="ops" /></Card>
       <GuestGuide path={`ops/cases/${id}/guest-guide`} operator messages={d.messages}/>
-      <Card title="案件チャット"><CaseMessages kind="ops" caseId={id} messages={d.messages} onPosted={load} /></Card>
+      <Card title="案件チャット" actions={!closed && <Button small kind="secondary" onClick={() => {setEdit(true); requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#case-edit-fields input[type=number]")?.focus());}}>人数・日程を変更</Button>}>
+        <p className="pt-small pt-muted">人数・日程を保存すると、パートナーの案件詳細とチャットの変更履歴に反映されます。料金変更は見積もりで手続きしてください。決済済みの金額は保存時に変更されません。</p><CaseMessages kind="ops" caseId={id} messages={d.messages} onPosted={load} /></Card>
     </>
   );
 }

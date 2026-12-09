@@ -1,5 +1,7 @@
 "use client";
 
+import { quote, type PricingView } from "@/lib/pricing";
+import { caseCommissionGross } from "@/lib/referral/money";
 import { earliestBookingDate, firstOpenDate, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
 import { CaseDate } from "./case-date";
 import { Nationality } from "./nationality";
@@ -7,13 +9,14 @@ import { addLocalDemoCase } from "./demo-cases";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { api, errorText } from "../client";
+import { api, errorText, yen } from "../client";
 import { portalLang, t, tx } from "../i18n";
 import { usePortal } from "../shell";
 import { Button, Card, Field, Loading, Notice } from "../ui";
 import { extraLabel, optionLabel, type ExtraField } from "../case-common";
 
 interface Option {
+  pricing?: PricingView;
   schedule?: BookingSchedule;
   dates?: { date: string; times: string[] }[];
   startTimes?: string[];
@@ -139,6 +142,9 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
   const earliest = schedule && !schedule.paused ? firstOpenDate(schedule, earliestBookingDate(schedule)) : undefined;
   const times = schedule ? timesFor(schedule, f.preferredDate) : [];
   const fields = chosen?.extraFields ?? [];
+  const party = Number(f.guests);
+  const estimate = Number.isInteger(party) && party > 0 && chosen?.pricing ? quote(chosen.pricing, "", party, f.preferredDate)?.total : null;
+  const commission = estimate ? caseCommissionGross(estimate) : null;
   const submit = async () => {
     if (busy) return;
     if (!f.customerName.trim()) {
@@ -182,7 +188,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         altDates: f.altDates,
         extra,
       });
-      router.push(`/partner/cases/?case=${encodeURIComponent(r.id)}`);
+      router.push(`/partner/cases/${encodeURIComponent(r.id)}/`);
     } catch (e) {
       setErr(errorText(e));
       setBusy(false);
@@ -351,6 +357,11 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               </button>
             </div>
           </div>
+          {chosen && <div className="pt-note-box pt-form-full" aria-live="polite">
+            <div>{tx("基本料金合計（税込目安）","Estimated base total incl. tax","Total base estimado con impuestos")}　<strong>{estimate ? yen(estimate) : tx("個別見積もり","On request","A consultar")}</strong></div>
+            <div>{tx("コミッション（5%・税込目安）","Estimated commission incl. tax","Comisión estimada con impuestos")}　{commission === null ? tx("見積もりで確認","See quote","Ver presupuesto") : yen(commission)}</div>
+            <small>{tx("基本プランの参考額です。手配金額はサポートからの見積もりでご確認ください。","Base plan estimate. Support will confirm the price in your quote.","Estimación del plan básico. Soporte confirmará el precio en el presupuesto.")}</small>
+          </div>}
           <Field label={optional(K.lang)}>
             <select value={f.lang} onChange={set("lang")}>
               {Object.entries(S.lang).map(([k, v]) => (

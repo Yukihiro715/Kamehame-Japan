@@ -78,3 +78,7 @@ export function transferAmount(payableGrossJpy: number, bankFeeJpy: number): num
 
 /** Formats yen for messages: ¥1,234. */
 export const yenText = (n: number) => `${n < 0 ? "−" : ""}¥${Math.abs(n).toLocaleString("en-US")}`;
+
+/** Partner-booked experiences earn 5% of the amount charged by KAMEHAME, in whole yen. */
+export const CASE_COMMISSION_BP = 500;
+export const caseCommissionGross = (bookingGross: number) => roundHalfUp(bookingGross * CASE_COMMISSION_BP, 10000);

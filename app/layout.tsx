@@ -80,31 +80,33 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // The root layout does not receive that segment's params, so the Worker
   // passes it as a request header (worker/index.ts); pages outside a locale
   // (the root page, the partner page, 404) stay English.
-  const fromHeader = (await headers()).get("x-kh-lang") ?? "";
+  const requestHeaders = await headers();
+  const portal = requestHeaders.has("x-kh-portal-area");
+  const fromHeader = requestHeaders.get("x-kh-lang") ?? "";
   const lang = isLang(fromHeader) ? fromHeader : "en";
   return (
     <html lang={lang}>
       <head>
         {/* Consent Mode v2 defaults. This has to run before the container,
             or tags would load with storage already allowed. */}
-        <script dangerouslySetInnerHTML={{ __html: consentDefaultScript }} />
+        {!portal && <script dangerouslySetInnerHTML={{ __html: consentDefaultScript }} />}
         {/* After a deploy, a stale page that cannot load a chunk reloads itself once */}
         <script dangerouslySetInnerHTML={{ __html: chunkReloadScript }} />
         {/* Google Tag Manager — GA4, Ads conversions and Search Console
             verification are all configured inside the container. */}
-        <script dangerouslySetInnerHTML={{ __html: gtmSnippet }} />
+        {!portal && <script dangerouslySetInnerHTML={{ __html: gtmSnippet }} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@graph": [organizationJsonLd, { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: SITE_NAME, publisher: { "@id": `${SITE_ORIGIN}/#organization` } }] }) }} />
       </head>
       <body>
-        <RouteChangeEvent />
-        <noscript>
+        {!portal && <RouteChangeEvent />}
+        {!portal && <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0" width="0" style={{ display: "none", visibility: "hidden" }}
             title="Google Tag Manager"
           />
-        </noscript>
-        <CurrencyProvider>{children}</CurrencyProvider>
+        </noscript>}
+        {portal ? children : <CurrencyProvider>{children}</CurrencyProvider>}
       </body>
     </html>
   );

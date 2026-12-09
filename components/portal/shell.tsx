@@ -34,6 +34,7 @@ const DESKTOP = "(min-width: 961px)";
  *  navigation, the hotel switcher, sign-out. Everything is fetched from the
  *  API; the HTML the server sends holds nothing about any hotel. */
 export function PortalShell({ kind, children, title }: { kind: Kind; children: ReactNode; title?: string }) {
+  const [unreadChats,setUnreadChats] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   // On desktop the menu is always shown and can be folded away; on phones it is a drawer.
   const [desktop, setDesktop] = useState(true);
@@ -147,7 +148,7 @@ export function PortalShell({ kind, children, title }: { kind: Kind; children: R
             <Link className="pt-partner-brand" onClick={drawerOpen ? closeMenu : undefined} href="/partner/"><span className="pt-brand-symbol">K<span>+</span></span><span>KAMEHAME<small>JAPAN / PARTNER</small></span></Link>
             <p className="pt-nav-label">{tx("パートナーワークスペース", "YOUR WORKSPACE", "SU ESPACIO DE TRABAJO")}</p>
             <nav aria-label={tx("メインメニュー", "Main menu", "Menú principal")}>
-              {hotelNav.map(([href, key]) => { const Icon = NAV_ICONS[key]; return <Link data-guide={key === "guide" || undefined} aria-label={T.nav[key]} title={T.nav[key]} key={href} href={href} onClick={drawerOpen ? closeMenu : undefined} className={active(href) ? "on" : ""} aria-current={active(href) ? "page" : undefined}><Icon size={18} aria-hidden="true"/><span>{T.nav[key]}</span></Link>; })}
+              {hotelNav.map(([href, key]) => { const Icon = NAV_ICONS[key]; return <Link data-guide={key === "guide" || undefined} aria-label={T.nav[key] + (key === "chats" && unreadChats ? " ("+unreadChats+")" : "")} title={T.nav[key]} key={href} href={href} onClick={drawerOpen ? closeMenu : undefined} className={active(href) ? "on" : ""} aria-current={active(href) ? "page" : undefined}><Icon size={18} aria-hidden="true"/><span>{T.nav[key]}</span>{key === "chats" && unreadChats>0 && <b className="pt-nav-count" aria-label={tx("未読","Unread","Sin leer")}>{unreadChats>99 ? "99+" : unreadChats}</b>}</Link>; })}
             </nav>
             <div className="pt-sidebar-bottom"><span>KAMEHAME JAPAN</span><p>{tx("日本の体験を、お客様へ。", "Bring Japan closer to your guests.", "Acerque Japón a sus huéspedes.")}</p><a href="mailto:hello@kamehame-japan.com">{tx("運営に問い合わせる", "Contact our team", "Contactar con nuestro equipo")}<ArrowUpRight size={15} aria-hidden="true"/></a></div>
           </aside>}
@@ -157,7 +158,7 @@ export function PortalShell({ kind, children, title }: { kind: Kind; children: R
             ? collapsed && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
             : <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>)}
           <Link className="pt-brand" href={`/${kind === "hotel" ? "partner" : "ops"}/`}>KAMEHAME JAPAN <span>{kind === "hotel" ? T.brand.partner : T.brand.ops}</span></Link>
-          {hotel && <NotificationBell key={hotel.id} site={hotel.id} />}
+          {hotel && <NotificationBell key={hotel.id} site={hotel.id} onCount={setUnreadChats} />}
           <div className="pt-user">
             {kind === "hotel" && (me.hotels?.length ?? 0) > 1 && (
               <select value={hotelId ?? ""} onChange={(e) => setHotel(e.target.value)} aria-label={T.shell.chooseSite}>{me.hotels!.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>

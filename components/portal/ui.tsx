@@ -51,7 +51,7 @@ export function Notice({ children, tone = "info" }: { children: ReactNode; tone?
   return <p role={tone === "bad" ? "alert" : "status"} className={`pt-notice pt-notice-${tone}`}>{children}</p>;
 }
 
-export function Loading({ text }: { text?: string }) { return <p className="pt-loading">{text ?? t().common.loading}</p>; }
+export function Loading({ text }: { text?: string }) { return <div className="pt-loading" role="status"><span className="pt-loading-bars" aria-hidden="true"><i/><i/><i/></span><small>{text ?? t().common.loading}</small></div>; }
 
 export const PERIODS: [string, string][] = [["this_month", "今月"], ["last_month", "先月"], ["this_quarter", "当四半期"], ["last_quarter", "前四半期"]];
 

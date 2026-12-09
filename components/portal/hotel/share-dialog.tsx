@@ -45,7 +45,7 @@ function ReferralSection({ slug, hotel, me, link, onLink }: { slug: string; hote
   };
   return <section className="pt-share-section">
     <h3>{tx("紹介リンク・QRコード", "Referral link & QR code", "Enlace de recomendación y código QR")}</h3>
-    <p className="pt-small pt-muted">{tx("お客様がこのリンクを開くかQRを読み取ると、KAMEHAME JAPANでご自身で予約でき、予約は貴サイトの実績になります。", "Guests who open this link or scan the QR book on KAMEHAME JAPAN themselves; the booking is credited to your site.", "Los huéspedes que abren este enlace o escanean el QR reservan por sí mismos en KAMEHAME JAPAN; la reserva se acredita a su sitio.")}</p>
+    <p className="pt-small pt-muted">{tx("お客様がこのリンクを開くかQRを読み取ると、KAMEHAME JAPANでご自身で予約でき、予約は貴社の実績になります。", "Guests who open this link or scan the QR book on KAMEHAME JAPAN themselves; the booking is credited to your organization.", "Los huéspedes que abren este enlace o escanean el QR reservan por sí mismos en KAMEHAME JAPAN; la reserva se acredita a su sitio.")}</p>
     {error && <Notice tone="bad">{error}</Notice>}
     {!link ? <Button disabled={busy} onClick={() => void issue()}>{busy ? (tx("発行中…", "Creating…", "Creando…")) : (tx("リンク・QRを発行する", "Create link & QR", "Crear enlace y QR"))}</Button> : <div className="pt-generated-link">
       <a href={link.url} target="_blank" rel="noreferrer">{link.url}</a>

@@ -13,6 +13,7 @@ import { Badge, Button, Loading, Notice } from "../ui";
 import { AgencyProposal } from "./proposal";
 import { WholesaleCardPayment } from "./wholesale-card-payment";
 import { label, t, tx } from "../i18n";
+import { partnerStage, stageLabel } from "./case-stage";
 import { chatPath, useInboxPage } from "./chat-inbox-data";
 
 export function PartnerChats() {
@@ -34,13 +35,13 @@ function ChatWorkspace({ site, selected }: { site: string; selected?: string }) 
   return <div className="pt-chat-panes" data-selected={selected ? "yes" : "no"}><section className="pt-inbox">
     <h2>{tx("チャット","Chats","Chats")}</h2>
     <label className="pt-chat-search"><Search size={16}/><input type="search" maxLength={120} aria-label={tx("会話を検索","Search chats","Buscar chats")} placeholder={tx("お客様名・案件番号で検索","Guest or case number","Cliente o número de caso")} value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}/></label>
-    <div className="pt-inbox-filters">{Object.entries({all:tx("すべて","All","Todos"),unread:tx("未読","Unread","Sin leer"),waiting:tx("返信待ち","Awaiting reply","Esperando respuesta")}).map(([key,name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => { setFilter(key); setPage(0); }}>{name}{data?.counts ? " " + data.counts[key] : ""}</button>)}</div>
+    <div className="pt-inbox-filters">{Object.entries({all:tx("すべて","All","Todos"),unread:tx("未読","Unread","Sin leer"),waiting:tx("サポートの返信待ち","Awaiting support","Esperando a soporte")}).map(([key,name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => { setFilter(key); setPage(0); }}>{name}{data?.counts ? " " + data.counts[key] : ""}</button>)}</div>
     {error ? <><Notice tone="bad">{error}</Notice><Button small onClick={retry}>{tx("再読み込み", "Try again", "Reintentar")}</Button></> : !data ? <Loading/> : <>
       <div className="pt-inbox-rows">{data.rows.map(r => <Link className="pt-inbox-row" aria-current={selected === r.id ? "page" : undefined} key={r.id} href={chatPath(r.id)}>
 
         <span className="pt-inbox-copy"><strong>{r.guest} {r.unread && <small className="pt-unread-label">{tx("未読","Unread","Sin leer")} {r.unreadCount}</small>}</strong>
           <span>{tx(r.title, r.titleEn, r.titleEn)} · {r.ref}</span>
-          <small>{r.authorName ? r.authorName + " · " : r.author === "partner" && tx("パートナー：", "Partner · ", "Socio · ")}{r.preview || r.attachment || tx("予約に関するお知らせ", "Booking update", "Actualización de reserva")}</small>{r.waiting && <small className="pt-waiting-tag">{tx("返信待ち","Awaiting reply","Esperando respuesta")}</small>}</span>
+          <small>{r.authorName ? r.authorName + " · " : r.author === "partner" && tx("パートナー：", "Partner · ", "Socio · ")}{r.preview || r.attachment || tx("予約に関するお知らせ", "Booking update", "Actualización de reserva")}</small>{r.waiting && <small className="pt-waiting-tag">{tx("サポートの返信待ち","Awaiting support","Esperando a soporte")}</small>}</span>
         <time dateTime={r.sentAt}>{jst(r.sentAt,false)}</time>
       </Link>)}
       {!data.rows.length && <p className="pt-empty">{unread ? tx("未読のチャットはありません。", "You’re all caught up.", "No hay chats sin leer.") : tx("該当する会話はありません。", "No matching conversations.", "No hay conversaciones coincidentes.")}</p>}</div>
@@ -55,16 +56,18 @@ interface ThreadData extends CaseDetail { publicPath?: string | null; meetingIns
 function Thread({ site, id }: { site: string; id: string }) {
   const { lang } = usePortal();
   const [data, setData] = useState<ThreadData>(), [error, setError] = useState("");
+  const [missing,setMissing] = useState(false);
   const requestState = useRef({ sequence: 0 });
   const [showDetails,setShowDetails] = useState(false);
   const reload = useCallback(async () => {
     const request = ++requestState.current.sequence;
     try {
       const result = await api<ThreadData>("GET", `hotel/chats/${encodeURIComponent(id)}?hotel=${encodeURIComponent(site)}`);
-      if (request === requestState.current.sequence) { setData(result); setError(""); }
+      if (request === requestState.current.sequence) { setData(result); setError(""); setMissing(false); }
     } catch (e) {
       if (request !== requestState.current.sequence) return;
       if (e instanceof PortalError && [401,403,404].includes(e.status)) setData(undefined);
+      setMissing(e instanceof PortalError && (e.status === 403 || e.status === 404));
       setError(errorText(e));
     }
   }, [id, site]);
@@ -77,18 +80,7 @@ function Thread({ site, id }: { site: string; id: string }) {
     return () => { state.sequence++; clearTimeout(initial); clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [reload]);
   const active = data?.quotes.find(q => ["shared","paid"].includes(q.status));
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(new Date());
-  const offers = data?.quotes.filter(q => q.sharedAt).map(q => {
-    const current = q.id === active?.id;
-    const canPay = current && q.status === "shared" && q.paymentMode === "stripe" && (!q.validUntil || q.validUntil >= today)
-      && !!data.case.agency_pays && !["paid","confirmed","performed","cancelled","unavailable"].includes(data.case.displayStatus);
-    return { id: "quote-shared:" + q.id, at: q.sharedAt!, content: <article className="pt-chat-offer">
-      <h3>{tx("サポートからの見積もり", "Quote from support", "Presupuesto de soporte")}</h3>
-      <QuoteCard kind="hotel" q={q} paidEntry={current ? data.entry : null}/>
-      {canPay && <WholesaleCardPayment caseId={id} quote={q} manual={!q.hasCheckoutSession} enabled={!!data.cardAuthorizations || !!q.hasCheckoutSession} reload={reload}/>}
-      {current && !!data.case.agency_pays && <details><summary>{tx("お客様向け提案書を作成", "Create guest proposal", "Crear propuesta para el cliente")}</summary><AgencyProposal c={data.case} q={q} en={lang === "en"}/></details>}
-    </article> };
-  });
+  if (missing) return <section className="pt-empty"><p>{tx("この会話を開けません。チャット一覧から会話を選んでください。","This conversation is unavailable. Choose a chat from the list.","Esta conversación no está disponible.")}</p><Link href="/partner/chats/?view=list">{t().nav.chats}</Link></section>;
   if (!data) return error ? <div><Notice tone="bad">{error}</Notice><Button onClick={reload}>{tx("再読み込み","Retry","Reintentar")}</Button></div> : <Loading/>;
   const c = data.case;
   const showCommission = !!data.entry && ["paid","partially_refunded","refunded"].includes(data.reservation?.payment_status ?? "");
@@ -101,8 +93,7 @@ function Thread({ site, id }: { site: string; id: string }) {
     ]),
     {id:"created", at:c.created_at, text:tx("案件を作成","Case opened","Caso creado")},
   ].sort((a,b) => b.at.localeCompare(a.at));
-  const status = c.displayStatus === "paid" ? tx("手配確定待ち","Awaiting confirmation","Pendiente de confirmación")
-    : c.displayStatus === "awaiting_payment" && active?.payOnAgreement ? tx("見積もり確認待ち","Awaiting quote approval","Pendiente de aprobación") : label(t().status.kase,c.displayStatus);
+  const status = stageLabel(partnerStage(c.displayStatus, active?.authorization?.status === "requires_capture" && !active.authorization.expired));
   const payment = data.reservation?.payment_status ?? (active?.status === "paid" ? "paid" : "unpaid");
   const productTitle = tx(data.title,data.titleEn,data.titleEn);
   return <>
@@ -112,14 +103,14 @@ function Thread({ site, id }: { site: string; id: string }) {
         <button className="pt-mobile-conditions" aria-expanded={showDetails} onClick={() => setShowDetails(!showDetails)}>{tx("案件条件","Case details","Condiciones")}</button>
       </header>
       {error && <Notice tone="bad">{error}</Notice>}
-      <CaseMessages kind="hotel" caseId={id} messages={data.messages} offers={offers} onPosted={reload}/>
+      <PartnerThreadMessages id={id} data={data} reload={reload}/>
     </section>
     <aside className="pt-chat-facts" data-open={showDetails}>
       <div className="pt-chat-facts-header"><small>{data.ref}</small><h2>{data.publicPath ? <a className="pt-product-title-link" href={`/${lang}/${data.publicPath}/`} target="_blank" rel="noopener noreferrer">{productTitle} <ExternalLink size={14}/></a> : productTitle}</h2>
-      <Link className="pt-btn pt-btn-secondary pt-btn-small" href={`/partner/cases/?case=${encodeURIComponent(id)}`}>{tx("案件を開く","Open case","Abrir caso")}</Link></div>
+      <Link className="pt-btn pt-btn-secondary pt-btn-small" href={`/partner/cases/${encodeURIComponent(id)}/`}>{tx("案件を開く","Open case","Abrir caso")}</Link></div>
       <dl>
         <div><dt>{tx("予約ステータス","Booking status","Estado de reserva")}</dt><dd><Badge tone={bookingTone(c.displayStatus)}>{status}</Badge></dd></div>
-        <div><dt>{tx("日程","Date","Fecha")}</dt><dd>{[data.reservation?.experience_date || c.preferred_date,c.time_pref].filter(Boolean).join(" · ") || "—"}</dd></div>
+        <div><dt>{tx("日程","Date","Fecha")}</dt><dd>{[(data.reservation?.experience_date || c.preferred_date)?.replaceAll("-","/"),c.time_pref].filter(Boolean).join(" · ") || "—"}</dd></div>
       </dl>
       <ChatCaseActions d={data} reload={reload}/>
       <dl>{[
@@ -128,7 +119,7 @@ function Thread({ site, id }: { site: string; id: string }) {
         [tx("集合場所・当日の案内","Meeting / arrival details","Encuentro / indicaciones"),c.extra.pickup || data.meetingInstructions],
         [tx("食事制限・ご希望","Dietary and other requests","Dieta y solicitudes"),c.requirements],
         [tx("合計金額（税込）","Total incl. tax","Total con impuestos"),yen(active?.totalJpy)],
-        ...(showCommission && data.entry ? [[tx("コミッション率","Commission rate","Tasa de comisión"), pct(data.entry.rate_bp)]] : []),
+        ...(showCommission && data.entry ? [[tx("コミッション率","Commission rate","Tasa de comisión"), [pct(data.entry.rate_bp), data.entry.commission_gross_jpy != null ? yen(data.entry.commission_gross_jpy) : null].filter(Boolean).join(" · ")]] : []),
       ].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}
         <div><dt>{tx("支払状況","Payment","Pago")}</dt><dd><Badge tone={paymentTone(payment)}>{label(t().status.payment,payment)}</Badge></dd></div>
       </dl>
@@ -137,4 +128,22 @@ function Thread({ site, id }: { site: string; id: string }) {
       <button className="pt-mobile-conditions" onClick={() => setShowDetails(false)}>{tx("会話に戻る","Back to chat","Volver al chat")}</button>
     </aside>
   </>;
+}
+
+export function PartnerThreadMessages({id,data,reload}: {id:string; data:CaseDetail; reload:()=>Promise<void>}) {
+  const {lang} = usePortal();
+  const active = data.quotes.find(q => ["shared","paid"].includes(q.status));
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(new Date());
+  const offers = data.quotes.filter(q => q.sharedAt).map(q => {
+    const current = q.id === active?.id;
+    const canPay = current && q.status === "shared" && q.paymentMode === "stripe" && (!q.validUntil || q.validUntil >= today)
+      && !!data.case.agency_pays && !["paid","confirmed","performed","cancelled","unavailable"].includes(data.case.displayStatus);
+    return { id: "quote-shared:" + q.id, at: q.sharedAt!, content: <article className="pt-chat-offer">
+      <h3>{tx("サポートからの見積もり", "Quote from support", "Presupuesto de soporte")}</h3>
+      <QuoteCard kind="hotel" q={q} paidEntry={current ? data.entry : null}/>
+      {canPay && <WholesaleCardPayment caseId={id} quote={q} manual={!q.hasCheckoutSession} enabled={!!data.cardAuthorizations || !!q.hasCheckoutSession} reload={reload}/>}
+      {current && !!data.case.agency_pays && <details><summary>{tx("お客様向け提案書を作成", "Create guest proposal", "Crear propuesta para el cliente")}</summary><AgencyProposal c={data.case} q={q} en={lang === "en"}/></details>}
+    </article> };
+  });
+  return <CaseMessages kind="hotel" caseId={id} messages={data.messages} offers={offers} onPosted={reload}/>;
 }

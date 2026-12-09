@@ -188,6 +188,21 @@ test("the Prosent master and partner manager issue scoped accounts with single-u
   assert.equal((await agent.call("POST","auth/password-login",{...credentials,password:changed})).status,200);
   assert.equal((await manager.call("GET","hotel/me")).status,200);
 
+  const pending = await manager.call("POST","hotel/staff",{hotel:"hA",name:"Invite fixture",email:"pending@example.com"});
+  const initial = lastToken();
+  assert.equal(pending.status,200);
+  const pendingRoster = (await manager.call("GET","hotel/staff?hotel=hA")).body.members;
+  const membershipPath = "hotel/staff/" + pendingRoster.find(m=>m.email==="pending@example.com").userId;
+  assert.equal((await agent.call("POST",membershipPath+"/remove",{hotel:"hA"})).status,403);
+  assert.equal((await manager.call("POST",membershipPath+"/resend",{hotel:"hA"})).body.mail,"sent");
+  const resent = lastToken();
+  assert.notEqual(resent, initial);
+  assert.equal((await manager.call("POST",membershipPath+"/remove",{hotel:"hA"})).body.ok,true);
+  for (const token of [initial,resent]) assert.equal((await agent.call("POST","auth/password-set",{kind:"hotel",token,password:changed})).status,400);
+  assert.equal((await manager.call("GET","hotel/staff?hotel=hA")).body.members.some(m=>m.email==="pending@example.com"),false);
+  assert.equal((await manager.call("POST","hotel/staff/"+roster.find(m=>m.email==="agent@example.com").userId+"/remove",{hotel:"hA"})).body.ok,true);
+  assert.notEqual((await agent.call("GET","hotel/me")).status,200);
+
   const { createReservation } = await vite.ssrLoadModule("/lib/referral/reservations.ts");
   const booking = { flow: "experience", experienceSlug: "kanji-name-calligraphy", lines: [] };
   const referral = { basis: "manual", hotelId: "hA", chainProfileId: "spA" };

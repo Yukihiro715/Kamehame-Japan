@@ -58,7 +58,7 @@ export function WholesaleCardPayment({ caseId, quote, manual, enabled, reload }:
     {manual && !quote.payOnAgreement && <p className="pt-small pt-muted">{tx("登録済みカードで見積金額の利用枠を確保します。運営が予約を確定した時点でカードに請求します。", "We will hold the quoted amount on the registered card and charge it when the booking is confirmed.", "Retendremos el importe en la tarjeta registrada y lo cobraremos al confirmar la reserva.")}</p>}
     <Button disabled={busy} onClick={authorize}>
       {quote.payOnAgreement ? tx("見積もりに合意して予約を確定する", "Accept quote and confirm booking", "Aceptar presupuesto y confirmar la reserva") : manual ? tx(`${yen(quote.totalJpy)} の与信を確保して仮予約`, `Authorize ${yen(quote.totalJpy)} and reserve`, `Autorizar ${yen(quote.totalJpy)} y reservar`)
-        : tx("卸値をカードで支払う", "Pay wholesale amount", "Pagar el importe mayorista")}
+        : tx("予約額をカードで支払う", "Pay wholesale amount", "Pagar el importe mayorista")}
     </Button>
     {needsCard && <Notice tone="bad">
       {tx("管理者が先にカードを登録してください。", "A administrator must register a card first.", "El administrador de la sede debe registrar una tarjeta primero.")}{" "}

@@ -37,7 +37,7 @@ const ja = {
   },
   dashboard: {
     title: (site: string) => `${site} の実績`, period: (from: string, to: string, at: string) => `期間 ${from} 〜 ${to}（日本時間）· 更新 ${at}`, funnel: "集客・予約状況", confirmedH: "確定実績・精算（体験実施後）",
-    accesses: "リンクが開かれた回数", accessesNote: "QR・紹介リンクの合計。繰り返し開いた分も含みます", visits: "サイト訪問者数", visitsNote: "同じブラウザは初回から7日間で1人。QR・リンク共通で集計し、7日後は再カウントします。別端末・Cookie削除時は別人数です。", visitsPartial: " ※新集計開始後のアクセスのみ対象です。", provisional: "仮予約中", provisionalNote: "予約作成日で集計", confirmed: "予約確定件数", paid: "決済済み件数", fullyRefunded: (n: number) => `全額返金 ${n} 件`, cancelled: "キャンセル件数",
+    accesses: "リンクが開かれた回数", accessesNote: "QR・紹介リンクの合計。繰り返し開いた分も含みます", visits: "紹介リンク経由の訪問者数", visitsNote: "同じブラウザは初回から7日間で1人。QR・リンク共通で集計し、7日後は再カウントします。別端末・Cookie削除時は別人数です。", visitsPartial: " ※新集計開始後のアクセスのみ対象です。", provisional: "予約確定前", provisionalNote: "予約作成日で集計", confirmed: "予約確定", paid: "決済済み件数", fullyRefunded: (n: number) => `全額返金 ${n} 件`, cancelled: "キャンセル件数",
     estimated: "コミッション見込み（税抜）", estimatedNote: "見込・精算対象外", performed: "実施確認済み件数", performedNote: "実施日で集計", baseNet: "実施済み予約の税抜対象売上", commissionNet: "確定税抜コミッション", taxRef: (v: string) => `税込参考 ${v}`, unpaid: "確定未払残高（税抜）", unpaidNote: (v: string) => `現在残高 · 税込参考 ${v}`, paidOut: "支払い済み合計（振込額）", paidOutNote: "全四半期・振込手数料控除後",
     note: "「決済済み」は確定実績ではありません。コミッションは体験の実施確認後に確定し、四半期ごとに精算します。正式な税額と支払額は精算書に表示します。",
   },
@@ -90,14 +90,14 @@ const ja = {
   guide: {
     title: "使い方", lead: "KAMEHAME JAPAN のパートナー向け管理画面は、提携パートナー（ホテル・旅行代理店・ガイド）がお客様に日本の体験を紹介し、そのコミッションを受け取るための画面です。言語は右上で切り替えられ、メールも同じ言語で届きます。",
     sections: [
-      ["実績", "QR・リンク経由のアクセス、予約、決済、実施確認済みのコミッションを期間で確認します。「決済済み」は確定実績ではなく、コミッションは体験の実施確認後に確定します。"],
-      ["予約実績・コミッション", "貴社の紹介で生まれた予約の一覧です。照合番号（R-XXXXXX）で運営とやり取りできます。お客様の個人情報は表示しません。"],
+      ["サマリー", "QR・リンク経由のアクセス、予約、決済、実施確認済みのコミッションを期間で確認します。「決済済み」は確定実績ではなく、コミッションは体験の実施確認後に確定します。"],
+      ["予約・案件管理", "貴社の紹介で生まれた予約の一覧です。照合番号（R-XXXXXX）で運営とやり取りできます。お客様の個人情報は表示しません。"],
       ["代理予約・相談", "お客様のご希望を案件として登録すると、KAMEHAME JAPAN が空き確認と見積もりを行い、お客様向けの見積もり・決済ページ（URL）を用意します。案件から生まれた予約の紹介元は貴社の拠点に固定され、お客様が別の端末で決済しても変わりません。運営とのやり取り・資料共有は案件ページの連絡欄で行います。"],
-      ["体験一覧", "紹介できる体験と条件（基本料金、コミッション率、目安）です。各体験の紹介リンクを取得したり、取り次ぎ案件を登録したりできます。"],
+      ["体験を探す", "紹介できる体験と条件（基本料金、コミッション率、目安）です。各体験の紹介リンクを取得したり、取り次ぎ案件を登録したりできます。"],
       ["QR・リンク", "印刷物用の QR コードとメール・Web 用のリンクです。どちらから来たかを区別して集計します。"],
-      ["精算", "暦四半期ごとに、実施確認済みのコミッションをまとめた「お支払い通知書」を KAMEHAME JAPAN が発行し、翌月末にお振込みします（貴社からの請求書は不要です）。内容に相違があれば期限までに異議を申し立ててください。最低お支払額（税込 3,000 円）未満は次回へ繰り越します。"],
-      ["コミッションの計算", "割引・返金を反映した税抜の対象金額 × 契約料率を、予約ごとに四捨五入します。現地払い・追加オプション・手配費は対象外です。消費税は通知書の合計に対して 1 回計算します。"],
-      ["サインイン", "パスワードはありません。登録されたメールアドレスに届く 6 桁のコードでサインインします。担当者の追加は KAMEHAME JAPAN（hello@kamehame-japan.com）にご依頼ください。"],
+      ["コミッション実績", "暦四半期ごとに、実施確認済みのコミッションをまとめた「お支払い通知書」を KAMEHAME JAPAN が発行し、翌月末にお振込みします（貴社からの請求書は不要です）。内容に相違があれば期限までに異議を申し立ててください。最低お支払額（税込 3,000 円）未満は次回へ繰り越します。"],
+      ["コミッションの計算", "パートナー管理画面で申し込んだ予約のコミッションは、KAMEHAMEが提供する税込予約額の5%です。値引き・返金を反映し、予約ごとに1円単位で四捨五入します。"],
+      ["サインイン", "招待メールからパスワードを設定します。担当者の招待とアクセス解除は、管理者が「アカウント設定」で行えます。"],
     ] as [string, string][],
   },
 };
@@ -190,7 +190,7 @@ const en: Dict = {
       ["Experiences", "The experiences you can refer and their terms (base price, referral rate, example). Get a referral link or register a booking request from each one."],
       ["QR & links", "A QR code for print and a link for e-mail and the web; we count which one a guest used."],
       ["Settlement", "Every calendar quarter KAMEHAME JAPAN issues a payment notice for the commission on experiences that took place and transfers it at the end of the following month (no invoice from you is needed). Dispute anything that differs by the deadline. Amounts below the minimum payout (¥3,000 incl. tax) are carried to the next period."],
-      ["How commission is calculated", "The commissionable amount after discounts and refunds (tax excluded) × the contracted rate, rounded once per booking. On-site payments, options and arrangement fees are excluded. Consumption tax is calculated once on the notice total."],
+      ["How commission is calculated", "Bookings made in the partner portal earn 5% of the tax-inclusive booking amount charged by KAMEHAME, after discounts and refunds, rounded once per booking to the nearest yen."],
       ["Signing in", "There is no password: a six-digit code is e-mailed to your registered address. To add colleagues, ask KAMEHAME JAPAN (hello@kamehame-japan.com)."],
     ] as [string, string][],
   },

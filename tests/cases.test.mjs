@@ -5,6 +5,7 @@
 // paid; T-N07 nothing internal on the customer page; T-N08 other partners'
 // cases are invisible.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import test, { after, before, mock } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -116,7 +117,7 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
     assert.equal(q1.status, 200, JSON.stringify(q1.body));
     assert.equal(q1.body.quotes[0].status, "draft");
     assert.equal(q1.body.quotes[0].totalJpy, 39600); assert.equal(q1.body.quotes[0].onsiteJpy, 3000);
-    assert.deepEqual(q1.body.quotes[0].commission, { baseNetJpy: 36000, rateBp: 1000, estimateNetJpy: 3600, policyMissing: false }, "partner-only commission preview from the commissionable lines");
+    assert.deepEqual(q1.body.quotes[0].commission, { baseNetJpy: 36000, rateBp: 500, estimateNetJpy: 1800, policyMissing: false }, "partner-only commission preview from the commissionable lines");
     const agentDraft = await agent.call("GET", `hotel/cases/${caseId}`);
     assert.equal(agentDraft.body.quotes.length, 0, "a draft is not shown to the partner");
     const shared = await ops.call("POST", `ops/quotes/${q1.body.id}/share`, { notifyCustomer: true });
@@ -129,7 +130,7 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
     const ref = await db.first(`SELECT * FROM reservation_referrals WHERE reservation_id = ?`, [shared.body.reservation.id]);
     assert.equal(ref.basis, "case"); assert.equal(ref.case_id, caseId); assert.equal(ref.hotel_id, "sA"); assert.equal(ref.status, "attributed"); assert.equal(ref.link_id, null);
     const entry0 = await db.first(`SELECT * FROM commission_entries WHERE reservation_id = ?`, [shared.body.reservation.id]);
-    assert.equal(entry0.status, "estimated"); assert.equal(entry0.commission_net_jpy, 3600); assert.equal(entry0.settlement_profile_id, "spA");
+    assert.equal(entry0.status, "estimated"); assert.equal(entry0.commission_net_jpy, 1800); assert.equal(entry0.settlement_profile_id, "spA");
     const toCustomer = agent.mails.find((m) => m.to[0] === "jane@customer.example");
     assert.ok(toCustomer, "the customer gets the link when asked"); assert.doesNotMatch(toCustomer.text, /Agency|commission|紹介/i);
     assert.ok(agent.mails.some((m) => m.to[0] === "agent@agency.example" && m.subject.includes("見積もりを共有")), "the partner hears of the share");
@@ -176,7 +177,7 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
     assert.ok(agent.mails.some((m) => m.to[0] === "agent@agency.example" && m.subject.includes("予約が確定")));
     // The partner's booking list shows the case's reservation under its site, like any referral.
     const list = await agent.call("GET", "hotel/reservations?hotel=sA");
-    assert.equal(list.body.rows.length, 1); assert.equal(list.body.rows[0].commissionNet, 3600);
+    assert.equal(list.body.rows.length, 1); assert.equal(list.body.rows[0].commissionNet, 1800);
   } finally { agent.restore(); }
 });
 
@@ -313,19 +314,25 @@ test("expiry: shared quotes past their date close on the cron; the customer page
   } finally { agent.restore(); }
 });
 
-test("agency wholesale quote is payable only through its partner case and earns no referral commission",async()=>{
+test("agency wholesale quote is payable only through its partner case and earns 5% on the KAMEHAME booking amount",async()=>{
   const db=openTestDb();await seed(db,"agency");
   const agent=client(db);await signIn(agent,"agent@agency.example","hotel");
   const ops=client(db,new Map(),agent.mails,agent.stripe);await signIn(ops,"ops@example.com","ops");
   try{
     const created=await agent.call("POST","hotel/cases",{hotel:"sA",kind:"experience",experience:"kanji-name-calligraphy",customerName:"Guest",customerEmail:"guest@customer.example"});
     const id=created.body.id;
-    const quote=await ops.call("POST",`ops/cases/${id}/quote`,{lines:LINES});
+    const lines = [
+      {kind:"base",description:"Experience",quantity:1,unitJpy:1500,taxRateBp:1000,commissionable:false},
+      {kind:"addon",description:"Materials",quantity:1,unitJpy:500,taxRateBp:800,commissionable:false},
+      LINES[1],
+    ];
+    const quote=await ops.call("POST",`ops/cases/${id}/quote`,{lines});
     const shared=await ops.call("POST",`ops/quotes/${quote.body.id}/share`,{notifyCustomer:true});
     assert.equal(shared.status,200,JSON.stringify(shared.body));
     assert.equal(shared.body.shareUrl,null);
     assert.equal(await C.quoteByToken(db,shared.body.token,T),null);
-    assert.equal(shared.body.quotes[0].commission.estimateNetJpy,0);
+    assert.equal(shared.body.quotes[0].totalJpy,2000);
+    assert.equal(shared.body.quotes[0].commission.estimateNetJpy,91);
     assert.ok(!agent.mails.some(m=>m.to.includes("guest@customer.example")));
     const unavailable = await agent.call("POST", `hotel/cases/${id}/pay-wholesale`, { quoteId: quote.body.id });
     assert.equal(unavailable.status, 503, "unconfigured authorization must not open a legacy Checkout");
@@ -333,6 +340,21 @@ test("agency wholesale quote is payable only through its partner case and earns 
     const pay=await agent.call("POST",`hotel/cases/${id}/pay-wholesale`,{quoteId:quote.body.id});
     assert.equal(pay.status,200,JSON.stringify(pay.body));
     assert.match(pay.body.url,/checkout.stripe.com/);
+    const entry = await db.first("SELECT e.* FROM commission_entries e JOIN partner_cases c ON c.reservation_id=e.reservation_id WHERE c.id=?",[id]);
+    assert.equal(entry.commission_gross_jpy,100);
+    // Recreate a pre-migration ledger with the old agency exclusion.
+    await db.run("UPDATE commission_entries SET commission_net_jpy=0,rate_bp=0 WHERE id=?",[entry.id]);
+    await db.run("UPDATE reservation_lines SET commissionable=0 WHERE reservation_id=?",[entry.reservation_id]);
+    db.raw.exec("ALTER TABLE commission_entries DROP COLUMN commission_gross_jpy; ALTER TABLE commission_adjustments DROP COLUMN delta_gross_jpy;");
+    db.raw.exec(readFileSync(new URL("../migrations/0037_partner_booking_commissions.sql",import.meta.url),"utf8"));
+    assert.deepEqual(await db.first("SELECT commission_gross_jpy,rate_bp FROM commission_entries WHERE id=?",[entry.id]),{commission_gross_jpy:100,rate_bp:500});
+    const {recomputeCommission} = await vite.ssrLoadModule("/lib/referral/reservations.ts");
+    await db.run("UPDATE reservation_lines SET refunded_gross_jpy=390 WHERE reservation_id=? AND kind='base'",[entry.reservation_id]);
+    assert.equal((await recomputeCommission(db,entry.reservation_id,"test")).commission_gross_jpy,81);
+    await db.run("UPDATE commission_entries SET status='confirmed',performed_on_jst='2026-01-01',settlement_profile_id='spA',hold_reason=NULL WHERE id=?",[entry.id]);
+    const {closeQuarter} = await vite.ssrLoadModule("/lib/portal/settlement.ts");
+    await closeQuarter(db,{period:"2026-Q1",by:"test"},Date.UTC(2026,4,1));
+    assert.equal((await db.first("SELECT gross_jpy FROM statements WHERE profile_id='spA'")).gross_jpy,81);
   }finally{ops.restore();agent.restore();}
 });
 

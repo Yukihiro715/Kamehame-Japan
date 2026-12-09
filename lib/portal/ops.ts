@@ -4,7 +4,7 @@
 import { ledgerSheetId } from "@/lib/business/ledger-contract";
 import { catalogFor } from "@/lib/catalog";
 import { jstDate, randomId, type SqlDb, type SqlStatement } from "@/lib/referral/db";
-import { netFromGross, taxOnTotal } from "@/lib/referral/money";
+import { CASE_COMMISSION_BP, netFromGross, taxOnTotal } from "@/lib/referral/money";
 import { allocateRefund, applyPayment, confirmAttendance, policyFor, recomputeCommission, setReservationOutcome } from "@/lib/referral/reservations";
 import { bad, int, isoDate, notFound, periodBounds, str, toCsv, ENTRY_STATUS_JA, HOLD_JA, PAYMENT_STATUS_JA, RESERVATION_STATUS_JA } from "./util";
 import { entityKindOf, featuresJson, parseFeatures, partnerTypeOf, siteKindFor, siteKindOf, FEATURE_KEYS, type Features } from "./partner";
@@ -284,7 +284,7 @@ export async function correctReferral(db: SqlDb, id: string, input: { hotelId: u
   if (!r) throw notFound();
   const hotelId = input.hotelId === null || input.hotelId === "" ? null : str(input.hotelId, 64);
   if (hotelId && !(await db.first(`SELECT id FROM hotels WHERE id = ?`, [hotelId]))) throw bad("unknown_hotel");
-  const existing = await db.first<{ hotel_id: string | null; status: string; policy_id: string | null; policy_version: number | null; rate_bp: number | null; rate_setting_id: string | null }>(`SELECT hotel_id, status, policy_id, policy_version, rate_bp, rate_setting_id FROM reservation_referrals WHERE reservation_id = ?`, [id]);
+  const existing = await db.first<{ hotel_id: string | null; status: string; case_id:string|null; basis:string; policy_id: string | null; policy_version: number | null; rate_bp: number | null; rate_setting_id: string | null }>(`SELECT hotel_id, status, case_id, basis, policy_id, policy_version, rate_bp, rate_setting_id FROM reservation_referrals WHERE reservation_id = ?`, [id]);
   const entry = await db.first<{ id: string; status: string }>(`SELECT id, status FROM commission_entries WHERE reservation_id = ?`, [id]);
   if (entry && ["confirmed", "adjusted"].includes(entry.status) && entry) {
     // Settled or confirmed amounts are reversed and re-created rather than moved silently (要件 7).
@@ -293,7 +293,7 @@ export async function correctReferral(db: SqlDb, id: string, input: { hotelId: u
   }
   const at = new Date(now).toISOString();
   const resolved = await policyFor(db, r.experience_slug, Date.parse(r.created_at), hotelId);
-  const policy = existing?.hotel_id === hotelId && existing.rate_bp !== null && existing.policy_id ? { ...resolved, id: existing.policy_id, version: existing.policy_version, rate_bp: existing.rate_bp, rate_setting_id: existing.rate_setting_id } : resolved;
+  const policy = existing && (existing.case_id || existing.basis === "case") ? { id:null, version:null, rate_bp:CASE_COMMISSION_BP, tax_rate_bp:1000, rate_setting_id:null } : existing?.hotel_id === hotelId && existing.rate_bp !== null && existing.policy_id ? { ...resolved, id: existing.policy_id, version: existing.policy_version, rate_bp: existing.rate_bp, rate_setting_id: existing.rate_setting_id } : resolved;
   const status = hotelId === null ? "removed" : policy ? "corrected" : "rate_missing";
   const statements: SqlStatement[] = [];
   if (existing) {
@@ -433,14 +433,14 @@ export async function exportCsv(db: SqlDb, f: { from: string; to: string; basis?
   const rows = await db.all<Record<string, unknown>>(
     `SELECT r.hotel_ref, r.external_ref, r.created_at, r.experience_slug, r.experience_date, r.guests, r.status, r.payment_status, r.amount_status,
             h.public_id AS hotel_public_id, h.name AS hotel_name, rr.medium, rr.basis, rr.status AS referral_status,
-            e.base_net_jpy, e.rate_bp, e.commission_net_jpy, e.status AS entry_status, e.hold_reason, e.performed_on_jst, e.confirmed_at, e.settlement_profile_id
+            e.base_net_jpy, e.rate_bp, e.commission_net_jpy, e.commission_gross_jpy, e.status AS entry_status, e.hold_reason, e.performed_on_jst, e.confirmed_at, e.settlement_profile_id
        FROM reservations r JOIN reservation_referrals rr ON rr.reservation_id = r.id LEFT JOIN hotels h ON h.id = rr.hotel_id LEFT JOIN commission_entries e ON e.reservation_id = r.id
       WHERE ${byPerformed ? "e.performed_on_jst >= ? AND e.performed_on_jst <= ?" : "r.created_at >= ? AND r.created_at < ?"} ORDER BY r.created_at`,
     byPerformed ? [f.from, f.to] : [b.start, b.end]);
   const header = ["照合番号", "外部参照", "予約日時(UTC)", "体験", "体験日", "人数", "予約状況", "決済状況", "金額確定", "施設ID", "施設名", "媒体", "帰属根拠", "帰属状態", "税抜対象額", "料率(bp)", "税抜紹介料", "税込参考", "紹介料状態", "保留理由", "実施日(JST)", "確定日時", "精算設定ID"];
   return toCsv(header, rows.map((r) => {
     const net = r.commission_net_jpy === null || r.commission_net_jpy === undefined ? null : Number(r.commission_net_jpy);
-    return [String(r.hotel_ref ?? ""), String(r.external_ref ?? ""), String(r.created_at), titles.get(String(r.experience_slug)) ?? String(r.experience_slug), String(r.experience_date ?? ""), r.guests as number | null, RESERVATION_STATUS_JA[String(r.status)] ?? String(r.status), PAYMENT_STATUS_JA[String(r.payment_status)] ?? String(r.payment_status), String(r.amount_status), String(r.hotel_public_id ?? ""), String(r.hotel_name ?? ""), String(r.medium ?? ""), String(r.basis ?? ""), String(r.referral_status ?? ""), r.base_net_jpy as number | null, r.rate_bp as number | null, net, net === null ? null : net + taxOnTotal(net, 1000), r.entry_status ? ENTRY_STATUS_JA[String(r.entry_status)] ?? String(r.entry_status) : "", r.hold_reason ? String(r.hold_reason).split(",").map((h) => HOLD_JA[h] ?? h).join("、") : "", String(r.performed_on_jst ?? ""), String(r.confirmed_at ?? ""), String(r.settlement_profile_id ?? "")];
+    return [String(r.hotel_ref ?? ""), String(r.external_ref ?? ""), String(r.created_at), titles.get(String(r.experience_slug)) ?? String(r.experience_slug), String(r.experience_date ?? ""), r.guests as number | null, RESERVATION_STATUS_JA[String(r.status)] ?? String(r.status), PAYMENT_STATUS_JA[String(r.payment_status)] ?? String(r.payment_status), String(r.amount_status), String(r.hotel_public_id ?? ""), String(r.hotel_name ?? ""), String(r.medium ?? ""), String(r.basis ?? ""), String(r.referral_status ?? ""), r.base_net_jpy as number | null, r.rate_bp as number | null, net, net === null ? null : Number(r.commission_gross_jpy ?? net + taxOnTotal(net, 1000)), r.entry_status ? ENTRY_STATUS_JA[String(r.entry_status)] ?? String(r.entry_status) : "", r.hold_reason ? String(r.hold_reason).split(",").map((h) => HOLD_JA[h] ?? h).join("、") : "", String(r.performed_on_jst ?? ""), String(r.confirmed_at ?? ""), String(r.settlement_profile_id ?? "")];
   }));
 }
 

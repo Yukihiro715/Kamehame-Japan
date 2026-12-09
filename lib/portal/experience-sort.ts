@@ -10,10 +10,10 @@ export function popularityRanks(counts: { slug: string; count: number }[]): Map<
   }));
 }
 
-export function sortExperiences<T extends { referable: boolean; commissionExampleGross: number | null; popularityRank: number | null }>(rows: T[], sort: ExperienceSort): T[] {
+export function sortExperiences<T extends { referable: boolean; commissionExampleGross: number | null; popularityRank: number | null }>(rows: T[], sort: ExperienceSort, partnerBooking = false): T[] {
   return [...rows].sort((a, b) => {
-    const x = sort === "commission" ? (a.referable ? a.commissionExampleGross : null) : a.popularityRank;
-    const y = sort === "commission" ? (b.referable ? b.commissionExampleGross : null) : b.popularityRank;
+    const x = sort === "commission" ? (partnerBooking || a.referable ? a.commissionExampleGross : null) : a.popularityRank;
+    const y = sort === "commission" ? (partnerBooking || b.referable ? b.commissionExampleGross : null) : b.popularityRank;
     if (sort === "default") return 0;
     if (x === null) return y === null ? 0 : 1;
     if (y === null) return -1;

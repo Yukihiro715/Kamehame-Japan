@@ -21,7 +21,7 @@ export interface CaseView { agency_pays?:number;
   customer_name: string; customer_email: string | null; customer_phone: string | null; customer_country: string | null; extra: Record<string, string>; extraFields: ExtraField[];
   status: string; statusJa: string; displayStatus: string; displayStatusJa: string; status_reason: string | null; reservation_id: string | null; assigned_ops: string | null; created_at: string; updated_at: string;
 }
-export interface CaseDetail { schedule?: BookingSchedule; cardAuthorizations?: boolean; case: CaseView; quotes: QuoteView[]; messages: MessageRow[]; reservation: { experience_date?: string | null; id: string; hotel_ref: string | null; status: string; statusJa: string; payment_status: string; paymentJa: string; amount_status: string } | null; entry: { base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; statusJa: string; hold_reason: string | null; holdJa: string } | null; members: { userId: string; email: string; name: string | null; role: string }[] }
+export interface CaseDetail { schedule?: BookingSchedule; cardAuthorizations?: boolean; case: CaseView; quotes: QuoteView[]; messages: MessageRow[]; reservation: { experience_date?: string | null; id: string; hotel_ref: string | null; status: string; statusJa: string; payment_status: string; paymentJa: string; amount_status: string } | null; entry: { commission_gross_jpy?:number|null; base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; statusJa: string; hold_reason: string | null; holdJa: string } | null; members: { userId: string; email: string; name: string | null; role: string }[] }
 
 export const STATUS_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { received: "info", checking: "info", proposed: "warn", awaiting_customer: "warn", awaiting_payment: "warn", paid: "ok", confirmed: "ok", performed: "ok", cancelled: "bad", unavailable: "bad" };
 export const QUOTE_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { draft: "neutral", shared: "warn", paid: "ok", superseded: "neutral", expired: "bad", void: "bad" };
@@ -76,6 +76,7 @@ export function QuoteCard({ q, kind, actions, paidEntry }: { q: QuoteView; kind:
   return (
     <div className="pt-quote">
       <div><b>{q.title}</b> <Badge tone={QUOTE_TONE[q.status] ?? "neutral"}>{label(S.quote, q.status)}</Badge></div>
+      {kind==="hotel" && <small className="pt-muted">{tx("体験名・キャンセル条件は、サポートが提示した見積もりの原文です。","The title and cancellation terms are shown as quoted by support.","El título y las condiciones se muestran tal como los compartió soporte.")}</small>}
       <dl className="pt-quote-dates pt-small pt-muted">
         <dt>{Q.created}</dt><dd><time dateTime={q.createdAt}>{jst(q.createdAt)}</time></dd>
         {q.paidAt && <><dt>{Q.paid}</dt><dd><time dateTime={q.paidAt}>{jst(q.paidAt)}</time></dd></>}
@@ -97,7 +98,7 @@ export function QuoteCard({ q, kind, actions, paidEntry }: { q: QuoteView; kind:
         {q.cancelTerms && <><dt>{Q.cancel}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.cancelTerms}</dd></>}
         {q.confirmationNote && <><dt>{Q.confirmation}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.confirmationNote}</dd></>}
         {q.remarks && <><dt>{tx("備考", "Notes", "Observaciones")}</dt><dd style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{q.remarks}</dd></>}
-        {(kind === "ops" || q.status === "paid") && <><dt>{tx("コミッション率", "Commission rate", "Tasa de comisión")}</dt><dd>{pct((q.status === "paid" ? paidEntry?.rate_bp : null) ?? q.commission.rateBp)}</dd></>}
+        {(kind === "ops" || q.status === "paid") && <><dt>{tx("コミッション率", "Commission rate", "Tasa de comisión")}</dt><dd>{pct((q.status === "paid" ? paidEntry?.rate_bp : null) ?? q.commission.rateBp)}{q.status === "paid" && paidEntry?.commission_gross_jpy != null && <> · {yen(paidEntry.commission_gross_jpy)}</>}</dd></>}
       </dl>
       {q.shareUrl && (
         <div className="pt-row">
@@ -125,6 +126,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted, offers }: { kin
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [filename, setFilename] = useState("");
+  const [noReply,setNoReply] = useState(false);
   const [mailNote, setMailNote] = useState("");
   const endpoint = `${kind}/cases/${caseId}`;
   const logRef = useRef<HTMLDivElement>(null);
@@ -175,8 +177,8 @@ export function CaseMessages({ kind, caseId, messages, onPosted, offers }: { kin
     try {
       const f = fileRef.current?.files?.[0];
       const attachment = f ? await uploadCaseFile(kind, caseId, f) : null;
-      const { mails } = await api<{ mails: { outcome: string }[] }>("POST", `${endpoint}/message`, { body, visibility, attachment });
-      if (visibility !== "internal") {
+      const { mails = [] } = await api<{ mails?: { outcome: string }[] }>("POST", `${endpoint}/message`, { body, visibility, attachment, noReply });
+      if (kind === "ops" && visibility !== "internal") {
         if (!mails.length || mails.some(m => m.outcome === "unconfigured")) {
           setMailNote(tx("投稿しました。通知先またはメール配信が未設定です。", "Message posted. Email notifications are not configured.", "Mensaje publicado. Las notificaciones por correo no están configuradas."));
         } else if (mails.some(m => m.outcome === "failed")) {
@@ -186,7 +188,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted, offers }: { kin
         }
       }
       followLatest.current = true;
-      setBody(""); setFilename(""); setHasFile(false); if (fileRef.current) fileRef.current.value = "";
+      setBody(""); setNoReply(false); setFilename(""); setHasFile(false); if (fileRef.current) fileRef.current.value = "";
       await onPosted();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
@@ -233,6 +235,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted, offers }: { kin
           <button type="button" className="pt-chat-send" aria-label={C.send} disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}><Send size={19}/></button>
         </div>
         {filename && <small>{filename}</small>}
+        <label className="pt-no-reply"><input type="checkbox" checked={noReply} disabled={busy} onChange={e=>setNoReply(e.target.checked)}/>{tx("返信不要","No reply needed","No requiere respuesta")}</label>
         <small>{M.attach} · {tx("Enterで送信、Shift+Enterで改行", "Enter to send, Shift+Enter for a new line", "Enter para enviar, Shift+Enter para otra línea")}</small>
       </div> : <div className="pt-form">
         <Field label="CSからのメッセージ"><textarea rows={2} disabled={busy} value={body} onChange={e => setBody(e.target.value)} placeholder={M.composePhOps}/></Field>
@@ -267,7 +270,7 @@ export function CaseLedger({ d, kind }: { d: CaseDetail; kind: Kind }) {
       <dt>{tx("予約番号", "Booking number", "Número de reserva")}</dt><dd>{r.hotel_ref ?? "—"}</dd>
       <dt>{tx("決済状況", "Payment status", "Estado del pago")}</dt><dd>{label(S.payment, r.payment_status)} {r.amount_status === "pending" && <Badge tone="warn">{K.amountCheck}</Badge>}</dd>
       {offer && <><dt>{tx("提示金額（税込）", "Offer incl. tax", "Importe con impuestos")}</dt><dd>{yen(offer.totalJpy)}</dd></>}
-      {e && ["paid", "partially_refunded", "refunded"].includes(r.payment_status) && <><dt>{tx("コミッション（税込目安）", "Est. commission incl. tax", "Comisión aprox. con impuestos")}</dt><dd><strong>{yen(e.commission_net_jpy + taxOnTotal(e.commission_net_jpy, 1000))}</strong> · {pct(e.rate_bp)}</dd>
+      {e && ["paid", "partially_refunded", "refunded"].includes(r.payment_status) && <><dt>{tx("コミッション（税込目安）", "Est. commission incl. tax", "Comisión aprox. con impuestos")}</dt><dd><strong>{yen(e.commission_gross_jpy ?? e.commission_net_jpy + taxOnTotal(e.commission_net_jpy,1000))}</strong> · {pct(e.rate_bp)}</dd>
       <dt>{tx("精算状況", "Settlement status", "Estado de liquidación")}</dt><dd>{label(S.entry, e.status)}{e.hold_reason && ` · ${e.hold_reason.split(",").map(h => label(S.hold,h)).join("、")}`}</dd></>}
     </dl>;
   }

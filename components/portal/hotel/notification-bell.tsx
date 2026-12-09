@@ -8,11 +8,12 @@ import { api, errorText } from "../client";
 import type { PartnerNotice } from "@/lib/portal/notifications";
 import { chatPath, usePortalFeed } from "./chat-inbox-data";
 
-export function NotificationBell({ site }: { site: string }) {
+export function NotificationBell({ site, onCount }: { site: string; onCount:(count:number)=>void }) {
   const [offset, setOffset] = useState(0);
   const [readError, setReadError] = useState("");
   const pathBase = `hotel/notifications?hotel=${encodeURIComponent(site)}`;
-  const { data, error, retry } = usePortalFeed<{ rows: PartnerNotice[]; total: number }>(pathBase + "&offset=" + offset);
+  const { data, error, retry } = usePortalFeed<{ rows: PartnerNotice[]; total: number; unreadChats?:number }>(pathBase + "&offset=" + offset);
+  useEffect(()=>{ onCount(data?.unreadChats ?? 0); },[data?.unreadChats,onCount]);
   const kinds = {
     announcement: tx("運営からのお知らせ", "Announcement", "Aviso"),
     message: tx("新着メッセージ", "New message", "Nuevo mensaje"),
