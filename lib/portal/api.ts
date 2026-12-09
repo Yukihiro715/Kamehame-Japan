@@ -140,14 +140,16 @@ function hotelScope(ctx: Ctx, p: Principal, body?: Record<string, unknown>): str
 }
 
 /** Billing contacts of every site a settlement profile covers, for statement notices. */
-async function billingRecipients(ctx: Ctx, profileId: string): Promise<{ emails: { to: string; lang: MailLang }[]; entityName: string }> {
+async function billingRecipients(ctx: Ctx, profileId: string, statement = false): Promise<{ emails: { to: string; lang: MailLang }[]; entityName: string }> {
   const rows = await ctx.db.all<{ email: string; lang: string }>(
     `SELECT DISTINCT u.email, u.lang FROM memberships m JOIN users u ON u.id = m.user_id
       WHERE m.role = 'hotel_billing' AND m.scope_type = 'hotel' AND m.revoked_at IS NULL AND u.status != 'disabled'
         AND m.scope_id IN (SELECT hotel_id FROM settlement_profile_hotels WHERE profile_id = ? AND (valid_to IS NULL OR valid_to > ?))`, [profileId, jstDate()]);
-  const le = await ctx.db.first<{ name: string; contact_email: string | null }>(`SELECT le.name, le.contact_email FROM settlement_profiles p JOIN partner_legal_entities le ON le.id = p.legal_entity_id WHERE p.id = ?`, [profileId]);
+  const le = await ctx.db.first<{ name: string; contact_email: string | null; statement_email: string | null; login_email: string | null }>(`SELECT le.name, le.contact_email, le.statement_email, le.login_email FROM settlement_profiles p JOIN partner_legal_entities le ON le.id = p.legal_entity_id WHERE p.id = ?`, [profileId]);
+  if (statement && le?.statement_email) return { emails: [{ to: le.statement_email, lang: mailLangOf(rows.find(r => r.email === le.statement_email)?.lang) }], entityName: le.name };
   const emails = rows.map((r) => ({ to: r.email, lang: mailLangOf(r.lang) }));
-  if (!emails.length && le?.contact_email) emails.push({ to: le.contact_email, lang: "ja" });
+  const fallback = (statement && le?.login_email) || le?.contact_email;
+  if (!emails.length && fallback) emails.push({ to: fallback, lang: "ja" });
   return { emails, entityName: le?.name ?? "" };
 }
 const csvResponse = (csv: string, name: string) => new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${name}"`, "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow" } });
@@ -631,7 +633,7 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
     if (action === "issue" && post) {
       const p = await requireOps(ctx, ...FINANCE);
       const s = await settle.issueStatement(ctx.db, id, p.email);
-      const { emails, entityName } = await billingRecipients(ctx, s.profile_id);
+      const { emails, entityName } = await billingRecipients(ctx, s.profile_id, true);
       const origin = await publicOrigin(ctx);
       const mails = await Promise.all(emails.map(({ to, lang }) => sendPortalMail(ctx.env, { to, ...statementIssuedMail({ entityName, period: s.period, grossJpy: s.gross_jpy, transferJpy: s.transfer_jpy, carriedOutJpy: s.carried_out_jpy, payDate: s.pay_date_jst, deadline: s.dispute_deadline_jst, url: `${origin}/partner/settlement/${s.id}/`, lang }) })));
       return json({ ok: true, statement: s, notified: emails.length, mails });
@@ -807,7 +809,7 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
   if (head === "legal-entities" && post) {
     const p = await requireOps(ctx, ...BOOKING); const b = await readJson(ctx.request);
     if (id) { await ops.updateLegalEntity(ctx.db, id, { name: b.name, address: b.address, partnerType: b.partnerType, entityKind: b.entityKind, contactEmail: b.contactEmail, registrationStatus: b.registrationStatus, registrationNumber: b.registrationNumber, by: p.email }); return json({ ok: true }); }
-    return json({ ok: true, ...(await ops.createLegalEntity(ctx.db, { name: b.name, address: b.address, registrationNumber: b.registrationNumber, partnerType: b.partnerType, entityKind: b.entityKind, contactEmail: b.contactEmail, withSite: b.withSite === true, features: b.features, by: p.email })) });
+    return json({ ok: true, ...(await ops.createLegalEntity(ctx.db, { name: b.name, address: b.address, registrationNumber: b.registrationNumber, partnerType: b.partnerType, entityKind: b.entityKind, contactEmail: b.contactEmail, representativeName: b.representativeName, loginEmail: b.loginEmail, statementEmail: b.statementEmail, withSite: b.withSite === true, features: b.features, by: p.email })) });
   }
   if (head === "bank" && get && id) {
     await requireOps(ctx,...FINANCE);

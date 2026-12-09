@@ -1,6 +1,7 @@
 /** Operations: partners, settlement profiles, policies, reservation actions,
  *  exceptions, export. Every change is reasoned and logged; original data is
  *  never deleted to correct something (要件 6). */
+import { normalizeEmail, validEmail } from "./auth";
 import { ledgerSheetId } from "@/lib/business/ledger-contract";
 import { catalogFor } from "@/lib/catalog";
 import { jstDate, randomId, type SqlDb, type SqlStatement } from "@/lib/referral/db";
@@ -19,7 +20,7 @@ const audit = (actor: string, action: string, targetType: string, targetId: stri
 
 /** A contracting partner (the settlement counterparty). `withSite` also creates its one site, for an individual
  *  guide or an agency without branches, so the referral and ledger code sees the same shape as a hotel. */
-export async function createLegalEntity(db: SqlDb, input: { name: unknown; address?: unknown; registrationNumber?: unknown; partnerType?: unknown; entityKind?: unknown; contactEmail?: unknown; withSite?: unknown; features?: unknown; by: string }) {
+export async function createLegalEntity(db: SqlDb, input: { name: unknown; address?: unknown; registrationNumber?: unknown; partnerType?: unknown; entityKind?: unknown; contactEmail?: unknown; representativeName?: unknown; loginEmail?: unknown; statementEmail?: unknown; withSite?: unknown; features?: unknown; by: string }) {
   const name = str(input.name, 200);
   if (!name) throw bad("name_required");
   const id = randomId(), at = now_();
@@ -27,8 +28,13 @@ export async function createLegalEntity(db: SqlDb, input: { name: unknown; addre
   const partnerType = partnerTypeOf(input.partnerType), entityKind = entityKindOf(input.entityKind);
   const contactEmail = str(input.contactEmail, 200).toLowerCase() || null;
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) throw bad("bad_email");
+  const representativeName = str(input.representativeName, 120);
+  const loginEmail = normalizeEmail(input.loginEmail);
+  const statementEmail = normalizeEmail(input.statementEmail);
+  if ((loginEmail && !validEmail(loginEmail)) || (statementEmail && !validEmail(statementEmail))) throw bad("bad_email");
+  if (Boolean(representativeName) !== Boolean(loginEmail)) throw bad("fields_required");
   const statements: SqlStatement[] = [
-    { sql: `INSERT INTO partner_legal_entities (id, name, address, registration_status, registration_number, partner_type, entity_kind, contact_email, created_at, updated_at) VALUES (?, ?, ?, 'unverified', ?, ?, ?, ?, ?, ?)`, params: [id, name, str(input.address, 400) || null, reg, partnerType, entityKind, contactEmail, at, at] },
+    { sql: `INSERT INTO partner_legal_entities (id, name, address, registration_status, registration_number, partner_type, entity_kind, contact_email, representative_name, login_email, statement_email, created_at, updated_at) VALUES (?, ?, ?, 'unverified', ?, ?, ?, ?, ?, ?, ?, ?, ?)`, params: [id, name, str(input.address, 400) || null, reg, partnerType, entityKind, contactEmail, representativeName || null, loginEmail || null, statementEmail || null, at, at] },
     audit(input.by, "legal_entity.create", "legal_entity", id, null, { name, partnerType, entityKind }),
   ];
   let site: { id: string; publicId: string } | null = null;
@@ -161,7 +167,7 @@ export async function hotelDetail(db: SqlDb, hotelId: string) {
   const hotel = await db.first<{ id: string; legal_entity_id: string; public_id: string; name: string; status: string; brochure_url: string | null; notes: string | null; created_at: string; site_kind: string; features_json: string | null }>(`SELECT id, legal_entity_id, public_id, name, status, brochure_url, notes, created_at, site_kind, features_json FROM hotels WHERE id = ?`, [hotelId]);
   if (!hotel) throw notFound();
   const [entity, members, links, profiles, reservations] = await Promise.all([
-    db.first<{ id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null }>(`SELECT id, name, registration_status, registration_number, address, partner_type, entity_kind, contact_email FROM partner_legal_entities WHERE id = ?`, [hotel.legal_entity_id]),
+    db.first<{ id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null }>(`SELECT id, name, registration_status, registration_number, address, partner_type, entity_kind, contact_email, representative_name, login_email, statement_email FROM partner_legal_entities WHERE id = ?`, [hotel.legal_entity_id]),
     db.all<{ membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null; password_set: number }>(
       `SELECT m.id AS membership_id, u.id AS user_id, u.email, u.name, m.role, u.status AS user_status, u.last_login_at, EXISTS(SELECT 1 FROM partner_passwords pw WHERE pw.user_id=u.id) AS password_set FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL ORDER BY u.email`, [hotelId]),
     db.all<{ id: string; token: string; experience_slug: string | null; medium: string; kind: string; label: string | null; status: string; created_at: string; target_path: string }>(`SELECT id, token, experience_slug, medium, kind, label, status, created_at, target_path FROM referral_links WHERE hotel_id = ? ORDER BY created_at DESC`, [hotelId]),
