@@ -1,3 +1,4 @@
+import { bookingSchedule } from "@/lib/booking-schedule";
 import { ExperienceFacts } from "@/components/site/experience-facts";
 import { experienceJsonLd } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
@@ -100,8 +101,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
 
   const booking: BookingExperience = {
     slug: exp.slug, title: exp.title,
-    leadDays: avail?.cutoffDays ?? 3, cutoffTime: avail?.cutoffTime ?? "17:00",
-    startTimes: avail?.startTimes, defaultTime: avail?.defaultTime, closed: avail?.closed,
+    ...bookingSchedule(exp),
     minGuests: size.min, defaultGuests: size.default, listedMax: size.max, maxGuests: size.max,
     interpreter: false,
     ctaLabel, ctaNote: exp.cta?.note, timeLabel: exp.timeLabel,

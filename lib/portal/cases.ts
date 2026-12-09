@@ -1,3 +1,6 @@
+import { availableDate, bookingSchedule, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
+import { checkoutProductConfigured, EXPERIENCE_PRODUCTS } from "@/lib/provisional-booking";
+import { experienceCheckoutEnabled } from "@/lib/experience-checkout";
 import { closePartnerAuthorization, type PartnerPaymentEnv } from "./partner-payments";
 import { partnerExperienceOrder } from "./experience-sort";
 /** The booking relay (docs/PARTNER_PLATFORM_STAGE1.md 4.5): a partner's case,
@@ -73,10 +76,11 @@ export function bookingModeOf(x: Experience): BookingMode {
   if (x.pricePending || x.variants?.length) return "quote";
   return x.bookingType === "instant" ? "instant" : "request";
 }
-export interface ExperienceOption { dates?:{date:string;times:string[]}[]; startTimes?: string[]; slug: string; title: string; titleEn: string; city: string | null; area: string | null; duration: string | null; group: string | null; price: string | null; bookingMode: BookingMode; extraFields: ExtraField[] }
+export interface ExperienceOption { schedule?: BookingSchedule; dates?:{date:string;times:string[]}[]; startTimes?: string[]; slug: string; title: string; titleEn: string; city: string | null; area: string | null; duration: string | null; group: string | null; price: string | null; bookingMode: BookingMode; extraFields: ExtraField[] }
 /** What a partner may open a case for: the live catalog (in Japanese, for the portal) plus the shared-bus golf day. */
-export function experienceOptions(lang: Lang = "ja"): ExperienceOption[] {
+export function experienceOptions(lang: Lang = "ja", checkout = false): ExperienceOption[] {
   const live: ExperienceOption[] = catalogFor(lang).experiences.filter((x) => x.status === "live").map((x) => ({
+    schedule: bookingSchedule(x, checkout && checkoutProductConfigured(x.slug) ? EXPERIENCE_PRODUCTS[x.slug] : undefined),
     slug: x.slug, title: x.title, titleEn: experienceTitle(x.slug, "en"), city: x.city, area: x.area, duration: x.duration, group: x.group, price: x.pricePending ? null : x.price, dates:x.availability?.dates, startTimes: x.availability?.startTimes, bookingMode: bookingModeOf(x), extraFields: extraFieldsFor(x.slug),
   }));
   live.push({ slug: BUS_GOLF_SLUG, title: BUS_GOLF_TITLE[lang], titleEn: BUS_GOLF_TITLE.en, city: "tokyo", area: "Tokyo → Mt. Fuji area", duration: null, group: null, price: null, bookingMode: "request", extraFields: GOLF_EXTRA_FIELDS });
@@ -173,6 +177,20 @@ function altDatesOf(v: unknown): string | null {
   return dates.length ? JSON.stringify(dates) : null;
 }
 
+async function caseSchedule(slug: string | null) {
+  const x = catalogFor("ja").experiences.find(item => item.slug === slug);
+  if (!x) return undefined;
+  const product = checkoutProductConfigured(x.slug) && await experienceCheckoutEnabled() ? EXPERIENCE_PRODUCTS[x.slug] : undefined;
+  return bookingSchedule(x, product);
+}
+
+function validateRequestedDates(schedule: BookingSchedule | undefined, preferred: string | null, alternatives: string[], time: string, now: number) {
+  if (!schedule) return;
+  if (schedule.paused) throw bad("case_date_unavailable");
+  if ([preferred, ...alternatives].some(date => date && !availableDate(date, schedule, now))) throw bad("case_date_unavailable");
+  if (preferred && time && (schedule.startTimes?.length || schedule.dates) && !timesFor(schedule, preferred, now).includes(time)) throw bad("case_time_unavailable");
+}
+
 /** A partner registers a case (要件 5-1). Only the customer's name is required at this stage. */
 export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: string; userId: string; by: string }, now = Date.now()) {
   const site = await db.first<{ id: string; legal_entity_id: string; status: string; partner_type: string }>(`SELECT h.id, h.legal_entity_id, h.status, le.partner_type FROM hotels h JOIN partner_legal_entities le ON le.id=h.legal_entity_id WHERE h.id = ?`, [input.siteId]);
@@ -183,6 +201,7 @@ export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: stri
   if (kind === "experience" && !experienceOptions().some((x) => x.slug === slug)) throw bad("unknown_experience");
   const customerName = str(input.customerName, 120);
   if (!customerName) throw bad("customer_name_required");
+  validateRequestedDates(await caseSchedule(slug), isoDate(input.preferredDate), JSON.parse(altDatesOf(input.altDates) ?? "[]"), str(input.timePref, 120), now);
   const guests = int(input.guests);
   if (guests !== null && (guests < 1 || guests > 99)) throw bad("bad_guests");
   const lang = str(input.lang, 8);
@@ -227,6 +246,14 @@ export async function updateCase(db: SqlDb, id: string, input: Partial<NewCaseIn
     if (s && !experienceOptions().some((x) => x.slug === s)) throw bad("unknown_experience");
     slug = s || null; set("experience_slug", slug);
     if (c.kind === "free" && slug) set("kind", "experience");
+  }
+  if (input.actor === "partner") {
+    const date = "preferredDate" in input ? isoDate(input.preferredDate) : c.preferred_date;
+    const time = "timePref" in input ? str(input.timePref, 120) : c.time_pref ?? "";
+    const dayChanged = date !== c.preferred_date || time !== (c.time_pref ?? "") || slug !== c.experience_slug;
+    if (dayChanged || "altDates" in input) {
+      validateRequestedDates(await caseSchedule(slug), dayChanged ? date : null, JSON.parse(altDatesOf(input.altDates) ?? "[]"), time, now);
+    }
   }
   if ("extra" in input) set("extra_json", extraOf(slug, input.extra));
   if ("assigneeUserId" in input) {
@@ -729,6 +756,7 @@ export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner
   const st = displayStatus(c, res, current);
   const { site_name, site_public_id, entity_name, created_by, assignee, ...row } = c;
   return {
+    ...(viewer === "partner" ? { schedule: await caseSchedule(c.experience_slug) } : {}),
     case: { ...row, siteName: site_name, sitePublicId: site_public_id, entityName: entity_name, createdBy: created_by, assignee, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), altDates: parseJson<string[]>(c.alt_dates_json, []), extra: parseJson<Record<string, string>>(c.extra_json, {}), extraFields: extraFieldsFor(c.experience_slug), statusJa: CASE_STATUS_JA[c.status], displayStatus: st, displayStatusJa: CASE_STATUS_JA[st] },
     quotes: visible.map((q) => {
       const lines = parseLines(q.lines_json);

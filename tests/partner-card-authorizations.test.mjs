@@ -98,7 +98,7 @@ async function fixture(t) {
   const stripe = stripeFixture(t);
   const db = openTestDb();
   await db.run("UPDATE partner_legal_entities SET partner_type='agency' WHERE id='le-partner-public-demo'");
-  const { id } = await cases.createCase(db, { siteId: site, userId: actor, by: actor, kind: "experience", experience: "kanji-name-calligraphy", customerName: "Customer", preferredDate: "2027-02-01", timePref: "10:00", guests: 2 });
+  const { id } = await cases.createCase(db, { siteId: site, userId: actor, by: actor, kind: "experience", experience: "kanji-name-calligraphy", customerName: "Customer", preferredDate: "2027-02-01", timePref: "10:30", guests: 2 }, Date.parse("2027-01-20T03:00:00Z"));
   async function quote() {
     const draft = await cases.createQuote(db, id, { by: actor, lines: [{ kind: "base", description: "Experience", quantity: 2, unitJpy: 3500 }] });
     await cases.shareQuote(db, env, draft.id, { by: actor });
@@ -161,7 +161,7 @@ test("saved card authorization leaves the ledger unpaid until a single capture c
   assert.equal(login.status, 200);
   const cookie = login.headers.get("set-cookie").split(";")[0];
   const confirm = data => post(`ops/cases/${id}/confirm`, data, cookie);
-  const expected = { quoteId: q.id, date: "2027-02-01", time: "10:00", guests: 2, note: "Venue confirmed" };
+  const expected = { quoteId: q.id, date: "2027-02-01", time: "10:30", guests: 2, note: "Venue confirmed" };
   assert.equal((await confirm({ ...expected, guests: 1 })).status, 400);
   assert.equal((await confirm({ ...expected, quoteId: "old-quote" })).status, 400);
   const confirmed = await confirm(expected);
@@ -175,7 +175,7 @@ test("saved card authorization leaves the ledger unpaid until a single capture c
   assert.equal((await cases.getCase(db, id)).status_reason, "Venue confirmed");
   const messages = await cases.caseMessages(db, id, "partner");
   assert.equal(messages.length, 1);
-  assert.deepEqual(JSON.parse(messages[0].body), { amount: 7000, date: "2027-02-01", time: "10:00", guests: 2 });
+  assert.deepEqual(JSON.parse(messages[0].body), { amount: 7000, date: "2027-02-01", time: "10:30", guests: 2 });
 });
 
 test("an expired authorization cannot be captured and replacing or canceling the quote releases its hold", async (t) => {

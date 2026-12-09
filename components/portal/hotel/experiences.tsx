@@ -16,7 +16,7 @@ import { prefectureOf, prefectureOrder } from "@/lib/portal/prefectures";
 
 import { sortExperiences, type ExperienceSort } from "@/lib/portal/experience-sort";
 
-interface Term { popularityRank: number | null; bookingMode: "instant" | "request" | "quote"; slug: string; title: string; titleEn: string; tagline: string; city: string; area: string; areaEn: string; duration: string; durationEn: string; group: string; groupEn: string; img: string; basePrice: string; priceUnit: "person" | "group"; priceNote?: string; referable: boolean; rateBp: number | null; referenceAvgJpy: number | null; referenceNote: string | null; commissionExampleGross: number | null; policyFrom: string | null; lat?: number; lng?: number }
+interface Term { bookingPaused?: boolean; popularityRank: number | null; bookingMode: "instant" | "request" | "quote"; slug: string; title: string; titleEn: string; tagline: string; city: string; area: string; areaEn: string; duration: string; durationEn: string; group: string; groupEn: string; img: string; basePrice: string; priceUnit: "person" | "group"; priceNote?: string; referable: boolean; rateBp: number | null; referenceAvgJpy: number | null; referenceNote: string | null; commissionExampleGross: number | null; policyFrom: string | null; lat?: number; lng?: number }
 
 const VIEW_KEY = "kh-portal-experience-view";
 
@@ -99,7 +99,7 @@ export function HotelExperiences() {
         {x.priceNote && !en && !compact && <p className="pt-experience-meta">{x.priceNote}</p>}
         {!compact && x.bookingMode !== "request" && <Badge tone="neutral">{label(S.bookingModeTag, x.bookingMode)}</Badge>}
         <div className="pt-experience-actions">
-          {relay && <Button onClick={() => setSelected(x)}>{tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
+          {relay && <Button disabled={x.bookingPaused} onClick={() => setSelected(x)}>{x.bookingPaused ? tx("予約受付停止中", "Bookings paused", "Reservas suspendidas") : tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
           {(access.refer || canBrochure) && <Button kind="secondary" onClick={() => setShare(x)}>{shareLabel}</Button>}
           <a className="pt-experience-public" href={`https://kamehame-japan.com${publicPath}`} target="_blank" rel="noopener noreferrer">
             {tx("一般向けサイトで詳細を見る", "View on the public site", "Ver detalles en el sitio público")}<ArrowUpRight size={13} aria-hidden="true" />

@@ -111,7 +111,7 @@ export function HotelCases() {
       unread: c.unread,
       open: ["received", "checking", "proposed", "awaiting_customer", "awaiting_payment", "paid"].includes(c.status),
       href: "/partner/cases/" + c.id + "/", source: tx("代理手配", "Partner request", "Solicitud del socio"), updated: c.updatedAt,
-      amount: c.totalJpy, commission: r?.commissionNet ?? null, assignee: c.assignee, partnerRef: c.partnerRef,
+      amount: c.totalJpy, commission: r?.commissionGrossRef ?? null, assignee: c.assignee, partnerRef: c.partnerRef,
     };
   });
   for (const r of resByRef.values())
@@ -120,7 +120,7 @@ export function HotelCases() {
       status: label(t().status.reservation, r.status), payment: label(t().status.payment, r.paymentStatus),
       confirmed: ["confirmed", "completed"].includes(r.status), open: ["provisional", "arranging"].includes(r.status),
       href: "/partner/reservations/?ref=" + encodeURIComponent(r.hotelRef), source: tx("紹介予約", "Referral booking", "Reserva por recomendación"),
-      updated: r.createdAt, amount: r.bookingGross, commission: r.commissionNet,
+      updated: r.createdAt, amount: r.bookingGross, commission: r.commissionGrossRef,
     });
   for (const sample of demoRows)
     items.push({
@@ -183,7 +183,7 @@ export function HotelCases() {
             <th scope="col">{tx("実施日", "Date", "Fecha")}</th>
             <th scope="col">{tx("状態・決済", "Status / payment", "Estado / pago")}</th>
             <th scope="col" className="num">{tx("金額", "Amount", "Importe")}</th>
-            <th scope="col" className="num">{tx("コミッション", "Commission", "Comisión")}</th>
+            <th scope="col" className="num">{tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)")}</th>
             <th scope="col"><span className="pt-visually-hidden">{tx("操作", "Actions", "Acciones")}</span></th>
           </tr></thead>
           {!pageGroups.length && <tbody><tr><td colSpan={8} className="pt-empty">{t().common.empty}</td></tr></tbody>}
@@ -216,7 +216,7 @@ export function HotelCases() {
                   <td className="pt-case-date"><span className="pt-nowrap">{r.day ?? "—"}</span></td>
                   <td className="pt-case-state"><span className="pt-case-status">{r.status}</span><small className="pt-case-payment">{r.payment}</small>{r.unread && <small className="pt-case-unread">{tx("チャット未読", "Unread chat", "Chat sin leer")}</small>}</td>
                   <td className="num pt-case-amount-cell"><small>{tx("金額", "Amount", "Importe")}</small>{yen(r.amount)}</td>
-                  <td className="num pt-case-commission-cell"><small>{tx("コミッション", "Commission", "Comisión")}</small>{yen(r.commission)}</td>
+                  <td className="num pt-case-commission-cell"><small>{tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)")}</small>{yen(r.commission)}</td>
                   <td className="pt-case-actions-cell"><div className="pt-case-row-actions"><Button small kind="secondary" onClick={() => { setDemoId(""); setSelected(r); }}>{tx("案件を開く", "Open case", "Abrir caso")}</Button></div></td>
                 </tr>;
               })}
@@ -232,8 +232,8 @@ export function HotelCases() {
         </div>
       )}
       {detail && (
-        <PortalDialog className="pt-case-modal pt-case-details" closeInFooter={false} title={detail.title} subtitle={`${detail.customer} · ${detail.ref}`} onClose={hideDetail}>
-          {detail.caseId ? <HotelCaseDetail id={detail.caseId} inModal /> : (
+        <PortalDialog className="pt-case-modal pt-case-details" closeInFooter={false} title={detail.caseId ? tx("予約・案件詳細", "Booking details", "Detalle de reserva") : detail.customer} subtitle={detail.caseId ? undefined : [detail.title, detail.day].filter(Boolean).join(" · ")} onClose={hideDetail}>
+          {detail.caseId ? <HotelCaseDetail id={detail.caseId} inModal onBack={hideDetail} /> : (
             <div className="pt-card">
               {detail.sample ? <DemoCaseFacts sample={detail.sample} item={detail} en={en} /> : <BookingFacts item={detail} demo={me.demo === true} />}
             </div>
@@ -255,7 +255,7 @@ function BookingFacts({ item, demo }: { item: Item; demo: boolean }) {
     [tx("状態", "Status", "Estado"), item.status],
     [tx("決済", "Payment", "Pago"), item.payment],
     [tx("金額", "Amount", "Importe"), yen(item.amount)],
-    [tx("コミッション", "Commission", "Comisión"), item.commission !== null ? yen(item.commission) : "—"],
+    [tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)"), item.commission !== null ? yen(item.commission) : "—"],
     [F.assignee, item.assignee || "—"],
     [tx("更新日", "Updated", "Actualizado"), jst(item.updated, true)],
   ];

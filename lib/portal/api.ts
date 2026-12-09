@@ -1,3 +1,4 @@
+import { experienceCheckoutEnabled } from "@/lib/experience-checkout";
 import * as partnerPayments from "./partner-payments";
 import { ledgerState, syncLedger, resolveLedgerReview } from "@/lib/business/ledger-sync";
 import * as business from "@/lib/business/storage";
@@ -340,7 +341,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const hotelId = hotelScope(ctx, p);
     await requireCaseRole(ctx, p, hotelId);
     const members = await ctx.db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [hotelId]);
-    return json({ ok: true, hotel: hotelId, experiences: cases.experienceOptions(), members, me: p.userId });
+    return json({ ok: true, hotel: hotelId, experiences: cases.experienceOptions("ja", await experienceCheckoutEnabled()), members, me: p.userId });
   }
   if (head === "cases" && !sub) {
     if (ctx.method === "GET") {

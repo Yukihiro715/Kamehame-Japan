@@ -2,6 +2,9 @@
 
 /** Pieces both portals use for a booking-relay case (lib/portal/cases.ts):
  *  status badges, the facts block, the quote card and the message thread. */
+import type { BookingSchedule } from "@/lib/booking-schedule";
+import { taxOnTotal } from "@/lib/referral/money";
+import { Paperclip, Send } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, errorText, jst, pct, yen } from "./client";
 import { label, portalLang, t, tx } from "./i18n";
@@ -18,7 +21,7 @@ export interface CaseView { agency_pays?:number;
   customer_name: string; customer_email: string | null; customer_phone: string | null; customer_country: string | null; extra: Record<string, string>; extraFields: ExtraField[];
   status: string; statusJa: string; displayStatus: string; displayStatusJa: string; status_reason: string | null; reservation_id: string | null; assigned_ops: string | null; created_at: string; updated_at: string;
 }
-export interface CaseDetail { cardAuthorizations?: boolean; case: CaseView; quotes: QuoteView[]; messages: MessageRow[]; reservation: { id: string; hotel_ref: string | null; status: string; statusJa: string; payment_status: string; paymentJa: string; amount_status: string } | null; entry: { base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; statusJa: string; hold_reason: string | null; holdJa: string } | null; members: { userId: string; email: string; name: string | null; role: string }[] }
+export interface CaseDetail { schedule?: BookingSchedule; cardAuthorizations?: boolean; case: CaseView; quotes: QuoteView[]; messages: MessageRow[]; reservation: { experience_date?: string | null; id: string; hotel_ref: string | null; status: string; statusJa: string; payment_status: string; paymentJa: string; amount_status: string } | null; entry: { base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; statusJa: string; hold_reason: string | null; holdJa: string } | null; members: { userId: string; email: string; name: string | null; role: string }[] }
 
 export const STATUS_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { received: "info", checking: "info", proposed: "warn", awaiting_customer: "warn", awaiting_payment: "warn", paid: "ok", confirmed: "ok", performed: "ok", cancelled: "bad", unavailable: "bad" };
 export const QUOTE_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { draft: "neutral", shared: "warn", paid: "ok", superseded: "neutral", expired: "bad", void: "bad" };
@@ -46,6 +49,7 @@ export function CaseFacts({ c, showCustomer = true }: { c: CaseView; showCustome
       {showCustomer && <><dt>{F.customer}</dt><dd>{c.customer_name}{c.customer_country ? ` (${c.customer_country})` : ""}<br /><span className="pt-small">{c.customer_email ?? F.noEmail}{c.customer_phone ? ` · ${c.customer_phone}` : ""}</span></dd></>}
       {c.requirements && <><dt>{F.requirements}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{c.requirements}</dd></>}
       {extra.map(([k, v]) => <ExtraRow key={k} k={k} v={v} />)}
+      <dt>{tx("案件番号", "Case number", "Número de caso")}</dt><dd>{c.public_ref}</dd>
       <dt>{F.assignee}</dt><dd>{c.assignee ?? "—"}{c.partner_ref ? ` · ${F.ref} ${c.partner_ref}` : ""}</dd>
     </dl>
   );
@@ -54,9 +58,10 @@ const ExtraRow = ({ k, v }: { k: string; v: string }) => <><dt>{k}</dt><dd>{v}</
 
 /** One quote version. Partners see the commission preview; customers never see this card. */
 export function QuoteCard({ q, kind, actions }: { q: QuoteView; kind: Kind; actions?: ReactNode }) {
-  void kind;
   const Q = t().cases.quote, S = t().status, C = t().common;
   const [copied, setCopied] = useState(false);
+  const estimate = q.commission.estimateNetJpy;
+  const grossEstimate = estimate === null ? null : yen(estimate + taxOnTotal(estimate, 1000));
   const copy = async () => { if (!q.shareUrl) return; try { await navigator.clipboard.writeText(q.shareUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(C.copy, q.shareUrl); } };
   return (
     <div className="pt-quote">
@@ -64,14 +69,14 @@ export function QuoteCard({ q, kind, actions }: { q: QuoteView; kind: Kind; acti
         <b>{Q.version(q.version)} · {q.title} <Badge tone={QUOTE_TONE[q.status] ?? "neutral"}>{label(S.quote, q.status)}</Badge></b>
         <span className="pt-small pt-muted">{Q.created} {jst(q.createdAt)}{q.sharedAt ? ` · ${Q.shared} ${jst(q.sharedAt)}` : ""}{q.paidAt ? ` · ${Q.paid} ${jst(q.paidAt)}` : ""}</span>
       </div>
-      <table className="pt-table pt-table-compact">
+      <div className="pt-table-wrap"><table className="pt-table pt-table-compact">
         <thead><tr>{Q.head.map((h, i) => <th key={h} className={i >= 2 && i <= 4 ? "num" : undefined}>{h}</th>)}</tr></thead>
         <tbody>
           {q.lines.map((l, i) => <tr key={i}><td>{label(S.lineKind, l.kind)}</td><td style={{ whiteSpace: "normal" }}>{l.description}</td><td className="num">{yen(l.unitJpy)}</td><td className="num">{l.quantity}</td><td className="num">{l.kind === "onsite" ? <span className="pt-muted">{yen(l.grossJpy)}{Q.onsite}</span> : yen(l.grossJpy)}</td><td>{l.commissionable ? C.yes : "—"}</td></tr>)}
           <tr><td colSpan={4}><b>{Q.total}</b></td><td className="num"><b>{yen(q.totalJpy)}</b></td><td /></tr>
           {q.onsiteJpy > 0 && <tr><td colSpan={4} className="pt-muted">{Q.onsiteTotal}</td><td className="num pt-muted">{yen(q.onsiteJpy)}</td><td /></tr>}
         </tbody>
-      </table>
+      </table></div>
       <dl className="pt-kv">
         <dt>{Q.payment}</dt><dd>{label(S.paymentMode, q.paymentMode)}</dd>
         <dt>{Q.validUntil}</dt><dd>{q.validUntil ?? "—"}</dd>
@@ -80,7 +85,7 @@ export function QuoteCard({ q, kind, actions }: { q: QuoteView; kind: Kind; acti
         {q.onsiteNote && <><dt>{Q.onsiteNote}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.onsiteNote}</dd></>}
         {q.cancelTerms && <><dt>{Q.cancel}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.cancelTerms}</dd></>}
         {q.confirmationNote && <><dt>{Q.confirmation}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.confirmationNote}</dd></>}
-        <dt>{Q.commissionL}</dt><dd>{q.commission.policyMissing ? <span className="pt-muted">{Q.noPolicy}</span> : Q.commissionV(yen(q.commission.baseNetJpy), pct(q.commission.rateBp), yen(q.commission.estimateNetJpy))}</dd>
+        <dt>{Q.commissionL}</dt><dd>{q.commission.policyMissing ? <span className="pt-muted">{Q.noPolicy}</span> : kind === "hotel" && grossEstimate !== null ? tx(`${pct(q.commission.rateBp)} · 税込目安 ${grossEstimate}`, `${pct(q.commission.rateBp)} · Est. incl. tax ${grossEstimate}`, `${pct(q.commission.rateBp)} · Aprox. con impuestos ${grossEstimate}`) : Q.commissionV(yen(q.commission.baseNetJpy), pct(q.commission.rateBp), yen(q.commission.estimateNetJpy))}</dd>
       </dl>
       {q.shareUrl && (
         <div className="pt-row">
@@ -106,6 +111,7 @@ export async function uploadCaseFile(kind: Kind, caseId: string, file: File): Pr
 export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind; caseId: string; messages: MessageRow[]; onPosted: () => Promise<void> | void }) {
   const [body, setBody] = useState(""), [visibility, setVisibility] = useState<MessageRow["visibility"]>("partner"), [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [hasFile, setHasFile] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [filename, setFilename] = useState("");
   const [notificationIssue, setNotificationIssue] = useState(false);
   const endpoint = `${kind}/cases/${caseId}`;
   const logRef = useRef<HTMLDivElement>(null);
@@ -135,7 +141,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
       const attachment = f ? await uploadCaseFile(kind, caseId, f) : null;
       const { mails } = await api<{ mails: { outcome: string }[] }>("POST", `${endpoint}/message`, { body, visibility, attachment });
       if (visibility !== "internal" && (!mails.length || mails.some(m => m.outcome !== "sent"))) setNotificationIssue(true);
-      setBody(""); setHasFile(false); if (fileRef.current) fileRef.current.value = "";
+      setBody(""); setFilename(""); setHasFile(false); if (fileRef.current) fileRef.current.value = "";
       await onPosted();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
@@ -151,16 +157,20 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
   };
   return (
     <div className="pt-thread">
-      {entries.length === 0 && <p className="pt-small pt-muted">{M.none}</p>}
-      <div className="pt-chat-scroll" ref={logRef} role="log" aria-label={tx("案件チャット", "Case chat", "Chat del caso")}>{entries.map((m) => (
+      <div className="pt-chat-scroll" ref={logRef} role="log" aria-label={tx("案件チャット", "Case chat", "Chat del caso")}>
+        {entries.length === 0 && <p className="pt-chat-empty">{kind === "hotel" ? tx("この体験について、日程や条件をサポートに相談できます。", "Ask support about dates or terms for this experience.", "Consulte las fechas o condiciones con soporte.") : M.none}</p>}
+        {entries.map((m) => (
         <div key={m.id} className={`pt-msg pt-msg-${m.author_kind}${m.visibility === "internal" ? " pt-msg-internal" : ""}`}>
-          <div className="pt-small pt-muted">{m.author_kind === "ops" ? M.ops : m.author_kind === "partner" ? M.partner : M.system}{m.author_email ? ` (${m.author_email})` : ""} · {jst(m.created_at)} · <Badge tone={m.visibility === "internal" ? "bad" : m.visibility === "customer" ? "info" : "neutral"}>{label(S.visibility, m.visibility)}</Badge></div>
+          <div className="pt-chat-byline"><strong>{m.author_kind === "ops" ? tx("KAMEHAMEサポート", "KAMEHAME Support", "Soporte KAMEHAME") : m.author_kind === "partner" ? M.partner : M.system}</strong><time dateTime={m.created_at}>{jst(m.created_at)}</time>
+            {kind === "ops" && m.author_email && <span>{m.author_email}</span>}
+            {(kind === "ops" || m.visibility === "customer") && <Badge tone={m.visibility === "internal" ? "bad" : "info"}>{label(S.visibility, m.visibility)}</Badge>}
+          </div>
           {m.body && <p style={{ whiteSpace: "pre-wrap", margin: "4px 0" }}>{messageText(m)}</p>}
           {m.attachment_key && <p className="pt-small" style={{ margin: 0 }}>📎 <a href={`/api/portal/${kind}/case-file?key=${encodeURIComponent(m.attachment_key)}`} target="_blank" rel="noreferrer">{m.attachment_name}</a>{m.attachment_size ? <span className="pt-muted">（{Math.round(m.attachment_size / 1024)} KB）</span> : null}</p>}
         </div>
       ))}</div>
-      <div className="pt-form" style={{ marginTop: 8 }}>
-        <Field label={kind === "ops" ? "CSからのメッセージ" : tx("CSへのメッセージ", "Message to support", "Mensaje a soporte")}><textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "ops" ? M.composePhOps : M.composePh} /></Field>
+      <div className={kind === "hotel" ? "pt-chat-compose" : "pt-form"}>
+        <Field label={kind === "ops" ? "CSからのメッセージ" : tx("メッセージ", "Message", "Mensaje")}><textarea rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "ops" ? M.composePhOps : M.composePh} /></Field>
         {kind === "ops" && <Field label={M.visibility}>
           <select value={visibility} onChange={(e) => setVisibility(e.target.value as MessageRow["visibility"])}>
             <option value="internal">{M.visInternal}</option>
@@ -168,8 +178,12 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
             <option value="customer">お客様向け資料</option>
           </select>
         </Field>}
-        <Field label={M.attach}><input type="file" ref={fileRef} accept="application/pdf,image/*,text/plain" onChange={(e) => setHasFile(!!e.target.files?.length)} /></Field>
-        <div className="pt-row"><Button disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}>{busy ? C.sending : C.send}</Button></div>
+        <div className="pt-chat-controls">
+          <label className="pt-chat-attach"><Paperclip size={16}/><span>{filename || M.attach}</span>
+            <input type="file" ref={fileRef} accept="application/pdf,image/*,text/plain" onChange={(e) => { const file = e.target.files?.[0]; setHasFile(!!file); setFilename(file?.name ?? ""); }}/>
+          </label>
+          <Button disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}><Send size={15}/>{busy ? C.sending : C.send}</Button>
+        </div>
       </div>
       {notificationIssue && <Notice tone="warn">{tx("チャットには投稿されました。メール通知は一部または全部の宛先に届きませんでした。", "The message was posted. Email notification could not be delivered to one or more recipients.", "El mensaje se publicó. No se pudo notificar por correo a uno o más destinatarios.")}</Notice>}
       {err && <Notice tone="bad">{err}</Notice>}
@@ -182,6 +196,16 @@ export function CaseLedger({ d, kind }: { d: CaseDetail; kind: Kind }) {
   const K = t().cases, S = t().status;
   if (!d.reservation) return <p className="pt-small pt-muted">{K.ledgerNote}</p>;
   const r = d.reservation, e = d.entry;
+  if (kind === "hotel") {
+    const offer = d.quotes.find(q => q.status === "paid" || q.status === "shared");
+    return <dl className="pt-kv pt-payment-facts">
+      <dt>{tx("予約番号", "Booking number", "Número de reserva")}</dt><dd>{r.hotel_ref ?? "—"}</dd>
+      <dt>{tx("決済状況", "Payment status", "Estado del pago")}</dt><dd>{label(S.payment, r.payment_status)} {r.amount_status === "pending" && <Badge tone="warn">{K.amountCheck}</Badge>}</dd>
+      {offer && <><dt>{tx("提示金額（税込）", "Offer incl. tax", "Importe con impuestos")}</dt><dd>{yen(offer.totalJpy)}</dd></>}
+      {e && <><dt>{tx("コミッション（税込目安）", "Est. commission incl. tax", "Comisión aprox. con impuestos")}</dt><dd><strong>{yen(e.commission_net_jpy + taxOnTotal(e.commission_net_jpy, 1000))}</strong> · {pct(e.rate_bp)}</dd>
+      <dt>{tx("精算状況", "Settlement status", "Estado de liquidación")}</dt><dd>{label(S.entry, e.status)}{e.hold_reason && ` · ${e.hold_reason.split(",").map(h => label(S.hold,h)).join("、")}`}</dd></>}
+    </dl>;
+  }
   return (
     <dl className="pt-kv">
       <dt>{K.reservation}</dt><dd>{r.hotel_ref ?? "—"} · {label(S.reservation, r.status)} · {label(S.payment, r.payment_status)}{r.amount_status === "pending" ? <Badge tone="warn">{K.amountCheck}</Badge> : null}{kind === "ops" && <> · <a href={`/ops/reservations/${r.id}/`}>台帳を開く</a></>}</dd>

@@ -343,7 +343,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
   try {
     const reg = await agent.call("POST", "hotel/cases", {
       hotel: "sA", experience: "kanji-name-calligraphy", customerName: "Guide sample",
-      customerEmail: "guest@customer.example", preferredDate: "2026-12-23", timePref: "10:00", guests: 2,
+      customerEmail: "guest@customer.example", preferredDate: "2026-12-23", timePref: "10:30", guests: 2,
     });
     assert.equal(reg.status, 200, JSON.stringify(reg.body));
     const id = reg.body.id, op = `ops/cases/${id}`, hotel = `hotel/cases/${id}`;
@@ -386,7 +386,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal((await agent.call("GET", hotel + "/message")).body.messages.filter(m => m.author_kind === "system").length, 1);
     assert.equal(agent.mails.filter(m => m.to.includes("guest@customer.example")).length, 0, "old automatic settings are ignored");
     const details = (await agent.call("GET", hotel + "/guest-guide")).body;
-    assert.equal(details.ticket.time, "10:00");
+    assert.equal(details.ticket.time, "10:30");
     assert.equal(details.ticket.guests, 2);
     assert.match(details.url, /\/api\/guest-guide\//);
     const token = details.url.split("/").at(-1);
@@ -403,4 +403,17 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     await db.run("UPDATE reservations SET status='cancelled' WHERE id=?", [shared.body.reservation.id]);
     assert.equal(await publicGuide(db, token), null);
   } finally { other.restore(); ops.restore(); agent.restore(); }
+});
+
+
+test("partner ramen primary and alternative dates use the public Japan cutoff and actual session times", async () => {
+  const db = openTestDb();
+  await seed(db);
+  const request = { siteId: "sA", userId: "u-agent", by: "agent@agency.example", kind: "experience", experience: "shibuya-ramen-class", customerName: "Example", preferredDate: "2026-12-10", timePref: "11:00" };
+  const before = Date.parse("2026-12-09T17:59:00+09:00");
+  const cutoff = Date.parse("2026-12-09T18:00:00+09:00");
+  await C.createCase(db, request, before);
+  await assert.rejects(C.createCase(db, request, cutoff), /case_date_unavailable/);
+  await assert.rejects(C.createCase(db, { ...request, preferredDate: "2026-12-11", altDates: ["2026-12-10"] }, cutoff), /case_date_unavailable/);
+  await assert.rejects(C.createCase(db, { ...request, timePref: "14:00" }, before), /case_time_unavailable/);
 });

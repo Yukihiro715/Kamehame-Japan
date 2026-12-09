@@ -1,5 +1,6 @@
 "use client";
 
+import { earliestBookingDate, firstOpenDate, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
 import { CaseDate } from "./case-date";
 import { Nationality } from "./nationality";
 import { addLocalDemoCase } from "./demo-cases";
@@ -12,6 +13,7 @@ import { Button, Card, Field, Loading, Notice } from "../ui";
 import { extraLabel, optionLabel, type ExtraField } from "../case-common";
 
 interface Option {
+  schedule?: BookingSchedule;
   dates?: { date: string; times: string[] }[];
   startTimes?: string[];
   slug: string;
@@ -131,10 +133,9 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
     f.kind === "experience"
       ? opt.experiences.find((x) => x.slug === f.experience)
       : null;
-  const times =
-    chosen?.dates && f.preferredDate
-      ? (chosen.dates.find((d) => d.date === f.preferredDate)?.times ?? [])
-      : (chosen?.startTimes ?? []);
+  const schedule = chosen?.schedule;
+  const earliest = schedule && !schedule.paused ? firstOpenDate(schedule, earliestBookingDate(schedule)) : undefined;
+  const times = schedule ? timesFor(schedule, f.preferredDate) : [];
   const fields = chosen?.extraFields ?? [];
   const submit = async () => {
     if (busy) return;
@@ -205,13 +206,15 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         {tx("お客様のご希望をお知らせください。運営が空き確認と見積もりを行います。この登録だけで予約は確定しません。", "Tell us what your guest would like. We will check availability and prepare a quote. This request does not confirm a booking.", "Cuéntenos qué desea su huésped. Comprobaremos la disponibilidad y prepararemos un presupuesto. Esta solicitud no confirma una reserva.")}
       </p>
       <Card title={K.wishes}>
+        {schedule?.paused ? <Notice>{tx("この体験の予約受付は停止中です。", "Bookings are paused for this experience.", "Las reservas están suspendidas para esta experiencia.")}</Notice>
+          : earliest && <p className="pt-small pt-muted">{tx(`最短のリクエスト可能日：${earliest}（日本時間）。空席はサポートが確認します。`, `First requestable date: ${earliest} (Japan time). Support will confirm availability.`, `Primera fecha para solicitar: ${earliest} (hora de Japón). Soporte confirmará las plazas.`)}</p>}
         <div className="pt-form">
           {!experience && (
             <Field label={K.kind}>
               <select
                 value={f.kind}
                 onChange={(e) => {
-                  set("kind")(e);
+                  setF({ ...f, kind: e.target.value, preferredDate: "", altDates: "", timePref: "" });
                   setExtra({});
                 }}
               >
@@ -235,8 +238,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
                 required
                 value={f.experience}
                 onChange={(e) => {
-                  setF((v) => ({ ...v, timePref: "" }));
-                  set("experience")(e);
+                  setF({ ...f, experience: e.target.value, preferredDate: "", altDates: "", timePref: "" });
                   setExtra({});
                 }}
               >
@@ -244,7 +246,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
                   {tx("体験を選択してください", "Select an experience", "Seleccione una experiencia")}
                 </option>
                 {opt.experiences.map((x) => (
-                  <option key={x.slug} value={x.slug}>
+                  <option key={x.slug} value={x.slug} disabled={x.schedule?.paused}>
                     {en ? x.titleEn : x.title}
                   </option>
                 ))}
@@ -252,15 +254,16 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             </Field>
           )}
           <CaseDate
+            schedule={schedule}
             label={required(K.date)}
             values={f.preferredDate ? [f.preferredDate] : []}
             en={en}
             onChange={([date = ""]) => {
-              const available = date ? chosen?.dates?.find((d) => d.date === date)?.times : chosen?.startTimes;
+              const available = schedule ? timesFor(schedule, date) : [];
               setF((old) => ({
                 ...old,
                 preferredDate: date,
-                timePref: !chosen?.dates || available?.includes(old.timePref) ? old.timePref : "",
+                timePref: !schedule?.startTimes?.length || available.includes(old.timePref) ? old.timePref : "",
                 altDates: old.altDates
                   .split(",")
                   .filter((d) => d && d !== date)
@@ -275,6 +278,8 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             values={f.altDates.split(",").filter(Boolean)}
             en={en}
             multiple
+            schedule={schedule}
+            exclude={f.preferredDate}
             onChange={(v) =>
               setF((old) => ({
                 ...old,
@@ -282,8 +287,8 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               }))
             }
           />
-          <Field label={required(K.timePref)} hint={chosen?.startTimes?.length ? (tx("この体験の開始時刻から選択", "Start times offered for this experience", "Horas de inicio disponibles para esta experiencia")) : undefined}>
-            {chosen?.startTimes?.length ? (
+          <Field label={required(K.timePref)} hint={schedule?.startTimes?.length ? (tx("この体験の開始時刻から選択", "Start times offered for this experience", "Horas de inicio disponibles para esta experiencia")) : undefined}>
+            {schedule?.startTimes?.length ? (
               <select value={f.timePref} required onChange={set("timePref")}>
                 <option value="">{tx("時間帯を選択", "Select a time", "Seleccione una hora")}</option>
                 {times.map((time) => (
@@ -459,7 +464,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             {K.backToList}
           </Link>
         )}
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || schedule?.paused}>
           {busy ? K.submitting : experience ? tx("仮予約する", "Request a provisional booking", "Solicitar una reserva provisional") : K.submit}
         </Button>
       </footer>

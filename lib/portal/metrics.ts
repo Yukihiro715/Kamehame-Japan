@@ -59,6 +59,7 @@ export async function hotelDashboard(db: SqlDb, hotelId: string, period: Period,
 }
 
 export interface ExperienceTerms {
+  bookingPaused?: boolean;
   slug: string; title: string; titleEn: string; tagline: string; city: string; area: string; areaEn: string; duration: string; durationEn: string; group: string; groupEn: string; img: string;
   basePrice: string; priceUnit: "person" | "group"; priceNote?: string;
   referable: boolean; rateBp: number | null; referenceAvgJpy: number | null; referenceNote: string | null; referenceIsEstimate: boolean;
@@ -85,7 +86,7 @@ export async function experienceTerms(db: SqlDb, now = Date.now(), hotelId: stri
     const commissionExampleNet = referable && base !== null ? commissionNet([{ netJpy: base, rateBp: p!.rate_bp }]) : null;
     return {
       slug: x.slug, title: x.title, titleEn: xe.title, tagline: x.tagline, city: x.city, area: x.area, areaEn: xe.area, duration: x.duration, durationEn: xe.duration, group: x.group, groupEn: xe.group, img: x.img,
-      basePrice: lp.price, priceUnit: lp.unit, priceNote: lp.note,
+      bookingPaused: !!(x.bookingPaused || x.pricePending), basePrice: lp.price, priceUnit: lp.unit, priceNote: lp.note,
       referable, rateBp: referable ? p!.rate_bp : null,
       referenceAvgJpy: p?.reference_avg_jpy ?? null, referenceNote: p?.reference_note ?? null, referenceIsEstimate: true,
       commissionExampleNet,
