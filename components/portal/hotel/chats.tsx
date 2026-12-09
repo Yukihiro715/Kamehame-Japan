@@ -5,8 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, Search } from "lucide-react";
 import { usePortal } from "../shell";
 import { partnerAccess } from "../partner-access";
-import { api, errorText, jst, yen, PortalError } from "../client";
-import { taxOnTotal } from "@/lib/referral/money";
+import { api, errorText, jst, pct, yen, PortalError } from "../client";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ChatCaseActions } from "./chat-case-actions";
 import { CaseMessages, QuoteCard, bookingTone, paymentTone, type CaseDetail } from "../case-common";
@@ -41,7 +40,7 @@ function ChatWorkspace({ site, selected }: { site: string; selected?: string }) 
 
         <span className="pt-inbox-copy"><strong>{r.guest} {r.unread && <small className="pt-unread-label">{tx("未読","Unread","Sin leer")} {r.unreadCount}</small>}</strong>
           <span>{tx(r.title, r.titleEn, r.titleEn)} · {r.ref}</span>
-          <small>{r.author === "partner" && tx("パートナー：", "Partner · ", "Socio · ")}{r.preview || r.attachment || tx("予約に関するお知らせ", "Booking update", "Actualización de reserva")}</small>{r.waiting && <small className="pt-waiting-tag">{tx("返信待ち","Awaiting reply","Esperando respuesta")}</small>}</span>
+          <small>{r.authorName ? r.authorName + " · " : r.author === "partner" && tx("パートナー：", "Partner · ", "Socio · ")}{r.preview || r.attachment || tx("予約に関するお知らせ", "Booking update", "Actualización de reserva")}</small>{r.waiting && <small className="pt-waiting-tag">{tx("返信待ち","Awaiting reply","Esperando respuesta")}</small>}</span>
         <time dateTime={r.sentAt}>{jst(r.sentAt,false)}</time>
       </Link>)}
       {!data.rows.length && <p className="pt-empty">{unread ? tx("未読のチャットはありません。", "You’re all caught up.", "No hay chats sin leer.") : tx("該当する会話はありません。", "No matching conversations.", "No hay conversaciones coincidentes.")}</p>}</div>
@@ -97,7 +96,7 @@ function Thread({ site, id }: { site: string; id: string }) {
     ...data.messages.filter(m => m.author_kind === "system" && (m.id.startsWith("case-change:") || m.id.startsWith("booking-confirmed:")))
       .map(m => ({id:m.id, at:m.created_at, text:m.id.startsWith("booking-confirmed:") ? tx("予約確定","Booking confirmed","Reserva confirmada") : m.body})),
     ...data.quotes.flatMap(q => [
-      ...(q.sharedAt ? [{ id:"shared:"+q.id, at:q.sharedAt, text:tx(`見積もり（第${q.version}版）を提示`, `Quote v${q.version} shared`, `Presupuesto v${q.version} compartido`) }] : []),
+      ...(q.sharedAt ? [{ id:"shared:"+q.id, at:q.sharedAt, text:tx("見積もりを提示", "Quote shared", "Presupuesto compartido") }] : []),
       ...(q.paidAt ? [{ id:"paid:"+q.id, at:q.paidAt, text:tx(`${yen(q.totalJpy)} 決済済み`, `${yen(q.totalJpy)} paid`, `${yen(q.totalJpy)} pagados`) }] : []),
     ]),
     {id:"created", at:c.created_at, text:tx("案件を作成","Case opened","Caso creado")},
@@ -129,7 +128,7 @@ function Thread({ site, id }: { site: string; id: string }) {
         [tx("集合場所・当日の案内","Meeting / arrival details","Encuentro / indicaciones"),c.extra.pickup || data.meetingInstructions],
         [tx("食事制限・ご希望","Dietary and other requests","Dieta y solicitudes"),c.requirements],
         [tx("合計金額（税込）","Total incl. tax","Total con impuestos"),yen(active?.totalJpy)],
-        ...(showCommission && data.entry ? [[tx("コミッション（税込目安）","Est. commission incl. tax","Comisión aprox. con impuestos"), yen(data.entry.commission_net_jpy + taxOnTotal(data.entry.commission_net_jpy,1000))]] : []),
+        ...(showCommission && data.entry ? [[tx("コミッション率","Commission rate","Tasa de comisión"), pct(data.entry.rate_bp)]] : []),
       ].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}
         <div><dt>{tx("支払状況","Payment","Pago")}</dt><dd><Badge tone={paymentTone(payment)}>{label(t().status.payment,payment)}</Badge></dd></div>
       </dl>

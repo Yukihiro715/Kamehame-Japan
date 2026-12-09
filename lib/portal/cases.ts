@@ -103,12 +103,12 @@ export interface CaseRow {
 }
 export interface QuoteLine { kind: LineKind; description: string; quantity: number; unitJpy: number; grossJpy: number; taxRateBp: number; commissionable: boolean }
 export interface QuoteRow {
-  id: string; case_id: string; version: number; status: QuoteStatus; title: string; lines_json: string; total_jpy: number; onsite_jpy: number;
+  id: string; case_id: string; version: number; status: QuoteStatus; title: string; partner_remarks: string | null; lines_json: string; total_jpy: number; onsite_jpy: number;
   includes: string | null; excludes: string | null; onsite_note: string | null; cancel_terms: string | null; confirmation_note: string | null; valid_until: string | null;
   pay_on_agreement: number; payment_mode: PaymentMode; share_token: string | null; stripe_session_id: string | null; stripe_session_created_at: string | null; checkout_url: string | null;
   created_by: string; created_at: string; shared_at: string | null; paid_at: string | null; superseded_at: string | null; expired_at: string | null;
 }
-export interface MessageRow { id: string; case_id: string; visibility: Visibility; author_kind: "ops" | "partner" | "system"; author_email: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
+export interface MessageRow { id: string; case_id: string; visibility: Visibility; author_kind: "ops" | "partner" | "system"; author_email: string | null; author_name: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
 
 const now_ = (now?: number) => new Date(now ?? Date.now()).toISOString();
 const audit = (actor: string, action: string, targetId: string, reason: string | null, after?: unknown, at = now_()): SqlStatement => ({
@@ -352,8 +352,8 @@ export async function addMessage(db: SqlDb, caseId: string, input: { visibility:
   if (input.attachment && !isCaseFileKeyFor(input.attachment.key, caseId)) throw bad("bad_attachment");
   const id = randomId(), at = now_(now);
   await db.batch([
-    { sql: `INSERT INTO case_messages (id, case_id, visibility, author_kind, author_email, body, attachment_key, attachment_name, attachment_type, attachment_size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      params: [id, caseId, visibility, input.authorKind, input.authorEmail, body, input.attachment?.key ?? null, input.attachment?.name ?? null, input.attachment?.type ?? null, input.attachment?.size ?? null, at] },
+    { sql: `INSERT INTO case_messages (id, case_id, visibility, author_kind, author_email, author_name, body, attachment_key, attachment_name, attachment_type, attachment_size, created_at) VALUES (?, ?, ?, ?, ?, (SELECT NULLIF(TRIM(name),'') FROM users WHERE email=?), ?, ?, ?, ?, ?, ?)`,
+      params: [id, caseId, visibility, input.authorKind, input.authorEmail, input.authorEmail, body, input.attachment?.key ?? null, input.attachment?.name ?? null, input.attachment?.type ?? null, input.attachment?.size ?? null, at] },
     { sql: `UPDATE partner_cases SET updated_at = ? WHERE id = ?`, params: [at, caseId] },
   ]);
   return { id };
@@ -379,7 +379,7 @@ export function confirmationMessage(caseId: string, at: string, amount?: number)
 
 // ---- quotes ----------------------------------------------------------------
 
-export interface QuoteInput { title?: unknown; lines: unknown; includes?: unknown; excludes?: unknown; onsiteNote?: unknown; cancelTerms?: unknown; confirmationNote?: unknown; validUntil?: unknown; paymentMode?: unknown; experience?: unknown }
+export interface QuoteInput { title?: unknown; remarks?: unknown; lines: unknown; includes?: unknown; excludes?: unknown; onsiteNote?: unknown; cancelTerms?: unknown; confirmationNote?: unknown; validUntil?: unknown; paymentMode?: unknown; experience?: unknown }
 const LINE_KINDS: LineKind[] = ["base", "addon", "arrangement", "onsite"];
 export function parseQuoteLines(v: unknown): QuoteLine[] {
   const raw = Array.isArray(v) ? v : [];
@@ -416,9 +416,9 @@ export async function createQuote(db: SqlDb, caseId: string, input: QuoteInput &
   const last = await db.first<{ v: number | null }>(`SELECT MAX(version) AS v FROM case_quotes WHERE case_id = ?`, [caseId]);
   const id = randomId(), at = now_(now), version = (last?.v ?? 0) + 1;
   const statements: SqlStatement[] = [
-    { sql: `INSERT INTO case_quotes (id, case_id, version, status, title, lines_json, total_jpy, onsite_jpy, includes, excludes, onsite_note, cancel_terms, confirmation_note, valid_until, payment_mode, created_by, created_at, pay_on_agreement)
-            VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      params: [id, caseId, version, str(input.title, 200) || experienceTitle(slug, c.lang && isLang(c.lang) ? c.lang : "en"), JSON.stringify(lines), chargedTotal(lines), onsiteTotal(lines), str(input.includes, 2000) || null, str(input.excludes, 2000) || null, str(input.onsiteNote, 1000) || null, str(input.cancelTerms, 2000) || null, str(input.confirmationNote, 1000) || null, validUntil, paymentMode, input.by, at, c.agency_pays && paymentMode === "stripe" ? 1 : 0] },
+    { sql: `INSERT INTO case_quotes (id, case_id, version, status, title, lines_json, total_jpy, onsite_jpy, includes, excludes, onsite_note, cancel_terms, confirmation_note, valid_until, payment_mode, created_by, created_at, partner_remarks, pay_on_agreement)
+            VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [id, caseId, version, str(input.title, 200) || experienceTitle(slug, c.lang && isLang(c.lang) ? c.lang : "en"), JSON.stringify(lines), chargedTotal(lines), onsiteTotal(lines), str(input.includes, 2000) || null, str(input.excludes, 2000) || null, str(input.onsiteNote, 1000) || null, str(input.cancelTerms, 2000) || null, str(input.confirmationNote, 1000) || null, validUntil, paymentMode, input.by, at, str(input.remarks, 2000) || null, c.agency_pays && paymentMode === "stripe" ? 1 : 0] },
     audit(input.by, "quote.create", caseId, null, { quote: id, version, total: chargedTotal(lines) }, at),
   ];
   if (slug !== c.experience_slug) statements.push({ sql: `UPDATE partner_cases SET experience_slug = ?, kind = 'experience', extra_json = CASE WHEN ? THEN extra_json ELSE NULL END, updated_at = ? WHERE id = ?`, params: [slug, extraFieldsFor(slug).length > 0 ? 1 : 0, at, caseId] });
@@ -505,7 +505,7 @@ export async function shareQuote(db: SqlDb, env: StripeEnv, quoteId: string, inp
     { sql: `UPDATE case_quotes SET status = 'shared', share_token = ?, shared_at = ? WHERE id = ?`, params: [token, at, q.id] },
     { sql: `UPDATE partner_cases SET status = ?, status_reason = NULL, updated_at = ? WHERE id = ?`, params: [status, at, c.id] },
     { sql: `INSERT INTO case_messages (id,case_id,visibility,author_kind,body,created_at)
-            VALUES (?,?,'partner','system',?,?) ON CONFLICT(id) DO NOTHING`, params: [`quote-shared:${q.id}`, c.id, `見積もり（第${q.version}版）が届きました。`, at] },
+            VALUES (?,?,'partner','system',?,?) ON CONFLICT(id) DO NOTHING`, params: [`quote-shared:${q.id}`, c.id, "見積もりが届きました。", at] },
     audit(input.by, "quote.share", c.id, null, { quote: q.id, version: q.version, total: q.total_jpy, paymentMode: q.payment_mode }, at),
   ]);
   return { token, reservationId, expire, superseded: prev.length };
@@ -698,10 +698,10 @@ export async function partnerChatInbox(db: SqlDb, p: Principal, site: string, un
   const own = !hasSiteRole(p, site, "partner_manager");
   const rows = await db.all<{
     id: string; ref: string; guest: string; slug: string | null; preview: string;
-    waiting: number; unreadCount: number; messageId: string | null; attachment: string | null; author: string; sentAt: string; allCount: number; unreadThreads: number; waitingThreads: number;
+    waiting: number; unreadCount: number; messageId: string | null; authorName: string | null; attachment: string | null; author: string; sentAt: string; allCount: number; unreadThreads: number; waitingThreads: number;
   }>(`WITH threads AS (
       SELECT c.id,c.public_ref AS ref,c.customer_name AS guest,c.experience_slug AS slug,
-             m.rowid AS sequence, substr(m.body,1,160) AS preview, m.id AS messageId, m.attachment_name AS attachment,
+             m.rowid AS sequence, substr(m.body,1,160) AS preview, m.id AS messageId, m.author_name AS authorName, m.attachment_name AS attachment,
              COALESCE(m.author_kind,'system') AS author,COALESCE(m.created_at,q.shared_at) AS sentAt,
              (SELECT COUNT(*) FROM case_messages n WHERE n.case_id=c.id AND n.visibility!='internal' AND n.author_kind!='partner'
                 AND n.rowid>COALESCE((SELECT last_message_rowid FROM case_message_reads WHERE case_id=c.id AND user_id=?),0)) AS unreadCount,
@@ -725,7 +725,7 @@ export async function partnerChatInbox(db: SqlDb, p: Principal, site: string, un
   const counts = { all: rows[0].allCount, unread: rows[0].unreadThreads, waiting: rows[0].waitingThreads };
   return { counts, total: unreadOnly ? counts.unread : waitingOnly ? counts.waiting : counts.all, rows: rows.filter(r => r.id).map(r => ({
     id: r.id, ref: r.ref, guest: r.guest, title: experienceTitle(r.slug), titleEn: experienceTitle(r.slug, "en"),
-    preview: r.author === "system" ? (r.messageId?.startsWith("quote-shared:") ? r.preview : "") : r.preview, attachment: r.attachment, author: r.author,
+    preview: r.author === "system" ? (r.messageId?.startsWith("quote-shared:") ? "見積もりが届きました。" : "") : r.preview, attachment: r.attachment, author: r.author, authorName: r.authorName,
     sentAt: r.sentAt, unread: r.unreadCount > 0, unreadCount: r.unreadCount, waiting: !!r.waiting,
   })) };
 }
@@ -769,7 +769,7 @@ export interface QuoteView {
   hasCheckoutSession?: boolean;
   authorization?: { status: string; captureBefore: string | null; expired: boolean } | null;
   id: string; version: number; status: QuoteStatus; statusJa: string; title: string; lines: QuoteLine[]; totalJpy: number; onsiteJpy: number;
-  includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: PaymentMode; paymentModeJa: string;
+  remarks: string | null; includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: PaymentMode; paymentModeJa: string;
   shareUrl: string | null; createdBy: string; createdAt: string; sharedAt: string | null; paidAt: string | null; stripeSessionId: string | null;
   /** Partner-only figures (要件 6): the commissionable base, the rate and the estimate. Never on the customer page. */
   commission: { baseNetJpy: number; rateBp: number | null; estimateNetJpy: number | null; policyMissing: boolean };
@@ -822,7 +822,7 @@ export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner
         authorization: authorization ? { status: authorization.status, captureBefore: authorization.capture_before,
           expired: (!!authorization.capture_before && Date.parse(authorization.capture_before) <= now) || (!!q.valid_until && q.valid_until < jstDate(now)) } : null,
         id: q.id, version: q.version, status: q.status, statusJa: QUOTE_STATUS_JA[q.status], title: q.title, lines, totalJpy: q.total_jpy, onsiteJpy: q.onsite_jpy,
-        includes: q.includes, excludes: q.excludes, onsiteNote: q.onsite_note, cancelTerms: q.cancel_terms, confirmationNote: q.confirmation_note, validUntil: q.valid_until, paymentMode: q.payment_mode, paymentModeJa: PAYMENT_MODE_JA[q.payment_mode],
+        remarks: q.partner_remarks, includes: q.includes, excludes: q.excludes, onsiteNote: q.onsite_note, cancelTerms: q.cancel_terms, confirmationNote: q.confirmation_note, validUntil: q.valid_until, paymentMode: q.payment_mode, paymentModeJa: PAYMENT_MODE_JA[q.payment_mode],
         shareUrl: !c.agency_pays && q.share_token && ["shared", "paid"].includes(q.status) ? `${origin}/${c.lang && isLang(c.lang) ? c.lang : "en"}/quote/${q.share_token}/` : null,
         createdBy: q.created_by, createdAt: q.created_at, sharedAt: q.shared_at, paidAt: q.paid_at, stripeSessionId: viewer === "ops" ? q.stripe_session_id : null,
         commission: { baseNetJpy: base, rateBp: policy?.rate_bp ?? null, estimateNetJpy: policy ? commissionNet([{ netJpy: base, rateBp: policy.rate_bp }]) : null, policyMissing: !policy },

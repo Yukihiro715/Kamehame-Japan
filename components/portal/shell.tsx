@@ -102,7 +102,6 @@ export function PortalShell({ kind, children, title }: { kind: Kind; children: R
   const rootClass = kind === "hotel" ? "pt-root pt-partner" : "pt-root pt-ops-login";
   const path = usePathname() ?? "";
   const router = useRouter();
-  const chatRail = desktop && path.startsWith("/partner/chats");
   const isLogin = path.endsWith("/login/") || path.endsWith("/login");
 
   useEffect(() => {
@@ -137,11 +136,11 @@ export function PortalShell({ kind, children, title }: { kind: Kind; children: R
   if (kind === "ops") return <Ctx.Provider value={{kind, me, hotel, setHotel, refresh:load, lang, setLang}}><OpsFrame me={me} title={title}>{children}</OpsFrame></Ctx.Provider>;
   return (
     <Ctx.Provider value={{ kind, me, hotel, setHotel, refresh: load, lang, setLang }}>
-      <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${path.startsWith("/partner/chats") ? " pt-chat-workspace" : desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
+      <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${path.startsWith("/partner/chats") ? " pt-chat-workspace" : ""}${desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
         {kind === "hotel" && <>
           <a className="pt-skip" href="#partner-main">{tx("本文へ移動", "Skip to content", "Ir al contenido")}</a>
           {drawerOpen && <button className="pt-menu-backdrop" type="button" tabIndex={-1} aria-label={tx("メニューを閉じる", "Close menu", "Cerrar menú")} onClick={closeMenu} />}
-          {(desktop ? chatRail || !collapsed : menuOpen) && <aside className="pt-sidebar" id="partner-navigation" role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen ? "true" : undefined} aria-label={tx("メインメニュー", "Main menu", "Menú principal")}>
+          {(desktop ? !collapsed : menuOpen) && <aside className="pt-sidebar" id="partner-navigation" role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen ? "true" : undefined} aria-label={tx("メインメニュー", "Main menu", "Menú principal")}>
             {desktop
               ? <button className="pt-drawer-close pt-sidebar-collapse" type="button" onClick={toggleCollapsed} aria-label={tx("メニューをたたむ", "Hide menu", "Ocultar menú")} title={tx("メニューをたたむ", "Hide menu", "Ocultar menú")}><PanelLeftClose size={20} /></button>
               : <button className="pt-drawer-close" type="button" onClick={closeMenu} aria-label={tx("メニューを閉じる", "Close menu", "Cerrar menú")}><X size={22} /></button>}
@@ -155,7 +154,7 @@ export function PortalShell({ kind, children, title }: { kind: Kind; children: R
         </>}
         <header className="pt-top" inert={drawerOpen}>
           {kind === "hotel" && (desktop
-            ? !chatRail && collapsed && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
+            ? collapsed && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
             : <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>)}
           <Link className="pt-brand" href={`/${kind === "hotel" ? "partner" : "ops"}/`}>KAMEHAME JAPAN <span>{kind === "hotel" ? T.brand.partner : T.brand.ops}</span></Link>
           {hotel && <NotificationBell key={hotel.id} site={hotel.id} />}

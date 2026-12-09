@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, errorText, jst, yen } from "../client";
 import { Button, Card, Field, Loading, Notice, ReasonAction } from "../ui";
 import { GuestGuide } from "../guest-guide";
-import { CaseFacts, CaseLedger, CaseMessages, LANG_JA, LINE_KIND_JA, QuoteCard, StatusBadge, type CaseDetail, type ExtraField, type QuoteLine } from "../case-common";
+import { CaseFacts, CaseLedger, CaseMessages, LANG_JA, QuoteCard, StatusBadge, type CaseDetail, type ExtraField, type QuoteLine } from "../case-common";
 
 interface Options { experiences: { slug: string; title: string; price: string | null; extraFields: ExtraField[] }[]; statuses: { value: string; label: string }[] }
 type Line = Omit<QuoteLine, "grossJpy">;
@@ -18,7 +18,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
   const [edit, setEdit] = useState(false), [f, setF] = useState({ experience: "", preferredDate: "", timePref: "", guests: "", lang: "", assignedOps: "", customerEmail: "", requirements: "" });
   const [status, setStatus] = useState(""), [reason, setReason] = useState("");
   const [composer, setComposer] = useState(false);
-  const [qf, setQf] = useState({ title: "", experience: "", includes: "", excludes: "", onsiteNote: "", cancelTerms: "Free cancellation up to 7 days before the experience. Full refund if the session is cancelled by the venue.", confirmationNote: "", validUntil: plusDays(7), paymentMode: "stripe" });
+  const [qf, setQf] = useState({ title: "", remarks: "", experience: "", includes: "", excludes: "", onsiteNote: "", cancelTerms: "Free cancellation up to 7 days before the experience. Full refund if the session is cancelled by the venue.", confirmationNote: "", validUntil: plusDays(7), paymentMode: "stripe" });
   const [lines, setLines] = useState<Line[]>([blankLine()]);
   const [pay, setPay] = useState({ amountJpy: "", reference: "", reason: "" });
   const [notifyCustomer, setNotifyCustomer] = useState(true);
@@ -101,7 +101,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
         </> : <Notice tone="bad">カードの与信期限が過ぎました。見積もりを再発行してください。</Notice>}
       </Card>}
       {authorization?.status === "canceled" && <Notice tone="bad">カード与信が失効しました。見積もりを再発行してください。</Notice>}
-      <Card title={c.agency_pays?"旅行代理店への卸見積":"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small onClick={() => { if (current) prefill(current.lines); else setComposer(true); }}>{d.quotes.length ? "新しい版を作る" : "見積もりを作る"}</Button> : undefined}>
+      <Card title={c.agency_pays?"旅行代理店への卸見積":"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small onClick={() => { if (current) { setQf(v => ({ ...v, remarks: current.remarks ?? "" })); prefill(current.lines); } else setComposer(true); }}>{d.quotes.length ? "見積もりを作り直す" : "見積もりを作る"}</Button> : undefined}>
         {composer && (
           <div className="pt-quote pt-quote-edit">
             <div className="pt-form">
@@ -111,12 +111,11 @@ export function OpsCaseDetail({ id }: { id: string }) {
               <Field label="有効期限"><input type="date" value={qf.validUntil} onChange={(e) => setQf({ ...qf, validUntil: e.target.value })} /></Field>
             </div>
             <table className="pt-table pt-table-compact">
-              <thead><tr><th>区分</th><th>内容（お客様に表示）</th><th>単価（税込）</th><th>数量</th><th>税率</th><th>紹介対象</th><th /></tr></thead>
+              <thead><tr><th>内容（お客様に表示）</th><th>単価（税込）</th><th>数量</th><th>税率</th><th>紹介対象</th><th /></tr></thead>
               <tbody>
                 {lines.map((l, i) => (
                   <tr key={i}>
-                    <td><select value={l.kind} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, kind: e.target.value as Line["kind"], commissionable: e.target.value === "onsite" ? false : x.commissionable } : x))}>{Object.entries(LINE_KIND_JA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></td>
-                    <td><input value={l.description} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} style={{ minWidth: 240 }} /></td>
+                    <td>{l.kind === "onsite" && <small>現地払い</small>}<input aria-label="明細の内容" value={l.description} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} style={{ minWidth: 240 }} /></td>
                     <td><input type="number" min={0} value={l.unitJpy} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, unitJpy: Number(e.target.value) } : x))} style={{ width: 110 }} /></td>
                     <td><input type="number" min={1} max={99} value={l.quantity} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, quantity: Number(e.target.value) } : x))} style={{ width: 64 }} /></td>
                     <td><select value={l.taxRateBp} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, taxRateBp: Number(e.target.value) } : x))}><option value={1000}>10%</option><option value={800}>8%</option><option value={0}>0%</option></select></td>
@@ -124,13 +123,14 @@ export function OpsCaseDetail({ id }: { id: string }) {
                     <td><Button kind="link" small onClick={() => setLines(lines.filter((_, j) => j !== i))}>削除</Button></td>
                   </tr>
                 ))}
-                <tr><td colSpan={7}><Button kind="secondary" small onClick={() => setLines([...lines, blankLine()])}>明細を追加</Button> <span className="pt-small">お支払い総額（税込） <b>{yen(total)}</b></span></td></tr>
+                <tr><td colSpan={6}><Button kind="secondary" small onClick={() => setLines([...lines, blankLine()])}>明細を追加</Button> <Button kind="secondary" small onClick={() => setLines([...lines, { ...blankLine(), kind: "onsite", commissionable: false }])}>現地払いを追加</Button> <span className="pt-small">お支払い総額（税込） <b>{yen(total)}</b></span></td></tr>
               </tbody>
             </table>
             <div className="pt-form">
               <Field label="含まれるもの"><textarea value={qf.includes} onChange={(e) => setQf({ ...qf, includes: e.target.value })} /></Field>
               <Field label="含まれないもの"><textarea value={qf.excludes} onChange={(e) => setQf({ ...qf, excludes: e.target.value })} /></Field>
               <Field label="現地払いの金額・条件"><textarea value={qf.onsiteNote} onChange={(e) => setQf({ ...qf, onsiteNote: e.target.value })} /></Field>
+              <Field label="備考（パートナーに表示）"><textarea maxLength={2000} value={qf.remarks} onChange={e => setQf({ ...qf, remarks: e.target.value })} /></Field>
               <Field label="キャンセル条件"><textarea value={qf.cancelTerms} onChange={(e) => setQf({ ...qf, cancelTerms: e.target.value })} /></Field>
               <Field label="空き枠・予約確定の条件"><textarea value={qf.confirmationNote} onChange={(e) => setQf({ ...qf, confirmationNote: e.target.value })} placeholder="決済後に会場の空きを確保して確定します、など" /></Field>
             </div>
@@ -143,7 +143,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
         )}
         {d.quotes.length === 0 && !composer && <p className="pt-small pt-muted">まだ見積もりはありません。</p>}
         {d.quotes.map((q) => (
-          <QuoteCard key={q.id} q={q} kind="ops" actions={
+          <QuoteCard key={q.id} q={q} kind="ops" paidEntry={q.status === "paid" ? d.entry : null} actions={
             q.status === "draft" ? (
               <>
                 {!c.agency_pays && <label className="pt-small"><input type="checkbox" checked={notifyCustomer} onChange={(e) => setNotifyCustomer(e.target.checked)} /> お客様にもメールで送る{c.customer_email ? `（${c.customer_email}）` : "（メール未登録）"}</label>}

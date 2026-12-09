@@ -112,7 +112,7 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
 
     // Operations quote it and share.
     const ops = client(db, new Map(), agent.mails, agent.stripe); await signIn(ops, "ops@example.com", "ops");
-    const q1 = await ops.call("POST", `ops/cases/${caseId}/quote`, { lines: LINES, includes: "Teacher, materials", excludes: "Transport", validUntil: "2026-11-20", cancelTerms: "Free until 7 days before" });
+    const q1 = await ops.call("POST", `ops/cases/${caseId}/quote`, { lines: LINES, remarks: "Meet upstairs\nBring ID", includes: "Teacher, materials", excludes: "Transport", validUntil: "2026-11-20", cancelTerms: "Free until 7 days before" });
     assert.equal(q1.status, 200, JSON.stringify(q1.body));
     assert.equal(q1.body.quotes[0].status, "draft");
     assert.equal(q1.body.quotes[0].totalJpy, 39600); assert.equal(q1.body.quotes[0].onsiteJpy, 3000);
@@ -124,6 +124,8 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
     assert.match(shared.body.shareUrl, new RegExp(`^${ORIGIN}/en/quote/[A-Za-z0-9_-]{20,}/$`));
     assert.equal(shared.body.case.displayStatus, "awaiting_payment");
     assert.ok(shared.body.reservation, "the reservation exists from the share"); assert.equal(shared.body.reservation.payment_status, "unpaid");
+    assert.equal(q1.body.quotes[0].remarks, "Meet upstairs\nBring ID");
+    assert.equal((await agent.call("GET", `hotel/chats/${caseId}?hotel=sA`)).body.quotes[0].remarks, "Meet upstairs\nBring ID");
     const ref = await db.first(`SELECT * FROM reservation_referrals WHERE reservation_id = ?`, [shared.body.reservation.id]);
     assert.equal(ref.basis, "case"); assert.equal(ref.case_id, caseId); assert.equal(ref.hotel_id, "sA"); assert.equal(ref.status, "attributed"); assert.equal(ref.link_id, null);
     const entry0 = await db.first(`SELECT * FROM commission_entries WHERE reservation_id = ?`, [shared.body.reservation.id]);
@@ -366,6 +368,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     await ops.call("POST", op + "/message", { body: "Operations only", visibility: "internal" });
     const firstPage = (await agent.call("GET", inbox)).body;
     assert.equal(firstPage.total, 1);
+    assert.equal(firstPage.rows[0].authorName, "Ops");
     assert.equal(firstPage.rows[0].preview, "Private conversation");
     assert.equal(firstPage.rows[0].id, id);
     assert.equal((await other.call("GET", "hotel/chats?hotel=sB")).body.total, 0);
@@ -384,6 +387,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal((await agent.call("GET", notices)).body.total, 1);
     assert.equal((await other.call("GET","hotel/notifications?hotel=sB")).body.total, 2);
     const visibleChat = (await agent.call("GET", "hotel/chats/" + id + "?hotel=sA")).body;
+    assert.equal(visibleChat.messages[0].author_name, "Ops");
     assert.deepEqual(visibleChat.messages.map(m => m.body), ["Private conversation"]);
     const thread = (await agent.call("GET", hotel + "/message")).body.messages;
     assert.equal(thread[0].body, "Private conversation");
@@ -398,6 +402,10 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal((await agent.call("GET", "hotel/chats?hotel=sA")).body.total, 1);
 
     await agent.call("POST", hotel + "/message", { body: "Could we change the date?" });
+    const sender = await db.first("SELECT name FROM users WHERE email=?", ["agent@agency.example"]);
+    assert.ok(sender.name);
+    await db.run("UPDATE users SET name='Renamed sender' WHERE email=?", ["agent@agency.example"]);
+    assert.equal((await agent.call("GET", hotel + "/message")).body.messages.at(-1).author_name, sender.name);
     assert.equal((await agent.call("GET", "hotel/chats?hotel=sA&search=Guide&waiting=1")).body.rows[0].id, id);
     assert.equal((await agent.call("GET", "hotel/chats?hotel=sA&search=Nobody&waiting=1")).body.total, 0);
     const quote = await ops.call("POST", op + "/quote", { lines: LINES });

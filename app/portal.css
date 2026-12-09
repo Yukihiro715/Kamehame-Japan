@@ -137,6 +137,8 @@
 
 /* Booking relay (components/portal/case-common.tsx) */
 .pt-quote { border: 1px solid #e6e1d6; border-radius: 10px; padding: 12px; display: grid; gap: 10px; background: #fff; }
+.pt-quote-dates { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 10px; margin: 0; }
+.pt-quote-dates dd { margin: 0; }
 .pt-quote-edit { background: #fbf9f3; }
 .pt-quote .pt-table th, .pt-quote .pt-table td { white-space: normal; }
 .pt-thread { display: grid; gap: 8px; }
@@ -978,14 +980,6 @@ dialog.pt-share-link-only { height: auto; }
 .pt-proposal-check { display: inline-flex; align-items: center; align-self: end; gap: 9px; min-height: 44px; cursor: pointer; }
 .pt-proposal-check input { margin: 0; flex: none; }
 .pt-mobile-chat-control,.pt-mobile-conditions { display: none; }
-@media(min-width:961px) {
- .pt-partner.pt-chat-workspace { padding-left: 66px; }
- .pt-partner.pt-chat-workspace .pt-sidebar { width: 66px; padding: 20px 8px; align-items: center; }
- .pt-chat-workspace .pt-sidebar :is(.pt-nav-label,.pt-sidebar-bottom,.pt-sidebar-collapse),.pt-chat-workspace .pt-sidebar nav a span,.pt-chat-workspace .pt-partner-brand > span:nth-child(2) { display: none; }
- .pt-chat-workspace .pt-sidebar .pt-partner-brand { margin: 0 0 20px; }
- .pt-chat-workspace .pt-sidebar .pt-brand-symbol { font-size: 32px; }
-
-}
 @media(max-width:1100px) {
  .pt-chat-panes { position: relative; grid-template-columns: minmax(180px,.8fr) minmax(0,2fr); }
  .pt-chat-facts { display: none; }

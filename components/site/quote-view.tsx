@@ -45,7 +45,7 @@ export function QuoteView({ v, files, token, contactEmail }: { v: QuoteViewData;
     : v.state === "void" ? <div className="qt-banner qt-warn"><b>{t.void}</b></div> : null;
   return (
     <div className="qt">
-      <p className="qt-for">{t.for}: <b>{v.customerName}</b> · {t.version} {v.version}</p>
+      <p className="qt-for">{t.for}: <b>{v.customerName}</b></p>
       {banner}
       <h2 className="qt-title">{v.title}</h2>
       <dl className="qt-facts">

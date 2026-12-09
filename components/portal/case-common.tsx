@@ -13,8 +13,8 @@ import { Badge, Button, Field, Notice } from "./ui";
 export type Kind = "hotel" | "ops";
 export interface ExtraField { key: string; label: string; type: "text" | "select" | "bool"; options?: { value: string; label: string }[] }
 export interface QuoteLine { kind: "base" | "addon" | "arrangement" | "onsite"; description: string; quantity: number; unitJpy: number; grossJpy: number; taxRateBp: number; commissionable: boolean }
-export interface QuoteView { payOnAgreement?: boolean; hasCheckoutSession?: boolean; authorization?: { status: string; captureBefore: string | null; expired: boolean } | null; id: string; version: number; status: string; statusJa: string; title: string; lines: QuoteLine[]; totalJpy: number; onsiteJpy: number; includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: string; paymentModeJa: string; shareUrl: string | null; createdBy: string; createdAt: string; sharedAt: string | null; paidAt: string | null; stripeSessionId: string | null; commission: { baseNetJpy: number; rateBp: number | null; estimateNetJpy: number | null; policyMissing: boolean } }
-export interface MessageRow { id: string; visibility: "internal" | "partner" | "customer"; visibilityJa: string; author_kind: "ops" | "partner" | "system"; author_email: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
+export interface QuoteView { payOnAgreement?: boolean; hasCheckoutSession?: boolean; authorization?: { status: string; captureBefore: string | null; expired: boolean } | null; id: string; version: number; status: string; statusJa: string; title: string; remarks?: string | null; lines: QuoteLine[]; totalJpy: number; onsiteJpy: number; includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: string; paymentModeJa: string; shareUrl: string | null; createdBy: string; createdAt: string; sharedAt: string | null; paidAt: string | null; stripeSessionId: string | null; commission: { baseNetJpy: number; rateBp: number | null; estimateNetJpy: number | null; policyMissing: boolean } }
+export interface MessageRow { id: string; visibility: "internal" | "partner" | "customer"; visibilityJa: string; author_kind: "ops" | "partner" | "system"; author_email: string | null; author_name?: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
 export interface CaseView { agency_pays?:number;
   id: string; public_ref: string; partner_ref: string | null; site_id: string; siteName: string; sitePublicId: string; entityName: string; createdBy: string | null; assignee: string | null; assignee_user_id: string | null;
   kind: "experience" | "free"; experience_slug: string | null; experienceTitle: string; experienceTitleEn: string; preferred_date: string | null; altDates: string[]; time_pref: string | null; guests: number | null; lang: string | null; requirements: string | null;
@@ -25,7 +25,6 @@ export interface CaseDetail { schedule?: BookingSchedule; cardAuthorizations?: b
 
 export const STATUS_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { received: "info", checking: "info", proposed: "warn", awaiting_customer: "warn", awaiting_payment: "warn", paid: "ok", confirmed: "ok", performed: "ok", cancelled: "bad", unavailable: "bad" };
 export const QUOTE_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { draft: "neutral", shared: "warn", paid: "ok", superseded: "neutral", expired: "bad", void: "bad" };
-export const LINE_KIND_JA: Record<string, string> = { base: "基本料金", addon: "オプション", arrangement: "手配料", onsite: "現地払い" };
 export const LANG_JA: Record<string, string> = { en: "英語", ja: "日本語", es: "スペイン語", fr: "フランス語", "zh-tw": "繁体字中国語" };
 export function bookingTone(status: string) {
   if (status === "paid" || status === "arranging") return "warn";
@@ -76,16 +75,17 @@ export function QuoteCard({ q, kind, actions, paidEntry }: { q: QuoteView; kind:
   const copy = async () => { if (!q.shareUrl) return; try { await navigator.clipboard.writeText(q.shareUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(C.copy, q.shareUrl); } };
   return (
     <div className="pt-quote">
-      <div className="pt-row" style={{ justifyContent: "space-between" }}>
-        <b>{Q.version(q.version)} · {q.title} <Badge tone={QUOTE_TONE[q.status] ?? "neutral"}>{label(S.quote, q.status)}</Badge></b>
-        <span className="pt-small pt-muted">{Q.created} {jst(q.createdAt)}{q.sharedAt ? ` · ${Q.shared} ${jst(q.sharedAt)}` : ""}{q.paidAt ? ` · ${Q.paid} ${jst(q.paidAt)}` : ""}</span>
-      </div>
+      <div><b>{q.title}</b> <Badge tone={QUOTE_TONE[q.status] ?? "neutral"}>{label(S.quote, q.status)}</Badge></div>
+      <dl className="pt-quote-dates pt-small pt-muted">
+        <dt>{Q.created}</dt><dd><time dateTime={q.createdAt}>{jst(q.createdAt)}</time></dd>
+        {q.paidAt && <><dt>{Q.paid}</dt><dd><time dateTime={q.paidAt}>{jst(q.paidAt)}</time></dd></>}
+      </dl>
       <div className="pt-table-wrap"><table className="pt-table pt-table-compact">
-        <thead><tr>{Q.head.map((h, i) => <th key={h} className={i >= 2 && i <= 4 ? "num" : undefined}>{h}</th>)}</tr></thead>
+        <thead><tr>{Q.head.map((h, i) => <th key={h} className={i >= 1 && i <= 3 ? "num" : undefined}>{h}</th>)}</tr></thead>
         <tbody>
-          {q.lines.map((l, i) => <tr key={i}><td>{label(S.lineKind, l.kind)}</td><td style={{ whiteSpace: "normal" }}>{l.description}</td><td className="num">{yen(l.unitJpy)}</td><td className="num">{l.quantity}</td><td className="num">{l.kind === "onsite" ? <span className="pt-muted">{yen(l.grossJpy)}{Q.onsite}</span> : yen(l.grossJpy)}</td><td>{l.commissionable ? C.yes : "—"}</td></tr>)}
-          <tr><td colSpan={4}><b>{Q.total}</b></td><td className="num"><b>{yen(q.totalJpy)}</b></td><td /></tr>
-          {q.onsiteJpy > 0 && <tr><td colSpan={4} className="pt-muted">{Q.onsiteTotal}</td><td className="num pt-muted">{yen(q.onsiteJpy)}</td><td /></tr>}
+          {q.lines.map((l, i) => <tr key={i}><td style={{ whiteSpace: "normal" }}>{l.description}</td><td className="num">{yen(l.unitJpy)}</td><td className="num">{l.quantity}</td><td className="num">{l.kind === "onsite" ? <span className="pt-muted">{yen(l.grossJpy)}{Q.onsite}</span> : yen(l.grossJpy)}</td><td>{l.commissionable ? C.yes : "—"}</td></tr>)}
+          <tr><td colSpan={3}><b>{Q.total}</b></td><td className="num"><b>{yen(q.totalJpy)}</b></td><td /></tr>
+          {q.onsiteJpy > 0 && <tr><td colSpan={3} className="pt-muted">{Q.onsiteTotal}</td><td className="num pt-muted">{yen(q.onsiteJpy)}</td><td /></tr>}
         </tbody>
       </table></div>
       <dl className="pt-kv">
@@ -96,8 +96,8 @@ export function QuoteCard({ q, kind, actions, paidEntry }: { q: QuoteView; kind:
         {q.onsiteNote && <><dt>{Q.onsiteNote}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.onsiteNote}</dd></>}
         {q.cancelTerms && <><dt>{Q.cancel}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.cancelTerms}</dd></>}
         {q.confirmationNote && <><dt>{Q.confirmation}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.confirmationNote}</dd></>}
-        {kind === "ops" && <><dt>{Q.commissionL}</dt><dd>{q.commission.policyMissing ? Q.noPolicy : Q.commissionV(yen(q.commission.baseNetJpy), pct(q.commission.rateBp), yen(q.commission.estimateNetJpy))}</dd></>}
-        {kind === "hotel" && q.status === "paid" && paidEntry && <><dt>{tx("コミッション（税込目安）","Est. commission incl. tax","Comisión aprox. con impuestos")}</dt><dd>{yen(paidEntry.commission_net_jpy + taxOnTotal(paidEntry.commission_net_jpy, 1000))} · {pct(paidEntry.rate_bp)}</dd></>}
+        {q.remarks && <><dt>{tx("備考", "Notes", "Observaciones")}</dt><dd style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{q.remarks}</dd></>}
+        {(kind === "ops" || q.status === "paid") && <><dt>{tx("コミッション率", "Commission rate", "Tasa de comisión")}</dt><dd>{pct((q.status === "paid" ? paidEntry?.rate_bp : null) ?? q.commission.rateBp)}</dd></>}
       </dl>
       {q.shareUrl && (
         <div className="pt-row">
@@ -193,6 +193,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted, offers }: { kin
   const M = t().cases.thread, S = t().status, C = t().common;
   const clock = new Intl.DateTimeFormat(portalLang(), { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" });
   const messageText = (m: MessageRow) => {
+    if (m.author_kind === "system" && m.id.startsWith("quote-shared:")) return tx("見積もりが届きました。","Quote shared.","Nuevo presupuesto.");
     if (m.author_kind !== "system" || !m.id.startsWith("booking-confirmed:")) return m.body;
     const { amount, date, time, guests } = JSON.parse(m.body) as { amount: number | null; date: string | null; time: string | null; guests: number | null };
     const details = [date, time, guests == null ? null : tx(`${guests}名`, `${guests} guests`, `${guests} personas`)].filter(Boolean).join(" · ");
@@ -210,7 +211,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted, offers }: { kin
         {(index === 0 || jst(timeline[index - 1].at, false) !== jst(at, false)) &&
           <time className="pt-chat-date" dateTime={at}>{jst(at, false)}</time>}
         {m ? <div data-grouped={kind === "hotel" && m.author_kind !== "system" && timeline[index+1]?.message?.author_kind === m.author_kind && timeline[index+1]?.message?.author_email === m.author_email && Math.abs(Date.parse(timeline[index+1].at)-Date.parse(at)) < 60000 || undefined} className={`pt-msg pt-msg-${m.author_kind}${m.visibility === "internal" ? " pt-msg-internal" : ""}`}>
-          <div className="pt-chat-byline"><strong>{m.author_kind === "ops" ? tx("KAMEHAMEサポート", "KAMEHAME Support", "Soporte KAMEHAME") : m.author_kind === "partner" ? M.partner : M.system}</strong><time dateTime={m.created_at} title={jst(m.created_at)}>{clock.format(new Date(m.created_at))}</time>
+          <div className="pt-chat-byline"><strong>{m.author_kind === "system" ? M.system : m.author_name || (m.author_kind === "partner" ? M.partner : tx("KAMEHAMEサポート", "KAMEHAME Support", "Soporte KAMEHAME"))}</strong><time dateTime={m.created_at} title={jst(m.created_at)}>{clock.format(new Date(m.created_at))}</time>
             {kind === "ops" && m.author_email && <span>{m.author_email}</span>}
             {(kind === "ops" || m.visibility === "customer") && <Badge tone={m.visibility === "internal" ? "bad" : "info"}>{label(S.visibility, m.visibility)}</Badge>}
           </div>

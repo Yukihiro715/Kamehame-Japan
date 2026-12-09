@@ -5,7 +5,7 @@ import { api, errorText } from "../client";
 
 export interface ChatSummary {
   id: string; ref: string; guest: string; title: string; titleEn: string;
-  author: string; preview: string; attachment: string | null; sentAt: string; unread: boolean; unreadCount: number; waiting: boolean;
+  author: string; authorName: string | null; preview: string; attachment: string | null; sentAt: string; unread: boolean; unreadCount: number; waiting: boolean;
 }
 export type InboxPage = { rows: ChatSummary[]; counts?: Record<string,number>; total: number };
 export const chatPath = (id: string) => `/partner/chats/${encodeURIComponent(id)}/`;
