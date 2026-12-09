@@ -338,6 +338,38 @@ test('GA4 separates ChatGPT ads, paginates AI landing pages and tracks purchases
  assert.equal(data.chatGptPaid.summary.purchaseRevenue,-1000);
  assert.equal(data.chatGptPaid.landingPages[0].key,'/en/ads/');
 });
+test('GA4 accepts empty ChatGPT ads reports while keeping referral totals',async(t)=>{
+ const db=openTestDb();
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  if(url.includes('/token'))return json({access_token:'test-access'});
+  const b=JSON.parse(init.body),dims=b.dimensions.map(d=>d.name),metrics=b.metrics.map(m=>m.name);
+  if(!b.dimensionFilter)return json(ga([],[['',100,10]]));
+  const [,medium,event]=b.dimensionFilter.andGroup.expressions;
+  if(medium.filter){
+   const metadata={timeZone:'Asia/Tokyo'};
+   return json(event?{dimensionHeaders:[],metricHeaders:[],rows:[],rowCount:0,metadata}:{metadata});
+  }
+  const key=dims[0]==='sessionSource'?'chatgpt.com':dims.length?'/en/':'';
+  return json(ga(dims,[event?[key,2]:[key,10,2,1,33000]],1,{},metrics));
+ });
+ const {data}=await sync(db,env,{source:'aio',...period},'test');
+ assert.deepEqual(data.summary,{sessions:10,keyEvents:2,purchases:1,purchaseRevenue:33000,enquiries:2});
+ assert.deepEqual(data.chatGptPaid,{summary:{sessions:0,keyEvents:0,purchases:0,purchaseRevenue:0,enquiries:0},landingPages:[]});
+});
+test('GA4 rejects missing headers for a paid report with rows',async(t)=>{
+ const db=openTestDb();
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  if(url.includes('/token'))return json({access_token:'test-access'});
+  const b=JSON.parse(init.body),dims=b.dimensions.map(d=>d.name),metrics=b.metrics.map(m=>m.name);
+  if(!b.dimensionFilter)return json(ga([],[['',100,10]]));
+  const [,medium,event]=b.dimensionFilter.andGroup.expressions;
+  const report=ga(dims,[[dims.length?'/en/':'',10,2,1,33000]],1,{},metrics);
+  if(medium.filter&&!dims.length&&!event)delete report.metricHeaders;
+  return json(report);
+ });
+ await assert.rejects(sync(db,env,{source:'aio',...period},'test'),e=>e.code==='invalid_report'&&e.message.includes('ChatGPT広告の合計'));
+ assert.equal((await db.first('SELECT count(*) n FROM business_records')).n,0);
+});
 test('incomplete GA4 or failed later page preserves the previous snapshot',async(t)=>{
  const db=openTestDb();
  t.mock.method(globalThis,'fetch',async(url)=>url.includes('/token')?json({access_token:'test-access'}):json(ga([],[['',50,3]])));
