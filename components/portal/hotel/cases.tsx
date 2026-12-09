@@ -79,13 +79,14 @@ export function HotelCases() {
   const [catalog, setCatalog] = useState<Record<string, { img: string; city: string }>>({});
   const [demoRows, setDemoRows] = useState<LocalDemoCase[]>([]);
   const [selected, setSelected] = useState<Item | null>(null);
-  const [demoId, setDemoId] = useState("");
+  const [linkedId, setLinkedId] = useState("");
   const [err, setErr] = useState(""), [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!hotel) return;
     let live = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- demo cases live in this tab's storage, read after mount
-    if (me.demo) { setDemoRows(localDemoCases()); setDemoId(new URLSearchParams(window.location.search).get("demo") ?? ""); }
+    setLinkedId(new URLSearchParams(window.location.search).get(me.demo ? "demo" : "case") ?? "");
+    if (me.demo) setDemoRows(localDemoCases());
     api<{ experiences: { slug: string; img: string; city: string }[] }>("GET", "hotel/experiences?hotel=" + hotel.id)
       .then((r) => { if (live) setCatalog(Object.fromEntries(r.experiences.map((x) => [x.slug, x]))); })
       .catch(() => { if (live) setCatalog({}); });
@@ -130,11 +131,13 @@ export function HotelCases() {
       confirmed: false, open: true, href: "#" + sample.id, source: tx("デモ案件", "Demo case", "Caso de demostración"), updated: sample.updatedAt,
       amount: null, commission: null, slug: sample.experienceSlug, sample,
     });
-  const detail = selected ?? items.find((item) => item.sample?.id === demoId);
+  const detail = selected ?? (linkedId ? items.find(item => (me.demo ? item.sample?.id : item.caseId) === linkedId) : undefined);
   function hideDetail() {
     if (detail?.caseId) setRetry(n => n + 1);
-    setSelected(null); setDemoId("");
-    if (new URLSearchParams(window.location.search).has("demo")) window.history.replaceState(null, "", window.location.pathname);
+    setSelected(null); setLinkedId("");
+    const url = new URL(window.location.href);
+    url.searchParams.delete(me.demo ? "demo" : "case");
+    window.history.replaceState(window.history.state, "", url);
   }
   const q = search.trim().toLowerCase();
   const sorted = items.sort((a, b) => b.updated.localeCompare(a.updated));
@@ -211,13 +214,13 @@ export function HotelCases() {
                 const url = productUrl(r);
                 return <tr key={r.href + r.ref} className="pt-case-tr">
                   <td className="pt-case-updated"><small>{tx("更新", "Updated", "Actualizado")} {jst(r.updated, false)}</small></td>
-                  <td className="pt-case-reference"><button type="button" className="pt-case-open" onClick={() => { setDemoId(""); setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")} {r.assignee}</small>}</button></td>
+                  <td className="pt-case-reference"><button type="button" className="pt-case-open" onClick={() => { setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")} {r.assignee}</small>}</button></td>
                   <td className="pt-case-experience"><span className="pt-case-title">{r.title}</span>{url && <a className="pt-inline-link pt-small" href={url} target="_blank" rel="noreferrer">{tx("体験ページ", "View experience", "Ver experiencia")} ↗</a>}</td>
                   <td className="pt-case-date"><span className="pt-nowrap">{r.day ?? "—"}</span></td>
                   <td className="pt-case-state"><span className="pt-case-status">{r.status}</span><small className="pt-case-payment">{r.payment}</small>{r.unread && <small className="pt-case-unread">{tx("チャット未読", "Unread chat", "Chat sin leer")}</small>}</td>
                   <td className="num pt-case-amount-cell"><small>{tx("金額", "Amount", "Importe")}</small>{yen(r.amount)}</td>
                   <td className="num pt-case-commission-cell"><small>{tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)")}</small>{yen(r.commission)}</td>
-                  <td className="pt-case-actions-cell"><div className="pt-case-row-actions"><Button small kind="secondary" onClick={() => { setDemoId(""); setSelected(r); }}>{tx("案件を開く", "Open case", "Abrir caso")}</Button></div></td>
+                  <td className="pt-case-actions-cell"><div className="pt-case-row-actions"><Button small kind="secondary" onClick={() => { setSelected(r); }}>{tx("案件を開く", "Open case", "Abrir caso")}</Button></div></td>
                 </tr>;
               })}
             </tbody>;

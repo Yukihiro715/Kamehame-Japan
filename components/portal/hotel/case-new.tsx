@@ -180,7 +180,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         altDates: f.altDates,
         extra,
       });
-      window.location.assign(`/partner/cases/${r.id}/`);
+      window.location.assign(`/partner/cases/?case=${encodeURIComponent(r.id)}`);
     } catch (e) {
       setErr(errorText(e));
       setBusy(false);

@@ -5,7 +5,7 @@
 import type { BookingSchedule } from "@/lib/booking-schedule";
 import { taxOnTotal } from "@/lib/referral/money";
 import { Paperclip, Send } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, errorText, jst, pct, yen } from "./client";
 import { label, portalLang, t, tx } from "./i18n";
 import { Badge, Button, Field, Notice } from "./ui";
@@ -112,7 +112,7 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
   const [body, setBody] = useState(""), [visibility, setVisibility] = useState<MessageRow["visibility"]>("partner"), [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [hasFile, setHasFile] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [filename, setFilename] = useState("");
-  const [notificationIssue, setNotificationIssue] = useState(false);
+  const [mailNote, setMailNote] = useState("");
   const endpoint = `${kind}/cases/${caseId}`;
   const logRef = useRef<HTMLDivElement>(null);
   const [updates, setUpdates] = useState<MessageRow[]>([]);
@@ -135,17 +135,26 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
     if (kind === "hotel" && latest) void api("POST", `${endpoint}/read-messages`, { messageId: latest }).catch(() => {});
   }, [kind, endpoint, latest]);
   const post = async () => {
-    setBusy(true); setErr(null); setNotificationIssue(false);
+    setBusy(true); setErr(null); setMailNote("");
     try {
       const f = fileRef.current?.files?.[0];
       const attachment = f ? await uploadCaseFile(kind, caseId, f) : null;
       const { mails } = await api<{ mails: { outcome: string }[] }>("POST", `${endpoint}/message`, { body, visibility, attachment });
-      if (visibility !== "internal" && (!mails.length || mails.some(m => m.outcome !== "sent"))) setNotificationIssue(true);
+      if (visibility !== "internal") {
+        if (!mails.length || mails.some(m => m.outcome === "unconfigured")) {
+          setMailNote(tx("投稿しました。通知先またはメール配信が未設定です。", "Message posted. Email notifications are not configured.", "Mensaje publicado. Las notificaciones por correo no están configuradas."));
+        } else if (mails.some(m => m.outcome === "failed")) {
+          setMailNote(tx("投稿しました。一部のメール通知を送信できませんでした。", "Message posted. Some email notifications could not be sent.", "Mensaje publicado. Algunos avisos por correo no se pudieron enviar."));
+        } else if (mails.some(m => m.outcome === "blocked")) {
+          setMailNote(tx("投稿しました。検証環境の送信制限により、一部のメール通知を省略しました。", "Message posted. The staging recipient list limits email notifications.", "Mensaje publicado. La lista de destinatarios del entorno de pruebas limita los avisos por correo."));
+        }
+      }
       setBody(""); setFilename(""); setHasFile(false); if (fileRef.current) fileRef.current.value = "";
       await onPosted();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
   const M = t().cases.thread, S = t().status, C = t().common;
+  const clock = new Intl.DateTimeFormat(portalLang(), { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" });
   const messageText = (m: MessageRow) => {
     if (m.author_kind !== "system" || !m.id.startsWith("booking-confirmed:")) return m.body;
     const { amount, date, time, guests } = JSON.parse(m.body) as { amount: number | null; date: string | null; time: string | null; guests: number | null };
@@ -157,22 +166,26 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
   };
   return (
     <div className="pt-thread">
-      <div className="pt-chat-scroll" ref={logRef} role="log" aria-label={tx("案件チャット", "Case chat", "Chat del caso")}>
+      <div className={entries.length ? "pt-chat-scroll" : "pt-chat-scroll pt-chat-idle"} ref={logRef} role="log" aria-label={tx("案件チャット", "Case chat", "Chat del caso")}>
         {entries.length === 0 && <p className="pt-chat-empty">{kind === "hotel" ? tx("この体験について、日程や条件をサポートに相談できます。", "Ask support about dates or terms for this experience.", "Consulte las fechas o condiciones con soporte.") : M.none}</p>}
-        {entries.map((m) => (
-        <div key={m.id} className={`pt-msg pt-msg-${m.author_kind}${m.visibility === "internal" ? " pt-msg-internal" : ""}`}>
-          <div className="pt-chat-byline"><strong>{m.author_kind === "ops" ? tx("KAMEHAMEサポート", "KAMEHAME Support", "Soporte KAMEHAME") : m.author_kind === "partner" ? M.partner : M.system}</strong><time dateTime={m.created_at}>{jst(m.created_at)}</time>
+        {entries.map((m, index) => (
+        <Fragment key={m.id}>
+        {(index === 0 || jst(entries[index - 1].created_at, false) !== jst(m.created_at, false)) &&
+          <time className="pt-chat-date" dateTime={m.created_at}>{jst(m.created_at, false)}</time>}
+        <div className={`pt-msg pt-msg-${m.author_kind}${m.visibility === "internal" ? " pt-msg-internal" : ""}`}>
+          <div className="pt-chat-byline"><strong>{m.author_kind === "ops" ? tx("KAMEHAMEサポート", "KAMEHAME Support", "Soporte KAMEHAME") : m.author_kind === "partner" ? M.partner : M.system}</strong><time dateTime={m.created_at} title={jst(m.created_at)}>{clock.format(new Date(m.created_at))}</time>
             {kind === "ops" && m.author_email && <span>{m.author_email}</span>}
             {(kind === "ops" || m.visibility === "customer") && <Badge tone={m.visibility === "internal" ? "bad" : "info"}>{label(S.visibility, m.visibility)}</Badge>}
           </div>
-          {m.body && <p style={{ whiteSpace: "pre-wrap", margin: "4px 0" }}>{messageText(m)}</p>}
+          {m.body && <p className="pt-chat-body">{messageText(m)}</p>}
           {m.attachment_key && <p className="pt-small" style={{ margin: 0 }}>📎 <a href={`/api/portal/${kind}/case-file?key=${encodeURIComponent(m.attachment_key)}`} target="_blank" rel="noreferrer">{m.attachment_name}</a>{m.attachment_size ? <span className="pt-muted">（{Math.round(m.attachment_size / 1024)} KB）</span> : null}</p>}
         </div>
+        </Fragment>
       ))}</div>
       <div className={kind === "hotel" ? "pt-chat-compose" : "pt-form"}>
-        <Field label={kind === "ops" ? "CSからのメッセージ" : tx("メッセージ", "Message", "Mensaje")}><textarea rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "ops" ? M.composePhOps : M.composePh} /></Field>
+        <Field label={kind === "ops" ? "CSからのメッセージ" : tx("メッセージ", "Message", "Mensaje")}><textarea rows={2} disabled={busy} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "ops" ? M.composePhOps : M.composePh} /></Field>
         {kind === "ops" && <Field label={M.visibility}>
-          <select value={visibility} onChange={(e) => setVisibility(e.target.value as MessageRow["visibility"])}>
+          <select disabled={busy} value={visibility} onChange={(e) => setVisibility(e.target.value as MessageRow["visibility"])}>
             <option value="internal">{M.visInternal}</option>
             <option value="partner">{M.visPartner}</option>
             <option value="customer">お客様向け資料</option>
@@ -180,12 +193,12 @@ export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind;
         </Field>}
         <div className="pt-chat-controls">
           <label className="pt-chat-attach"><Paperclip size={16}/><span>{filename || M.attach}</span>
-            <input type="file" ref={fileRef} accept="application/pdf,image/*,text/plain" onChange={(e) => { const file = e.target.files?.[0]; setHasFile(!!file); setFilename(file?.name ?? ""); }}/>
+            <input type="file" disabled={busy} ref={fileRef} accept="application/pdf,image/*,text/plain" onChange={(e) => { const file = e.target.files?.[0]; setHasFile(!!file); setFilename(file?.name ?? ""); }}/>
           </label>
-          <Button disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}><Send size={15}/>{busy ? C.sending : C.send}</Button>
+          <Button disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}><Send size={16} aria-hidden="true"/><span>{busy ? C.sending : C.send}</span></Button>
         </div>
       </div>
-      {notificationIssue && <Notice tone="warn">{tx("チャットには投稿されました。メール通知は一部または全部の宛先に届きませんでした。", "The message was posted. Email notification could not be delivered to one or more recipients.", "El mensaje se publicó. No se pudo notificar por correo a uno o más destinatarios.")}</Notice>}
+      {mailNote && <p className="pt-chat-receipt" role="status">{mailNote}</p>}
       {err && <Notice tone="bad">{err}</Notice>}
     </div>
   );

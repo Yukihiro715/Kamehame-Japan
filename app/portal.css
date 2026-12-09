@@ -780,8 +780,8 @@ dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }
 .pt-booking-detail .pt-booking-identity { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .pt-booking-identity p, .pt-booking-day small, .pt-booking-progress > small { margin: 0; font-size: .8rem; color: #6e6257; }
 .pt-booking-identity :is(h1,h3) { margin: 2px 0; line-height: 1.25; font-family: inherit; font-size: clamp(1.55rem,3vw,2.05rem); font-weight: 750; overflow-wrap: anywhere; }
-.pt-booking-day { display: flex; align-items: center; gap: 10px; }
-.pt-booking-day b,.pt-booking-day small { display: block; }
+.pt-booking-day { display: grid; gap: 3px; }
+.pt-booking-day small { display: inline-flex; align-items: center; gap: 5px; }
 .pt-booking-progress { border: 1px solid #e2d6c9; border-radius: 10px; background: #fffcf8; padding: 16px 20px; }
 .pt-booking-progress h2 { margin: 2px 0; font: inherit; font-size: 1.2rem; font-weight: 750; }
 .pt-booking-progress p { margin: 4px 0; font-size: .9rem; }
@@ -798,18 +798,40 @@ dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }
 .pt-booking-detail details { margin-top: 10px; }
 .pt-booking-detail summary { font-weight: 650; cursor: pointer; }
 .pt-support-chat .pt-card-h h2 { display: flex; align-items: center; gap: 8px; }
-.pt-support-chat .pt-chat-scroll { padding: 12px; min-height: 90px; max-height: 340px; background: #f7f5f2; border-radius: 8px; align-content: start; }
-.pt-chat-empty { align-self: center; padding: 12px 2px; color: #6f655d; font-size: .88rem; }
+.pt-support-chat .pt-chat-scroll { padding: 12px; min-width: 0; max-height: 340px; background: #f7f5f2; border-radius: 8px; align-content: start; }
+.pt-chat-empty { margin: 0; text-align: center; padding: 2px 4px; color: #6f655d; font-size: .88rem; }
 .pt-support-chat .pt-msg { max-width: 88%; justify-self: start; border: 1px solid #ded9d1; overflow-wrap: anywhere; }
 .pt-support-chat .pt-msg-partner { justify-self: end; background: #fff2e4; border-color: #eed6bd; }
 .pt-support-chat .pt-msg-system { justify-self: center; background: transparent; border: 0; font-size: .86rem; }
 .pt-chat-byline,.pt-chat-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .pt-chat-byline { font-size: .76rem; color: #665d54; }
 .pt-chat-compose { display: grid; gap: 6px; }
-.pt-chat-compose textarea { min-height: 62px; }
+.pt-support-chat .pt-chat-compose textarea { min-height: 60px; resize: vertical; }
 .pt-chat-controls { justify-content: space-between; }
 .pt-chat-attach { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 6px 0; cursor: pointer; font-size: .8rem; overflow-wrap: anywhere; }
 .pt-chat-attach:focus-within { outline: 2px solid currentColor; }
 .pt-chat-attach input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .pt-case-details .pt-booking-columns { grid-template-columns: minmax(0,1fr); }
 @media(max-width:1050px) { .pt-booking-columns { grid-template-columns: minmax(0,1fr); } }
+
+.pt-booking-detail .pt-case-edit { align-items: start; }
+.pt-booking-detail .pt-case-edit .pt-field :is(input, select) { height: 44px; min-height: 44px; padding-block: 0; }
+.pt-booking-detail .pt-change-dates {
+  padding: 16px; border: 1px solid #e4dcd1; border-radius: 10px; background: #fffcf8;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: 12px 16px; align-items: start;
+}
+.pt-change-dates .pt-row { grid-column: 1 / -1; }
+.pt-change-dates .pt-case-calendar { width: 100%; box-sizing: border-box; }
+.pt-change-dates .pt-case-calendar .rdp-outside:not(.rdp-selected) { color: #82776b; }
+.pt-support-chat .pt-chat-idle { padding: 9px 12px; place-content: center; }
+.pt-chat-date { display: flex; align-items: center; gap: 10px; margin-block: 2px; font-size: .75rem; color: #6e6257; }
+.pt-chat-date::before, .pt-chat-date::after { content: ""; flex: 1; height: 1px; background: #e4ded7; }
+.pt-chat-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; }
+.pt-support-chat .pt-msg { min-width: 0; border-radius: 12px 12px 12px 3px; }
+.pt-support-chat .pt-msg-partner { border-radius: 12px 12px 3px 12px; }
+.pt-chat-controls > .pt-btn { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; min-width: 6rem; min-height: 40px; padding: 8px 16px; white-space: nowrap; margin-inline-start: auto; }
+.pt-chat-receipt { margin: 0; font-size: .82rem; color: #755432; }
+@media (max-width: 640px) {
+  .pt-booking-detail .pt-change-dates { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .pt-change-dates .pt-date-field { width: min(100%, 21rem); }
+}

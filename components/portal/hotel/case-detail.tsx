@@ -44,6 +44,7 @@ export function HotelCaseDetail({
     [reason, setReason] = useState(""),
     [changing, setChanging] = useState(false),
     [sending, setSending] = useState(false);
+  const closeDateChange = () => { setChanging(false); setNewDate([]); setReason(""); };
   const K = t().cases,
     C = t().common;
   const [d, setD] = useState<CaseDetail | null>(null),
@@ -61,17 +62,7 @@ export function HotelCaseDetail({
   const load = useCallback(
     () =>
       api<CaseDetail>("GET", `hotel/cases/${id}`)
-        .then((x) => {
-          setD(x);
-          setF({
-            customerName: x.case.customer_name,
-            customerEmail: x.case.customer_email ?? "",
-            customerPhone: x.case.customer_phone ?? "",
-            customerCountry: x.case.customer_country ?? "",
-            requirements: x.case.requirements ?? "",
-            guests: x.case.guests ? String(x.case.guests) : "",
-          });
-        })
+        .then(setD)
         .catch((e) => setErr(errorText(e))),
     [id],
   );
@@ -91,6 +82,17 @@ export function HotelCaseDetail({
   };
   if (!d) return err ? <Notice tone="bad">{err}</Notice> : <Loading />;
   const c = d.case;
+  const editGuest = () => {
+    setF({
+      customerName: c.customer_name,
+      customerEmail: c.customer_email ?? "",
+      customerPhone: c.customer_phone ?? "",
+      customerCountry: c.customer_country ?? "",
+      requirements: c.requirements ?? "",
+      guests: c.guests ? String(c.guests) : "",
+    });
+    setEdit(true);
+  };
   const open = ![
     "paid",
     "confirmed",
@@ -134,7 +136,7 @@ export function HotelCaseDetail({
       {msg && <Notice tone="ok">{msg}</Notice>}
       <header className="pt-booking-identity">
         <div><p>{K.facts.customer}</p><Heading>{c.customer_name}</Heading><strong>{caseTitle(c)}</strong></div>
-        <div className="pt-booking-day"><CalendarDays size={19}/><div><small>{confirmed ? tx("実施日", "Experience date", "Fecha de la experiencia") : K.date}</small><b>{date ?? C.undecided} {c.time_pref}</b></div></div>
+        <div className="pt-booking-day"><small><CalendarDays size={15} aria-hidden="true"/>{confirmed ? tx("実施日", "Experience date", "Fecha de la experiencia") : K.date}</small><b>{date ?? C.undecided} {c.time_pref}</b></div>
       </header>
       <section className="pt-booking-progress" aria-label={tx("予約の進捗", "Booking progress", "Progreso de la reserva")}>
         <small>{tx("現在のステータス", "Current status", "Estado actual")}</small><h2>{status}</h2>
@@ -143,7 +145,7 @@ export function HotelCaseDetail({
         {!closed && <ol>{stages.map((stage, index) => <li key={stage} aria-current={index === progress ? "step" : undefined} className={index < progress ? "complete" : undefined}>{stage}</li>)}</ol>}
       </section>
       <div className="pt-case-tools">
-        {!me.demo && !closed && c.displayStatus !== "performed" && <Button kind="secondary" small onClick={() => setChanging(!changing)}>{tx("日程変更を依頼", "Request date change", "Solicitar cambio de fecha")}</Button>}
+        {!me.demo && !closed && c.displayStatus !== "performed" && <Button kind="secondary" small onClick={() => changing ? closeDateChange() : setChanging(true)}>{tx("日程変更を依頼", "Request date change", "Solicitar cambio de fecha")}</Button>}
         {open && !me.demo && (
             <ReasonAction
               label={K.withdraw}
@@ -161,7 +163,7 @@ export function HotelCaseDetail({
       </div>
       {changing && (
         <form
-          className="pt-request-form"
+          className="pt-request-form pt-change-dates"
           onSubmit={async (e) => {
             e.preventDefault();
             if (!newDate[0] || sending) return;
@@ -174,9 +176,7 @@ export function HotelCaseDetail({
                     newDate[0] +
                     (reason ? "\n" + reason : ""),
                 });
-                setChanging(false);
-                setReason("");
-                setNewDate([]);
+                closeDateChange();
               },
               tx("日程変更の依頼を送りました。", "Date change request sent.", "Solicitud de cambio de fecha enviada."),
             );
@@ -205,7 +205,7 @@ export function HotelCaseDetail({
             <Button type="submit" disabled={!newDate.length || sending}>
               {tx("変更を依頼する", "Send request", "Enviar solicitud")}
             </Button>
-            <Button kind="link" onClick={() => setChanging(false)}>
+            <Button kind="link" onClick={closeDateChange}>
               {C.cancel}
             </Button>
           </div>
@@ -228,11 +228,11 @@ export function HotelCaseDetail({
           </Card>}
         </div>
         <div className="pt-booking-secondary">
-          <Card title={tx("予約・お客様情報", "Booking and guest details", "Reserva y cliente")} actions={open && !me.demo && !edit && <Button kind="link" small onClick={() => setEdit(true)}>{tx("編集", "Edit", "Editar")}</Button>}>
+          <Card title={tx("予約・お客様情報", "Booking and guest details", "Reserva y cliente")} actions={open && !me.demo && !edit && <Button kind="link" small onClick={editGuest}>{tx("編集", "Edit", "Editar")}</Button>}>
             {!edit ? (
               <CaseFacts c={c} />
             ) : (
-              <div className="pt-form">
+              <div className="pt-form pt-case-edit">
                 <Field label={K.customerName}>
                   <input
                     value={f.customerName}
