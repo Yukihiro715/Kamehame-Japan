@@ -159,7 +159,7 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
         </header>
         <main className="pt-main" id="partner-main" tabIndex={-1} inert={drawerOpen}>
           {me.demo && <Notice tone="info">{tx("デモ画面：実績・予約情報はサンプルです。案件登録はこのタブ内で試せます。", "Demo · Sample bookings and results. You can try creating a case in this tab.", "Demo · Reservas y resultados de muestra. Puede probar a registrar un caso en esta pestaña.")}</Notice>}
-          {pageTitle && (kind === "hotel" ? <div className="pt-page-heading"><div>{titleKey !== "nav.experiences" && <p className="pt-eyebrow">{hotel?.name ?? "PARTNER PORTAL"}</p>}<h1 className="pt-h1">{pageTitle}</h1></div><span className="pt-site-id">{hotel?.public_id}</span></div> : <h1 className="pt-h1">{pageTitle}</h1>)}
+          {pageTitle && <div className="pt-page-heading"><h1 className="pt-h1">{pageTitle}</h1></div>}
           {kind === "hotel" && !hotel ? <Notice tone="warn">{T.shell.noSite}</Notice> : <Fragment key={hotel?.id ?? kind}>{children}</Fragment>}
         </main>
         <footer className="pt-foot" inert={drawerOpen}>{T.shell.footer}</footer>

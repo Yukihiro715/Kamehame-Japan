@@ -334,39 +334,73 @@ test("agency wholesale quote is payable only through its partner case and earns 
   }finally{ops.restore();agent.restore();}
 });
 
-test("guest guide requires payment and confirmation, supports overrides, and sends only once", async () => {
-  const db = openTestDb(); await seed(db,"agency");
-  const agent=client(db); await signIn(agent,"agent@agency.example","hotel");
-  const ops=client(db,new Map(),agent.mails,agent.stripe); await signIn(ops,"ops@example.com","ops");
-  const manager=client(db,new Map(),agent.mails,agent.stripe); await signIn(manager,"manager@agency.example","hotel");
-  const {publicGuide}=await vite.ssrLoadModule("/lib/portal/guest-guide.ts");
+test("ticket delivery is manual, applies after capture and confirmation, and records each recipient once", async () => {
+  const db = openTestDb(); await seed(db, "agency");
+  const agent = client(db); await signIn(agent, "agent@agency.example", "hotel");
+  const ops = client(db, new Map(), agent.mails, agent.stripe); await signIn(ops, "ops@example.com", "ops");
+  const other = client(db, new Map(), agent.mails, agent.stripe); await signIn(other, "agent@other.example", "hotel");
+  const { publicGuide } = await vite.ssrLoadModule("/lib/portal/guest-guide.ts");
   try {
-    const reg=await agent.call("POST","hotel/cases",{hotel:"sA",experience:"kanji-name-calligraphy",customerName:"Guide sample",customerEmail:"guide@customer.example"});
-    assert.equal(reg.status,200,JSON.stringify(reg.body));
-    const id=reg.body.id, op=`ops/cases/${id}`, hotel=`hotel/cases/${id}`;
-    assert.equal((await agent.call("POST","hotel/guest-guide-settings",{hotel:"sA",enabled:true})).status,403);
-    assert.equal((await manager.call("POST","hotel/guest-guide-settings",{hotel:"sA",enabled:true})).status,200);
-    assert.equal((await ops.call("POST",op+"/guest-guide",{instructions:"Meet at the north entrance",mode:"default"})).status,200);
-    await agent.call("POST",hotel+"/guest-guide",{mode:"manual",instructions:"Untrusted replacement"});
-    const quote=await ops.call("POST",op+"/quote",{lines:LINES});
-    const shared=await ops.call("POST",`ops/quotes/${quote.body.id}/share`,{});
-    // This case uses the pre-authorization-era Checkout and confirmation flow.
+    const reg = await agent.call("POST", "hotel/cases", {
+      hotel: "sA", experience: "kanji-name-calligraphy", customerName: "Guide sample",
+      customerEmail: "guest@customer.example", preferredDate: "2026-12-23", timePref: "10:00", guests: 2,
+    });
+    assert.equal(reg.status, 200, JSON.stringify(reg.body));
+    const id = reg.body.id, op = `ops/cases/${id}`, hotel = `hotel/cases/${id}`;
+    await db.run("UPDATE hotels SET auto_guest_guide=1 WHERE id='sA'");
+    await ops.call("POST", op + "/guest-guide", { instructions: "Meet at the north entrance" });
+    await db.run("UPDATE case_guest_guides SET send_mode='auto' WHERE case_id=?", [id]);
+    const child = await agent.call("POST", "hotel/cases", {
+      hotel: "sA", experience: "golf-bus", customerName: "Not the actual name", previousCase: id,
+    });
+    assert.equal(child.status, 200, JSON.stringify(child.body));
+    const related = (await agent.call("GET", "hotel/cases?hotel=sA")).body.rows;
+    assert.equal(related.length, 2);
+    assert.equal(related[0].customerGroup, related[1].customerGroup);
+    assert.equal(related[0].customerName, "Guide sample");
+    assert.equal((await other.call("POST", "hotel/cases", { hotel: "sB", experience: "golf-bus", previousCase: id })).status, 404);
+
+    await ops.call("POST", op + "/message", { body: "Private conversation", visibility: "partner" });
+    assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, true);
+    const thread = (await agent.call("GET", hotel + "/message")).body.messages;
+    assert.equal(thread[0].body, "Private conversation");
+    assert.equal((await other.call("GET", hotel + "/message")).status, 404);
+    assert.ok(agent.mails.some(m => m.to.includes("agent@agency.example") && m.text.includes("/partner/cases/" + id)));
+    assert.ok(!agent.mails.some(m => m.text.includes("Private conversation")));
+    await agent.call("POST", hotel + "/read-messages", { messageId: thread[0].id });
+    assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, false);
+
+    const quote = await ops.call("POST", op + "/quote", { lines: LINES });
+    const shared = await ops.call("POST", `ops/quotes/${quote.body.id}/share`, {});
     await db.run("UPDATE case_quotes SET stripe_session_id='cs_fixture_legacy' WHERE id=?", [quote.body.id]);
-    assert.equal((await ops.call("POST",op+"/confirm",{})).status,200);
-    assert.equal((await agent.call("GET",hotel+"/guest-guide")).body.url,null);
-    assert.equal(agent.mails.filter(m=>m.to.includes("guide@customer.example")).length,0);
-    await db.run("UPDATE reservations SET payment_status='paid' WHERE id=?",[shared.body.reservation.id]);
-    assert.equal((await ops.call("POST",op+"/confirm",{})).status,200);
-    const details=(await agent.call("GET",hotel+"/guest-guide")).body;
-    assert.match(details.url,/\/api\/guest-guide\//);
-    assert.equal(details.instructions,"Meet at the north entrance");
-    assert.equal(agent.mails.filter(m=>m.to.includes("guide@customer.example")).length,0);
-    const token=details.url.split("/").at(-1);
-    assert.equal((await publicGuide(db,token)).instructions,"Meet at the north entrance");
-    await agent.call("POST",hotel+"/guest-guide",{mode:"auto"});
-    await ops.call("POST",op+"/guest-guide",{send:true});
-    assert.equal(agent.mails.filter(m=>m.to.includes("guide@customer.example")).length,1);
-    await db.run("UPDATE reservations SET status='cancelled' WHERE id=?",[shared.body.reservation.id]);
-    assert.equal(await publicGuide(db,token),null);
-  } finally { manager.restore();ops.restore();agent.restore(); }
+    assert.equal((await ops.call("POST", op + "/confirm", {})).status, 400);
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guest" })).status, 400);
+    assert.equal((await agent.call("GET", hotel + "/guest-guide")).body.ticket, null);
+    await db.batch([
+      { sql: "UPDATE reservations SET payment_status='paid' WHERE id=?", params: [shared.body.reservation.id] },
+      { sql: "UPDATE case_quotes SET status='paid' WHERE id=?", params: [quote.body.id] },
+      { sql: "UPDATE partner_cases SET status='paid' WHERE id=?", params: [id] },
+    ]);
+    assert.equal((await ops.call("POST", op + "/confirm", {})).status, 200);
+    assert.equal((await ops.call("POST", op + "/confirm", {})).status, 200);
+    assert.equal((await agent.call("GET", hotel + "/message")).body.messages.filter(m => m.author_kind === "system").length, 1);
+    assert.equal(agent.mails.filter(m => m.to.includes("guest@customer.example")).length, 0, "old automatic settings are ignored");
+    const details = (await agent.call("GET", hotel + "/guest-guide")).body;
+    assert.equal(details.ticket.time, "10:00");
+    assert.equal(details.ticket.guests, 2);
+    assert.match(details.url, /\/api\/guest-guide\//);
+    const token = details.url.split("/").at(-1);
+    assert.equal((await publicGuide(db, token)).instructions, "Meet at the north entrance");
+    assert.equal((await other.call("POST", hotel + "/guest-guide", { destination: "guest" })).status, 404);
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guide", recipient: "outside@not-allowed.example" })).body.outcome, "blocked");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guide", recipient: "guide@customer.example" })).body.outcome, "sent");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guest", recipient: "ignore@customer.example" })).body.outcome, "sent");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guest" })).body.outcome, "sent");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "handed_over" })).body.outcome, "handed_over");
+    assert.equal(agent.mails.filter(m => m.to.includes("guest@customer.example")).length, 1);
+    assert.equal(agent.mails.filter(m => m.to.includes("guide@customer.example")).length, 1);
+    assert.equal(agent.mails.filter(m => m.to.includes("ignore@customer.example")).length, 0);
+    await db.run("UPDATE reservations SET status='cancelled' WHERE id=?", [shared.body.reservation.id]);
+    assert.equal(await publicGuide(db, token), null);
+  } finally { other.restore(); ops.restore(); agent.restore(); }
 });

@@ -3,7 +3,6 @@
  *  the `ops_notify_email` setting, else CONTACT_TO. Everything goes through
  *  sendPortalMail, so staging never reaches an address off the allow-list. */
 import type { SqlDb } from "@/lib/referral/db";
-import { sendGuide } from "./guest-guide";
 import { experienceTitle, getCase, type CaseRow } from "./cases";
 import { caseConfirmedMail, caseCreatedMail, caseMessageMail, casePaidMail, mailLangOf, quoteCustomerMail, quoteSharedMail, sendPortalMail, type MailLang, type MailOutcome, type PortalMailEnv } from "./mail";
 
@@ -27,7 +26,7 @@ export type CaseEvent =
   | { kind: "quote_shared"; totalJpy: number; validUntil: string | null; paymentModeJa: string; paymentModeEn: string; shareUrl: string; toCustomer: boolean }
   | { kind: "paid"; totalJpy: number }
   | { kind: "confirmed" }
-  | { kind: "message"; from: "ops" | "partner"; excerpt: string; attachmentName: string | null };
+  | { kind: "message"; from: "ops" | "partner" };
 
 export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, origin: string, ev: CaseEvent): Promise<{ to: string; outcome: MailOutcome }[]> {
   const c = await getCase(db, caseId);
@@ -49,17 +48,19 @@ export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, orig
       for (const { to, lang } of partners) await send(to, casePaidMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), totalJpy: ev.totalJpy, url: partnerUrl(origin, c.id), forOps: false, lang }));
       await send(ops, casePaidMail({ publicRef: c.public_ref, experienceTitle: title, totalJpy: ev.totalJpy, url: opsUrl(origin, c.id), forOps: true }));
       break;
-    case "confirmed":
-      for (const { to, lang } of partners) await send(to, caseConfirmedMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), date: c.preferred_date, url: partnerUrl(origin, c.id), lang }));
+    case "confirmed": {
+      const reservation = c.reservation_id ? await db.first<{ experience_date: string | null }>(
+        "SELECT experience_date FROM reservations WHERE id=?", [c.reservation_id],
+      ) : null;
+      const authorization = await db.first<{ total: number }>(`SELECT q.total_jpy AS total FROM case_quotes q
+        JOIN partner_card_authorizations a ON a.quote_id=q.id WHERE q.case_id=? AND a.status='succeeded'`, [caseId]);
+      for (const { to, lang } of partners) await send(to, caseConfirmedMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), date: reservation?.experience_date ?? c.preferred_date, time: c.time_pref, totalJpy: authorization?.total, url: partnerUrl(origin, c.id), lang }));
       break;
+    }
     case "message":
-      if (ev.from === "ops") for (const { to, lang } of partners) await send(to, caseMessageMail({ publicRef: c.public_ref, from: "ops", excerpt: ev.excerpt, attachmentName: ev.attachmentName, url: partnerUrl(origin, c.id), lang }));
-      else await send(ops, caseMessageMail({ publicRef: c.public_ref, from: "partner", excerpt: ev.excerpt, attachmentName: ev.attachmentName, url: opsUrl(origin, c.id) }));
+      if (ev.from === "ops") for (const { to, lang } of partners) await send(to, caseMessageMail({ publicRef: c.public_ref, from: "ops", experienceTitle: titleIn(lang), url: partnerUrl(origin, c.id), lang }));
+      else await send(ops, caseMessageMail({ publicRef: c.public_ref, from: "partner", experienceTitle: title, url: opsUrl(origin, c.id) }));
       break;
-  }
-  if ((ev.kind==="confirmed"||ev.kind==="paid") && c.customer_email) {
-    const outcome=await sendGuide(db,env,caseId,origin);
-    if(outcome)out.push({to:c.customer_email,outcome});
   }
   return out;
 }

@@ -122,7 +122,11 @@ export function HotelCaseDetail({
           )
         }
       >
-        <p className="pt-note-box">{label(K.next, c.displayStatus, "")}</p>
+        <p className="pt-note-box">{c.agency_pays && c.displayStatus === "awaiting_payment" && current?.status === "shared"
+          ? current.authorization?.status === "requires_capture" && !current.authorization.expired
+            ? tx("カードの与信を確保しました。CSの予約確定時に請求されます。", "The card is authorized. Support will charge it when confirming the booking.", "La tarjeta está autorizada. Se cobrará al confirmar la reserva.")
+            : tx("見積もりを確認し、登録済みカードの与信を確保してください。", "Review the quote and authorize the amount on the registered card.", "Revise el presupuesto y autorice el importe en la tarjeta registrada.")
+          : label(K.next, c.displayStatus, "")}</p>
         {!me.demo &&
           !["performed", "cancelled", "unavailable"].includes(
             c.displayStatus,
@@ -186,7 +190,7 @@ export function HotelCaseDetail({
             </Card>
           )}
         {!me.demo && (
-          <GuestGuide path={`hotel/cases/${id}/guest-guide`} en={en} />
+          <GuestGuide key={c.displayStatus} path={`hotel/cases/${id}/guest-guide`} />
         )}
         {!me.demo && !!c.agency_pays && current?.status === "shared" && current.paymentMode === "stripe" && open && (
           <WholesaleCardPayment key={current.id} caseId={id} quote={current}
@@ -298,6 +302,14 @@ export function HotelCaseDetail({
           </div>
         )}
       </Card>
+      <Card title={tx("CSとの案件チャット", "Chat with support", "Chat con soporte")}>
+        <CaseMessages
+          kind="hotel"
+          caseId={id}
+          messages={d.messages}
+          onPosted={load}
+        />
+      </Card>
       {!!c.agency_pays && current && (
         <AgencyProposal c={c} q={current} en={lang === "en"} />
       )}
@@ -310,14 +322,6 @@ export function HotelCaseDetail({
       </Card>
       <Card title={K.ledger}>
         <CaseLedger d={d} kind="hotel" />
-      </Card>
-      <Card title={K.messagesH}>
-        <CaseMessages
-          kind="hotel"
-          caseId={id}
-          messages={d.messages}
-          onPosted={load}
-        />
       </Card>
     </>
   );

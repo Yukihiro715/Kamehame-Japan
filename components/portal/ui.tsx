@@ -73,14 +73,14 @@ export function PeriodPicker({ value, onChange }: { value: { period?: string; fr
 export const periodQuery = (v: { period?: string; from?: string; to?: string }) => (v.from && v.to ? `from=${v.from}&to=${v.to}` : `period=${v.period ?? "this_month"}`);
 
 /** A dialog-free confirm: the action shows a reason box and a confirm button inline. */
-export function ReasonAction({ label, onConfirm, kind = "secondary", placeholder, confirmLabel, extra }: { label: string; onConfirm: (reason: string) => Promise<void>; kind?: "primary" | "secondary" | "danger"; placeholder?: string; confirmLabel?: string; extra?: ReactNode }) {
+export function ReasonAction({ label, onConfirm, kind = "secondary", placeholder, confirmLabel, extra, optionalReason = false }: { label: string; onConfirm: (reason: string) => Promise<void>; kind?: "primary" | "secondary" | "danger"; placeholder?: string; confirmLabel?: string; extra?: ReactNode; optionalReason?: boolean }) {
   const [open, setOpen] = useState(false), [reason, setReason] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
   if (!open) return <Button kind={kind} small onClick={() => setOpen(true)}>{label}</Button>;
   return (
     <div className="pt-reason">
       {extra}
       <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={placeholder ?? t().common.reasonRequired} maxLength={500} />
-      <Button kind={kind} small disabled={busy || !reason.trim()} onClick={async () => { setBusy(true); setErr(null); try { await onConfirm(reason.trim()); setOpen(false); setReason(""); } catch (e) { setErr(e instanceof Error ? e.message : "エラー"); } finally { setBusy(false); } }}>{confirmLabel ?? t().common.run}</Button>
+      <Button kind={kind} small disabled={busy || (!optionalReason && !reason.trim())} onClick={async () => { setBusy(true); setErr(null); try { await onConfirm(reason.trim()); setOpen(false); setReason(""); } catch (e) { setErr(e instanceof Error ? e.message : "エラー"); } finally { setBusy(false); } }}>{confirmLabel ?? t().common.run}</Button>
       <Button kind="link" small onClick={() => setOpen(false)}>{t().common.cancel}</Button>
       {err && <small className="pt-err">{err}</small>}
     </div>

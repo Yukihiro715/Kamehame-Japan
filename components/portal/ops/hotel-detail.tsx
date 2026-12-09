@@ -1,6 +1,5 @@
 "use client";
 
-import { GuestGuideDefault } from "../guest-guide";
 import { CommissionPlan } from "./commission-plan";
 import { usePortal } from "../shell";
 import { useCallback, useEffect, useState } from "react";
@@ -42,7 +41,6 @@ export function OpsHotelDetail({ id }: { id: string }) {
     <>
       {err && <Notice tone="bad">{err}</Notice>}
       {msg && <Notice tone="ok">{msg}</Notice>}
-      {d.hotel.features.cases&&<GuestGuideDefault path={`ops/hotels/${id}/guest-guide-settings`}/>}
       {stats && <Card title="拠点の予約件数（累計）" actions={<a className="pt-btn pt-btn-secondary pt-btn-small" href={`/ops/reservations/?hotel=${encodeURIComponent(id)}`}>この拠点の予約一覧</a>}>
         <dl className="pt-kv"><dt>全件</dt><dd>{stats.total} 件</dd><dt>仮予約・手配中</dt><dd>{stats.pending} 件</dd><dt>予約確定</dt><dd>{stats.confirmed} 件</dd>
           <dt>実施済み</dt><dd>{stats.completed} 件</dd><dt>キャンセル・未実施</dt><dd>{stats.cancelled + stats.noShow} 件</dd></dl>

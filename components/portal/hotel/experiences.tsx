@@ -31,6 +31,7 @@ export function HotelExperiences() {
   const [mapConfig, setMapConfig] = useState<MapConfig | null>(null);
   const [links, setLinks] = useState<Record<string, ShareLink>>({});
   const [retry, setRetry] = useState(0);
+  const [previousGuest, setPreviousGuest] = useState("");
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the stored view exists only after mount
     try { if (localStorage.getItem(VIEW_KEY) === "cards") setView("cards"); } catch { /* ignore */ }
@@ -39,6 +40,10 @@ export function HotelExperiences() {
     if (!hotel) return;
     let live = true;
     api<{ experiences: Term[]; relay: boolean; map: MapConfig | null }>("GET", `hotel/experiences?hotel=${hotel.id}`).then((d) => { if (live) { setRows(d.experiences); setMapConfig(d.map); setRelay(d.relay); setErr(null); } }).catch((e) => { if (live) setErr(errorText(e)); });
+    const previous = new URLSearchParams(window.location.search).get("previousCase");
+    if (previous) void api<{case: {site_id: string; customer_name: string}}>("GET", `hotel/cases/${encodeURIComponent(previous)}`)
+      .then(({case: linked}) => { if (live && linked.site_id === hotel.id) setPreviousGuest(linked.customer_name); })
+      .catch(() => {});
     return () => { live = false; };
   }, [hotel, retry]);
   const changeView = (v: "cards" | "map") => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* ignore */ } };
@@ -105,6 +110,7 @@ export function HotelExperiences() {
   };
   const bySlug = new Map(filtered.map((x) => [x.slug, x]));
   return <>
+    {previousGuest && <Notice>{tx(`${previousGuest} 様に追加する体験を選んでください。`, `Choose an experience for ${previousGuest}.`, `Elija una experiencia para ${previousGuest}.`)} <Link href="/partner/cases/">{tx("予約・案件管理に戻る", "Back to bookings & cases", "Volver a reservas y casos")}</Link></Notice>}
     <p className="pt-page-description">{tx("お客様に合う体験を探して、紹介・代理予約へ。料金と条件を確認し、代理予約やゲスト向けパンフレットの作成が可能です。", "Find experiences for your guests. Check prices and terms, book on their behalf or create a guest brochure.", "Encuentre experiencias para sus huéspedes. Consulte precios y condiciones, reserve en su nombre o cree un folleto para ellos.")}</p>
     <div className="pt-catalog-tools">
       <label className="pt-search"><Search size={18} aria-hidden="true"/><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx("体験名・都道府県で検索", "Search experiences or prefectures", "Buscar experiencias o prefecturas")} aria-label={tx("体験名・都道府県で検索", "Search experiences or prefectures", "Buscar experiencias o prefecturas")}/></label>

@@ -237,18 +237,29 @@ export const casePaidMail = (p: { publicRef: string; experienceTitle: string; to
   text: [`案件 ${p.publicRef}（${p.experienceTitle}）のお支払い ${yenJa(p.totalJpy)} を確認しました。`, "", p.forOps ? "空き枠を確保し、案件ページで「予約確定」を登録してください。" : "予約確定は運営が空き枠を確保したうえで登録します。確定後にあらためてお知らせします。", "", p.url, "", SIGN].join("\n"),
 });
 /** To the partner: the booking is confirmed. */
-export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: string; date: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
-  subject: `[KAMEHAME JAPAN] Booking confirmed for case ${p.publicRef}`,
-  text: [`The booking for case ${p.publicRef} (${p.experienceTitle}${p.date ? `, ${p.date}` : ""}) is confirmed.`, "", "Meeting point and day-of details will be posted in the case's messages.", p.url, "", SIGN_EN].join("\n"),
-}) : ({
-  subject: `【KAMEHAME JAPAN】予約が確定しました ${p.publicRef}`,
-  text: [`案件 ${p.publicRef}（${p.experienceTitle}${p.date ? `、${p.date}` : ""}）の予約が確定しました。`, "", "集合場所や当日のご案内は案件ページの連絡欄に掲載します。", p.url, "", SIGN].join("\n"),
-});
-/** To the other side of a case: a new comment or file. */
-export const caseMessageMail = (p: { publicRef: string; from: "ops" | "partner"; excerpt: string; attachmentName: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
-  subject: `[KAMEHAME JAPAN] New message on case ${p.publicRef}`,
-  text: [`There is a new message on case ${p.publicRef} from ${p.from === "ops" ? "KAMEHAME JAPAN" : "the partner"}.`, "", p.excerpt, p.attachmentName ? `Attachment: ${p.attachmentName}` : "", "", p.url, "", SIGN_EN].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n"),
-}) : ({
-  subject: `【KAMEHAME JAPAN】案件 ${p.publicRef} に${p.from === "ops" ? "運営から" : "パートナーから"}連絡があります`,
-  text: [`案件 ${p.publicRef} に新しい連絡があります。`, "", p.excerpt, p.attachmentName ? `添付: ${p.attachmentName}` : "", "", p.url, "", SIGN].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n"),
-});
+export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: string; date: string | null; time?: string | null; totalJpy?: number; url: string; lang?: MailLang }) => {
+  const details = [p.experienceTitle, p.date, p.time].filter(Boolean).join(" · ");
+  const en = p.lang === "en" || p.lang === "es";
+  return {
+    subject: en ? `[KAMEHAME JAPAN] Booking confirmed · ${p.publicRef}` : `【KAMEHAME JAPAN】予約が確定しました · ${p.publicRef}`,
+    text: [
+      details,
+      p.totalJpy !== undefined ? (en ? `Charged to the registered card: ${yenEn(p.totalJpy)}` : `登録済みカードへの請求額 ${yenEn(p.totalJpy)}`) : "",
+      "",
+      en ? "Open the case to view the reservation and choose how to deliver the ticket." : "案件ページで予約内容の確認とチケットの受け渡しができます。",
+      p.url,
+      "",
+      en ? SIGN_EN : SIGN,
+    ].join("\n"),
+  };
+};
+
+/** The message and attachments stay in the authenticated case. */
+export const caseMessageMail = (p: { publicRef: string; experienceTitle: string; from: "ops" | "partner"; url: string; lang?: MailLang }) => {
+  const en = p.lang === "en" || p.lang === "es";
+  const sender = p.from === "ops" ? "KAMEHAME JAPAN" : en ? "the partner" : "パートナー";
+  return {
+    subject: en ? `[KAMEHAME JAPAN] New case message · ${p.publicRef}` : `【KAMEHAME JAPAN】案件チャットに${p.from === "ops" ? "運営から" : "パートナーから"}新着 · ${p.publicRef}`,
+    text: [p.experienceTitle, en ? `You have a new message from ${sender}. Open the case to reply.` : `${sender}から新しいメッセージがあります。案件チャットでご確認ください。`, "", p.url, "", en ? SIGN_EN : SIGN].join("\n"),
+  };
+};

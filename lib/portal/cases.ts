@@ -321,6 +321,24 @@ export async function addMessage(db: SqlDb, caseId: string, input: { visibility:
   return { id };
 }
 
+export async function markCaseMessagesRead(db: SqlDb, caseId: string, userId: string, messageId: unknown) {
+  await db.run(`INSERT INTO case_message_reads(case_id,user_id,last_message_rowid)
+    SELECT ?, ?, rowid FROM case_messages WHERE id=? AND case_id=? AND visibility!='internal'
+    ON CONFLICT(case_id,user_id) DO UPDATE SET last_message_rowid=MAX(last_message_rowid,excluded.last_message_rowid)`,
+    [caseId, userId, str(messageId, 100), caseId]);
+}
+
+/** Write one visible event even when the capture API and webhook both reconcile. */
+export function confirmationMessage(caseId: string, at: string, amount?: number): SqlStatement {
+  return {
+    sql: `INSERT INTO case_messages (id,case_id,visibility,author_kind,body,created_at)
+      SELECT ?||id,id,'partner','system',json_object('amount',?,'date',preferred_date,'time',time_pref,'guests',guests),?
+      FROM partner_cases WHERE id=? AND status='confirmed'
+      ON CONFLICT DO NOTHING`,
+    params: ["booking-confirmed:", amount ?? null, at, caseId],
+  };
+}
+
 // ---- quotes ----------------------------------------------------------------
 
 export interface QuoteInput { title?: unknown; lines: unknown; includes?: unknown; excludes?: unknown; onsiteNote?: unknown; cancelTerms?: unknown; confirmationNote?: unknown; validUntil?: unknown; paymentMode?: unknown; experience?: unknown }
@@ -607,6 +625,7 @@ export async function confirmCase(db: SqlDb, caseId: string, input: { note?: unk
   await db.batch([
     { sql: `UPDATE reservations SET status = CASE WHEN status IN ('provisional','arranging') THEN 'confirmed' ELSE status END, updated_at = ? WHERE id = ?`, params: [at, c.reservation_id] },
     { sql: `UPDATE partner_cases SET status = 'confirmed', status_reason = ?, updated_at = ? WHERE id = ?`, params: [str(input.note, 500) || null, at, caseId] },
+    confirmationMessage(caseId, at),
     audit(input.by, "case.confirm", caseId, str(input.note, 500) || null, { reservation: c.reservation_id }, at),
   ]);
 }
@@ -630,9 +649,9 @@ export function displayStatus(c: Pick<CaseRow, "status">, res: ReservationSummar
   return c.status;
 }
 
-export interface CaseListRow { id: string; publicRef: string; partnerRef: string | null; siteId: string; siteName: string; kind: string; experienceSlug: string | null; experienceTitle: string; experienceTitleEn: string; preferredDate: string | null; guests: number | null; customerName: string; status: CaseStatus; statusJa: string; assignee: string | null; assignedOps: string | null; createdAt: string; updatedAt: string; quoteVersion: number | null; totalJpy: number | null }
+export interface CaseListRow { id: string; publicRef: string; partnerRef: string | null; siteId: string; siteName: string; kind: string; experienceSlug: string | null; experienceTitle: string; experienceTitleEn: string; preferredDate: string | null; guests: number | null; customerName: string; status: CaseStatus; statusJa: string; unread: boolean; assignee: string | null; assignedOps: string | null; createdAt: string; updatedAt: string; quoteVersion: number | null; totalJpy: number | null }
 
-export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: string; status?: string; q?: string; open?: boolean; limit?: number; offset?: number }): Promise<{ rows: CaseListRow[]; total: number }> {
+export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: string; readerId?: string; status?: string; q?: string; open?: boolean; limit?: number; offset?: number }): Promise<{ rows: CaseListRow[]; total: number }> {
   const where: string[] = [], params: unknown[] = [];
   if (f.siteIds) { if (!f.siteIds.length) return { rows: [], total: 0 }; where.push(`c.site_id IN (${f.siteIds.map(() => "?").join(",")})`); params.push(...f.siteIds); }
   if (f.userId) { where.push(`(c.created_by_user_id = ? OR c.assignee_user_id = ?)`); params.push(f.userId, f.userId); }
@@ -642,19 +661,25 @@ export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: str
   const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const limit = Math.min(Math.max(f.limit ?? 50, 1), 200), offset = Math.max(f.offset ?? 0, 0);
   const [rows, total] = await Promise.all([
-    db.all<CaseRow & { site_name: string; assignee_email: string | null; r_status: string | null; r_payment: string | null; r_amount: string | null; r_ref: string | null; q_status: QuoteStatus | null; q_mode: PaymentMode | null; q_version: number | null; q_total: number | null }>(
+    db.all<CaseRow & { site_name: string; assignee_email: string | null; r_status: string | null; r_payment: string | null; r_amount: string | null; r_ref: string | null; unread: number; authorized: number; q_status: QuoteStatus | null; q_mode: PaymentMode | null; q_version: number | null; q_total: number | null }>(
       `SELECT c.*, h.name AS site_name, u.email AS assignee_email, r.status AS r_status, r.payment_status AS r_payment, r.amount_status AS r_amount, r.hotel_ref AS r_ref,
+              EXISTS (SELECT 1 FROM case_messages m WHERE m.case_id=c.id AND m.visibility!='internal'
+                AND m.author_kind!='partner' AND m.rowid>COALESCE(
+                  (SELECT last_message_rowid FROM case_message_reads WHERE case_id=c.id AND user_id=?),0)) AS unread,
+              EXISTS (SELECT 1 FROM partner_card_authorizations a
+                WHERE a.quote_id=q.id AND a.status='requires_capture' AND a.capture_before>?
+                AND (q.valid_until IS NULL OR q.valid_until>=?)) AS authorized,
               q.status AS q_status, q.payment_mode AS q_mode, q.version AS q_version, q.total_jpy AS q_total
          FROM partner_cases c JOIN hotels h ON h.id = c.site_id LEFT JOIN users u ON u.id = c.assignee_user_id LEFT JOIN reservations r ON r.id = c.reservation_id
          LEFT JOIN case_quotes q ON q.id = (SELECT id FROM case_quotes x WHERE x.case_id = c.id AND x.status IN ('shared','paid') ORDER BY x.version DESC LIMIT 1)
-         ${w} ORDER BY c.updated_at DESC,c.id ASC LIMIT ? OFFSET ?`, [...params, limit, offset]),
+         ${w} ORDER BY c.updated_at DESC,c.id ASC LIMIT ? OFFSET ?`, [f.readerId ?? null, now_(Date.now()), jstDate(), ...params, limit, offset]),
     db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM partner_cases c ${w}`, params),
   ]);
   return {
     total: total?.n ?? 0,
     rows: rows.map((c) => {
       const st = displayStatus(c, c.r_status ? { id: c.reservation_id!, hotel_ref: c.r_ref, status: c.r_status, payment_status: c.r_payment!, amount_status: c.r_amount!, experience_date: null } : null, c.q_status ? { status: c.q_status, payment_mode: c.q_mode! } : null);
-      return { id: c.id, customerGroup:c.customer_group, customerContact: c.customer_email?.trim().toLowerCase() || c.customer_phone?.trim() || "", hotelRef:c.r_ref, paymentStatus:c.r_payment ?? (c.q_status==="paid"?"paid":"unpaid"), publicRef: c.public_ref, partnerRef: c.partner_ref, siteId: c.site_id, siteName: c.site_name, kind: c.kind, experienceSlug: c.experience_slug, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), preferredDate: c.preferred_date, guests: c.guests, customerName: c.customer_name, status: st, statusJa: CASE_STATUS_JA[st], assignee: c.assignee_email, assignedOps: c.assigned_ops, createdAt: c.created_at, updatedAt: c.updated_at, quoteVersion: c.q_version, totalJpy: c.q_total };
+      return { id: c.id, authorized: !!c.authorized, unread: !!f.readerId && !!c.unread, customerGroup:c.customer_group, customerContact: c.customer_email?.trim().toLowerCase() || c.customer_phone?.trim() || "", hotelRef:c.r_ref, paymentStatus:c.r_payment ?? (c.q_status==="paid"?"paid":"unpaid"), publicRef: c.public_ref, partnerRef: c.partner_ref, siteId: c.site_id, siteName: c.site_name, kind: c.kind, experienceSlug: c.experience_slug, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), preferredDate: c.preferred_date, guests: c.guests, customerName: c.customer_name, status: st, statusJa: CASE_STATUS_JA[st], assignee: c.assignee_email, assignedOps: c.assigned_ops, createdAt: c.created_at, updatedAt: c.updated_at, quoteVersion: c.q_version, totalJpy: c.q_total };
     }),
   };
 }
@@ -677,6 +702,11 @@ export interface CaseDetail {
   members: { userId: string; email: string; name: string | null; role: string }[];
 }
 
+export function caseMessages(db: SqlDb, id: string, viewer: "ops" | "partner") {
+  const filter = viewer === "partner" ? " AND visibility != 'internal'" : "";
+  return db.all<MessageRow>(`SELECT * FROM case_messages WHERE case_id=?${filter} ORDER BY rowid`, [id]);
+}
+
 /** The case as a partner or operations see it. `viewer` decides which messages, and whether internal notes, come along. */
 export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner", origin: string, now = Date.now()): Promise<CaseDetail> {
   const c = await db.first<CaseRow & { site_name: string; site_public_id: string; entity_name: string; created_by: string | null; assignee: string | null }>(
@@ -685,7 +715,7 @@ export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner
   if (!c) throw notFound();
   const [quotes, messages, res, entry, members, policy, authorizations] = await Promise.all([
     db.all<QuoteRow>(`SELECT * FROM case_quotes WHERE case_id = ? ORDER BY version DESC`, [id]),
-    db.all<MessageRow>(viewer === "ops" ? `SELECT * FROM case_messages WHERE case_id = ? ORDER BY created_at` : `SELECT * FROM case_messages WHERE case_id = ? AND visibility != 'internal' ORDER BY created_at`, [id]),
+    caseMessages(db, id, viewer),
     c.reservation_id ? db.first<ReservationSummary>(`SELECT id, hotel_ref, status, payment_status, amount_status, experience_date FROM reservations WHERE id = ?`, [c.reservation_id]) : Promise.resolve(null),
     c.reservation_id ? db.first<EntrySummary>(`SELECT base_net_jpy, rate_bp, commission_net_jpy, status, hold_reason FROM commission_entries WHERE reservation_id = ?`, [c.reservation_id]) : Promise.resolve(null),
     db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [c.site_id]),

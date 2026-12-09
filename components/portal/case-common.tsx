@@ -2,9 +2,9 @@
 
 /** Pieces both portals use for a booking-relay case (lib/portal/cases.ts):
  *  status badges, the facts block, the quote card and the message thread. */
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, errorText, jst, pct, yen } from "./client";
-import { label, portalLang, t } from "./i18n";
+import { label, portalLang, t, tx } from "./i18n";
 import { Badge, Button, Field, Notice } from "./ui";
 
 export type Kind = "hotel" | "ops";
@@ -106,39 +106,72 @@ export async function uploadCaseFile(kind: Kind, caseId: string, file: File): Pr
 export function CaseMessages({ kind, caseId, messages, onPosted }: { kind: Kind; caseId: string; messages: MessageRow[]; onPosted: () => Promise<void> | void }) {
   const [body, setBody] = useState(""), [visibility, setVisibility] = useState<MessageRow["visibility"]>("partner"), [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [hasFile, setHasFile] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [notificationIssue, setNotificationIssue] = useState(false);
+  const endpoint = `${kind}/cases/${caseId}`;
+  const logRef = useRef<HTMLDivElement>(null);
+  const [updates, setUpdates] = useState<MessageRow[]>([]);
+  const entries = updates.length > messages.length ? updates : messages;
+  const latest = entries.at(-1)?.id;
+  useEffect(() => {
+    let active = true;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      void api<{ messages: MessageRow[] }>("GET", `${endpoint}/message`)
+        .then(data => { if (active) setUpdates(data.messages); }).catch(() => {});
+    };
+    const timer = window.setInterval(check, 20000);
+    document.addEventListener("visibilitychange", check);
+    return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", check); };
+  }, [endpoint]);
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+    if (kind === "hotel" && latest) void api("POST", `${endpoint}/read-messages`, { messageId: latest }).catch(() => {});
+  }, [kind, endpoint, latest]);
   const post = async () => {
-    setBusy(true); setErr(null);
+    setBusy(true); setErr(null); setNotificationIssue(false);
     try {
       const f = fileRef.current?.files?.[0];
       const attachment = f ? await uploadCaseFile(kind, caseId, f) : null;
-      await api("POST", `${kind}/cases/${caseId}/message`, { body, visibility, attachment });
+      const { mails } = await api<{ mails: { outcome: string }[] }>("POST", `${endpoint}/message`, { body, visibility, attachment });
+      if (visibility !== "internal" && (!mails.length || mails.some(m => m.outcome !== "sent"))) setNotificationIssue(true);
       setBody(""); setHasFile(false); if (fileRef.current) fileRef.current.value = "";
       await onPosted();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
   const M = t().cases.thread, S = t().status, C = t().common;
+  const messageText = (m: MessageRow) => {
+    if (m.author_kind !== "system" || !m.id.startsWith("booking-confirmed:")) return m.body;
+    const { amount, date, time, guests } = JSON.parse(m.body) as { amount: number | null; date: string | null; time: string | null; guests: number | null };
+    const details = [date, time, guests == null ? null : tx(`${guests}名`, `${guests} guests`, `${guests} personas`)].filter(Boolean).join(" · ");
+    const status = amount !== null
+      ? tx(`予約が確定しました。登録済みカードに ${yen(amount)} を請求しました。`, `Booking confirmed. ${yen(amount)} was charged to the registered card.`, `Reserva confirmada. Se cobraron ${yen(amount)} en la tarjeta registrada.`)
+      : tx("予約が確定しました。", "The booking is confirmed.", "La reserva está confirmada.");
+    return [status, details].filter(Boolean).join("\n");
+  };
   return (
     <div className="pt-thread">
-      {messages.length === 0 && <p className="pt-small pt-muted">{M.none}</p>}
-      {messages.map((m) => (
+      {entries.length === 0 && <p className="pt-small pt-muted">{M.none}</p>}
+      <div className="pt-chat-scroll" ref={logRef} role="log" aria-label={tx("案件チャット", "Case chat", "Chat del caso")}>{entries.map((m) => (
         <div key={m.id} className={`pt-msg pt-msg-${m.author_kind}${m.visibility === "internal" ? " pt-msg-internal" : ""}`}>
           <div className="pt-small pt-muted">{m.author_kind === "ops" ? M.ops : m.author_kind === "partner" ? M.partner : M.system}{m.author_email ? ` (${m.author_email})` : ""} · {jst(m.created_at)} · <Badge tone={m.visibility === "internal" ? "bad" : m.visibility === "customer" ? "info" : "neutral"}>{label(S.visibility, m.visibility)}</Badge></div>
-          {m.body && <p style={{ whiteSpace: "pre-wrap", margin: "4px 0" }}>{m.body}</p>}
+          {m.body && <p style={{ whiteSpace: "pre-wrap", margin: "4px 0" }}>{messageText(m)}</p>}
           {m.attachment_key && <p className="pt-small" style={{ margin: 0 }}>📎 <a href={`/api/portal/${kind}/case-file?key=${encodeURIComponent(m.attachment_key)}`} target="_blank" rel="noreferrer">{m.attachment_name}</a>{m.attachment_size ? <span className="pt-muted">（{Math.round(m.attachment_size / 1024)} KB）</span> : null}</p>}
         </div>
-      ))}
+      ))}</div>
       <div className="pt-form" style={{ marginTop: 8 }}>
-        <Field label={kind === "ops" ? M.composeOps : M.compose}><textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "ops" ? M.composePhOps : M.composePh} /></Field>
-        <Field label={M.visibility}>
+        <Field label={kind === "ops" ? "CSからのメッセージ" : tx("CSへのメッセージ", "Message to support", "Mensaje a soporte")}><textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "ops" ? M.composePhOps : M.composePh} /></Field>
+        {kind === "ops" && <Field label={M.visibility}>
           <select value={visibility} onChange={(e) => setVisibility(e.target.value as MessageRow["visibility"])}>
-            {kind === "ops" && <option value="internal">{M.visInternal}</option>}
+            <option value="internal">{M.visInternal}</option>
             <option value="partner">{M.visPartner}</option>
-            <option value="customer">{M.visCustomer}</option>
+            <option value="customer">お客様向け資料</option>
           </select>
-        </Field>
+        </Field>}
         <Field label={M.attach}><input type="file" ref={fileRef} accept="application/pdf,image/*,text/plain" onChange={(e) => setHasFile(!!e.target.files?.length)} /></Field>
         <div className="pt-row"><Button disabled={busy || (!body.trim() && !hasFile)} onClick={() => void post()}>{busy ? C.sending : C.send}</Button></div>
       </div>
+      {notificationIssue && <Notice tone="warn">{tx("チャットには投稿されました。メール通知は一部または全部の宛先に届きませんでした。", "The message was posted. Email notification could not be delivered to one or more recipients.", "El mensaje se publicó. No se pudo notificar por correo a uno o más destinatarios.")}</Notice>}
       {err && <Notice tone="bad">{err}</Notice>}
     </div>
   );

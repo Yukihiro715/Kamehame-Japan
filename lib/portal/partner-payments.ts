@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { jstDate, nowIso, randomId, type SqlDb } from "@/lib/referral/db";
 import { applyPayment } from "@/lib/referral/reservations";
-import type { CaseRow, QuoteRow } from "./cases";
+import { confirmationMessage, type CaseRow, type QuoteRow } from "./cases";
 import { ApiError, bad, str } from "./util";
 
 export interface PartnerPaymentEnv {
@@ -109,6 +109,7 @@ async function syncIntent(db: SqlDb, intent: Stripe.PaymentIntent, row: Authoriz
       { sql: "UPDATE case_quotes SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND status = 'shared'", params: [at, q.id] },
       { sql: "UPDATE reservations SET status = 'confirmed', updated_at = ? WHERE id = ? AND status IN ('provisional','arranging')", params: [at, row.reservation_id] },
       { sql: "UPDATE partner_cases SET status = 'confirmed', status_reason = (SELECT confirm_note FROM partner_card_authorizations WHERE quote_id=?), updated_at = ? WHERE id = ? AND status NOT IN ('confirmed','performed','cancelled','unavailable')", params: [q.id, at, q.case_id] },
+      confirmationMessage(q.case_id, at, q.total_jpy),
       { sql: `INSERT INTO audit_logs (id,at,actor,action,target_type,target_id,reason,after_json)
           SELECT ?,?,COALESCE(confirm_by,'stripe'),'case.confirm','case',?,confirm_note,?
           FROM partner_card_authorizations WHERE quote_id=? ON CONFLICT DO NOTHING`,

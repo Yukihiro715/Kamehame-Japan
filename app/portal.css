@@ -744,3 +744,24 @@ dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }
 
 /* Native validation focus lands below the sticky header */
 .pt-partner .pt-field :is(input,select,textarea), .pt-date-field button { scroll-margin-top: 96px; }
+
+/* Partner booking groups and ticket delivery */
+.pt-guest-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.pt-guest-toggle { color: inherit; font: inherit; background: none; border: 0; padding: 8px 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; text-align: start; cursor: pointer; min-height: 44px; }
+.pt-guest-toggle strong { font-size: 15px; overflow-wrap: anywhere; }
+.pt-partner .pt-add-experience { color: #913b05; border-color: #d6a788; font-weight: 700; min-height: 44px; }
+.pt-guest-cases .pt-case-unread { display: block; color: #913b05; font-weight: 700; }
+.pt-case-amount-cell > small, .pt-case-commission-cell > small { display: none; }
+.pt-ticket-history { margin: 4px 0 0; padding-inline-start: 20px; overflow-wrap: anywhere; font-size: 13px; }
+.pt-chat-scroll { max-height: 440px; overflow: auto; display: grid; gap: 8px; }
+.pt-guest-cases .pt-case-tr { overflow-wrap: anywhere; }
+@media (max-width: 1050px) {
+  .pt-guest-cases, .pt-guest-cases tbody { display: block; min-width: 0; }
+  .pt-guest-cases thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .pt-guest-cases .pt-case-group, .pt-guest-cases .pt-case-group th, .pt-guest-cases .pt-empty { display: block; }
+  .pt-guest-cases .pt-case-tr { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); border-top: 1px solid #ece7dc; padding: 8px; }
+  .pt-partner .pt-guest-cases .pt-case-tr td { border: 0; padding: 5px 8px; text-align: start; white-space: normal; }
+  .pt-guest-cases :is(.pt-case-experience,.pt-case-actions-cell) { grid-column: 1/-1; }
+  .pt-guest-cases .pt-case-experience { grid-row: 1; }
+  .pt-case-amount-cell > small, .pt-case-commission-cell > small { display: block; }
+}

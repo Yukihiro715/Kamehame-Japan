@@ -75,7 +75,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       "previousCase",
     );
     const prior = previous
-      ? api<{ case: { customer_name: string; customer_email: string | null } }>(
+      ? api<{ case: { site_id: string; customer_name: string; customer_email: string | null; customer_country: string | null } }>(
           "GET",
           "hotel/cases/" + encodeURIComponent(previous),
         )
@@ -85,12 +85,14 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       api<Options>("GET", `hotel/case-options?hotel=${hotel.id}`),
     ])
       .then(([prior, o]) => {
+        if (prior && prior.case.site_id !== hotel.id) throw new Error(tx("元の案件と同じ拠点を選んでください。", "Choose the site associated with the original case.", "Seleccione la sede del caso original."));
         if (prior && previous) {
           setPreviousCase(previous);
           setF((v) => ({
             ...v,
             customerName: prior.case.customer_name,
             customerEmail: prior.case.customer_email ?? "",
+            customerCountry: prior.case.customer_country ?? "",
           }));
         }
         setOpt(o);
@@ -198,6 +200,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         void submit();
       }}
     >
+      {previousCase && <Notice>{tx(`${f.customerName} 様に体験を追加します。`, `Adding an experience for ${f.customerName}.`, `Añadiendo una experiencia para ${f.customerName}.`)}</Notice>}
       <p className="pt-page-description">
         {tx("お客様のご希望をお知らせください。運営が空き確認と見積もりを行います。この登録だけで予約は確定しません。", "Tell us what your guest would like. We will check availability and prepare a quote. This request does not confirm a booking.", "Cuéntenos qué desea su huésped. Comprobaremos la disponibilidad y prepararemos un presupuesto. Esta solicitud no confirma una reserva.")}
       </p>

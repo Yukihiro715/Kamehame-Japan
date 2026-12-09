@@ -1,14 +1,12 @@
 "use client";
 import { tx } from "../i18n";
 import { CardSettings } from "./card-settings";
-import { GuestGuideDefault } from "../guest-guide";
 import { useState, useEffect } from "react";
 import { usePortal } from "../shell";
 import { Badge, Button, Card, Field, Loading, Notice, Table } from "../ui";
 import { api, errorText } from "../client";
 export function PartnerAccount() {
-  const { hotel, me, lang } = usePortal(),
-    en = lang !== "ja";
+  const { hotel, me, lang } = usePortal();
   const manage = hotel?.features?.cases && me.memberships?.some(
     (m) => m.role === "partner_manager" && m.scopeId === hotel.id && m.scopeType === "hotel",
   );
@@ -20,17 +18,6 @@ export function PartnerAccount() {
     );
   return (<>
     {!me.demo && hotel?.partner_type === "agency" && <div id="booking-card"><CardSettings key={hotel.id} site={hotel.id} /></div>}
-    {me.demo ? (
-      <Card title={tx("お客様への案内送信", "Guest guide delivery", "Envío de la guía al huésped")}>
-        <label className="pt-check">
-          <input type="checkbox" checked readOnly disabled />
-          {tx("決済・予約確定後、お客様に案内を自動送信する", "Automatically email the guide after payment and confirmation", "Enviar la guía por correo automáticamente tras el pago y la confirmación")}
-        </label>
-        <p className="pt-small pt-muted">
-          {tx("デモ画面：本番アカウントではこの設定をここで保存でき、案件ごとに変更できます。案内文（集合場所・時間・持ち物など）は案件詳細で内容を確認してからお客様のメールアドレスに送信します。", "Demo: on a live account this setting is saved here, and each case can override it. The guide (meeting point, time, what to bring) is reviewed in the case detail before it is sent to the guest's e-mail address.", "Demo: en una cuenta real esta configuración se guarda aquí y cada caso puede cambiarla. La guía (punto de encuentro, hora, qué llevar) se revisa en el detalle del caso antes de enviarla al correo del huésped.")}
-        </p>
-      </Card>
-    ) : hotel && <GuestGuideDefault path="hotel/guest-guide-settings" site={hotel.id} en={en}/>}
     {hotel && (me.demo ? <Card title={tx("担当者アカウント", "Team accounts", "Cuentas del equipo")}>
       <p className="pt-small pt-muted">
         {tx("本番アカウントでは、拠点管理者が担当者を招待できます。", "Site managers can invite team members on a live account.", "Los administradores de sede pueden invitar a miembros en una cuenta real.")}

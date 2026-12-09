@@ -27,11 +27,13 @@ function stripeFixture(t) {
   const intents = new Map();
   const seen = new Map();
   const calls = [];
+  const mails = [];
   t.mock.method(globalThis, "fetch", async (input, init = {}) => {
     const path = new URL(typeof input === "string" ? input : input.url).pathname;
     const method = init.method ?? "GET";
     const form = new URLSearchParams(init.body ?? "");
     calls.push({ method, path });
+    if (new URL(typeof input === "string" ? input : input.url).hostname === "api.resend.com") { mails.push(JSON.parse(init.body)); return Response.json({ id: "mail-fixture" }); }
     if (path === "/v1/customers") return Response.json({ id: "cus_partner" });
     if (path === "/v1/checkout/sessions") {
       assert.equal(form.get("mode"), "setup");
@@ -79,7 +81,7 @@ function stripeFixture(t) {
     if (action === "cancel") Object.assign(intent, { status: "canceled", amount_capturable: 0 });
     return Response.json(intent);
   });
-  return { calls, intents, get setup() { return setup; } };
+  return { calls, intents, mails, get setup() { return setup; } };
 }
 
 async function webhook(db, type, object, { live = false, sign = true } = {}) {
@@ -96,7 +98,7 @@ async function fixture(t) {
   const stripe = stripeFixture(t);
   const db = openTestDb();
   await db.run("UPDATE partner_legal_entities SET partner_type='agency' WHERE id='le-partner-public-demo'");
-  const { id } = await cases.createCase(db, { siteId: site, userId: actor, by: actor, kind: "experience", experience: "kanji-name-calligraphy", customerName: "Customer" });
+  const { id } = await cases.createCase(db, { siteId: site, userId: actor, by: actor, kind: "experience", experience: "kanji-name-calligraphy", customerName: "Customer", preferredDate: "2027-02-01", timePref: "10:00", guests: 2 });
   async function quote() {
     const draft = await cases.createQuote(db, id, { by: actor, lines: [{ kind: "base", description: "Experience", quantity: 2, unitJpy: 3500 }] });
     await cases.shareQuote(db, env, draft.id, { by: actor });
@@ -140,13 +142,40 @@ test("saved card authorization leaves the ledger unpaid until a single capture c
   assert.equal((await cases.caseDetail(db, id, "partner", origin)).quotes[0].authorization.status, "requires_capture");
   const reservation = () => db.first("SELECT status,payment_status,stripe_payment_intent FROM reservations WHERE id=?", [c.reservation_id]);
   assert.deepEqual(await reservation(), { status: "provisional", payment_status: "unpaid", stripe_payment_intent: null });
-  assert.equal(await cards.capturePartnerAuthorization(db, env, q, "Venue confirmed"), id);
-  assert.equal(await cards.capturePartnerAuthorization(db, env, q, "Retried"), null);
+  const { passwordHash } = await vite.ssrLoadModule("/lib/portal/password-auth.ts");
+  const { handlePortalApi } = await vite.ssrLoadModule("/lib/portal/api.ts");
+  await db.batch([
+    { sql: "INSERT INTO users(id,email,status,created_at) VALUES ('fixture-cs','cs@example.com','active','2026-01-01')", params: [] },
+    { sql: "INSERT INTO memberships(id,user_id,role,scope_type,created_at) VALUES ('fixture-cs','fixture-cs','ops_booking','ops','2026-01-01')", params: [] },
+    { sql: "INSERT INTO ops_passwords(user_id,salt,password_hash,updated_at) VALUES ('fixture-cs','test-salt',?,'2026-01-01')",
+      params: [await passwordHash("test fixture password", "test-salt")] },
+  ]);
+  const apiEnv = { ...env, DB: db.d1, RESEND_API_KEY: "fixture", NOTIFY_ALLOWLIST: "@example.com" };
+  async function post(path, data, cookie = "") {
+    return handlePortalApi(new Request(`${origin}/api/portal/${path}`, {
+      method: "POST", body: JSON.stringify(data),
+      headers: { "content-type": "application/json", origin, "x-kh-portal": "1", cookie },
+    }), apiEnv, path.split("/"));
+  }
+  const login = await post("auth/password-login", { email: "cs@example.com", password: "test fixture password", kind: "ops" });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+  const confirm = data => post(`ops/cases/${id}/confirm`, data, cookie);
+  const expected = { quoteId: q.id, date: "2027-02-01", time: "10:00", guests: 2, note: "Venue confirmed" };
+  assert.equal((await confirm({ ...expected, guests: 1 })).status, 400);
+  assert.equal((await confirm({ ...expected, quoteId: "old-quote" })).status, 400);
+  const confirmed = await confirm(expected);
+  assert.equal(confirmed.status, 200);
+  assert.equal((await confirmed.json()).case.status, "confirmed");
+  assert.equal((await confirm(expected)).status, 200);
   assert.equal((await webhook(db, "payment_intent.succeeded", intent)).status, 200);
   assert.equal(stripe.calls.filter(({ path }) => path.endsWith("/capture")).length, 1);
   assert.deepEqual(await reservation(), { status: "confirmed", payment_status: "paid", stripe_payment_intent: intent.id });
   assert.equal((await db.first("SELECT COUNT(*) AS n FROM payments WHERE reservation_id=?", [c.reservation_id])).n, 1);
   assert.equal((await cases.getCase(db, id)).status_reason, "Venue confirmed");
+  const messages = await cases.caseMessages(db, id, "partner");
+  assert.equal(messages.length, 1);
+  assert.deepEqual(JSON.parse(messages[0].body), { amount: 7000, date: "2027-02-01", time: "10:00", guests: 2 });
 });
 
 test("an expired authorization cannot be captured and replacing or canceling the quote releases its hold", async (t) => {

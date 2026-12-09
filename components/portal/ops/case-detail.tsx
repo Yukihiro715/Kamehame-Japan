@@ -15,7 +15,7 @@ const plusDays = (n: number) => new Date(Date.now() + n * 86400000 + 9 * 3600000
 /** Operations on one case: facts, status, the quote composer, share, payment, confirmation, the thread. */
 export function OpsCaseDetail({ id }: { id: string }) {
   const [d, setD] = useState<CaseDetail | null>(null), [opt, setOpt] = useState<Options | null>(null), [err, setErr] = useState<string | null>(null), [msg, setMsg] = useState<string | null>(null);
-  const [edit, setEdit] = useState(false), [f, setF] = useState({ experience: "", preferredDate: "", guests: "", lang: "", assignedOps: "", customerEmail: "", requirements: "" });
+  const [edit, setEdit] = useState(false), [f, setF] = useState({ experience: "", preferredDate: "", timePref: "", guests: "", lang: "", assignedOps: "", customerEmail: "", requirements: "" });
   const [status, setStatus] = useState(""), [reason, setReason] = useState("");
   const [composer, setComposer] = useState(false);
   const [qf, setQf] = useState({ title: "", experience: "", includes: "", excludes: "", onsiteNote: "", cancelTerms: "Free cancellation up to 7 days before the experience. Full refund if the session is cancelled by the venue.", confirmationNote: "", validUntil: plusDays(7), paymentMode: "stripe" });
@@ -24,7 +24,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
   const [notifyCustomer, setNotifyCustomer] = useState(true);
   const load = useCallback(() => api<CaseDetail>("GET", `ops/cases/${id}`).then((x) => {
     setD(x);
-    setF({ experience: x.case.experience_slug ?? "", preferredDate: x.case.preferred_date ?? "", guests: x.case.guests ? String(x.case.guests) : "", lang: x.case.lang ?? "", assignedOps: x.case.assigned_ops ?? "", customerEmail: x.case.customer_email ?? "", requirements: x.case.requirements ?? "" });
+    setF({ experience: x.case.experience_slug ?? "", preferredDate: x.case.preferred_date ?? "", timePref: x.case.time_pref ?? "", guests: x.case.guests ? String(x.case.guests) : "", lang: x.case.lang ?? "", assignedOps: x.case.assigned_ops ?? "", customerEmail: x.case.customer_email ?? "", requirements: x.case.requirements ?? "" });
     setQf((v) => ({ ...v, experience: v.experience || x.case.experience_slug || "" }));
   }).catch((e) => setErr(errorText(e))), [id]);
   useEffect(() => { void load(); api<Options>("GET", "ops/case-options").then(setOpt).catch(() => {}); }, [load]);
@@ -49,6 +49,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
           <div className="pt-form">
             <Field label="体験（自由相談に商品を割り当てる）"><select value={f.experience} onChange={(e) => setF({ ...f, experience: e.target.value })}><option value="">未定</option>{opt?.experiences.map((x) => <option key={x.slug} value={x.slug}>{x.title}</option>)}</select></Field>
             <Field label="希望日"><input type="date" value={f.preferredDate} onChange={(e) => setF({ ...f, preferredDate: e.target.value })} /></Field>
+            <Field label="実施時刻（日本時間）"><input type="time" value={f.timePref} onChange={e => setF({ ...f, timePref: e.target.value })} /></Field>
             <Field label="人数"><input type="number" min={1} max={99} value={f.guests} onChange={(e) => setF({ ...f, guests: e.target.value })} /></Field>
             <Field label="お客様の言語"><select value={f.lang} onChange={(e) => setF({ ...f, lang: e.target.value })}><option value="">—</option>{Object.entries(LANG_JA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
             <Field label="お客様のメール"><input type="email" value={f.customerEmail} onChange={(e) => setF({ ...f, customerEmail: e.target.value })} /></Field>
@@ -63,8 +64,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="状態"><option value="">状態を変更…</option>{opt?.statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
             {["cancelled", "unavailable"].includes(status) && <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="理由（必須）" style={{ minWidth: 220 }} />}
             <Button small disabled={!status || (["cancelled", "unavailable"].includes(status) && !reason.trim())} onClick={() => run(async () => { await api("POST", `ops/cases/${id}/status`, { status, reason }); setStatus(""); setReason(""); }, "状態を変更しました。")}>変更</Button>
-            {canCapture && <ReasonAction label="売上を確定して予約確定" kind="primary" confirmLabel="売上・予約を確定する" placeholder="確保した枠・時間など（任意）" onConfirm={(note) => run(() => api("POST", `ops/cases/${id}/confirm`, { note }), "カード決済と予約を確定しました。")} />}
-            {c.displayStatus === "paid" && <ReasonAction label="予約確定を登録" kind="primary" confirmLabel="確定する" placeholder="確保した枠・時間など（任意）" onConfirm={(note) => run(() => api("POST", `ops/cases/${id}/confirm`, { note }), "予約を確定し、パートナーに通知しました。")} />}
+            {c.displayStatus === "paid" && <ReasonAction label="予約確定を登録" kind="primary" confirmLabel="確定する" placeholder="CSメモ（任意）" optionalReason onConfirm={(note) => run(() => api("POST", `ops/cases/${id}/confirm`, { note }), "予約を確定し、パートナーに通知しました。")} />}
             {current && current.paymentMode !== "stripe" && c.displayStatus !== "paid" && (
               <details className="pt-details"><summary className="pt-btn pt-btn-secondary pt-btn-small">決済済みを登録（提携先払い・現地払い）</summary>
                 <div className="pt-form" style={{ marginTop: 8 }}>
@@ -79,9 +79,27 @@ export function OpsCaseDetail({ id }: { id: string }) {
         )}
       </Card>
 
-      {authorization?.status === "requires_capture" && <Notice tone={canCapture ? "ok" : "bad"}>
-        {canCapture ? `カード与信済み · 売上確定期限 ${jst(authorization.captureBefore)}（日本時間）` : "カードの与信期限が過ぎました。見積もりを再発行してください。"}
-      </Notice>}
+      {authorization?.status === "requires_capture" && <Card title="予約の確定・請求">
+        {canCapture ? <>
+          <dl className="pt-kv">
+            <dt>体験</dt><dd>{c.experienceTitle}</dd>
+            <dt>実施日時</dt><dd>{c.preferred_date ?? "未設定"} · {c.time_pref || "未設定"}（日本時間）</dd>
+            <dt>人数</dt><dd>{c.guests ?? "未設定"}</dd>
+            <dt>登録済みカードへの請求額</dt><dd><strong>{yen(current?.totalJpy)}</strong></dd>
+            <dt>与信期限</dt><dd>{jst(authorization.captureBefore)}（日本時間）</dd>
+          </dl>
+          {c.preferred_date && /^([01]\d|2[0-3]):[0-5]\d$/.test(c.time_pref ?? "") && c.guests ? <ReasonAction
+            key={current!.id} label="予約を確定して請求する" kind="primary" confirmLabel={`${yen(current?.totalJpy)} を請求して確定`}
+            placeholder="CSメモ（任意）" optionalReason
+            onConfirm={async note => {
+              const r = await api<CaseDetail & { mails: { outcome: string }[] }>("POST", `ops/cases/${id}/confirm`, {
+                note, quoteId: current!.id, date: c.preferred_date, time: c.time_pref, guests: c.guests,
+              });
+              setMsg(r.mails.some(m => m.outcome !== "sent") ? "カード決済と予約を確定しました。一部のメール通知は送信できませんでした。" : "カード決済と予約を確定しました。");
+              await load();
+            }} /> : <Notice tone="warn">案件を編集し、実施日・開始時刻・人数を入力してください。</Notice>}
+        </> : <Notice tone="bad">カードの与信期限が過ぎました。見積もりを再発行してください。</Notice>}
+      </Card>}
       {authorization?.status === "canceled" && <Notice tone="bad">カード与信が失効しました。見積もりを再発行してください。</Notice>}
       <Card title={c.agency_pays?"旅行代理店への卸見積":"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small onClick={() => { if (current) prefill(current.lines); else setComposer(true); }}>{d.quotes.length ? "新しい版を作る" : "見積もりを作る"}</Button> : undefined}>
         {composer && (
@@ -141,7 +159,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
       </Card>
       <Card title="予約台帳・紹介料"><CaseLedger d={d} kind="ops" /></Card>
       <GuestGuide path={`ops/cases/${id}/guest-guide`} operator messages={d.messages}/>
-      <Card title="連絡・資料"><CaseMessages kind="ops" caseId={id} messages={d.messages} onPosted={load} /></Card>
+      <Card title="案件チャット"><CaseMessages kind="ops" caseId={id} messages={d.messages} onPosted={load} /></Card>
     </>
   );
 }

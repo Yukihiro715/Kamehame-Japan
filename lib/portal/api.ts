@@ -6,7 +6,7 @@ import { productProvider } from "@/lib/business/providers";
 import { catalogFor, previewsFor } from "@/lib/catalog";
 import { officialBrochureCatalog, officialBrochureInput, officialBrochureLanguage } from "./official-brochures";
 import { brochureExperiences, readBrochureConfig, saveBrochureBrand, saveBrochurePrice } from "./brochures";
-import { guideSettings,saveGuide,sendGuide } from "./guest-guide";
+import { deliverTicket, guideSettings, saveGuide } from "./guest-guide";
 import { saveBank, readBank } from "./bank";
 import { demoDashboard, demoPopularity, demoReservations, demoBalance, demoQuarters, demoCases, demoCase } from "./demo-data";
 import { passwordLogin, requestPassword, setPassword, provisionPassword, changeInitialPassword } from "./password-auth";
@@ -310,18 +310,6 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     if (action === "acknowledge" && ctx.method === "POST") { await settle.acknowledgeStatement(ctx.db, id, p.email); return json({ ok: true }); }
     if (action === "dispute" && ctx.method === "POST") { const b = await readJson(ctx.request); return json({ ok: true, ...(await settle.raiseDispute(ctx.db, id, { reason: b.reason, itemId: b.itemId, by: p.email })) }); }
   }
-  if(head==="guest-guide-settings"){
-    const body=ctx.method==="POST"?await readJson(ctx.request):undefined;
-    const site=hotelScope(ctx,p,body);
-    await requireCaseRole(ctx,p,site);
-    if(!hasSiteRole(p,site,"partner_manager"))throw forbidden();
-    if(body){
-      if(typeof body.enabled!=="boolean")throw bad("bad_guide_mode");
-      await ctx.db.run("UPDATE hotels SET auto_guest_guide=? WHERE id=?",[body.enabled?1:0,site]);
-    }
-    const h=await ctx.db.first<{auto_guest_guide:number}>("SELECT auto_guest_guide FROM hotels WHERE id=?",[site]);
-    return json({ok:true,enabled:!!h?.auto_guest_guide});
-  }
   if (head === "staff" && (ctx.method === "GET" || ctx.method === "POST")) {
     const body = ctx.method === "POST" ? await readJson(ctx.request) : undefined;
     const site = hotelScope(ctx, p, body);
@@ -359,7 +347,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
       const hotelId = hotelScope(ctx, p);
       await requireCaseRole(ctx, p, hotelId);
       const own = !hasSiteRole(p, hotelId, "partner_manager");
-      return json({ ok: true, hotel: hotelId, manager: !own, ...(p.demo ? demoCases(ctx.url.searchParams) : await cases.listCases(ctx.db, { siteIds: [hotelId], userId: own ? p.userId : undefined, status: q(ctx, "status"), q: q(ctx, "q"), open: q(ctx, "open") === "1", limit: int(q(ctx, "limit")) ?? undefined, offset: int(q(ctx, "offset")) ?? undefined })) });
+      return json({ ok: true, hotel: hotelId, manager: !own, ...(p.demo ? demoCases(ctx.url.searchParams) : await cases.listCases(ctx.db, { siteIds: [hotelId], userId: own ? p.userId : undefined, readerId: p.userId, status: q(ctx, "status"), q: q(ctx, "q"), open: q(ctx, "open") === "1", limit: int(q(ctx, "limit")) ?? undefined, offset: int(q(ctx, "offset")) ?? undefined })) });
     }
     if (ctx.method === "POST") {
       const b = await readJson(ctx.request);
@@ -379,6 +367,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
         b.customerName=previous.customer_name;
         const contact=previous.customer_email?.trim().toLowerCase() || previous.customer_phone?.trim();
         customerGroup=previous.customer_group ?? (contact?JSON.stringify([previous.customer_name.trim().toLowerCase(),contact]):previous.id);
+        await ctx.db.run("UPDATE partner_cases SET customer_group=? WHERE id=? AND customer_group IS NULL", [customerGroup, previous.id]);
       }
       const r = await cases.createCase(ctx.db, { ...(b as unknown as cases.NewCaseInput), customerGroup, siteId: hotelId, userId: p.userId, by: p.email });
       const mails = await notifyCase(ctx.db, ctx.env, r.id, await publicOrigin(ctx), { kind: "created" });
@@ -397,13 +386,13 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     await requireFeature(ctx.db, c.site_id, "cases");
     const origin = await publicOrigin(ctx);
     if (!action && ctx.method === "GET") return json({ ok: true, ...(await cases.caseDetail(ctx.db, id, "partner", origin)), cardAuthorizations: partnerPayments.partnerPaymentsEnabled(ctx.env) });
+    if (action === "message" && ctx.method === "GET") return json({ ok: true, messages: await cases.caseMessages(ctx.db, id, "partner") });
     if(action==="guest-guide"&&ctx.method==="GET")return json({ok:true,...await guideSettings(ctx.db,id,origin)});
     if (ctx.method !== "POST") throw notFound();
     const b = await readJson(ctx.request);
     if(action==="guest-guide"){
-      await saveGuide(ctx.db,id,{mode:b.mode},false);
-      await sendGuide(ctx.db,ctx.env,id,origin);
-      return json({ok:true,...await guideSettings(ctx.db,id,origin)});
+      const outcome = await deliverTicket(ctx.db, ctx.env, id, origin, b, p.email);
+      return json({ ok: true, ...await guideSettings(ctx.db, id, origin), outcome });
     }
     if (action === "pay-wholesale" || action === "refresh-authorization") {
       if (!c.agency_pays) throw forbidden();
@@ -422,12 +411,13 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
       if (!result.ok) throw bad(result.error);
       return json(result);
     }
+    if (action === "read-messages") { await cases.markCaseMessagesRead(ctx.db, id, p.userId, b.messageId); return json({ ok: true }); }
     if (action === "update") { await cases.updateCase(ctx.db, id, { ...(b as Partial<cases.NewCaseInput>), by: p.email, actor: "partner" }); return json({ ok: true, ...(await cases.caseDetail(ctx.db, id, "partner", origin)) }); }
     if (action === "cancel") { await cases.setCaseStatus(ctx.db, id, { status: "cancelled", reason: b.reason, by: p.email, actor: "partner" }, Date.now(), ctx.env); return json({ ok: true, ...(await cases.caseDetail(ctx.db, id, "partner", origin)) }); }
     if (action === "message") {
       const attachment = b.attachment && typeof b.attachment === "object" ? b.attachment as { key: string; name: string; type: string; size: number } : null;
       await cases.addMessage(ctx.db, id, { visibility: b.visibility ?? "partner", authorKind: "partner", authorEmail: p.email, body: b.body, attachment });
-      const mails = await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "partner", excerpt: str(b.body, 300), attachmentName: attachment?.name ?? null });
+      const mails = await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "partner" });
       return json({ ok: true, mails, ...(await cases.caseDetail(ctx.db, id, "partner", origin)) });
     }
     if (action === "upload") return json({ ok: true, file: await cases.putCaseFile(isBucket(ctx.env.MEDIA) ? ctx.env.MEDIA : null, id, ctx.request) });
@@ -594,6 +584,7 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
     // The booking relay (lib/portal/cases.ts): every partner's cases, the quotes and the customer's page.
     if (!id && get) { await requireOps(ctx); return json({ ok: true, counts: await cases.opsCaseCounts(ctx.db), ...(await cases.listCases(ctx.db, { siteIds: q(ctx, "site") ? [q(ctx, "site")!] : undefined, status: q(ctx, "status"), q: q(ctx, "q"), open: q(ctx, "open") === "1", limit: int(q(ctx, "limit")) ?? undefined, offset: int(q(ctx, "offset")) ?? undefined })) }); }
     if (id && !action && get) { await requireOps(ctx); const origin = await publicOrigin(ctx); return json({ ok: true, ...(await cases.caseDetail(ctx.db, id, "ops", origin)) }); }
+    if (id && action === "message" && get) { await requireOps(ctx); await cases.getCase(ctx.db, id); return json({ ok: true, messages: await cases.caseMessages(ctx.db, id, "ops") }); }
     if(id&&action==="guest-guide"&&get){await requireOps(ctx);return json({ok:true,...await guideSettings(ctx.db,id,await publicOrigin(ctx))});}
     if (id && action && post) {
       // Money is a finance action; everything else on a case is booking operations.
@@ -604,9 +595,8 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
       const b = await readJson(ctx.request);
       switch (action) {
         case "guest-guide": {
-          if(b.send!==true)await saveGuide(ctx.db,id,b,true);
-          const outcome=await sendGuide(ctx.db,ctx.env,id,origin,b.send===true);
-          return json({ok:true,...await guideSettings(ctx.db,id,origin),attemptOutcome:outcome});
+          await saveGuide(ctx.db, id, b);
+          return json({ ok: true, ...await guideSettings(ctx.db, id, origin) });
         }
         case "update": await cases.updateCase(ctx.db, id, { ...(b as Partial<cases.NewCaseInput>), assignedOps: b.assignedOps, by: p.email, actor: "ops" }); return json({ ok: true, ...(await detail()) });
         case "status": await cases.setCaseStatus(ctx.db, id, { status: b.status, reason: b.reason, by: p.email, actor: "ops" }, Date.now(), ctx.env); return json({ ok: true, ...(await detail()) });
@@ -614,7 +604,7 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
         case "message": {
           const attachment = b.attachment && typeof b.attachment === "object" ? b.attachment as { key: string; name: string; type: string; size: number } : null;
           await cases.addMessage(ctx.db, id, { visibility: b.visibility ?? "partner", authorKind: "ops", authorEmail: p.email, body: b.body, attachment });
-          const mails = str(b.visibility, 10) === "internal" ? [] : await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "ops", excerpt: str(b.body, 300), attachmentName: attachment?.name ?? null });
+          const mails = str(b.visibility, 10) === "internal" ? [] : await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "ops" });
           return json({ ok: true, mails, ...(await detail()) });
         }
         case "payment": { const r = await cases.recordExternalPayment(ctx.db, id, { amountJpy: b.amountJpy, occurredAt: b.occurredAt, reference: b.reference, reason: b.reason, by: p.email }); const d = await detail(); const q0 = d.quotes.find((x) => x.id === r?.quoteId); const mails = r ? await notifyCase(ctx.db, ctx.env, id, origin, { kind: "paid", totalJpy: q0?.totalJpy ?? 0 }) : []; return json({ ok: true, mails, ...d }); }
@@ -627,14 +617,24 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
           if (cases.CLOSED_CASE_STATUSES.includes(c.status)) throw bad("case_closed");
           const quote = c.agency_pays ? await ctx.db.first<cases.QuoteRow>(
             "SELECT * FROM case_quotes WHERE case_id=? AND status='shared' ORDER BY version DESC LIMIT 1", [id]) : null;
+          if (b.quoteId && b.quoteId !== quote?.id) throw bad("confirmation_changed", "見積もりが変更されました。案件を開き直してください");
+          if (b.quoteId && (b.date !== c.preferred_date || b.time !== c.time_pref || b.guests !== c.guests)) {
+            throw bad("confirmation_changed", "日時または人数が変更されました。案件を開き直してください");
+          }
           const hasAuthorization = quote && await ctx.db.first("SELECT 1 FROM partner_card_authorizations WHERE quote_id=?", [quote.id]);
           if (c.agency_pays && !quote && c.status !== "paid" && await ctx.db.first(
             `SELECT 1 FROM case_quotes WHERE case_id=? AND payment_mode='stripe' AND total_jpy>0 AND shared_at IS NOT NULL
               AND stripe_session_id IS NULL`, [id])) {
             throw bad("partner_authorization_required", "有効な見積もりとカード与信が必要です");
           }
-          let send = true;
+          if (c.agency_pays && quote?.payment_mode === "stripe" && quote.stripe_session_id && !hasAuthorization) {
+            throw bad("partner_payment_required", "カード決済の完了を確認してから予約を確定してください");
+          }
+          let send = c.status !== "confirmed";
           if (quote && (hasAuthorization || (quote.payment_mode === "stripe" && !quote.stripe_session_id))) {
+            if (b.quoteId !== quote.id || !c.preferred_date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time_pref ?? "") || !c.guests) {
+              throw bad("confirmation_details_required", "実施日・開始時刻・人数と請求額を確認してから確定してください");
+            }
             if (!partnerPayments.partnerPaymentsEnabled(ctx.env)) throw new ApiError(503, "partner_payment_unavailable");
             send = !!await partnerPayments.capturePartnerAuthorization(ctx.db, ctx.env, quote, b.note, p.email);
           } else {
@@ -722,13 +722,6 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
     if (!id && post) { const p = await requireOps(ctx, ...BOOKING); const b = await readJson(ctx.request); return json({ ok: true, ...(await ops.createHotel(ctx.db, { legalEntityId: b.legalEntityId, name: b.name, publicId: b.publicId, siteKind: b.siteKind, features: b.features, withProfile: b.withProfile !== false, by: p.email })) }); }
     if (id && !action && get) { await requireOps(ctx); const d = await ops.hotelDetail(ctx.db, id); const origin = await publicOrigin(ctx); return json({ ok: true, ...d, links: d.links.map((l) => ({ ...l, url: publicLinkUrl(origin, l.token) })) }); }
     if (id && !action && post) { const p = await requireOps(ctx, ...BOOKING); const b = await readJson(ctx.request); await ops.updateHotel(ctx.db, id, { status: b.status, brochureUrl: b.brochureUrl, notes: b.notes, name: b.name, siteKind: b.siteKind, features: b.features, reason: b.reason, by: p.email }); return json({ ok: true }); }
-    if(id&&action==="guest-guide-settings"&&(get||post)){
-      await requireOps(ctx,...(post?BOOKING:[]));
-      if(post){const b=await readJson(ctx.request);if(typeof b.enabled!=="boolean")throw bad("bad_guide_mode");await ctx.db.run("UPDATE hotels SET auto_guest_guide=? WHERE id=?",[b.enabled?1:0,id]);}
-      const h=await ctx.db.first<{auto_guest_guide:number}>("SELECT auto_guest_guide FROM hotels WHERE id=?",[id]);
-      if(!h)throw notFound();
-      return json({ok:true,enabled:!!h.auto_guest_guide});
-    }
     if (id && action === "members" && post) {
       const p = await requireOps(ctx, ...ADMIN);
       const b = await readJson(ctx.request);

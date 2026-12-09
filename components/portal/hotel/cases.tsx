@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus, Search } from "lucide-react";
 import { PortalDialog } from "../help";
 import { HotelCaseDetail } from "./case-detail";
 import { localDemoCases, type LocalDemoCase } from "./demo-cases";
@@ -27,11 +27,13 @@ type Case = {
   preferredDate: string | null;
   status: string;
   paymentStatus?: string;
+  unread?: boolean;
+  authorized?: boolean;
   updatedAt: string;
   assignee: string | null;
   totalJpy: number | null;
 };
-type Tab = "all" | "open" | "paid";
+type Tab = "all" | "attention" | "open" | "confirmed";
 type Item = {
   /** Guest grouping key: the case's customer group, else the booking reference. */
   group: string;
@@ -43,7 +45,9 @@ type Item = {
   title: string;
   day: string | null;
   status: string;
-  paid: boolean;
+  confirmed: boolean;
+  attention?: boolean;
+  unread?: boolean;
   open: boolean;
   href: string;
   source: string;
@@ -69,6 +73,7 @@ async function pages<T>(path: string) {
  *  newest first, with the detail opening in a dialog. */
 export function HotelCases() {
   const { hotel, me, lang } = usePortal(), en = lang !== "ja", access = partnerAccess(hotel, me.memberships);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<Tab>("all"), [search, setSearch] = useState(""), [page, setPage] = useState(0);
   const [data, setData] = useState<{ cases: Case[]; reservations: HotelReservationRow[] } | null>(null);
   const [catalog, setCatalog] = useState<Record<string, { img: string; city: string }>>({});
@@ -100,8 +105,10 @@ export function HotelCases() {
       group: c.customerGroup ?? (c.customerContact ? JSON.stringify([c.customerName.trim().toLowerCase(), c.customerContact]) : c.id),
       slug: c.experienceSlug, caseId: c.id, customer: c.customerName, ref: c.publicRef,
       title: en ? c.experienceTitleEn : c.experienceTitle, day: r?.experienceDate ?? c.preferredDate,
-      status: label(t().status.kase, c.status), payment: label(t().status.payment, payment),
-      paid: ["paid", "partially_refunded"].includes(payment),
+      status: label(t().status.kase, c.status), payment: c.authorized ? tx("カード与信済み", "Card authorized", "Tarjeta autorizada") : label(t().status.payment, payment),
+      confirmed: ["confirmed", "performed"].includes(c.status),
+      attention: !!c.unread || ["awaiting_customer", "proposed"].includes(c.status) || (c.status === "awaiting_payment" && !c.authorized),
+      unread: c.unread,
       open: ["received", "checking", "proposed", "awaiting_customer", "awaiting_payment", "paid"].includes(c.status),
       href: "/partner/cases/" + c.id + "/", source: tx("代理手配", "Partner request", "Solicitud del socio"), updated: c.updatedAt,
       amount: c.totalJpy, commission: r?.commissionNet ?? null, assignee: c.assignee, partnerRef: c.partnerRef,
@@ -111,7 +118,7 @@ export function HotelCases() {
     items.push({
       group: r.hotelRef, slug: r.experienceSlug, customer: r.hotelRef, ref: r.hotelRef, title: r.experience, day: r.experienceDate,
       status: label(t().status.reservation, r.status), payment: label(t().status.payment, r.paymentStatus),
-      paid: ["paid", "partially_refunded"].includes(r.paymentStatus), open: ["provisional", "arranging"].includes(r.status),
+      confirmed: ["confirmed", "completed"].includes(r.status), open: ["provisional", "arranging"].includes(r.status),
       href: "/partner/reservations/?ref=" + encodeURIComponent(r.hotelRef), source: tx("紹介予約", "Referral booking", "Reserva por recomendación"),
       updated: r.createdAt, amount: r.bookingGross, commission: r.commissionNet,
     });
@@ -120,28 +127,35 @@ export function HotelCases() {
       group: sample.customerEmail ? JSON.stringify([sample.customerName.trim().toLowerCase(), sample.customerEmail.trim().toLowerCase()]) : sample.id,
       customer: sample.customerName, ref: sample.publicRef, title: en ? sample.experienceTitleEn : sample.experienceTitle,
       day: sample.preferredDate, status: label(t().status.kase, "received"), payment: label(t().status.payment, "unpaid"),
-      paid: false, open: true, href: "#" + sample.id, source: tx("デモ案件", "Demo case", "Caso de demostración"), updated: sample.updatedAt,
+      confirmed: false, open: true, href: "#" + sample.id, source: tx("デモ案件", "Demo case", "Caso de demostración"), updated: sample.updatedAt,
       amount: null, commission: null, slug: sample.experienceSlug, sample,
     });
   const detail = selected ?? items.find((item) => item.sample?.id === demoId);
   function hideDetail() {
+    if (detail?.caseId) setRetry(n => n + 1);
     setSelected(null); setDemoId("");
     if (new URLSearchParams(window.location.search).has("demo")) window.history.replaceState(null, "", window.location.pathname);
   }
   const q = search.trim().toLowerCase();
-  const visible = items.sort((a, b) => b.updated.localeCompare(a.updated)).filter((item) =>
-    !((tab === "open" && !item.open) || (tab === "paid" && !item.paid)) &&
+  const sorted = items.sort((a, b) => b.updated.localeCompare(a.updated));
+  const visible = sorted.filter(item =>
+    (tab === "all" || (tab === "open" && item.open) || (tab === "confirmed" && item.confirmed) || (tab === "attention" && item.attention)) &&
     [item.customer, item.ref, item.partnerRef, item.title, item.assignee].join(" ").toLowerCase().includes(q));
-  // One guest, several experiences: the rows stay together under the guest, newest guest first.
-  const groups: { key: string; customer: string; rows: Item[] }[] = [];
+  const addFrom = new Map(sorted.filter(item => item.caseId).map(item => [item.group, item.caseId!]));
+  const groupsByKey = new Map<string, { key: string; customer: string; rows: Item[] }>();
   for (const item of visible) {
-    const key = item.group;
-    const g = groups.find((x) => x.key === key);
-    if (g) g.rows.push(item); else groups.push({ key, customer: item.customer, rows: [item] });
+    const group = groupsByKey.get(item.group);
+    if (group) group.rows.push(item);
+    else groupsByKey.set(item.group, { key: item.group, customer: item.customer, rows: [item] });
   }
+  const groups = [...groupsByKey.values()];
   const pageGroups = groups.slice(page * PAGE, page * PAGE + PAGE);
-  const pageRows = pageGroups.flatMap((g) => g.rows);
-  const names = { all: tx("全件一覧", "All cases", "Todos los casos"), open: tx("調整中案件", "In progress", "En curso"), paid: tx("決済済み案件", "Paid", "Pagado") };
+  const names = {
+    all: tx("全件", "All", "Todos"),
+    attention: tx("要対応", "Needs attention", "Requiere atención"),
+    open: tx("調整中", "In progress", "En curso"),
+    confirmed: tx("予約確定", "Confirmed", "Confirmadas"),
+  };
   const productUrl = (r: Item) => {
     const product = r.slug === "golf-bus" ? { img: "/images/golf-bus/hero-wide.webp", city: "" } : r.slug ? catalog[r.slug] : null;
     return product ? `/${tx("ja", "en", "es")}/${product.city ? product.city + "/" : ""}${encodeURIComponent(r.slug!)}/` : null;
@@ -150,7 +164,7 @@ export function HotelCases() {
     <>
       <div className="pt-case-toolbar">
         <div className="pt-segments">
-          {(["all", "open", "paid"] as const).map((k) => (
+          {(["all", "attention", "open", "confirmed"] as const).map((k) => (
             <button key={k} aria-pressed={tab === k} className={tab === k ? "on" : ""} onClick={() => { setTab(k); setPage(0); }}>{names[k]}</button>
           ))}
         </div>
@@ -160,37 +174,54 @@ export function HotelCases() {
         </label>
       </div>
       <p className="pt-small pt-muted" role="status">{t().common.items(visible.length)} · {tx(`${groups.length}名のお客様`, `${groups.length} guests`, `${groups.length} huéspedes`)}{groups.length > PAGE ? ` · ${page * PAGE + 1}–${Math.min(groups.length, (page + 1) * PAGE)}` : ""}</p>
-      <div className="pt-table-wrap pt-case-table-wrap">
-        <table className="pt-table pt-case-table">
+      <div className="pt-case-table-wrap">
+        <table className="pt-table pt-case-table pt-guest-cases">
           <thead><tr>
-            <th>{tx("更新日", "Updated", "Actualizado")}</th>
-            <th>{tx("案件番号", "Reference", "Referencia")}</th>
-            <th>{tx("体験", "Experience", "Experiencia")}</th>
-            <th>{tx("実施日", "Date", "Fecha")}</th>
-            <th>{tx("状態・決済", "Status / payment", "Estado / pago")}</th>
-            <th className="num">{tx("金額", "Amount", "Importe")}</th>
-            <th className="num">{tx("コミッション", "Commission", "Comisión")}</th>
-            <th><span className="pt-visually-hidden">{tx("操作", "Actions", "Acciones")}</span></th>
+            <th scope="col">{tx("顧客名", "Guest", "Huésped")}</th>
+            <th scope="col">{tx("案件番号", "Reference", "Referencia")}</th>
+            <th scope="col">{tx("体験", "Experience", "Experiencia")}</th>
+            <th scope="col">{tx("実施日", "Date", "Fecha")}</th>
+            <th scope="col">{tx("状態・決済", "Status / payment", "Estado / pago")}</th>
+            <th scope="col" className="num">{tx("金額", "Amount", "Importe")}</th>
+            <th scope="col" className="num">{tx("コミッション", "Commission", "Comisión")}</th>
+            <th scope="col"><span className="pt-visually-hidden">{tx("操作", "Actions", "Acciones")}</span></th>
           </tr></thead>
-          <tbody>
-            {pageRows.length === 0 && <tr><td colSpan={8} className="pt-empty">{t().common.empty}</td></tr>}
-            {pageGroups.map((g) => [
-              // A guest header only where it adds something: several items, or a partner case that can take another experience.
-              (g.rows.length > 1 || g.rows[0].caseId || g.rows[0].sample) && <tr key={`g-${g.key}`} className="pt-case-group"><th scope="rowgroup" colSpan={8}><span>{g.customer}</span><small>{tx(`${g.rows.length}件`, `${g.rows.length} ${g.rows.length === 1 ? "item" : "items"}`, `${g.rows.length} ${g.rows.length === 1 ? "elemento" : "elementos"}`)}</small>{access.cases && g.rows[0].caseId && <Link className="pt-inline-link pt-small" href={"/partner/experiences/?previousCase=" + encodeURIComponent(g.rows[0].caseId)}>{tx("このお客様に体験を追加", "Add an experience for this guest", "Añadir una experiencia para este huésped")}</Link>}</th></tr>,
-              ...g.rows.map((r) => {
-              const url = productUrl(r);
-              return <tr key={r.href + r.ref} className="pt-case-tr">
-                <td><span className="pt-nowrap">{jst(r.updated, false)}</span></td>
-                <td><button type="button" className="pt-case-open" onClick={() => { setDemoId(""); setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")}: {r.assignee}</small>}</button></td>
-                <td><span className="pt-case-title">{r.title}</span>{url && <a className="pt-inline-link pt-small" href={url} target="_blank" rel="noreferrer">{tx("体験ページ", "View", "Ver")} ↗</a>}</td>
-                <td><span className="pt-nowrap">{r.day ?? "—"}</span></td>
-                <td><span className="pt-case-status">{r.status}</span><small className="pt-case-payment">{r.payment}</small></td>
-                <td className="num">{yen(r.amount)}</td>
-                <td className="num">{r.commission !== null ? yen(r.commission) : "—"}</td>
-                <td><div className="pt-case-row-actions"><Button small kind="secondary" onClick={() => { setDemoId(""); setSelected(r); }}>{tx("詳細", "Details", "Detalles")}</Button></div></td>
-              </tr>;
-            })])}
-          </tbody>
+          {!pageGroups.length && <tbody><tr><td colSpan={8} className="pt-empty">{t().common.empty}</td></tr></tbody>}
+          {pageGroups.map((g) => {
+            const open = expanded[g.key] ?? (pageGroups.length <= 3 || !!q || tab !== "all");
+            const before = addFrom.get(g.key);
+            return <tbody key={g.key}>
+              <tr className="pt-case-group">
+                <th scope="rowgroup" colSpan={8}>
+                  <div className="pt-guest-row">
+                    <button type="button" className="pt-guest-toggle" aria-expanded={open} onClick={() => setExpanded(old => ({ ...old, [g.key]: !open }))}>
+                      {open ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
+                      <strong>{g.customer}</strong>
+                      <small>{t().common.items(g.rows.length)}</small>
+                      {g.rows.some(r => r.attention) && <span className="pt-case-status">{names.attention}</span>}
+                      {!open && g.rows[0].day && <small>{g.rows[0].day}</small>}
+                    </button>
+                    {access.cases && before && <Link className="pt-btn pt-btn-secondary pt-add-experience" href={"/partner/experiences/?previousCase=" + encodeURIComponent(before)}>
+                      <Plus size={16} aria-hidden="true" />{tx("体験を追加", "Add experience", "Añadir experiencia")}
+                    </Link>}
+                  </div>
+                </th>
+              </tr>
+              {open && g.rows.map((r) => {
+                const url = productUrl(r);
+                return <tr key={r.href + r.ref} className="pt-case-tr">
+                  <td className="pt-case-updated"><small>{tx("更新", "Updated", "Actualizado")} {jst(r.updated, false)}</small></td>
+                  <td className="pt-case-reference"><button type="button" className="pt-case-open" onClick={() => { setDemoId(""); setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")} {r.assignee}</small>}</button></td>
+                  <td className="pt-case-experience"><span className="pt-case-title">{r.title}</span>{url && <a className="pt-inline-link pt-small" href={url} target="_blank" rel="noreferrer">{tx("体験ページ", "View experience", "Ver experiencia")} ↗</a>}</td>
+                  <td className="pt-case-date"><span className="pt-nowrap">{r.day ?? "—"}</span></td>
+                  <td className="pt-case-state"><span className="pt-case-status">{r.status}</span><small className="pt-case-payment">{r.payment}</small>{r.unread && <small className="pt-case-unread">{tx("チャット未読", "Unread chat", "Chat sin leer")}</small>}</td>
+                  <td className="num pt-case-amount-cell"><small>{tx("金額", "Amount", "Importe")}</small>{yen(r.amount)}</td>
+                  <td className="num pt-case-commission-cell"><small>{tx("コミッション", "Commission", "Comisión")}</small>{yen(r.commission)}</td>
+                  <td className="pt-case-actions-cell"><div className="pt-case-row-actions"><Button small kind="secondary" onClick={() => { setDemoId(""); setSelected(r); }}>{tx("案件を開く", "Open case", "Abrir caso")}</Button></div></td>
+                </tr>;
+              })}
+            </tbody>;
+          })}
         </table>
       </div>
       {groups.length > PAGE && (
@@ -209,7 +240,6 @@ export function HotelCases() {
           )}
         </PortalDialog>
       )}
-      <Link href="/partner/reservations/">{tx("予約・コミッション明細", "Booking and commission details", "Detalle de reservas y comisiones")}</Link>
     </>
   );
 }
