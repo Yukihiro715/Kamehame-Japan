@@ -82,8 +82,12 @@ export async function receiveWebhook(provider: Provider, request: Request, env: 
       if (flow === "partner_card_setup" || flow === "partner_card_booking") {
         if (!partnerVerified) return Response.json({ ok: true, ignored: true });
         if (!db) return Response.json({ ok: false }, { status: 503 });
-        const confirmed = await handlePartnerStripeEvent(db, env, event);
-        if (confirmed) await notifyCase(db, env, confirmed, await resolvePublicOrigin(db, env, new URL(request.url).origin), { kind: "confirmed" });
+        if (/^charge\.(refund|dispute)/.test(event.type)) {
+          if (event.livemode === (env.KH_ENV !== "staging")) await recordStripeEvent(db, event);
+          return Response.json({ ok: true });
+        }
+        const payment = await handlePartnerStripeEvent(db, env, event);
+        if (payment) await notifyCase(db, env, payment.caseId, await resolvePublicOrigin(db, env, new URL(request.url).origin), payment.event);
         return Response.json({ ok: true });
       }
       // Dedicated partner events still feed refunds and disputes to the existing ledger.

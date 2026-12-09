@@ -55,7 +55,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
             <Field label="お客様のメール"><input type="email" value={f.customerEmail} onChange={(e) => setF({ ...f, customerEmail: e.target.value })} /></Field>
             <Field label="担当（運営）"><input value={f.assignedOps} onChange={(e) => setF({ ...f, assignedOps: e.target.value })} /></Field>
             <div className="pt-form-full"><Field label="希望条件・備考"><textarea value={f.requirements} onChange={(e) => setF({ ...f, requirements: e.target.value })} /></Field></div>
-            <div className="pt-row pt-form-full"><Button onClick={() => run(async () => { await api("POST", `ops/cases/${id}/update`, { ...f, guests: f.guests ? Number(f.guests) : null }); setEdit(false); }, "保存しました。")}>保存</Button><Button kind="link" onClick={() => setEdit(false)}>やめる</Button></div>
+            <div className="pt-row pt-form-full"><Button onClick={() => run(async () => { await api("POST", `ops/cases/${id}/update`, { ...f, guests: f.guests ? Number(f.guests) : null }); setEdit(false); }, "保存しました。")}>保存</Button><Button kind="link" onClick={() => setEdit(false)}>キャンセル</Button></div>
           </div>
         )}
         {!closed && (
@@ -134,10 +134,10 @@ export function OpsCaseDetail({ id }: { id: string }) {
               <Field label="キャンセル条件"><textarea value={qf.cancelTerms} onChange={(e) => setQf({ ...qf, cancelTerms: e.target.value })} /></Field>
               <Field label="空き枠・予約確定の条件"><textarea value={qf.confirmationNote} onChange={(e) => setQf({ ...qf, confirmationNote: e.target.value })} placeholder="決済後に会場の空きを確保して確定します、など" /></Field>
             </div>
-            {c.agency_pays ? <p className="pt-note-box">卸値を代理店に提示します。カード与信を利用する案件では、運営が予約を確定するときに売上を確定します。お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
+            {c.agency_pays ? <p className="pt-note-box">卸値を代理店に提示します。代理店が見積もりに合意して支払うと、運営で手配確定を登録できます。お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
             <div className="pt-row">
               <Button disabled={!lines.length || lines.some((l) => !l.description.trim())} onClick={() => run(async () => { await api("POST", `ops/cases/${id}/quote`, { ...qf, lines }); setComposer(false); }, "下書きを作成しました。内容を確認して共有してください。")}>下書きとして保存</Button>
-              <Button kind="link" onClick={() => setComposer(false)}>やめる</Button>
+              <Button kind="link" onClick={() => setComposer(false)}>キャンセル</Button>
             </div>
           </div>
         )}

@@ -111,13 +111,13 @@ export function HotelCaseDetail({
   const stages = [
     tx("受付・空き確認", "Availability", "Disponibilidad"),
     tx("条件確認", "Review terms", "Revisar condiciones"),
-    tx("確定手続き", "Final review", "Confirmación"),
+    tx("手配確定待ち", "Awaiting booking confirmation", "Pendiente de confirmación"),
     tx("予約確定", "Confirmed", "Reserva confirmada"),
   ];
-  const status = cardStep && held ? tx("与信済み・予約確定待ち", "Authorized · awaiting confirmation", "Autorizada · pendiente de confirmación")
+  const status = c.displayStatus === "paid" ? stages[2] : cardStep && held ? tx("与信済み・予約確定待ち", "Authorized · awaiting confirmation", "Autorizada · pendiente de confirmación")
     : cardStep && expired ? tx("与信の再手配待ち", "Awaiting renewed authorization", "Pendiente de nueva autorización")
-    : label(t().status.kase, c.displayStatus);
-  const next = cardStep
+    : cardStep ? tx("見積もり確認待ち", "Awaiting quote approval", "Pendiente de aprobación") : label(t().status.kase, c.displayStatus);
+  const next = c.displayStatus === "paid" ? tx("お支払いを受け付けました。KAMEHAMEサポートが体験先と手配を確定し、ご連絡します。", "Payment received. Support will confirm the arrangements with the venue and notify you.", "Pago recibido. Soporte confirmará la reserva con el proveedor y le avisará.") : cardStep
     ? held ? tx("KAMEHAMEサポートが予約を確定すると、登録済みカードに請求されます。", "Support will confirm the booking and charge the registered card.", "Soporte confirmará la reserva y cobrará a la tarjeta registrada.")
       : expired ? tx("KAMEHAMEサポートに条件の再発行をご依頼ください。", "Ask support to reissue the offer.", "Solicite a soporte una nueva oferta.")
       : tx("代理店のご担当者が提示条件と金額を確認し、カードの手続きに進んでください。", "Review the terms and amount, then continue to the card step.", "Revise las condiciones y el importe y continúe con la tarjeta.")
@@ -139,7 +139,10 @@ export function HotelCaseDetail({
         <div className="pt-booking-day"><small><CalendarDays size={15} aria-hidden="true"/>{confirmed ? tx("実施日", "Experience date", "Fecha de la experiencia") : K.date}</small><b>{date ?? C.undecided} {c.time_pref}</b></div>
       </header>
       <section className="pt-booking-progress" aria-label={tx("予約の進捗", "Booking progress", "Progreso de la reserva")}>
-        <small>{tx("現在のステータス", "Current status", "Estado actual")}</small><h2>{status}</h2>
+        <div className="pt-case-progress-facts">
+          <div><small>{tx("予約ステータス", "Booking status", "Estado de reserva")}</small><h2>{status}</h2></div>
+          <div><small>{tx("支払状況", "Payment status", "Estado del pago")}</small><strong>{held ? tx("カード与信済み", "Card authorized", "Tarjeta autorizada") : label(t().status.payment, d.reservation?.payment_status ?? "unpaid")}</strong></div>
+        </div>
         <p>{closed && c.status_reason ? c.status_reason : next}</p>
         {cardStep && !held && !expired && <a className="pt-inline-link" href="#booking-offer">{tx("予約条件と金額を確認する", "Review terms and amount", "Revisar condiciones e importe")} ↓</a>}
         {!closed && <ol>{stages.map((stage, index) => <li key={stage} aria-current={index === progress ? "step" : undefined} className={index < progress ? "complete" : undefined}>{stage}</li>)}</ol>}

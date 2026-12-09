@@ -53,7 +53,7 @@ export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, orig
         "SELECT experience_date FROM reservations WHERE id=?", [c.reservation_id],
       ) : null;
       const authorization = await db.first<{ total: number }>(`SELECT q.total_jpy AS total FROM case_quotes q
-        JOIN partner_card_authorizations a ON a.quote_id=q.id WHERE q.case_id=? AND a.status='succeeded'`, [caseId]);
+        JOIN partner_card_authorizations a ON a.quote_id=q.id WHERE q.case_id=? AND q.pay_on_agreement=0 AND a.status='succeeded'`, [caseId]);
       for (const { to, lang } of partners) await send(to, caseConfirmedMail({ publicRef: c.public_ref, experienceTitle: titleIn(lang), date: reservation?.experience_date ?? c.preferred_date, time: c.time_pref, totalJpy: authorization?.total, url: partnerUrl(origin, c.id), lang }));
       break;
     }

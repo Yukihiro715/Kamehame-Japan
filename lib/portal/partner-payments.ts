@@ -68,7 +68,7 @@ export function usesPartnerAuthorization(env: PartnerPaymentEnv, c: CaseRow, q: 
 
 function checkIntent(intent: Stripe.PaymentIntent, row: Authorization, quote: QuoteRow) {
   if (intent.metadata.quote_id !== row.quote_id || intent.customer !== row.customer_id ||
-    intent.amount !== quote.total_jpy || intent.currency !== "jpy" || intent.capture_method !== "manual") {
+    intent.amount !== quote.total_jpy || intent.currency !== "jpy" || intent.capture_method !== (quote.pay_on_agreement ? "automatic" : "manual")) {
     throw bad("partner_payment_mismatch");
   }
 }
@@ -79,7 +79,7 @@ async function ensureIntent(db: SqlDb, stripe: Stripe, row: Authorization, quote
     throw bad("partner_authorization_closed");
   }
   const intent = await stripe.paymentIntents.create({
-    amount: quote.total_jpy, currency: "jpy", capture_method: "manual", customer: row.customer_id,
+    amount: quote.total_jpy, currency: "jpy", capture_method: quote.pay_on_agreement ? "automatic" : "manual", customer: row.customer_id,
     payment_method: row.payment_method_id, allowed_payment_method_types: ["card"],
     metadata: { booking_flow: "partner_card_booking", quote_id: quote.id },
   }, { idempotencyKey: `partner-authorization-${quote.id}` });
@@ -105,19 +105,29 @@ async function syncIntent(db: SqlDb, intent: Stripe.PaymentIntent, row: Authoriz
       eventId: `partner-capture:${intent.id}`, paymentIntent: intent.id, amountTotal: intent.amount_received,
       amountSubtotal: q.total_jpy, paymentStatus: "paid", livemode: intent.livemode, occurredAt: at,
     });
-    await db.batch([
-      { sql: "UPDATE case_quotes SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND status = 'shared'", params: [at, q.id] },
-      { sql: "UPDATE reservations SET status = 'confirmed', updated_at = ? WHERE id = ? AND status IN ('provisional','arranging')", params: [at, row.reservation_id] },
-      { sql: "UPDATE partner_cases SET status = 'confirmed', status_reason = (SELECT confirm_note FROM partner_card_authorizations WHERE quote_id=?), updated_at = ? WHERE id = ? AND status NOT IN ('confirmed','performed','cancelled','unavailable')", params: [q.id, at, q.case_id] },
-      confirmationMessage(q.case_id, at, q.total_jpy),
-      { sql: `INSERT INTO audit_logs (id,at,actor,action,target_type,target_id,reason,after_json)
-          SELECT ?,?,COALESCE(confirm_by,'stripe'),'case.confirm','case',?,confirm_note,?
-          FROM partner_card_authorizations WHERE quote_id=? ON CONFLICT DO NOTHING`,
-        params: [`capture:${intent.id}`, at, q.case_id, JSON.stringify({ reservation: row.reservation_id, quote: q.id, amount: q.total_jpy }), q.id] },
-    ]);
+    if (q.pay_on_agreement) {
+      await db.batch([
+        { sql: "UPDATE case_quotes SET status='paid', paid_at=COALESCE(paid_at,?) WHERE id=? AND status='shared'", params: [at, q.id] },
+        { sql: "UPDATE partner_cases SET status='paid', updated_at=? WHERE id=? AND status NOT IN ('paid','confirmed','performed','cancelled','unavailable')", params: [at, q.case_id] },
+      ]);
+    } else {
+      await db.batch([
+        { sql: "UPDATE case_quotes SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND status = 'shared'", params: [at, q.id] },
+        { sql: "UPDATE reservations SET status = 'confirmed', updated_at = ? WHERE id = ? AND status IN ('provisional','arranging')", params: [at, row.reservation_id] },
+        { sql: "UPDATE partner_cases SET status = 'confirmed', status_reason = (SELECT confirm_note FROM partner_card_authorizations WHERE quote_id=?), updated_at = ? WHERE id = ? AND status NOT IN ('confirmed','performed','cancelled','unavailable')", params: [q.id, at, q.case_id] },
+        confirmationMessage(q.case_id, at, q.total_jpy),
+        { sql: `INSERT INTO audit_logs (id,at,actor,action,target_type,target_id,reason,after_json)
+            SELECT ?,?,COALESCE(confirm_by,'stripe'),'case.confirm','case',?,confirm_note,?
+            FROM partner_card_authorizations WHERE quote_id=? ON CONFLICT DO NOTHING`,
+          params: [`capture:${intent.id}`, at, q.case_id, JSON.stringify({ reservation: row.reservation_id, quote: q.id, amount: q.total_jpy }), q.id] },
+      ]);
+    }
     // A webhook and the confirm request may both reconcile the same capture.
     const update = await db.run("UPDATE partner_card_authorizations SET status = 'succeeded' WHERE quote_id = ? AND status != 'succeeded'", [q.id]);
-    return update.changes ? q.case_id : null;
+    return update.changes ? {
+      caseId: q.case_id,
+      event: q.pay_on_agreement ? { kind: "paid" as const, totalJpy: q.total_jpy } : { kind: "confirmed" as const },
+    } : null;
   }
   await db.run(`UPDATE partner_card_authorizations
     SET status = ?, capture_before = COALESCE(?, capture_before)
@@ -149,7 +159,8 @@ export async function openPartnerAuthorization(db: SqlDb, env: PartnerPaymentEnv
     }
     intent = await stripe.paymentIntents.update(intent.id, { payment_method: card.stripe_payment_method_id });
   }
-  await syncIntent(db, intent, row, q);
+  // The refresh endpoint or webhook records the successful payment and sends its notification.
+  if (intent.status !== "succeeded") await syncIntent(db, intent, row, q);
   if (intent.status === "canceled") throw bad("partner_authorization_closed");
   if (!["requires_confirmation", "requires_action"].includes(intent.status)) return { status: intent.status };
   return { status: intent.status, clientSecret: intent.client_secret, publishableKey: env.STRIPE_PARTNER_PUBLISHABLE_KEY };
@@ -163,6 +174,7 @@ export async function refreshPartnerAuthorization(db: SqlDb, env: PartnerPayment
 }
 
 export async function capturePartnerAuthorization(db: SqlDb, env: PartnerPaymentEnv, q: QuoteRow, note: unknown, by = "ops") {
+  if (q.pay_on_agreement) throw bad("partner_payment_required", "代理店のお支払いをお待ちください");
   const row = await authorizationFor(db, q.id);
   if (!row?.intent_id) throw bad("partner_authorization_required", "パートナーのカード与信が必要です");
   const stripe = client(env);

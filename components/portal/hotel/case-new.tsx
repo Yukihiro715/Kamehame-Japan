@@ -457,7 +457,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       {err && <Notice tone="bad">{err}</Notice>}
       <footer className="pt-case-submit">
         {hotel.partner_type === "agency" && !me.demo && <p className="pt-case-payment-note">
-          {tx("仮予約の送信時点では、予約は確定せず、請求も発生しません。運営が予約を確定した時点で、登録済みのクレジットカードに請求します。", "Submitting this request does not confirm the booking or charge your card. We charge your registered card when our team confirms the booking.", "Enviar la solicitud no confirma la reserva ni genera un cargo. Cobraremos en la tarjeta registrada cuando nuestro equipo confirme la reserva.")}
+          {tx("仮予約は無料です。見積もりに合意して支払うと、登録済みカードに請求されます。サポートが手配を完了した時点で、予約確定をお知らせします。", "Submitting a request is free. Accepting and paying the quote charges your registered card. Support will notify you when your booking is confirmed.", "Solicitar la reserva es gratis. Al aceptar y pagar el presupuesto se cobrará a la tarjeta registrada. Soporte le avisará al confirmar la reserva.")}
         </p>}
         {!experience && (
           <Link className="pt-btn pt-btn-link" href="/partner/cases/">

@@ -398,12 +398,16 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     if (action === "pay-wholesale" || action === "refresh-authorization") {
       if (!c.agency_pays) throw forbidden();
       const quote = await cases.getQuote(ctx.db, str(b.quoteId, 100));
-      if (quote.case_id !== id || quote.status !== "shared") throw notFound();
+      if (quote.case_id !== id) throw notFound();
+      if (action === "refresh-authorization" && quote.status === "paid") return json({ ok: true });
+      if (quote.status !== "shared") throw notFound();
       if (action === "refresh-authorization") {
-        await partnerPayments.refreshPartnerAuthorization(ctx.db, ctx.env, quote);
+        const payment = await partnerPayments.refreshPartnerAuthorization(ctx.db, ctx.env, quote);
+        if (payment) await notifyCase(ctx.db, ctx.env, payment.caseId, origin, payment.event);
         return json({ ok: true });
       }
       if (partnerPayments.usesPartnerAuthorization(ctx.env, c, quote)) {
+        if (quote.pay_on_agreement && b.agreedAmountJpy !== quote.total_jpy) throw bad("quote_acceptance_required", "画面を再読み込みし、見積金額を確認してお支払いください");
         return json({ ok: true, ...await partnerPayments.openPartnerAuthorization(ctx.db, ctx.env, c, quote) });
       }
       if (!quote.stripe_session_id) throw new ApiError(503, "partner_payment_unavailable");
@@ -631,6 +635,10 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
           if (c.agency_pays && quote?.payment_mode === "stripe" && quote.stripe_session_id && !hasAuthorization) {
             throw bad("partner_payment_required", "カード決済の完了を確認してから予約を確定してください");
           }
+          if (quote?.pay_on_agreement) throw bad("partner_payment_required", "代理店のお支払いをお待ちください");
+          const prepaid = await ctx.db.first<{ payment_status: string }>(
+            "SELECT r.payment_status FROM case_quotes q JOIN partner_cases c ON c.id=q.case_id JOIN reservations r ON r.id=c.reservation_id WHERE q.case_id=? AND q.pay_on_agreement=1 AND q.status='paid'", [id]);
+          if (prepaid && prepaid.payment_status !== "paid") throw bad("partner_payment_required", "返金・支払状況を確認してください");
           let send = c.status !== "confirmed";
           if (quote && (hasAuthorization || (quote.payment_mode === "stripe" && !quote.stripe_session_id))) {
             if (b.quoteId !== quote.id || !c.preferred_date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time_pref ?? "") || !c.guests) {

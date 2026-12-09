@@ -22,7 +22,7 @@ export function WholesaleCardPayment({ caseId, quote, manual, enabled, reload }:
     setNeedsCard(false);
     try {
       const path = `hotel/cases/${caseId}`;
-      const body = { quoteId: quote.id };
+      const body = { quoteId: quote.id, agreedAmountJpy: quote.payOnAgreement ? quote.totalJpy : undefined };
       const result = await api<{ url?: string; publishableKey?: string; clientSecret?: string }>("POST", `${path}/pay-wholesale`, body);
       if (result.url) { window.location.assign(result.url); return; }
       if (result.clientSecret && result.publishableKey) {
@@ -30,7 +30,7 @@ export function WholesaleCardPayment({ caseId, quote, manual, enabled, reload }:
         const stripe = await loadStripe(result.publishableKey);
         if (!stripe) throw new Error(tx("Stripeに接続できませんでした。", "Could not connect to Stripe.", "Error de conexión con Stripe."));
         const confirmed = await stripe.confirmCardPayment(result.clientSecret);
-        if (confirmed.error) throw new Error(confirmed.error.message || tx("カードの与信を取得できませんでした。", "Could not authorize the card.", "No se pudo autorizar la tarjeta."));
+        if (confirmed.error) throw new Error(confirmed.error.message || tx("カードの手続きに失敗しました。", "Card payment could not be completed.", "No se pudo completar el pago con tarjeta."));
       }
       await api("POST", `${path}/refresh-authorization`, body);
       await reload();
@@ -54,9 +54,10 @@ export function WholesaleCardPayment({ caseId, quote, manual, enabled, reload }:
   </Notice>;
   if (!enabled) return <Notice>{tx("カード決済は準備中です。", "Card payments are being set up.", "El pago con tarjeta está en preparación.")}</Notice>;
   return <div>
-    {manual && <p className="pt-small pt-muted">{tx("登録済みカードで見積金額の利用枠を確保します。運営が予約を確定した時点でカードに請求します。", "We will hold the quoted amount on the registered card and charge it when the booking is confirmed.", "Retendremos el importe en la tarjeta registrada y lo cobraremos al confirmar la reserva.")}</p>}
+    {quote.payOnAgreement && <p className="pt-small">{tx("お支払い後、KAMEHAMEサポートが体験先の手配を確定し、お知らせします。", "After payment, support will confirm the arrangements with the venue and notify you.", "Tras el pago, soporte confirmará la reserva con el proveedor y le avisará.")}</p>}
+    {manual && !quote.payOnAgreement && <p className="pt-small pt-muted">{tx("登録済みカードで見積金額の利用枠を確保します。運営が予約を確定した時点でカードに請求します。", "We will hold the quoted amount on the registered card and charge it when the booking is confirmed.", "Retendremos el importe en la tarjeta registrada y lo cobraremos al confirmar la reserva.")}</p>}
     <Button disabled={busy} onClick={authorize}>
-      {manual ? tx(`${yen(quote.totalJpy)} の与信を確保して仮予約`, `Authorize ${yen(quote.totalJpy)} and reserve`, `Autorizar ${yen(quote.totalJpy)} y reservar`)
+      {quote.payOnAgreement ? tx(`見積もりに合意して ${yen(quote.totalJpy)} を支払う`, `Accept quote and pay ${yen(quote.totalJpy)}`, `Aceptar presupuesto y pagar ${yen(quote.totalJpy)}`) : manual ? tx(`${yen(quote.totalJpy)} の与信を確保して仮予約`, `Authorize ${yen(quote.totalJpy)} and reserve`, `Autorizar ${yen(quote.totalJpy)} y reservar`)
         : tx("卸値をカードで支払う", "Pay wholesale amount", "Pagar el importe mayorista")}
     </Button>
     {needsCard && <Notice tone="bad">

@@ -105,7 +105,7 @@ export interface QuoteLine { kind: LineKind; description: string; quantity: numb
 export interface QuoteRow {
   id: string; case_id: string; version: number; status: QuoteStatus; title: string; lines_json: string; total_jpy: number; onsite_jpy: number;
   includes: string | null; excludes: string | null; onsite_note: string | null; cancel_terms: string | null; confirmation_note: string | null; valid_until: string | null;
-  payment_mode: PaymentMode; share_token: string | null; stripe_session_id: string | null; stripe_session_created_at: string | null; checkout_url: string | null;
+  pay_on_agreement: number; payment_mode: PaymentMode; share_token: string | null; stripe_session_id: string | null; stripe_session_created_at: string | null; checkout_url: string | null;
   created_by: string; created_at: string; shared_at: string | null; paid_at: string | null; superseded_at: string | null; expired_at: string | null;
 }
 export interface MessageRow { id: string; case_id: string; visibility: Visibility; author_kind: "ops" | "partner" | "system"; author_email: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
@@ -405,9 +405,9 @@ export async function createQuote(db: SqlDb, caseId: string, input: QuoteInput &
   const last = await db.first<{ v: number | null }>(`SELECT MAX(version) AS v FROM case_quotes WHERE case_id = ?`, [caseId]);
   const id = randomId(), at = now_(now), version = (last?.v ?? 0) + 1;
   const statements: SqlStatement[] = [
-    { sql: `INSERT INTO case_quotes (id, case_id, version, status, title, lines_json, total_jpy, onsite_jpy, includes, excludes, onsite_note, cancel_terms, confirmation_note, valid_until, payment_mode, created_by, created_at)
-            VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      params: [id, caseId, version, str(input.title, 200) || experienceTitle(slug, c.lang && isLang(c.lang) ? c.lang : "en"), JSON.stringify(lines), chargedTotal(lines), onsiteTotal(lines), str(input.includes, 2000) || null, str(input.excludes, 2000) || null, str(input.onsiteNote, 1000) || null, str(input.cancelTerms, 2000) || null, str(input.confirmationNote, 1000) || null, validUntil, paymentMode, input.by, at] },
+    { sql: `INSERT INTO case_quotes (id, case_id, version, status, title, lines_json, total_jpy, onsite_jpy, includes, excludes, onsite_note, cancel_terms, confirmation_note, valid_until, payment_mode, created_by, created_at, pay_on_agreement)
+            VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [id, caseId, version, str(input.title, 200) || experienceTitle(slug, c.lang && isLang(c.lang) ? c.lang : "en"), JSON.stringify(lines), chargedTotal(lines), onsiteTotal(lines), str(input.includes, 2000) || null, str(input.excludes, 2000) || null, str(input.onsiteNote, 1000) || null, str(input.cancelTerms, 2000) || null, str(input.confirmationNote, 1000) || null, validUntil, paymentMode, input.by, at, c.agency_pays && paymentMode === "stripe" ? 1 : 0] },
     audit(input.by, "quote.create", caseId, null, { quote: id, version, total: chargedTotal(lines) }, at),
   ];
   if (slug !== c.experience_slug) statements.push({ sql: `UPDATE partner_cases SET experience_slug = ?, kind = 'experience', extra_json = CASE WHEN ? THEN extra_json ELSE NULL END, updated_at = ? WHERE id = ?`, params: [slug, extraFieldsFor(slug).length > 0 ? 1 : 0, at, caseId] });
@@ -712,6 +712,7 @@ export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: str
 }
 
 export interface QuoteView {
+  payOnAgreement?: boolean;
   hasCheckoutSession?: boolean;
   authorization?: { status: string; captureBefore: string | null; expired: boolean } | null;
   id: string; version: number; status: QuoteStatus; statusJa: string; title: string; lines: QuoteLine[]; totalJpy: number; onsiteJpy: number;
@@ -763,7 +764,7 @@ export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner
       const base = lines.filter((l) => l.commissionable).reduce((s, l) => s + netFromGross(l.grossJpy, l.taxRateBp), 0);
       const authorization = authorizations.find((a) => a.quote_id === q.id);
       return {
-        hasCheckoutSession: !!q.stripe_session_id,
+        hasCheckoutSession: !!q.stripe_session_id, payOnAgreement: !!q.pay_on_agreement,
         authorization: authorization ? { status: authorization.status, captureBefore: authorization.capture_before,
           expired: (!!authorization.capture_before && Date.parse(authorization.capture_before) <= now) || (!!q.valid_until && q.valid_until < jstDate(now)) } : null,
         id: q.id, version: q.version, status: q.status, statusJa: QUOTE_STATUS_JA[q.status], title: q.title, lines, totalJpy: q.total_jpy, onsiteJpy: q.onsite_jpy,
