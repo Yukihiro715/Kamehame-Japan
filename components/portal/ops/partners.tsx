@@ -17,7 +17,28 @@ const STATUS: Record<string, [string, "ok" | "warn" | "bad"]> = { active: ["提�
 export function OpsPartners() {
   const { me } = usePortal();
   const [registerOpen, setRegisterOpen] = useState(false);
-  const [createdSite, setCreatedSite] = useState<string | null>(null);
+  const [invitation, setInvitation] = useState<{ siteId: string; company: string; name: string; email: string } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [inviteError, setInviteError] = useState("");
+  async function sendInvitation() {
+    if (!invitation || sending) return;
+    setSending(true);
+    setInviteError("");
+    try {
+      const { siteId, name, email } = invitation;
+      const result = await api<{ mail: string }>("POST", `ops/hotels/${siteId}/members`, { name, email, role: "partner_manager" });
+      if (result.mail === "sent") {
+        setMsg(`${email} に招待メールを送信しました。`);
+        setInvitation(null);
+      } else {
+        setInviteError("アカウントを発行しましたが、招待メールを送信できませんでした。再送してください。");
+      }
+    } catch (e) {
+      setInviteError(errorText(e));
+    } finally {
+      setSending(false);
+    }
+  }
   const [branchEntity, setBranchEntity] = useState("");
   const [bank, setBank] = useState<{name:string;value:string}|null>(null);
   const [d, setD] = useState<Data | null>(null), [err, setErr] = useState<string | null>(null), [msg, setMsg] = useState<string | null>(null);
@@ -31,7 +52,8 @@ export function OpsPartners() {
     try {
       await run(async () => {
         const result = await api<{ site: { id: string } }>("POST", "ops/legal-entities", { ...le, withSite: true });
-        setCreatedSite(result.site.id);
+        setInviteError("");
+        if (me.roles?.includes("ops_admin")) setInvitation({ siteId: result.site.id, company: le.name, name: le.representativeName, email: le.loginEmail.trim() });
         setRegisterOpen(false);
         setLe({ ...le, name: "", address: "", registrationNumber: "", representativeName: "", loginEmail: "", statementEmail: "", contactEmail: "" });
       }, "パートナーを登録しました。");
@@ -56,9 +78,14 @@ export function OpsPartners() {
     <>
       {err && <Notice tone="bad">{err}</Notice>}
       {msg && <Notice tone="ok">{msg}</Notice>}
-      {createdSite && me.roles?.includes("ops_admin") && <a className="pt-btn pt-btn-secondary" href={`/ops/hotels/${createdSite}/#partner-accounts`}>管理者を招待</a>}
+      {invitation && <PortalDialog title="管理者に招待メールを送る" closeInFooter={false} onClose={() => { if (!sending) setInvitation(null); }}>
+        <p>{invitation.company} の登録が完了しました。</p>
+        <dl><dt>管理者</dt><dd>{invitation.name}</dd><dt>送信先（ログインID）</dt><dd>{invitation.email}</dd></dl>
+        {inviteError && <Notice tone="warn">{inviteError}</Notice>}
+        <div className="pt-row"><Button disabled={sending} onClick={sendInvitation}>{sending ? "送信中…" : "招待メールを送る"}</Button><Button kind="secondary" disabled={sending} onClick={() => setInvitation(null)}>あとで</Button></div>
+      </PortalDialog>}
       <Card title="パートナーの店舗・支店一覧" actions={<Button onClick={() => { setErr(null); setRegisterOpen(true); }}>パートナー登録</Button>}>
-        <Table head={["店舗・支店ID", "名称", "種別", "契約先", "機能", "状態", "紹介予約", "精算設定", ""]} rows={d.hotels.map((x) => [x.public_id, x.name, SITE_KIND_JA[x.site_kind as keyof typeof SITE_KIND_JA] ?? x.site_kind, entityName(x.legal_entity_id), FEATURE_KEYS.filter((k) => x.features?.[k]).map((k) => FEATURE_JA[k]).join("・") || "—", <Badge key="s" tone={STATUS[x.status]?.[1] ?? "neutral"}>{STATUS[x.status]?.[0] ?? x.status}</Badge>, x.referrals, d.profiles.find((pr) => pr.id === x.profileId)?.name ?? <span className="pt-muted">未設定</span>, <div className="pt-row" key="actions"><a href={`/ops/hotels/${x.id}/`}>担当者アカウントを管理</a><Button kind="secondary" small onClick={() => openBranch(x.legal_entity_id, "branch")}>支店を追加</Button></div>])} empty="店舗・支店はまだ登録されていません。" />
+        <Table head={["店舗・支店名", "担当者", "店舗・支店ID", "種別", "契約先", "機能", "状態", "紹介予約", "精算設定", ""]} rows={d.hotels.map((x) => [x.name, <a key="members" className="pt-btn pt-btn-secondary pt-btn-small" href={`/ops/hotels/${x.id}/#partner-accounts`}>{me.roles?.includes("ops_admin") ? "担当者を招待・管理" : "担当者を確認"}</a>, x.public_id, SITE_KIND_JA[x.site_kind as keyof typeof SITE_KIND_JA] ?? x.site_kind, entityName(x.legal_entity_id), FEATURE_KEYS.filter((k) => x.features?.[k]).map((k) => FEATURE_JA[k]).join("・") || "—", <Badge key="s" tone={STATUS[x.status]?.[1] ?? "neutral"}>{STATUS[x.status]?.[0] ?? x.status}</Badge>, x.referrals, d.profiles.find((pr) => pr.id === x.profileId)?.name ?? <span className="pt-muted">未設定</span>, <div className="pt-row" key="actions"><a href={`/ops/hotels/${x.id}/`}>詳細</a><Button kind="secondary" small onClick={() => openBranch(x.legal_entity_id, "branch")}>支店を追加</Button></div>])} empty="店舗・支店はまだ登録されていません。" />
       </Card>
       <div className="pt-contract-registration">
         {registerOpen && <PortalDialog title="パートナー登録" className="pt-partner-registration-dialog" closeInFooter={false} onClose={() => { if (!savingEntity) setRegisterOpen(false); }}>
