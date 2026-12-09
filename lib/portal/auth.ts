@@ -4,6 +4,7 @@ import { readCookie } from "@/lib/referral/links";
 import { inviteMail, loginCodeMail, mailLangOf, sendPortalMail, type MailLang, type PortalMailEnv } from "./mail";
 
 import { DEMO_EMAIL, DEMO_USER_ID, DEMO_SITE_ID } from "./demo-config";
+import { PARTNER_INVITE_HOURS } from "./password-policy";
 
 export type PortalKind = "hotel" | "ops";
 export type Role = "ops_admin" | "ops_booking" | "ops_finance" | "hotel_viewer" | "hotel_billing" | "partner_agent" | "partner_manager";
@@ -164,12 +165,12 @@ export async function canSeeProfile(db: SqlDb, p: Principal, profileId: string):
 // ---- invitations and membership management --------------------------------
 
 /** Issue a single-use link. Only its hash is stored. */
-export async function createPasswordSetupLink(db: SqlDb, kind: PortalKind, userId: string, origin: string, now: number) {
+export async function createPasswordSetupLink(db: SqlDb, kind: PortalKind, userId: string, origin: string, now: number, ttlMs = 30 * 60000) {
   const token = randomId() + randomId();
   const prefix = kind === "ops" ? "ops" : "partner";
   const at = new Date(now).toISOString();
   await db.run(`INSERT INTO ${prefix}_password_tokens VALUES (?,?,?,?,NULL)`,
-    [await sha256Hex(token), userId, new Date(now + 30 * 60000).toISOString(), at]);
+    [await sha256Hex(token), userId, new Date(now + ttlMs).toISOString(), at]);
   return `${origin}/${prefix}/login/#password-token=${token}`;
 }
 
@@ -206,7 +207,7 @@ export async function inviteMember(db: SqlDb, env: PortalMailEnv, input: InviteI
   if (!input.skipMail) {
     const partner = input.scopeType === "hotel";
     const hasPassword = partner && !!await db.first("SELECT 1 FROM partner_passwords WHERE user_id = ?", [user.id]);
-    const setupUrl = partner && !hasPassword ? await createPasswordSetupLink(db, "hotel", user.id, input.loginOrigin, now) : undefined;
+    const setupUrl = partner && !hasPassword ? await createPasswordSetupLink(db, "hotel", user.id, input.loginOrigin, now, PARTNER_INVITE_HOURS * 3600000) : undefined;
     mail = await sendPortalMail(env, {
       to: email, ...inviteMail({ name, loginUrl, scopeLabel: input.scopeLabel, passwordLogin: true,
         roleLabel: lang === "es" ? ROLE_LABEL_ES[input.role] : lang === "en" ? ROLE_LABEL_EN[input.role] : ROLE_LABEL[input.role], lang, setupUrl, hasPassword }),

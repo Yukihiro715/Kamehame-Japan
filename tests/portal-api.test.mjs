@@ -312,14 +312,20 @@ test('demo attempts are bounded, sessions honor revocation and account disableme
 
 test('partner password setup mail, login, reset revocation, token replay and OTP retirement', async (t) => {
   const db = openTestDb(); await seed(db);
-  await auth.inviteMember(db, { KH_ENV: 'staging' }, { email: 'password@example.com', role: 'hotel_viewer', scopeType: 'hotel', scopeId: 'hA', by: 'test', loginOrigin: ORIGIN, scopeLabel: 'A' });
   const mails = [];
   t.mock.method(globalThis, 'fetch', async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 200 }); });
-  const c = client(db, { RESEND_API_KEY: 'test', NOTIFY_ALLOWLIST: '@example.com' });
+  const mailEnv = { RESEND_API_KEY: 'test', NOTIFY_ALLOWLIST: '@example.com' };
+  const invite = await auth.inviteMember(db, { KH_ENV: 'staging', ...mailEnv }, { email: 'password@example.com', role: 'hotel_viewer', scopeType: 'hotel', scopeId: 'hA', by: 'test', loginOrigin: ORIGIN, scopeLabel: 'A' });
+  assert.equal(invite.mail, 'sent');
+  assert.match(mails.pop().text, /パートナー向け管理画面を発行いたしました。\n\n.*72時間有効・1回限り/);
+  const inviteToken = await db.first('SELECT expires_at FROM partner_password_tokens WHERE user_id = ?', [invite.userId]);
+  assert.equal(inviteToken.expires_at, iso(Date.now() + 72 * 3600000));
+  const c = client(db, mailEnv);
   const request = async email => c.call('POST', 'auth/password-request', { email, kind: 'hotel' });
   assert.deepEqual((await request('nobody@example.com')).body, { ok: true });
   assert.equal(mails.length, 0);
   assert.deepEqual((await request('password@example.com')).body, { ok: true });
+  assert.match(mails.at(-1).text, /30分間有効・1回限り/);
   const token = mails.at(-1).text.match(/password-token=([A-Za-z0-9_-]+)/)[1];
   assert.ok(!JSON.stringify(await db.all('SELECT * FROM partner_password_tokens')).includes(token));
   const password = 'Test-123';

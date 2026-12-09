@@ -1,4 +1,5 @@
 import { pick } from "./lang-pick";
+import { PARTNER_INVITE_HOURS } from "./password-policy";
 /** Mail from the portals (sign-in codes, invitations, later statement notices).
  *
  *  Sent through Resend with the existing key. On the staging Worker nothing
@@ -66,19 +67,19 @@ export const inviteMail = (p: {
   name: string | null; loginUrl: string; scopeLabel: string; roleLabel: string;
   passwordLogin?: boolean; lang?: MailLang; setupUrl?: string; hasPassword?: boolean;
 }) => {
-  const recoveryJa = `期限が切れた場合は、${p.loginUrl} の「初回設定・パスワードを忘れた方」から再発行できます。`;
-  const recoveryEn = `If the link expires, request a new one from First-time setup / Forgot password at ${p.loginUrl}.`;
+  const recoveryJa = `期限が切れた場合は、${p.loginUrl} の「パスワードを忘れた方」から再発行できます。`;
+  const recoveryEn = `If the link expires, request a new one from Forgot password at ${p.loginUrl}.`;
   const recoveryEs = `Si el enlace caduca, solicite otro desde la opción para configurar o recuperar la contraseña en ${p.loginUrl}.`;
   const login = p.setupUrl ? pick(p.lang,
-    `以下のリンクから初回パスワードを設定してください（30分間有効・1回限り）。
+    `以下のリンクから初回パスワードを設定してください（${PARTNER_INVITE_HOURS}時間有効・1回限り）。
 ${p.setupUrl}
 
 ${recoveryJa}`,
-    `Set your password using this link (valid for 30 minutes, one use).
+    `Set your password using this link (valid for ${PARTNER_INVITE_HOURS} hours, one use).
 ${p.setupUrl}
 
 ${recoveryEn}`,
-    `Configure su contraseña con este enlace (válido durante 30 minutos, de un solo uso).
+    `Configure su contraseña con este enlace (válido durante ${PARTNER_INVITE_HOURS} horas, de un solo uso).
 ${p.setupUrl}
 
 ${recoveryEs}`)
@@ -98,7 +99,7 @@ ${p.loginUrl}`)
     text: [
       pick(p.lang, p.name ? `${p.name} 様` : "ご担当者様", p.name ? `Dear ${p.name},` : "Hello,", p.name ? `Hola, ${p.name}:` : "Hola:"),
       "",
-      pick(p.lang, `KAMEHAME JAPAN のパートナー向け管理画面（${p.scopeLabel}）に、${p.roleLabel}として登録しました。`,
+      pick(p.lang, "KAMEHAME JAPAN のパートナー向け管理画面を発行いたしました。",
         `You have been registered on the KAMEHAME JAPAN partner portal (${p.scopeLabel}) as ${p.roleLabel}.`,
         `Se le ha registrado en el portal de socios de KAMEHAME JAPAN (${p.scopeLabel}) con el rol ${p.roleLabel}.`),
       "",

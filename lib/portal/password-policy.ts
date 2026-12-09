@@ -1,5 +1,6 @@
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
+export const PARTNER_INVITE_HOURS = 72;
 export const passwordRules = (en: boolean) =>
   en
     ? "Use 8–128 characters, including uppercase and lowercase letters and a symbol."
