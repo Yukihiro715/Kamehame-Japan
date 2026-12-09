@@ -2,18 +2,29 @@
 import { useState } from "react";
 import { usePortal } from "../shell";
 import { api, errorText, PortalError } from "../client";
+import { PortalDialog } from "../help";
 import { PasswordInput } from "../password-input";
 import { Button, Card, Field, Notice } from "../ui";
 import { tx } from "../i18n";
 import { validNewPassword, passwordRules } from "@/lib/portal/password-policy";
 
 export function PersonalSettings() {
-  const { me, lang } = usePortal();
-  const [busy, setBusy] = useState(false), [error, setError] = useState("");
-  return <Card title={tx("ログイン情報", "Sign-in details", "Datos de acceso")}>
+  const { me } = usePortal();
+  const [editing, setEditing] = useState(false);
+  const title = tx("パスワードを変更", "Change password", "Cambiar contraseña");
+  return <Card className="pt-login-settings" title={tx("ログイン情報", "Sign-in details", "Datos de acceso")} actions={!me.demo &&
+    <button type="button" className="pt-btn pt-btn-secondary pt-btn-small" aria-haspopup="dialog" onClick={() => setEditing(true)}>{title}</button>
+  }>
     <p>{me.user.email}</p>
-    {!me.demo && <details><summary>{tx("パスワードを変更", "Change password", "Cambiar contraseña")}</summary>
-      <form className="pt-form" onSubmit={async e => {
+    {editing && <PasswordChangeDialog title={title} onClose={() => setEditing(false)}/>}
+  </Card>;
+}
+
+function PasswordChangeDialog({ title, onClose }: { title: string; onClose: () => void }) {
+  const { lang } = usePortal();
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  return <PortalDialog title={title} className="pt-account-dialog" closeInFooter={false} onClose={() => { if (!busy) onClose(); }}>
+      <form onSubmit={async e => {
         e.preventDefault();
         if (busy) return;
         const form = e.currentTarget, input = new FormData(form);
@@ -34,8 +45,10 @@ export function PersonalSettings() {
         <Field label={tx("新しいパスワード（確認）","Confirm new password","Confirmar contraseña")}><PasswordInput required name="confirm" autoComplete="new-password" maxLength={128}/></Field>
         <p className="pt-small">{tx("変更後はすべての端末でログアウトします。新しいパスワードでログインしてください。","All partner sessions will end. Sign in with your new password.","Se cerrarán todas las sesiones. Acceda con la nueva contraseña.")}</p>
         {error && <Notice tone="bad">{error}</Notice>}
-        <Button type="submit" disabled={busy}>{tx("パスワードを変更する","Save new password","Guardar contraseña")}</Button>
+        <div className="pt-row">
+          <Button small kind="secondary" disabled={busy} onClick={onClose}>{tx("キャンセル", "Cancel", "Cancelar")}</Button>
+          <Button small type="submit" disabled={busy}>{busy ? tx("変更中…", "Saving…", "Guardando…") : tx("パスワードを変更する", "Save new password", "Guardar contraseña")}</Button>
+        </div>
       </form>
-    </details>}
-  </Card>;
+  </PortalDialog>;
 }

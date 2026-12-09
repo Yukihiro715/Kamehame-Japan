@@ -51,9 +51,9 @@ function PartnerTeam({ site, lang, active, onLoaded }: { site: string; lang: str
     active && <Button small kind="secondary" onClick={() => { setMail(null); setInviting(true); }}>{tx("担当者を招待", "Invite member", "Invitar miembro")}</Button>
   }>
     <p className="pt-small pt-muted">{tx("管理者は担当者の招待と予約用カードの登録・変更ができます。メンバーは担当する予約・案件を管理できます。", "Administrators can invite members and manage the booking card. Members can manage their bookings and cases.", "Los administradores pueden invitar a miembros y gestionar la tarjeta de reservas. Los miembros pueden gestionar sus reservas y casos.")}</p>
-    {members ? <Table compact head={[tx("氏名・メールアドレス", "Name and email", "Nombre y correo"), tx("権限", "Role", "Rol"), tx("状態", "Status", "Estado")]}
+    {members ? <Table compact head={[tx("氏名", "Name", "Nombre"), tx("メールアドレス", "Email", "Correo electrónico"), tx("権限", "Role", "Rol"), tx("状態", "Status", "Estado")]}
       rows={members.map((member) => [
-        <span key="member">{member.name && <>{member.name}<br/></>}{member.email}</span>,
+        member.name || "—", member.email,
         member.role === "partner_manager" ? tx("管理者", "Administrator", "Administrador") : tx("メンバー", "Member", "Miembro"),
         <Badge key="status" tone={member.status === "disabled" ? "bad" : member.passwordSet ? "ok" : "warn"}>
           {member.status === "disabled" ? tx("無効", "Disabled", "Desactivado") : member.passwordSet ? tx("設定済み", "Ready", "Configurada") : tx("初回設定待ち", "Setup pending", "Configuración pendiente")}
@@ -78,7 +78,7 @@ function InviteMemberDialog({ site, lang, onClose, onInvited }: {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  return <PortalDialog title={tx("担当者を招待", "Invite a member", "Invitar a un miembro")} className="pt-team-invite" closeInFooter={false} onClose={() => { if (!busy) onClose(); }}>
+  return <PortalDialog title={tx("担当者を招待", "Invite a member", "Invitar a un miembro")} className="pt-account-dialog" closeInFooter={false} onClose={() => { if (!busy) onClose(); }}>
     <form onSubmit={async e => {
       e.preventDefault();
       if (busy || !name.trim()) return;
