@@ -131,6 +131,11 @@ test("T02/T03: a hotel user sees only their hotel; the same legal entity's other
   assert.equal((await admin.call("POST", "ops/hotels/hA/members", { email: "x@hotel-a.example", role: "ops_admin" })).status, 400, "an ops role cannot be given on a hotel");
   const a = client(db); await signIn(a, "front@hotel-a.example", "hotel");
   const me = await a.call("GET", "hotel/me");
+  assert.equal(me.body.user.name, "Front A");
+  assert.equal((await a.call("POST", "hotel/profile", { name: "   " })).status, 400);
+  assert.equal((await a.call("POST", "hotel/profile", { name: "  New Name  ", email: "admin@example.com" })).status, 200);
+  assert.equal((await a.call("GET", "hotel/me")).body.user.name, "New Name");
+  assert.notEqual((await admin.call("GET", "ops/me")).body.user.name, "New Name");
   assert.deepEqual(me.body.hotels.map((h) => h.id), ["hA"]);
   assert.equal((await a.call("GET", "hotel/dashboard?hotel=hA")).status, 200);
   assert.equal((await a.call("GET", "hotel/dashboard?hotel=hB")).status, 403);

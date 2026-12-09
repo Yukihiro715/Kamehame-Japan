@@ -26,7 +26,7 @@ export function PartnerAccount() {
         <p className="pt-small pt-muted">
           {tx("本番アカウントでは、管理者がメンバーを招待できます。", "Administrators can invite team members on a live account.", "Los administradores pueden invitar a miembros en una cuenta real.")}
         </p>
-      </Card> : <PartnerTeam onLoaded={setTeamLoaded} site={hotel.id} lang={lang} active={hotel.status === "active"}/>)}
+      </Card> : <PartnerTeam key={me.user.name} onLoaded={setTeamLoaded} site={hotel.id} lang={lang} active={hotel.status === "active"}/>)}
     </div>
   </>;
 }
