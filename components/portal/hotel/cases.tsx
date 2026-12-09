@@ -1,7 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, ExternalLink, MessageCircle, Plus, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, MessageCircle, Plus, Search } from "lucide-react";
+import { ProductTitleLink } from "./product-title-link";
 import { PortalDialog } from "../help";
 import { useRouter, useSearchParams } from "next/navigation";
 import { partnerStage, stageLabel } from "./case-stage";
@@ -34,7 +35,8 @@ type Case = {
   authorized?: boolean;
   createdAt?: string;
   updatedAt: string;
-  assignee: string | null;
+  assignee?: string | null;
+  assigneeName?: string | null;
   totalJpy: number | null;
 };
 type Tab = "all" | "attention" | "open" | "confirmed";
@@ -44,6 +46,7 @@ type Item = {
   slug?: string;
   caseId?: string;
   sample?: LocalDemoCase;
+  assigneeEmail?: string | null;
   customer: string;
   ref: string;
   title: string;
@@ -153,7 +156,7 @@ export function HotelCases() {
       unread: c.unread,
       open: ["received", "checking", "proposed", "awaiting_customer", "awaiting_payment", "paid"].includes(c.status),
       href: "/partner/cases/" + c.id + "/", source: tx("代理手配", "Partner request", "Solicitud del socio"), created:c.createdAt ?? c.updatedAt, updated: c.updatedAt,
-      amount: c.totalJpy, commission: ["paid", "partially_refunded", "refunded"].includes(payment) ? c.commissionGross ?? r?.commissionGrossRef ?? null : null, assignee: c.assignee, partnerRef: c.partnerRef,
+      amount: c.totalJpy, commission: ["paid", "partially_refunded", "refunded"].includes(payment) ? c.commissionGross ?? r?.commissionGrossRef ?? null : null, assignee: c.assigneeName, assigneeEmail: c.assignee, partnerRef: c.partnerRef,
     };
   });
   for (const r of resByRef.values())
@@ -190,7 +193,7 @@ export function HotelCases() {
     const day = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Tokyo"}).format(new Date(created));
     return (!from || day >= from) && (!to || day <= to);
   };
-  const matches = sorted.filter(item => inPeriod(item.created) && [item.customer, item.ref, item.partnerRef, item.title, item.assignee].join(" ").toLowerCase().includes(q));
+  const matches = sorted.filter(item => inPeriod(item.created) && [item.customer, item.ref, item.partnerRef, item.title, item.assignee, item.assigneeEmail].join(" ").toLowerCase().includes(q));
   const tabMatches = (k: string, item: Item) => k === "all" || (k === "open" && item.open) || (k === "confirmed" && item.confirmed) || (k === "attention" && item.attention);
   const visible = matches.filter(item => tabMatches(tab,item));
   const addFrom = new Map(sorted.filter(item => item.caseId).map(item => [item.group, item.caseId!]));
@@ -232,30 +235,27 @@ export function HotelCases() {
       <div className="pt-case-table-wrap">
         <table className="pt-table pt-case-table pt-guest-cases">
           <thead><tr>
-            <th scope="col">{tx("顧客名", "Guest", "Huésped")}</th>
             <th scope="col">{tx("案件番号", "Reference", "Referencia")}</th>
             <th scope="col">{tx("体験", "Experience", "Experiencia")}</th>
             <th scope="col">{tx("実施日", "Date", "Fecha")}</th>
-            <th scope="col">{tx("予約ステータス", "Booking status", "Estado de reserva")}</th>
-            <th scope="col">{tx("支払状況", "Payment status", "Estado del pago")}</th>
-            <th scope="col" className="num">{tx("金額", "Amount", "Importe")}</th>
-            <th scope="col" className="num">{tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)")}</th>
+            <th scope="col">{tx("状況", "Status", "Estado")}</th>
+            <th scope="col" className="num">{tx("金額（税込）", "Amount (incl. tax)", "Importe con impuestos")}</th>
             <th scope="col"><span className="pt-visually-hidden">{tx("操作", "Actions", "Acciones")}</span></th>
           </tr></thead>
-          {!pageGroups.length && <tbody><tr><td colSpan={9} className="pt-empty">{q ? tx("検索条件に一致する案件はありません。","No cases match your search.","No hay coincidencias.") : tab === "attention" ? tx("対応が必要な案件はありません。","No cases need attention.","No hay casos pendientes de atención.") : t().common.empty}</td></tr></tbody>}
+          {!pageGroups.length && <tbody><tr><td colSpan={6} className="pt-empty">{q ? tx("検索条件に一致する案件はありません。","No cases match your search.","No hay coincidencias.") : tab === "attention" ? tx("対応が必要な案件はありません。","No cases need attention.","No hay casos pendientes de atención.") : t().common.empty}</td></tr></tbody>}
           {pageGroups.map((g) => {
             const open = expanded[g.key] ?? (pageGroups.length <= 3 || !!q || tab !== "all");
             const before = addFrom.get(g.key);
             return <tbody key={g.key}>
               <tr className="pt-case-group">
-                <th scope="rowgroup" colSpan={9}>
+                <th scope="rowgroup" colSpan={6}>
                   <div className="pt-guest-row">
                     <button type="button" className="pt-guest-toggle" aria-expanded={open} onClick={() => setExpanded(old => ({ ...old, [g.key]: !open }))}>
                       {open ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
                       <strong>{g.customer}</strong>
                       <small>{t().common.items(g.rows.length)}</small>
                       {g.rows.some(r => r.attention) && <span className="pt-case-status">{names.attention}</span>}
-                      {!open && g.rows[0].day && <small>{g.rows[0].day}</small>}
+                      <small>{tx("更新", "Updated", "Actualizado")} <time dateTime={g.rows[0].updated}>{jst(g.rows[0].updated, false)}</time></small>
                     </button>
                     {access.cases && before && <Link className="pt-btn pt-btn-secondary pt-add-experience" href={"/partner/experiences/?previousCase=" + encodeURIComponent(before)}>
                       <Plus size={16} aria-hidden="true" />{tx("体験を追加", "Add experience", "Añadir experiencia")}
@@ -266,14 +266,14 @@ export function HotelCases() {
               {open && g.rows.map((r) => {
                 const url = productUrl(r);
                 return <tr key={r.href + r.ref} className="pt-case-tr">
-                  <td className="pt-case-updated"><small>{tx("更新", "Updated", "Actualizado")} {jst(r.updated, false)}</small></td>
                   <td className="pt-case-reference"><button type="button" className="pt-case-open" onClick={() => { if (r.caseId) router.push(r.href); else setSelected(r); }}><strong>{r.ref}</strong><small>{r.source}{r.partnerRef ? ` · ${r.partnerRef}` : ""}</small>{r.assignee && <small>{tx("担当", "Assignee", "Responsable")} {r.assignee}</small>}</button></td>
-                  <td className="pt-case-experience">{url ? <a className="pt-product-title-link" href={url} target="_blank" rel="noopener noreferrer">{r.title} <ExternalLink size={14} aria-hidden="true"/></a> : r.title}</td>
+                  <td className="pt-case-experience">{url ? <ProductTitleLink href={url} title={r.title}/> : r.title}</td>
                   <td className="pt-case-date"><span className="pt-nowrap">{r.day?.replaceAll("-", "/") ?? "—"}</span></td>
-                  <td className="pt-case-state"><small className="pt-mobile-caption">{tx("予約ステータス", "Booking status", "Estado de reserva")}</small><Badge tone={bookingTone(r.statusCode)}>{r.status}</Badge></td>
-                  <td><small className="pt-mobile-caption">{tx("支払状況", "Payment status", "Estado del pago")}</small><Badge tone={paymentTone(r.paymentCode)}>{r.payment}</Badge></td>
-                  <td className="num pt-case-amount-cell"><small>{tx("金額", "Amount", "Importe")}</small>{yen(r.amount)}</td>
-                  <td className="num pt-case-commission-cell"><small>{tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)")}</small>{yen(r.commission)}</td>
+                  <td className="pt-case-state"><div className="pt-state-pair">
+                    <span><span className="pt-visually-hidden">{tx("予約ステータス", "Booking status", "Estado de reserva")} </span><Badge tone={bookingTone(r.statusCode)}>{r.status}</Badge></span>
+                    <span><span className="pt-visually-hidden">{tx("支払状況", "Payment status", "Estado del pago")} </span><Badge tone={paymentTone(r.paymentCode)}>{r.payment}</Badge></span>
+                  </div></td>
+                  <td className="num pt-case-money">{yen(r.amount)}<small>{tx("コミッション", "Commission", "Comisión")} {yen(r.commission)}</small></td>
                   <td className="pt-case-actions-cell"><div className="pt-case-row-actions">{r.caseId && !me.demo && <Link className="pt-row-chat" data-unread={r.unread || undefined} href={`/partner/chats/${encodeURIComponent(r.caseId)}/`}
                     aria-label={r.unread ? tx("未読チャットを開く", "Open unread chat", "Abrir chat sin leer") : tx("チャットを開く", "Open chat", "Abrir chat")}><MessageCircle size={16} aria-hidden="true"/><span>{r.unread ? tx("未読チャット","Unread chat","Chat sin leer") : tx("チャット","Chat","Chat")}</span></Link>}{r.caseId ? <Link className="pt-btn pt-btn-secondary pt-btn-small" href={r.href}>{tx("案件を開く","Open case","Abrir caso")}</Link> : <Button small kind="secondary" onClick={() => { setSelected(r); }}>{tx("案件を開く", "Open case", "Abrir caso")}</Button>}</div></td>
                 </tr>;

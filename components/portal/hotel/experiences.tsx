@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, MapPin, Clock3, Search, List, LayoutGrid, Map as MapIcon } from "lucide-react";
 import { api, errorText, pct, yen } from "../client";
 import { label, t, tx } from "../i18n";
+import { ProductTitleLink } from "./product-title-link";
 import { HotelCaseNew } from "./case-new";
 import { PortalDialog, InfoHelp, TermLabel } from "../help";
 import { usePortal } from "../shell";
@@ -86,10 +87,34 @@ export function HotelExperiences() {
   const clear = () => { setSearch(""); setPref(""); setMode(""); };
   const canBrochure = hotel?.partner_type === "agency" || me.demo === true;
   const shareLabel = canBrochure ? tx("パンフレットを作成する", "Create a brochure", "Crear un folleto") : tx("紹介リンク・QRを取得", "Get referral link & QR", "Obtener enlace y QR");
+  const publicPath = (x: Term) => x.slug === "mt-fuji-golf-day" ? `/${lang}/golf-tours/` : `/${lang}/${x.city}/${x.slug}/`;
+  const renderActions = (x: Term, short = false) => <>
+    {relay && <Button disabled={x.bookingPaused || selected !== null} onClick={() => setSelected(x)}>{selected?.slug === x.slug ? t().common.loading : x.bookingPaused ? tx("予約受付停止中", "Bookings paused", "Reservas suspendidas") : tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
+    {(access.refer || canBrochure) && <Button kind="secondary" onClick={() => setShare(x)}>{short && canBrochure ? tx("パンフレット", "Brochure", "Folleto") : shareLabel}</Button>}
+  </>;
+  const renderRow = (x: Term) => {
+    const title = en ? x.titleEn : x.title;
+    const metadata = [whereLabel(x), en ? x.durationEn : x.duration, en ? x.groupEn : x.group].filter(Boolean).join(" · ");
+    return <article className="pt-catalog-row" key={x.slug}>
+      <img className="pt-row-photo" src={x.img} alt="" loading="lazy"/>
+      <div className="pt-row-info">
+        <div className="pt-row-heading"><h2><ProductTitleLink href={publicPath(x)} title={title}/></h2>
+          {x.bookingMode !== "request" && <Badge>{label(S.bookingModeTag, x.bookingMode)}</Badge>}
+        </div>
+        <p className="pt-row-meta" title={metadata}>{metadata}</p>
+      </div>
+      <div className="pt-row-money"><small>{x.priceUnit === "group" ? tx("1組（税込）","Per group (incl. tax)","Por grupo (con imp.)") : tx("1名（税込）","Per person (incl. tax)","Por persona (con imp.)")}</small>
+        <strong>{x.basePrice}</strong>{x.priceNote && !en && <InfoHelp label={X.basePrice}><p>{x.priceNote}</p></InfoHelp>}
+      </div>
+      <div className="pt-row-money"><small>{tx("コミッション目安（税込）","Est. commission (incl. tax)","Comisión aprox. (con imp.)")}</small>
+        {relay || x.referable ? <><strong>{yen(x.commissionExampleGross)}</strong> <span>{pct(x.rateBp)}</span></> : <Badge tone="warn">{X.notReferable}</Badge>}
+      </div>
+      <div className="pt-catalog-row-actions">{renderActions(x, true)}</div>
+    </article>;
+  };
   const renderCard = (x: Term, compact = false) => {
     const meta = <p className="pt-experience-meta"><Clock3 size={14} aria-hidden="true"/>{en ? x.durationEn : x.duration}<span>·</span>{en ? x.groupEn : x.group}</p>;
     const terms = <div className="pt-referral-terms"><div><TermLabel label={X.rate} term="rate" en={en}/><b>{(relay || x.referable) ? pct(x.rateBp) : "—"}</b></div><div><span>{X.example}</span><b>{yen(x.commissionExampleGross)}</b></div></div>;
-    const publicPath = x.slug === "mt-fuji-golf-day" ? `/${lang}/golf-tours/` : `/${lang}/${x.city}/${x.slug}/`;
     return <article className="pt-experience-card" key={x.slug}>
       <div className="pt-experience-image"><img src={x.img} alt="" loading="lazy"/>{!relay && !x.referable && <span><Badge tone="warn">{X.notReferable}</Badge></span>}</div>
       <div className="pt-experience-body">
@@ -105,9 +130,8 @@ export function HotelExperiences() {
         {x.priceNote && !en && !compact && <p className="pt-experience-meta">{x.priceNote}</p>}
         {!compact && x.bookingMode !== "request" && <Badge tone="neutral">{label(S.bookingModeTag, x.bookingMode)}</Badge>}
         <div className="pt-experience-actions">
-          {relay && <Button disabled={x.bookingPaused || selected !== null} onClick={() => setSelected(x)}>{selected?.slug === x.slug ? t().common.loading : x.bookingPaused ? tx("予約受付停止中", "Bookings paused", "Reservas suspendidas") : tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
-          {(access.refer || canBrochure) && <Button kind="secondary" onClick={() => setShare(x)}>{shareLabel}</Button>}
-          <a className="pt-experience-public" href={`https://kamehame-japan.com${publicPath}`} target="_blank" rel="noopener noreferrer">
+          {renderActions(x)}
+          <a className="pt-experience-public" href={`https://kamehame-japan.com${publicPath(x)}`} target="_blank" rel="noopener noreferrer">
             {tx("一般向けサイトで詳細を見る", "View on the public site", "Ver detalles en el sitio público")}<ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </div>
@@ -132,7 +156,8 @@ export function HotelExperiences() {
     {sort === "popular" && filtered.length > 0 && filtered.every(x => x.popularityRank === null) && <p className="pt-small pt-muted">{tx("表示中の体験には直近90日の予約実績がないため、掲載順で表示しています。", "No recent confirmed bookings for these experiences. Showing listed order.", "No hay reservas confirmadas recientes para estas experiencias. Se muestra el orden del catálogo.")}</p>}
     {filtered.length === 0 ? <div className="pt-card pt-empty-state"><Search size={28}/><h2>{tx("条件に合う体験がありません", "No matching experiences", "No hay experiencias que coincidan")}</h2><p>{tx("キーワードや都道府県、予約方法を変えてお試しください。", "Try another name, prefecture or booking type.", "Pruebe con otro nombre, prefectura o tipo de reserva.")}</p><Button kind="secondary" onClick={clear}>{t().common.clear}</Button></div>
     : view === "map" ? <ExperienceMap config={mapConfig} lang={lang} points={points} renderCard={(slug, compact) => { const row = bySlug.get(slug); return row && renderCard(row, compact); }} />
-    : <div className={view === "rows" ? "pt-experience-rows" : "pt-catalog-grid"}>{filtered.map((x) => renderCard(x))}</div>}
+    : view === "rows" ? <div className="pt-experience-rows"><div className="pt-row-grid">{filtered.map(renderRow)}</div></div>
+    : <div className="pt-catalog-grid">{filtered.map(x => renderCard(x))}</div>}
     {share && hotel && <ShareDialog x={share} hotel={hotel} me={me} en={en} canRefer={access.refer} canBrochure={canBrochure} link={links[share.slug]} onLink={(slug, link) => setLinks((l) => ({ ...l, [slug]: link }))} onClose={() => setShare(null)} />}
     {selected && <BookingDialog experience={selected} onClose={() => setSelected(null)} />}
   </>;

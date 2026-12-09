@@ -733,7 +733,7 @@ export async function partnerChatInbox(db: SqlDb, p: Principal, site: string, un
   })) };
 }
 
-export interface CaseListRow { id: string; publicRef: string; partnerRef: string | null; siteId: string; siteName: string; kind: string; experienceSlug: string | null; experienceTitle: string; experienceTitleEn: string; preferredDate: string | null; guests: number | null; customerName: string; status: CaseStatus; statusJa: string; unread: boolean; assignee: string | null; assignedOps: string | null; createdAt: string; updatedAt: string; quoteVersion: number | null; totalJpy: number | null }
+export interface CaseListRow { id: string; publicRef: string; partnerRef: string | null; siteId: string; siteName: string; kind: string; experienceSlug: string | null; experienceTitle: string; experienceTitleEn: string; preferredDate: string | null; guests: number | null; customerName: string; status: CaseStatus; statusJa: string; unread: boolean; assigneeName?: string | null; assignee: string | null; assignedOps: string | null; createdAt: string; updatedAt: string; quoteVersion: number | null; totalJpy: number | null }
 
 export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: string; readerId?: string; status?: string; q?: string; open?: boolean; limit?: number; offset?: number }): Promise<{ rows: CaseListRow[]; total: number }> {
   const where: string[] = [], params: unknown[] = [];
@@ -745,8 +745,8 @@ export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: str
   const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const limit = Math.min(Math.max(f.limit ?? 50, 1), 200), offset = Math.max(f.offset ?? 0, 0);
   const [rows, total] = await Promise.all([
-    db.all<CaseRow & { site_name: string; assignee_email: string | null; r_status: string | null; r_payment: string | null; r_amount: string | null; r_ref: string | null; commission_gross:number|null; commission_net: number | null; unread: number; authorized: number; q_status: QuoteStatus | null; q_mode: PaymentMode | null; q_version: number | null; q_total: number | null }>(
-      `SELECT c.*, h.name AS site_name, u.email AS assignee_email, r.status AS r_status, r.payment_status AS r_payment, r.amount_status AS r_amount, r.hotel_ref AS r_ref, e.commission_net_jpy AS commission_net,e.commission_gross_jpy AS commission_gross,
+    db.all<CaseRow & { site_name: string; assignee_email: string | null; assignee_name: string | null; r_status: string | null; r_payment: string | null; r_amount: string | null; r_ref: string | null; commission_gross:number|null; commission_net: number | null; unread: number; authorized: number; q_status: QuoteStatus | null; q_mode: PaymentMode | null; q_version: number | null; q_total: number | null }>(
+      `SELECT c.*, h.name AS site_name, u.email AS assignee_email, u.name AS assignee_name, r.status AS r_status, r.payment_status AS r_payment, r.amount_status AS r_amount, r.hotel_ref AS r_ref, e.commission_net_jpy AS commission_net,e.commission_gross_jpy AS commission_gross,
               ${partnerUnread} AS unread,
               EXISTS (SELECT 1 FROM partner_card_authorizations a
                 WHERE a.quote_id=q.id AND a.status='requires_capture' AND a.capture_before>?
@@ -762,7 +762,7 @@ export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: str
     total: total?.n ?? 0,
     rows: rows.map((c) => {
       const st = displayStatus(c, c.r_status ? { id: c.reservation_id!, hotel_ref: c.r_ref, status: c.r_status, payment_status: c.r_payment!, amount_status: c.r_amount!, experience_date: null } : null, c.q_status ? { status: c.q_status, payment_mode: c.q_mode! } : null);
-      return { id: c.id, authorized: !!c.authorized, unread: !!f.readerId && !!c.unread, customerGroup:c.customer_group, customerContact: c.customer_email?.trim().toLowerCase() || c.customer_phone?.trim() || "", hotelRef:c.r_ref, commissionGross: c.commission_net == null || !["paid","refunded","partially_refunded"].includes(c.r_payment ?? "") ? null : c.commission_gross ?? c.commission_net + taxOnTotal(c.commission_net,1000), paymentStatus:c.r_payment ?? (c.q_status==="paid"?"paid":"unpaid"), publicRef: c.public_ref, partnerRef: c.partner_ref, siteId: c.site_id, siteName: c.site_name, kind: c.kind, experienceSlug: c.experience_slug, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), preferredDate: c.preferred_date, guests: c.guests, customerName: c.customer_name, status: st, statusJa: CASE_STATUS_JA[st], assignee: c.assignee_email, assignedOps: c.assigned_ops, createdAt: c.created_at, updatedAt: c.updated_at, quoteVersion: c.q_version, totalJpy: c.q_total };
+      return { id: c.id, authorized: !!c.authorized, unread: !!f.readerId && !!c.unread, customerGroup:c.customer_group, customerContact: c.customer_email?.trim().toLowerCase() || c.customer_phone?.trim() || "", hotelRef:c.r_ref, commissionGross: c.commission_net == null || !["paid","refunded","partially_refunded"].includes(c.r_payment ?? "") ? null : c.commission_gross ?? c.commission_net + taxOnTotal(c.commission_net,1000), paymentStatus:c.r_payment ?? (c.q_status==="paid"?"paid":"unpaid"), publicRef: c.public_ref, partnerRef: c.partner_ref, siteId: c.site_id, siteName: c.site_name, kind: c.kind, experienceSlug: c.experience_slug, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), preferredDate: c.preferred_date, guests: c.guests, customerName: c.customer_name, status: st, statusJa: CASE_STATUS_JA[st], assignee: c.assignee_email, assigneeName: c.assignee_name, assignedOps: c.assigned_ops, createdAt: c.created_at, updatedAt: c.updated_at, quoteVersion: c.q_version, totalJpy: c.q_total };
     }),
   };
 }
@@ -778,6 +778,7 @@ export interface QuoteView {
   commission: { baseNetJpy: number; rateBp: number | null; estimateNetJpy: number | null; policyMissing: boolean };
 }
 export interface CaseDetail {
+  publicPath: string | null;
   schedule?: BookingSchedule;
   case: CaseRow & { siteName: string; sitePublicId: string; entityName: string; createdBy: string | null; assignee: string | null; experienceTitle: string; experienceTitleEn: string; altDates: string[]; extra: Record<string, string>; extraFields: ExtraField[]; statusJa: string; displayStatus: CaseStatus; displayStatusJa: string };
   quotes: QuoteView[];
@@ -811,8 +812,11 @@ export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner
   const visible = viewer === "ops" ? quotes : quotes.filter((q) => q.status !== "draft" && !(q.status === "void" && !q.shared_at));
   const current = quotes.find((q) => ["shared", "paid"].includes(q.status)) ?? null;
   const st = displayStatus(c, res, current);
+  const product = catalogFor("ja").experiences.find(x => x.slug === c.experience_slug && x.status === "live");
+  const publicPath = c.experience_slug === "golf-bus" ? "golf-bus" : product?.slug === "mt-fuji-golf-day" ? "golf-tours" : product ? `${product.city}/${product.slug}` : null;
   const { site_name, site_public_id, entity_name, created_by, assignee, ...row } = c;
   return {
+    publicPath,
     ...(viewer === "partner" ? { schedule: await caseSchedule(c.experience_slug) } : {}),
     case: { ...row, siteName: site_name, sitePublicId: site_public_id, entityName: entity_name, createdBy: created_by, assignee, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), altDates: parseJson<string[]>(c.alt_dates_json, []), extra: parseJson<Record<string, string>>(c.extra_json, {}), extraFields: extraFieldsFor(c.experience_slug), statusJa: CASE_STATUS_JA[c.status], displayStatus: st, displayStatusJa: CASE_STATUS_JA[st] },
     quotes: visible.map((q) => {

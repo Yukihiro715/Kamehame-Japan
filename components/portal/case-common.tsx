@@ -21,7 +21,7 @@ export interface CaseView { agency_pays?:number;
   customer_name: string; customer_email: string | null; customer_phone: string | null; customer_country: string | null; extra: Record<string, string>; extraFields: ExtraField[];
   status: string; statusJa: string; displayStatus: string; displayStatusJa: string; status_reason: string | null; reservation_id: string | null; assigned_ops: string | null; created_at: string; updated_at: string;
 }
-export interface CaseDetail { schedule?: BookingSchedule; cardAuthorizations?: boolean; case: CaseView; quotes: QuoteView[]; messages: MessageRow[]; reservation: { experience_date?: string | null; id: string; hotel_ref: string | null; status: string; statusJa: string; payment_status: string; paymentJa: string; amount_status: string } | null; entry: { commission_gross_jpy?:number|null; base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; statusJa: string; hold_reason: string | null; holdJa: string } | null; members: { userId: string; email: string; name: string | null; role: string }[] }
+export interface CaseDetail { publicPath?: string | null; schedule?: BookingSchedule; cardAuthorizations?: boolean; case: CaseView; quotes: QuoteView[]; messages: MessageRow[]; reservation: { experience_date?: string | null; id: string; hotel_ref: string | null; status: string; statusJa: string; payment_status: string; paymentJa: string; amount_status: string } | null; entry: { commission_gross_jpy?:number|null; base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; statusJa: string; hold_reason: string | null; holdJa: string } | null; members: { userId: string; email: string; name: string | null; role: string }[] }
 
 export const STATUS_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { received: "info", checking: "info", proposed: "warn", awaiting_customer: "warn", awaiting_payment: "warn", paid: "ok", confirmed: "ok", performed: "ok", cancelled: "bad", unavailable: "bad" };
 export const QUOTE_TONE: Record<string, "neutral" | "ok" | "warn" | "bad" | "info"> = { draft: "neutral", shared: "warn", paid: "ok", superseded: "neutral", expired: "bad", void: "bad" };
@@ -54,7 +54,7 @@ export function CaseFacts({ c, showCustomer = true }: { c: CaseView; showCustome
   return (
     <dl className="pt-kv">
       <dt>{F.experience}</dt><dd>{caseTitle(c)}{c.kind === "free" && <span className="pt-muted">{F.free}</span>}</dd>
-      <dt>{F.date}</dt><dd>{c.preferred_date ?? C.undecided}{c.altDates.length ? <span className="pt-muted">{F.alt(c.altDates.join(", "))}</span> : null}{c.time_pref ? ` · ${c.time_pref}` : ""}</dd>
+      <dt>{F.date}</dt><dd>{c.preferred_date?.replaceAll("-", "/") ?? C.undecided}{c.altDates.length ? <span className="pt-muted">{F.alt(c.altDates.map(day => day.replaceAll("-", "/")).join(", "))}</span> : null}{c.time_pref ? ` · ${c.time_pref}` : ""}</dd>
       <dt>{F.guests}</dt><dd>{c.guests ?? C.undecided}</dd>
       <dt>{F.lang}</dt><dd>{label(S.lang, c.lang)}</dd>
       {showCustomer && <><dt>{F.customer}</dt><dd>{c.customer_name}{c.customer_country ? ` (${c.customer_country})` : ""}<br /><span className="pt-small">{c.customer_email ?? F.noEmail}{c.customer_phone ? ` · ${c.customer_phone}` : ""}</span></dd></>}

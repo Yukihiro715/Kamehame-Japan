@@ -1,5 +1,6 @@
 "use client";
 
+import { Landmark, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, errorText, jst, yen } from "../client";
@@ -38,13 +39,13 @@ export function HotelDashboard() {
   return <>
     <div className="pt-period-bar"><span className="pt-small pt-muted">{tx("集計期間 · 日本時間", "Reporting period · JST", "Periodo del informe · JST")}</span><PeriodPicker value={period} onChange={setPeriod}/></div>
     {err?.key === key ? <><Notice tone="bad">{err.text}</Notice><Button kind="secondary" onClick={() => setRetry((v) => v + 1)}>{tx("再読み込み", "Try again", "Reintentar")}</Button></> : !data ? <Loading/> : <>
-      {data.tasks && (data.tasks.unread > 0 || data.tasks.bank) && <Card title={tx("対応が必要な項目","Needs your attention","Tareas pendientes")}>
-        {data.tasks.unread > 0 && <><strong>{tx("未読チャット","Unread conversations","Chats sin leer")}（{data.tasks.unread}）</strong>
+      {data.tasks && (data.tasks.unread > 0 || data.tasks.bank) && <Card className="pt-dashboard-tasks" title={tx("対応が必要な項目","Needs your attention","Tareas pendientes")}>
+        {data.tasks.unread > 0 && <><div className="pt-task-row"><MessageCircle size={18} aria-hidden="true"/><strong>{tx("未読チャット","Unread conversations","Chats sin leer")}（{data.tasks.unread}）</strong><Link className="pt-btn pt-btn-secondary pt-btn-small" href="/partner/chats/?view=list">{t().nav.chats}</Link></div>
           <ul>{data.tasks.conversations.map(row => <li key={row.id}><Link href={`/partner/chats/${encodeURIComponent(row.id)}/`}>{row.guest} · {row.ref}</Link></li>)}</ul></>}
-        {data.tasks.bank && <p><strong>{tx("振込先口座が未登録です","No bank account registered","Cuenta bancaria pendiente")}</strong>{" "}
-          <Link className="pt-inline-link" href="/partner/settlement/#payout-bank">{data.tasks.bank === "register" ? tx("振込先口座を登録","Register bank account","Registrar cuenta") : tx("登録方法を確認","View registration details","Ver instrucciones")}</Link></p>}
+        {data.tasks.bank && <div className="pt-task-row"><Landmark size={18} aria-hidden="true"/><strong>{tx("振込先口座が未登録です","No bank account registered","Cuenta bancaria pendiente")}</strong>
+          <Link className="pt-btn pt-btn-secondary pt-btn-small" href="/partner/settlement/#payout-bank">{data.tasks.bank === "register" ? tx("振込先口座を登録","Register bank account","Registrar cuenta") : tx("登録方法を確認","View registration details","Ver instrucciones")}</Link></div>}
       </Card>}
-      <div className="pt-kpis pt-kpis-five">
+      <div className="pt-kpis pt-dashboard-kpis">
         <Stat label={D.visits} value={data.funnel.visits ?? "—"} note={tx("同じブラウザは7日間で1人", "Same browser · counted once in 7 days", "Mismo navegador · se cuenta una vez cada 7 días")} help={<><p>{helpText("visits", en)}</p>{data.visitorCountPartial && <p>{D.visitsPartial}</p>}</>}/>
         <Stat label={D.provisional} value={data.bookingCounts?.open ?? data.funnel.provisional} note={tx("案件・紹介予約の受付日で集計", "Awaiting confirmation · by booking date", "Pendientes de confirmación · por fecha de reserva")} href={data.bookingCounts ? `/partner/cases/?tab=open&from=${data.period.from}&to=${data.period.to}` : bookingLink} help={<p>{helpText("pending", en)}</p>}/>
         <Stat label={D.confirmed} value={data.bookingCounts?.confirmed ?? data.funnel.confirmed} note={tx("実施済みを含む・予約受付日で集計", "Includes completed · by booking date", "Incluye las completadas · por fecha de reserva")} href={data.bookingCounts ? `/partner/cases/?tab=confirmed&from=${data.period.from}&to=${data.period.to}` : bookingLink} help={<p>{helpText("confirmed", en)}</p>}/>

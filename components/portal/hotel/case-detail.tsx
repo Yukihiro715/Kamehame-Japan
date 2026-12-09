@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductTitleLink } from "./product-title-link";
 import { ChatCaseActions } from "./chat-case-actions";
 import { PartnerThreadMessages } from "./chats";
 import { partnerStage, stageLabel } from "./case-stage";
@@ -128,8 +129,8 @@ export function HotelCaseDetail({
       {err && <Notice tone="bad">{err}</Notice>}
       {msg && <Notice tone="ok">{msg}</Notice>}
       <header className="pt-booking-identity">
-        <div><p>{K.facts.customer}</p><Heading>{c.customer_name}</Heading><strong>{caseTitle(c)}</strong></div>
-        <div className="pt-booking-day"><small><CalendarDays size={15} aria-hidden="true"/>{confirmed ? tx("実施日", "Experience date", "Fecha de la experiencia") : K.date}</small><b>{date ?? C.undecided} {c.time_pref}</b></div>
+        <div><p>{K.facts.customer}</p><Heading>{c.customer_name}</Heading><strong>{d.publicPath ? <ProductTitleLink href={`/${lang}/${d.publicPath}/`} title={caseTitle(c)}/> : caseTitle(c)}</strong></div>
+        <div className="pt-booking-day"><small><CalendarDays size={15} aria-hidden="true"/>{confirmed ? tx("実施日", "Experience date", "Fecha de la experiencia") : K.date}</small><b>{date?.replaceAll("-", "/") ?? C.undecided} {c.time_pref}</b></div>
       </header>
       <section className="pt-booking-progress" aria-label={tx("予約の進捗", "Booking progress", "Progreso de la reserva")}>
         <div className="pt-case-progress-facts">
@@ -146,8 +147,8 @@ export function HotelCaseDetail({
           </Card>}
         </div>
         <div className="pt-booking-secondary">
-          {!me.demo && <ChatCaseActions d={d} reload={load}/>}
           <Card title={tx("予約・お客様情報", "Booking and guest details", "Reserva y cliente")} actions={open && !me.demo && !edit && <Button kind="link" small onClick={editGuest}>{tx("編集", "Edit", "Editar")}</Button>}>
+            {!me.demo && <ChatCaseActions d={d} reload={load}/>}
             {!edit ? (
               <CaseFacts c={c} />
             ) : (

@@ -420,9 +420,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
       if (c.site_id !== site) throw notFound();
       const detail = await cases.caseDetail(ctx.db, c.id, "partner", await publicOrigin(ctx));
       const guide = await ctx.db.first<{ instructions: string }>("SELECT instructions FROM case_guest_guides WHERE case_id=?", [c.id]);
-      const product = catalogFor("ja").experiences.find(x => x.slug === c.experience_slug && x.status === "live");
-      const publicPath = c.experience_slug === "golf-bus" ? "golf-bus" : product?.slug === "mt-fuji-golf-day" ? "golf-tours" : product ? `${product.city}/${product.slug}` : null;
-      return json({ ok: true, publicPath, meetingInstructions: guide?.instructions ?? "", guest: c.customer_name, ref: c.public_ref,
+      return json({ ok: true, publicPath: detail.publicPath, meetingInstructions: guide?.instructions ?? "", guest: c.customer_name, ref: c.public_ref,
         title: detail.case.experienceTitle, titleEn: detail.case.experienceTitleEn, case: detail.case, quotes: detail.quotes,
         messages: detail.messages, reservation: detail.reservation, entry: detail.entry, schedule: detail.schedule,
         cardAuthorizations: partnerPayments.partnerPaymentsEnabled(ctx.env) });
