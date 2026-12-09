@@ -241,6 +241,8 @@
 .pt-search input { padding: 11px 0; border: 0; background: transparent; width: 100%; min-width: 0; font-size: 13px; outline-offset: 0; }
 .pt-search:focus-within { outline: 2px solid #c47743; outline-offset: 1px; }
 .pt-search input:focus-visible { outline: none; }
+.pt-catalog-tools .pt-search { min-width: min(100%, 18rem); flex-basis: 18rem; }
+.pt-catalog-tools .pt-search svg { flex: none; }
 .pt-catalog-tools select { font: inherit; font-size: 12px; border: 1px solid #dcd6cf; padding: 11px; border-radius: 8px; background: #fff; max-width: 190px; }
 .pt-check { display: inline-flex; gap: 7px; font-size: 12px; align-items: center; padding: 10px 0; }
 .pt-partner input[type=checkbox] { accent-color: var(--kame); width: 16px; height: 16px; }
@@ -257,6 +259,7 @@
 .pt-experience-body .pt-experience-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; margin: 0; }
 .pt-experience-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; margin-top: auto; padding-top: 6px; }
 .pt-experience-price small { width: 100%; font-size: 11px; color: var(--muted); }
+.pt-experience-price > b { font-size: 13px; font-weight: 650; }
 .pt-experience-price strong { font-size: 24px; font-weight: 650; letter-spacing: -.04em; }
 .pt-experience-price > span { font-size: 11px; color: var(--muted); }
 .pt-referral-terms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; padding: 12px; background: #fff6ed; border-radius: 7px; }
@@ -267,11 +270,10 @@
 .pt-catalog-sort label { display: flex; align-items: center; gap: 8px; }
 .pt-catalog-sort select { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid #dcd6cf; border-radius: 8px; background: #fff; color: #302b27; font: inherit; }
 @media (max-width: 760px) { .pt-catalog-sort select { font-size: 16px; } }
-.pt-price-details { font-size: 11px; color: var(--muted); }
-.pt-price-details summary { cursor: pointer; padding: 3px 0; }
-.pt-price-details p { margin: 8px 0; }
 .pt-experience-actions { display: grid; gap: 8px; }
-.pt-experience-actions > .pt-badge { justify-self: start; margin: 2px 0 4px; }
+.pt-experience-body > .pt-badge { align-self: start; }
+.pt-experience-public { display: inline-flex; align-items: center; justify-content: start; gap: 4px; min-height: 30px; font-size: 12px; justify-self: start; }
+.pt-experience-public svg { flex: none; }
 .pt-partner .pt-badge { font-size: 11px; border-radius: 5px; padding: 3px 8px; font-weight: 550; }
 .pt-generated-link { display: grid; gap: 10px; background: #faf8f5; border: 1px solid var(--pt-line); border-radius: 8px; padding: 12px; font-size: 12px; overflow-wrap: anywhere; }
 .pt-generated-link > a { color: var(--kame); text-decoration: underline; }
@@ -577,14 +579,25 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
 .pt-case-modal .pt-help-content > header { position: sticky; top: 0; z-index: 2; padding: 14px 20px; border-bottom: 1px solid #e6dfd7; background: #fff; }
 .pt-case-modal .pt-help-content > header small { color: var(--muted,#716256); }
 .pt-case-modal .pt-help-content > div { min-width: 0; padding: 16px 20px; }
-.pt-request-form { display: grid; gap: 18px; }
+.pt-request-form { --pt-request-control-height: 44px; display: grid; gap: 18px; }
 .pt-request-form .pt-form { align-items: start; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .pt-request-form .pt-field, .pt-date-field, .pt-guest-field { min-width: 0; }
 .pt-request-form .pt-field :is(input,select,textarea) { width: 100%; min-width: 0; }
+.pt-partner .pt-request-form .pt-field :is(input,select),
+.pt-partner .pt-request-form .pt-guest-stepper :is(button,input),
+.pt-partner .pt-request-form .pt-date-field > button {
+  box-sizing: border-box;
+  height: var(--pt-request-control-height);
+  min-height: var(--pt-request-control-height);
+  padding-block: 0;
+}
 .pt-case-submit { display: flex; justify-content: flex-end; gap: 12px; }
 .pt-required { margin-inline-start: 8px; padding: 2px 5px; border-radius: 4px; color: #a83d00; background: #fff2e8; font-size: .86em; }
 .pt-date-field, .pt-guest-field { display: grid; gap: 7px; }
-.pt-date-field > button { min-height: 44px; justify-content: start; text-align: start; white-space: normal; }
+.pt-partner .pt-date-field > button { min-height: 44px; justify-content: start; text-align: start; white-space: nowrap; }
+.pt-date-field > button svg { flex: none; }
+.pt-date-field > button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pt-guide-option { align-self: end; min-height: var(--pt-request-control-height); padding-block: 0; }
 .pt-case-calendar { padding: 10px; border: 1px solid #e6dfd7; border-radius: 8px; background: white; }
 .pt-case-calendar .rdp-month { position: relative; max-width: 100%; }
 .pt-case-calendar .rdp-month_caption { padding: 6px 64px 8px 4px; font-weight: 700; }
@@ -675,11 +688,9 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
   .pt-map-results .pt-experience-price small { width: auto; }
   .pt-map-results .pt-experience-price strong { font-size: 17px; line-height: 1.4; }
   .pt-map-results .pt-referral-terms { gap: 8px; padding: 8px; }
-  .pt-map-results .pt-price-details summary { padding: 1px 0; }
   .pt-map-results .pt-experience-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .pt-partner .pt-map-results .pt-experience-actions > .pt-btn { min-height: 32px; padding: 4px 7px; font-size: 11px; }
 }
-.pt-map-experience-details { display: grid; justify-items: start; gap: 6px; margin-top: 6px; }
 .pt-map-selected > .pt-experience-card { outline: 2px solid var(--pt-accent, #b74908); outline-offset: 1px; }
 @media (max-width: 820px) {
   .pt-map-split { grid-template-columns: minmax(0, 1fr); }

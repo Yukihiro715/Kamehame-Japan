@@ -25,7 +25,7 @@ export function ShareDialog({ x, hotel, me, en, canRefer, canBrochure, link, onL
   link: ShareLink | undefined; onLink: (slug: string, link: ShareLink) => void; onClose: () => void;
 }) {
   const title = en ? x.titleEn : x.title;
-  return <PortalDialog title={canBrochure ? (tx("紹介用リンク・PDFを作成する", "Referral link & PDF", "Enlace de recomendación y PDF")) : (tx("紹介用リンク・QRを取得", "Referral link & QR", "Enlace de recomendación y QR"))} subtitle={`${title} · ${en ? x.areaEn : x.area} · ${x.basePrice}`} className="pt-case-modal pt-share-modal" closeInFooter={false} onClose={onClose}>
+  return <PortalDialog title={canBrochure ? (tx("パンフレットを作成する", "Create a brochure", "Crear un folleto")) : (tx("紹介用リンク・QRを取得", "Referral link & QR", "Enlace de recomendación y QR"))} subtitle={`${title} · ${en ? x.areaEn : x.area} · ${x.basePrice}`} className="pt-case-modal pt-share-modal" closeInFooter={false} onClose={onClose}>
     <div className="pt-share-sections">
       {canRefer && <ReferralSection slug={x.slug} hotel={hotel} me={me} en={en} link={link} onLink={onLink} />}
       {canBrochure && <BrochureSection x={x} hotel={hotel} en={en} />}

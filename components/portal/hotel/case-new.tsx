@@ -4,7 +4,7 @@ import { CaseDate } from "./case-date";
 import { Nationality } from "./nationality";
 import { addLocalDemoCase } from "./demo-cases";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { api, errorText } from "../client";
 import { portalLang, t, tx } from "../i18n";
 import { usePortal } from "../shell";
@@ -62,6 +62,11 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
   });
   const [previousCase, setPreviousCase] = useState("");
   const [extra, setExtra] = useState<Record<string, string>>({});
+  const [wantsGuide, setWantsGuide] = useState(false);
+  const [guestSuggestions, setGuestSuggestions] = useState<{ query: string; names: string[] } | null>(null);
+  const guestListId = useId();
+  const guestQuery = f.customerName.trim().toLocaleLowerCase();
+  const siteId = hotel?.id;
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
     setF((v) => ({ ...v, [k]: e.target.value }));
   useEffect(() => {
@@ -104,6 +109,19 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         else setErr(errorText(e));
       });
   }, [hotel, experience]);
+  useEffect(() => {
+    if (!siteId || me.demo || previousCase || guestQuery.length < 2) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      const search = new URLSearchParams({ hotel: siteId, q: guestQuery, limit: "20" });
+      void api<{ rows: { customerName: string }[] }>("GET", `hotel/cases?${search}`).then(({ rows }) => {
+        if (!active) return;
+        const names = rows.map(({ customerName }) => customerName).filter((name) => name.toLocaleLowerCase().includes(guestQuery));
+        setGuestSuggestions({ query: guestQuery, names: [...new Set(names)].slice(0, 6) });
+      }).catch(() => { /* New names remain available as free text if suggestions fail. */ });
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [siteId, me.demo, previousCase, guestQuery]);
   if (denied) return <Notice tone="warn">{K.noAccess}</Notice>;
   if (err && !opt) return <Notice tone="bad">{err}</Notice>;
   if (!opt || !hotel) return <Loading />;
@@ -127,6 +145,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
     if (!f.guests || Number(f.guests) < 1) { setErr(tx("人数を入力してください。", "Enter the number of guests.", "Indique el número de personas.")); return; }
     setBusy(true);
     setErr(null);
+    const requirements = wantsGuide ? ["ガイド希望", f.requirements.trim()].filter(Boolean).join("\n") : f.requirements;
     try {
       if (me.demo) {
         const id = "local-" + crypto.randomUUID();
@@ -141,7 +160,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           guests: f.guests,
           timePref: f.timePref,
           updatedAt: new Date().toISOString(),
-          altDates: f.altDates, lang: f.lang, requirements: f.requirements, customerEmail: f.customerEmail, customerCountry: f.customerCountry, partnerRef: f.partnerRef,
+          altDates: f.altDates, lang: f.lang, requirements, customerEmail: f.customerEmail, customerCountry: f.customerCountry, partnerRef: f.partnerRef,
           assignee: opt.members.find((m) => m.userId === f.assigneeUserId)?.name ?? opt.members.find((m) => m.userId === f.assigneeUserId)?.email ?? "",
           extra: Object.fromEntries(fields.filter((x) => extra[x.key]).map((x) => [extraLabel(x), x.type === "select" ? (optionLabel(x.options?.find((o) => o.value === extra[x.key]) ?? { value: extra[x.key], label: extra[x.key] })) : extra[x.key]])),
           area: chosen?.area ?? null, price: chosen?.price ?? null,
@@ -152,6 +171,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       const r = await api<{ id: string }>("POST", "hotel/cases", {
         hotel: hotel.id,
         ...f,
+        requirements,
         previousCase,
         guests: f.guests ? Number(f.guests) : null,
         altDates: f.altDates,
@@ -181,7 +201,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       <p className="pt-page-description">
         {tx("お客様のご希望をお知らせください。運営が空き確認と見積もりを行います。この登録だけで予約は確定しません。", "Tell us what your guest would like. We will check availability and prepare a quote. This request does not confirm a booking.", "Cuéntenos qué desea su huésped. Comprobaremos la disponibilidad y prepararemos un presupuesto. Esta solicitud no confirma una reserva.")}
       </p>
-      <Card title={`01 / ${K.wishes}`}>
+      <Card title={K.wishes}>
         <div className="pt-form">
           {!experience && (
             <Field label={K.kind}>
@@ -330,12 +350,17 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               ))}
             </select>
           </Field>
+          <label className="pt-check pt-guide-option">
+            <input type="checkbox" checked={wantsGuide} onChange={(e) => setWantsGuide(e.target.checked)} />
+            {tx("ガイドを希望する", "Request a guide", "Solicitar un guía")}
+          </label>
           <div className="pt-form-full">
-            <Field label={optional(K.requirements)}>
+            <Field label={optional(tx("希望条件・相談事項", "Requests or questions", "Solicitudes o consultas"))}>
               <textarea
                 value={f.requirements}
                 onChange={set("requirements")}
                 placeholder={K.requirementsPh}
+                maxLength={3900}
               />
             </Field>
           </div>
@@ -379,10 +404,14 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               readOnly={!!previousCase}
               value={f.customerName}
               onChange={set("customerName")}
+              list={!previousCase && !me.demo ? guestListId : undefined}
               maxLength={120}
               required
             />
           </Field>
+          {!previousCase && !me.demo && <datalist id={guestListId}>
+            {guestSuggestions?.query === guestQuery && guestSuggestions.names.map((name) => <option key={name} value={name} />)}
+          </datalist>}
           <Field
             label={optional(tx("お客様のメールアドレス", "Guest email", "Correo del huésped"))}
           >
@@ -425,7 +454,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           </Link>
         )}
         <Button type="submit" disabled={busy}>
-          {busy ? K.submitting : K.submit}
+          {busy ? K.submitting : experience ? tx("仮予約する", "Request a provisional booking", "Solicitar una reserva provisional") : K.submit}
         </Button>
       </footer>
     </form>

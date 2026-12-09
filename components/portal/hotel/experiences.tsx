@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MapPin, Clock3, Search, LayoutGrid, Map as MapIcon } from "lucide-react";
+import { ArrowUpRight, MapPin, Clock3, Search, LayoutGrid, Map as MapIcon } from "lucide-react";
 import { api, errorText, pct, yen } from "../client";
 import { label, t, tx } from "../i18n";
 import { HotelCaseNew } from "./case-new";
@@ -73,30 +73,32 @@ export function HotelExperiences() {
   if (!rows) return <Loading />;
   const clear = () => { setSearch(""); setPref(""); setMode(""); };
   const canBrochure = hotel?.partner_type === "agency" || me.demo === true;
-  const shareLabel = canBrochure ? (tx("紹介用リンク・PDFを作成する", "Referral link & PDF", "Enlace de recomendación y PDF")) : (tx("紹介用リンク・QRを取得", "Referral link & QR", "Enlace de recomendación y QR"));
-  const compactShareLabel = canBrochure ? tx("紹介リンク・PDF", "Referral link & PDF", "Enlace y PDF") : tx("紹介リンク・QR", "Referral link & QR", "Enlace y QR");
+  const shareLabel = canBrochure ? tx("パンフレットを作成する", "Create a brochure", "Crear un folleto") : tx("紹介リンク・QRを取得", "Get referral link & QR", "Obtener enlace y QR");
   const renderCard = (x: Term, compact = false) => {
     const meta = <p className="pt-experience-meta"><Clock3 size={14} aria-hidden="true"/>{en ? x.durationEn : x.duration}<span>·</span>{en ? x.groupEn : x.group}</p>;
     const terms = <div className="pt-referral-terms"><div><TermLabel label={X.rate} term="rate" en={en}/><b>{x.referable ? pct(x.rateBp) : "—"}</b></div><div><span>{X.example}</span><b>{x.commissionExampleNet !== null ? yen(x.commissionExampleNet) : "—"}</b></div></div>;
     const bookingMode = <Badge tone="neutral">{label(S.bookingModeTag, x.bookingMode)}</Badge>;
+    const publicPath = x.slug === "mt-fuji-golf-day" ? `/${lang}/golf-tours/` : `/${lang}/${x.city}/${x.slug}/`;
     return <article className="pt-experience-card" key={x.slug}>
-      <div className="pt-experience-image"><img src={x.img} alt="" loading="lazy"/><span><Badge tone={x.referable ? "ok" : "warn"}>{x.referable ? X.referable : X.notReferable}</Badge></span></div>
+      <div className="pt-experience-image"><img src={x.img} alt="" loading="lazy"/>{!x.referable && <span><Badge tone="warn">{X.notReferable}</Badge></span>}</div>
       <div className="pt-experience-body">
         <span className="pt-experience-area"><MapPin size={14} aria-hidden="true"/>{whereLabel(x)}</span>
         <h2>{en ? x.titleEn : x.title}</h2>
         {!compact && meta}
-        <div className="pt-experience-price"><small>{X.basePrice}</small><strong>{x.basePrice}</strong><span>{x.priceUnit === "group" ? X.perGroup : X.perPerson}</span></div>
-        {!compact && terms}
-        <details className="pt-price-details">
-          <summary>{compact ? tx("体験の詳細・コミッション", "Experience and referral details", "Detalles y comisión") : tx("料金・コミッションの補足", "Price and referral details", "Precio y condiciones de recomendación")}</summary>
-          {compact && <div className="pt-map-experience-details">{meta}{bookingMode}{terms}</div>}
-          {x.priceNote && !en && <p>{x.priceNote}</p>}
-          <p>{X.refAvg}: {x.referenceAvgJpy ? yen(x.referenceAvgJpy) : "—"}{x.referenceNote && !en ? `（${x.referenceNote}）` : ""}</p><p>{X.note}</p>
-        </details>
+        <div className="pt-experience-price">
+          {!compact && <small>{X.basePrice}</small>}
+          <b>{x.priceUnit === "group" ? tx("1組", "Per group", "Por grupo") : tx("1名", "Per person", "Por persona")}</b>
+          <strong>{x.basePrice}</strong><span>{tx("（税込）", "(tax incl.)", "(imp. incl.)")}</span>
+        </div>
+        {compact ? <p className="pt-experience-meta">{X.rate} {pct(x.rateBp)} · {X.example} {yen(x.commissionExampleNet)}</p> : terms}
+        {x.priceNote && !en && !compact && <p className="pt-experience-meta">{x.priceNote}</p>}
+        {!compact && bookingMode}
         <div className="pt-experience-actions">
-          {!compact && bookingMode}
-          {(access.refer || canBrochure) && <Button onClick={() => setShare(x)}>{compact ? compactShareLabel : shareLabel}</Button>}
-          {relay && <Button kind="secondary" onClick={() => setSelected(x)}>{label(S.bookingMode, x.bookingMode)}</Button>}
+          {relay && <Button onClick={() => setSelected(x)}>{tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
+          {(access.refer || canBrochure) && <Button kind="secondary" onClick={() => setShare(x)}>{shareLabel}</Button>}
+          <a className="pt-experience-public" href={`https://kamehame-japan.com${publicPath}`} target="_blank" rel="noopener noreferrer">
+            {tx("一般向けサイトで詳細を見る", "View on the public site", "Ver detalles en el sitio público")}<ArrowUpRight size={13} aria-hidden="true" />
+          </a>
         </div>
         {links[x.slug] && <p className="pt-small pt-muted pt-share-issued">{tx("紹介リンク発行済み", "Referral link issued", "Enlace de recomendación creado")} · <a href={links[x.slug].url} target="_blank" rel="noreferrer">{links[x.slug].url}</a></p>}
       </div>
@@ -104,7 +106,7 @@ export function HotelExperiences() {
   };
   const bySlug = new Map(filtered.map((x) => [x.slug, x]));
   return <>
-    <p className="pt-page-description">{tx("お客様に合う体験を探して、紹介・予約へ。料金と紹介条件を確認し、紹介用のリンク・PDFを作成できます。", "Find the right experience for your guests. Check the price and referral terms, then create a referral link or PDF, or send a booking request.", "Encuentre la experiencia ideal para sus huéspedes. Consulte el precio y las condiciones de recomendación y, después, cree un enlace o PDF de recomendación o envíe una solicitud de reserva.")}</p>
+    <p className="pt-page-description">{tx("お客様に合う体験を探して、紹介・代理予約へ。料金と条件を確認し、代理予約やゲスト向けパンフレットの作成が可能です。", "Find experiences for your guests. Check prices and terms, book on their behalf or create a guest brochure.", "Encuentre experiencias para sus huéspedes. Consulte precios y condiciones, reserve en su nombre o cree un folleto para ellos.")}</p>
     <div className="pt-catalog-tools">
       <label className="pt-search"><Search size={18} aria-hidden="true"/><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx("体験名・都道府県で検索", "Search experiences or prefectures", "Buscar experiencias o prefecturas")} aria-label={tx("体験名・都道府県で検索", "Search experiences or prefectures", "Buscar experiencias o prefecturas")}/></label>
       <select value={pref} onChange={(e) => setPref(e.target.value)} aria-label={tx("都道府県", "Prefecture", "Prefectura")}><option value="">{tx("すべての都道府県", "All prefectures", "Todas las prefecturas")}</option>{prefectures.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select>
