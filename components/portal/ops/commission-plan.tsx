@@ -29,7 +29,7 @@ export function CommissionPlan({ annualGross }: { annualGross: number }) {
   return (
     <Card title="年間予約総額によるコミッション試算">
       <p>
-        この拠点の今年の決済済み紹介予約総額は {yen(annualGross)}{" "}
+        このパートナー店舗の今年の決済済み紹介予約総額は {yen(annualGross)}{" "}
         です。予約受付日を基準に、返金分・現地払い・卸販売を除いて集計します。
       </p>
       <p>以下は検討用の仮条件です。入力はこの画面内の試算にのみ使用します。</p>
