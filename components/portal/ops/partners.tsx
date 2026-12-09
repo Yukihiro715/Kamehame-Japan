@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, errorText } from "../client";
 import { Badge, Button, Card, Field, Loading, Notice, Table } from "../ui";
 import { ENTITY_KIND_JA, FEATURE_JA, FEATURE_KEYS, PARTNER_TYPE_JA, SITE_KIND_JA, type Features } from "@/lib/portal/partner";
@@ -16,6 +16,22 @@ export function OpsPartners() {
   const [bank, setBank] = useState<{name:string;value:string}|null>(null);
   const [d, setD] = useState<Data | null>(null), [err, setErr] = useState<string | null>(null), [msg, setMsg] = useState<string | null>(null);
   const [le, setLe] = useState({ name: "", address: "", registrationNumber: "", partnerType: "hotel", entityKind: "company", contactEmail: "", withSite: false, features: { refer: true, cases: false, settlement: true, members: false } as Features });
+  const creating = useRef(false);
+  const [savingEntity, setSavingEntity] = useState(false);
+  async function registerEntity() {
+    if (creating.current || !le.name.trim()) return;
+    creating.current = true;
+    setSavingEntity(true);
+    try {
+      await run(async () => {
+        await api("POST", "ops/legal-entities", le);
+        setLe({ ...le, name: "", address: "", registrationNumber: "", contactEmail: "", withSite: false });
+      }, "契約先を登録しました。");
+    } finally {
+      creating.current = false;
+      setSavingEntity(false);
+    }
+  }
   const [h, setH] = useState({ legalEntityId: "", name: "", publicId: "", siteKind: "hotel", features: { refer: true, cases: false, settlement: true, members: false } as Features });
   const [p, setP] = useState({ legalEntityId: "", name: "", hotelIds: [] as string[], validFrom: "" });
   const load = () => api<Data>("GET", "ops/partners").then(setD).catch((e) => setErr(errorText(e)));
@@ -31,7 +47,7 @@ export function OpsPartners() {
       <Card title="拠点（紹介元）">
         <Table head={["拠点ID", "名称", "種別", "契約先", "機能", "状態", "紹介予約", "精算設定", ""]} rows={d.hotels.map((x) => [x.public_id, x.name, SITE_KIND_JA[x.site_kind as keyof typeof SITE_KIND_JA] ?? x.site_kind, entityName(x.legal_entity_id), FEATURE_KEYS.filter((k) => x.features?.[k]).map((k) => FEATURE_JA[k]).join("・") || "—", <Badge key="s" tone={STATUS[x.status]?.[1] ?? "neutral"}>{STATUS[x.status]?.[0] ?? x.status}</Badge>, x.referrals, d.profiles.find((pr) => pr.id === x.profileId)?.name ?? <span className="pt-muted">未設定</span>, <a key="a" href={`/ops/hotels/${x.id}/`}>詳細・担当者・リンク</a>])} empty="拠点はまだ登録されていません。下のフォームで契約先 → 拠点の順に登録します。" />
       </Card>
-      <div className="pt-grid-2">
+      <div className="pt-contract-registration">
         <Card title="契約先（精算先）を登録">
           <div className="pt-form">
             <Field label="種別"><select value={le.partnerType} onChange={(e) => setLe({ ...le, partnerType: e.target.value, entityKind: e.target.value === "guide" ? "individual" : le.entityKind })}>{Object.entries(PARTNER_TYPE_JA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
@@ -40,9 +56,9 @@ export function OpsPartners() {
             <Field label="連絡先メール（任意）"><input type="email" value={le.contactEmail} onChange={(e) => setLe({ ...le, contactEmail: e.target.value })} /></Field>
             <Field label="所在地"><input value={le.address} onChange={(e) => setLe({ ...le, address: e.target.value })} /></Field>
             <Field label="登録番号（T+13桁、任意）" hint="番号の形式だけでは登録済みにしません。確認後に運営が状態を更新します。"><input value={le.registrationNumber} onChange={(e) => setLe({ ...le, registrationNumber: e.target.value })} /></Field>
-            <label className="pt-form-full" style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={le.withSite} onChange={(e) => setLe({ ...le, withSite: e.target.checked })} /> 拠点も同時に作る（個人ガイド・支店のない代理店向け。契約先と同名の拠点と精算設定ができます）</label>
+            <label className="pt-form-full pt-registration-check"><input type="checkbox" checked={le.withSite} onChange={(e) => setLe({ ...le, withSite: e.target.checked })} /> <span>拠点も同時に作る（契約先と同名の拠点と精算設定ができます）</span></label>
             {le.withSite && <div className="pt-form-full pt-row">{FEATURE_KEYS.map((k) => <label key={k} className="pt-chip" style={{ cursor: "pointer" }}><input type="checkbox" checked={le.features[k]} onChange={(e) => setLe({ ...le, features: { ...le.features, [k]: e.target.checked } })} /> {FEATURE_JA[k]}</label>)}</div>}
-            <div className="pt-row"><Button disabled={!le.name} onClick={() => run(() => api("POST", "ops/legal-entities", le), "契約先を登録しました。")}>登録</Button></div>
+            <div className="pt-row"><Button disabled={savingEntity || !le.name.trim()} onClick={registerEntity}>{savingEntity ? "登録中…" : "登録"}</Button></div>
           </div>
           <Table head={["名称", "種別", "形態", "連絡先", "登録番号", "登録状態"]} rows={d.entities.map((e) => [e.name, PARTNER_TYPE_JA[e.partner_type as keyof typeof PARTNER_TYPE_JA] ?? e.partner_type, ENTITY_KIND_JA[e.entity_kind as keyof typeof ENTITY_KIND_JA] ?? e.entity_kind, e.contact_email ?? "—", e.registration_number ?? "—", e.registration_status])} empty="なし" compact />
         </Card>

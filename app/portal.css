@@ -1103,3 +1103,12 @@ dialog.pt-share-link-only { height: auto; }
 .pt-task-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pt-task-row .pt-btn { margin-inline-start: auto; }
 .pt-dashboard-tasks ul { margin: 0; }
+
+.pt-contract-registration { display: grid; gap: 16px; min-width: 0; }
+.pt-contract-registration .pt-form { align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pt-contract-registration .pt-form label.pt-registration-check,
+.pt-contract-registration .pt-form label.pt-chip { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.pt-contract-registration .pt-form input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; margin: 0; flex: none; }
+@media (max-width: 640px) {
+  .pt-contract-registration .pt-form { grid-template-columns: minmax(0, 1fr); }
+}
