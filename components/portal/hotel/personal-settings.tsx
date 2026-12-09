@@ -9,13 +9,35 @@ import { tx } from "../i18n";
 import { validNewPassword, passwordRules } from "@/lib/portal/password-policy";
 
 export function PersonalSettings() {
-  const { me } = usePortal();
+  const { me, refresh } = usePortal();
+  const [editName, setEditName] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const nameTitle = tx("氏名を変更", "Change name", "Cambiar nombre");
   const [editing, setEditing] = useState(false);
   const title = tx("パスワードを変更", "Change password", "Cambiar contraseña");
   return <Card className="pt-login-settings" title={tx("ログイン情報", "Sign-in details", "Datos de acceso")} actions={!me.demo &&
     <button type="button" className="pt-btn pt-btn-secondary pt-btn-small" aria-haspopup="dialog" onClick={() => setEditing(true)}>{title}</button>
   }>
+    <div className="pt-row"><span>{me.user.name}</span>{!me.demo && <Button small kind="secondary" onClick={() => { setError(""); setEditName(true); }}>{nameTitle}</Button>}</div>
     <p>{me.user.email}</p>
+    {editName && <PortalDialog title={nameTitle} closeInFooter={false} className="pt-account-dialog" onClose={() => { if (!busy) setEditName(false); }}>
+      <form onSubmit={async event => {
+        event.preventDefault();
+        if (busy) return;
+        const input = event.currentTarget.elements.namedItem("name") as HTMLInputElement;
+        if (!input.value.trim()) { input.setCustomValidity(tx("氏名を入力してください。","Enter your name.","Escriba su nombre.")); input.reportValidity(); return; }
+        setBusy(true); setError("");
+        try {
+          await api("POST", "hotel/profile", { name: input.value.trim() });
+          refresh(); setEditName(false);
+        } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
+      }}>
+        <Field label={tx("氏名","Name","Nombre")}><input required name="name" autoComplete="name" maxLength={120} defaultValue={me.user.name ?? ""} onInput={e => e.currentTarget.setCustomValidity("")}/></Field>
+        {error && <Notice tone="bad">{error}</Notice>}
+        <Button small type="submit" disabled={busy}>{tx("保存","Save","Guardar")}</Button>
+      </form>
+    </PortalDialog>}
     {editing && <PasswordChangeDialog title={title} onClose={() => setEditing(false)}/>}
   </Card>;
 }
