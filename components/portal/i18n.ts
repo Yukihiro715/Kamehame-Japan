@@ -30,7 +30,7 @@ const ja = {
     visibility: { internal: "運営内部", partner: "パートナーと運営", customer: "お客様にも表示" },
     lineKind: { base: "基本料金", addon: "オプション", arrangement: "手配料", onsite: "現地払い" },
     medium: { brochure: "パンフレット", room_tv: "客室TV", front: "フロント", web: "Web", other: "共通" },
-    bookingMode: { instant: "予約する", request: "空きを確認する", quote: "見積もりを依頼する" },
+    bookingMode: { instant: "予約する", request: "予約する", quote: "見積もりを依頼する" },
     bookingModeTag: { instant: "即時予約", request: "リクエスト予約", quote: "見積もり型" },
     lang: { en: "英語", ja: "日本語", es: "スペイン語", fr: "フランス語", "zh-tw": "繁体字中国語" },
     estimatedNote: "見込・精算対象外",
@@ -48,7 +48,7 @@ const ja = {
   },
   experiences: {
     title: "体験一覧と紹介条件", referable: "紹介可", notReferable: "紹介対象外・設定待ち",
-    note: "予約方式: 「予約する」は日程が空いていればそのまま、「空きを確認する」は会場の確認後に確定、「見積もりを依頼する」は人数・条件で料金が変わる体験です。いずれも取り次ぎ案件として登録すると、KAMEHAME JAPAN が空き確認と見積もりを行います。基本料金は税込です。コミッションは「割引後の対象料金（税抜）× コミッション率」で、現地払い・追加オプション・別途手配費は含みません。目安は基本料金1単位で計算したもので、実際の人数・割引で変わります。参考予約単価は実績がない間は運営の入力値です。",
+    note: "リクエスト予約は空き確認後に確定します。見積もり型は人数・条件に応じて料金をご案内します。基本料金は税込です。コミッションは「割引後の対象料金（税抜）× コミッション率」で、現地払い・追加オプション・別途手配費は含みません。目安は基本料金1単位で計算したもので、実際の人数・割引で変わります。参考予約単価は実績がない間は運営の入力値です。",
     basePrice: "基本料金", perGroup: "（税込・1組）", perPerson: "（税込・1名）", refAvg: "参考予約単価", rate: "コミッション率", example: "コミッションの目安（税抜）", linkUrl: "紹介URL", getQr: "QRを取得", getLink: "この体験の紹介リンクを取得",
   },
   materials: {
@@ -124,7 +124,7 @@ const en: Dict = {
     visibility: { internal: "Operations only", partner: "Partner and operations", customer: "Shown to the customer too" },
     lineKind: { base: "Base price", addon: "Option", arrangement: "Arrangement fee", onsite: "Paid on the day" },
     medium: { brochure: "Brochure", room_tv: "Room TV", front: "Front desk", web: "Web", other: "General" },
-    bookingMode: { instant: "Book", request: "Check availability", quote: "Request a quote" },
+    bookingMode: { instant: "Book", request: "Book", quote: "Request a quote" },
     bookingModeTag: { instant: "Instant booking", request: "On request", quote: "Quoted" },
     lang: { en: "English", ja: "Japanese", es: "Spanish", fr: "French", "zh-tw": "Traditional Chinese" },
     estimatedNote: "estimate, not yet payable",
@@ -142,7 +142,7 @@ const en: Dict = {
   },
   experiences: {
     title: "Experiences and referral terms", referable: "Referable", notReferable: "Not referable yet",
-    note: "Booking mode: \"Book\" goes ahead when the date is free, \"Check availability\" is confirmed by the venue, and \"Request a quote\" is for experiences whose price depends on the party and the conditions. In every case, registering a booking request lets KAMEHAME JAPAN check availability and quote. Base prices include tax. Commission is the commissionable price after discounts (tax excluded) × the referral rate; on-site payments, options and arrangement fees are excluded. The example uses one unit of the base price; the real figure depends on the party and discounts. The reference booking value is an operations estimate until there is history.",
+    note: "Bookings marked On request are confirmed after we check availability. For quoted experiences, pricing depends on the group size and requirements. Base prices include tax. Commission is the commissionable price after discounts (tax excluded) × the referral rate; on-site payments, options and arrangement fees are excluded. The example uses one unit of the base price; the real figure depends on the party and discounts. The reference booking value is an operations estimate until there is history.",
     basePrice: "Base price", perGroup: "(tax incl., per group)", perPerson: "(tax incl., per person)", refAvg: "Reference booking value", rate: "Referral rate", example: "Commission example (tax excl.)", linkUrl: "Referral URL", getQr: "Get the QR", getLink: "Get a referral link for this experience",
   },
   materials: {

@@ -1,6 +1,6 @@
 "use client";
 import { tx } from "../i18n";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { enUS, ja } from "react-day-picker/locale";
 import { CalendarDays } from "lucide-react";
@@ -28,6 +28,8 @@ export function CaseDate({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const labelId = useId();
+  const valueId = useId();
   function close() {
     setOpen(false);
     trigger.current?.focus();
@@ -51,27 +53,24 @@ export function CaseDate({
   };
   return (
     <div className="pt-date-field">
-      <span className="pt-field-l">{label}</span>
+      <span className="pt-field-l" id={labelId}>{label}</span>
       <button
         type="button"
         className="pt-btn pt-btn-secondary"
         ref={trigger}
-        aria-label={
-          label +
-          (dates.length
-            ? ": " + dates.map((d) => display.format(d)).join(" · ")
-            : "")
-        }
+        aria-labelledby={dates.length ? `${labelId} ${valueId}` : labelId}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <CalendarDays size={17} />
-        {dates.length
-          ? dates.map((d) => display.format(d)).join(" · ")
-          : tx("カレンダーで選択", "Choose a date", "Elegir una fecha")}
+        <CalendarDays size={17} aria-hidden="true" />
+        <span id={valueId}>
+          {dates.length
+            ? dates.map((d) => display.format(d)).join(" · ")
+            : tx("カレンダーで選択", "Choose a date", "Elegir una fecha")}
+        </span>
       </button>
       {open && (
-        <div className="pt-case-calendar" aria-label={typeof label === "string" ? label : undefined}>
+        <div className="pt-case-calendar" role="group" aria-labelledby={labelId}>
           {multiple ? (
             <DayPicker
               {...common}

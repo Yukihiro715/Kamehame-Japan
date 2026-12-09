@@ -23,7 +23,7 @@ export const es: PortalDict = {
     visibility: { internal: "Solo operaciones", partner: "Socio y operaciones", customer: "También visible para el cliente" },
     lineKind: { base: "Precio base", addon: "Opción", arrangement: "Gastos de gestión", onsite: "Se paga en el lugar" },
     medium: { brochure: "Folleto", room_tv: "TV de la habitación", front: "Recepción", web: "Web", other: "General" },
-    bookingMode: { instant: "Reservar", request: "Consultar disponibilidad", quote: "Solicitar presupuesto" },
+    bookingMode: { instant: "Reservar", request: "Reservar", quote: "Solicitar presupuesto" },
     bookingModeTag: { instant: "Reserva inmediata", request: "Bajo solicitud", quote: "Con presupuesto" },
     lang: { en: "Inglés", ja: "Japonés", es: "Español", fr: "Francés", "zh-tw": "Chino tradicional" },
     estimatedNote: "estimación, aún no pagadera",
@@ -41,7 +41,7 @@ export const es: PortalDict = {
   },
   experiences: {
     title: "Experiencias y condiciones de recomendación", referable: "Recomendable", notReferable: "Aún no recomendable",
-    note: "Tipo de reserva: «Reservar» se confirma si la fecha está libre, «Consultar disponibilidad» lo confirma el lugar y «Solicitar presupuesto» es para experiencias cuyo precio depende del grupo y las condiciones. En todos los casos, registrar una solicitud de reserva permite a KAMEHAME JAPAN comprobar la disponibilidad y presupuestar. Los precios base incluyen impuestos. La comisión es el precio comisionable tras descuentos (sin impuestos) × la tasa de recomendación; se excluyen los pagos en el lugar, las opciones y los gastos de gestión. El ejemplo usa una unidad del precio base; la cifra real depende del grupo y los descuentos. El valor de reserva de referencia es una estimación de operaciones hasta que haya historial.",
+    note: "Las reservas bajo solicitud se confirman después de comprobar la disponibilidad. En las experiencias con presupuesto, el precio depende del tamaño del grupo y de sus requisitos. Los precios base incluyen impuestos. La comisión es el precio comisionable tras descuentos (sin impuestos) × la tasa de recomendación; se excluyen los pagos en el lugar, las opciones y los gastos de gestión. El ejemplo usa una unidad del precio base; la cifra real depende del grupo y los descuentos. El valor de reserva de referencia es una estimación de operaciones hasta que haya historial.",
     basePrice: "Precio base", perGroup: "(impuestos incl., por grupo)", perPerson: "(impuestos incl., por persona)", refAvg: "Valor de reserva de referencia", rate: "Tasa de recomendación", example: "Ejemplo de comisión (sin impuestos)", linkUrl: "URL de recomendación", getQr: "Obtener el QR", getLink: "Obtener un enlace de recomendación para esta experiencia",
   },
   materials: {

@@ -232,17 +232,18 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             label={required(K.date)}
             values={f.preferredDate ? [f.preferredDate] : []}
             en={en}
-            onChange={(v) =>
+            onChange={([date = ""]) => {
+              const available = date ? chosen?.dates?.find((d) => d.date === date)?.times : chosen?.startTimes;
               setF((old) => ({
                 ...old,
-                preferredDate: v[0] ?? "",
-                timePref: "",
+                preferredDate: date,
+                timePref: !chosen?.dates || available?.includes(old.timePref) ? old.timePref : "",
                 altDates: old.altDates
                   .split(",")
-                  .filter((d) => d && d !== v[0])
+                  .filter((d) => d && d !== date)
                   .join(","),
-              }))
-            }
+              }));
+            }}
           />
           <CaseDate
             label={optional(
