@@ -76,6 +76,32 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: d2242e318c59a385d35204a04aafa922
 
+      # One-time production correction requested for the two unused agency entries.
+      - name: Remove the two unused duplicate partner records
+        if: github.event_name == 'push' && github.event.before == 'e2cee2b93f2bc59ad215688125a43411d7dd26ca'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: d2242e318c59a385d35204a04aafa922
+        run: |
+          sql="WITH candidates AS MATERIALIZED (
+            SELECT id, contact_email, address FROM partner_legal_entities
+            WHERE name = '株式会社プロセント' AND partner_type = 'agency' AND entity_kind = 'company'
+          ), unused AS MATERIALIZED (
+            SELECT id FROM candidates c
+            WHERE NOT EXISTS (SELECT 1 FROM hotels WHERE legal_entity_id = c.id)
+              AND NOT EXISTS (SELECT 1 FROM settlement_profiles WHERE legal_entity_id = c.id)
+              AND NOT EXISTS (SELECT 1 FROM partner_cases WHERE legal_entity_id = c.id)
+              AND NOT EXISTS (SELECT 1 FROM partner_commission_rates WHERE legal_entity_id = c.id)
+          )
+          DELETE FROM partner_legal_entities WHERE id IN (SELECT id FROM unused)
+            AND (SELECT COUNT(*) FROM candidates) = 2
+            AND (SELECT COUNT(*) FROM unused) = 2
+            AND (SELECT COUNT(DISTINCT contact_email) FROM candidates) = 1
+            AND (SELECT COUNT(DISTINCT address) FROM candidates) = 1
+          RETURNING id;"
+          npx wrangler d1 execute kamehame-ledger --remote --config dist/server/wrangler.json --command "$sql" --json > "$RUNNER_TEMP/partner-cleanup.json"
+          jq -r '.[0].meta.changes | "Unused partner records removed: \(.)"' "$RUNNER_TEMP/partner-cleanup.json"
+
       - name: Ensure bank encryption key
         run: bash scripts/ensure-portal-bank-key.sh kamehame-japan
         env:

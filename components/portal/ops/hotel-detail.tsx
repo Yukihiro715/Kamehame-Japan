@@ -32,6 +32,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
   const [experiences, setExperiences] = useState<{ slug: string; title: string }[]>([]);
   const load = useCallback(() => api<Detail>("GET", `ops/hotels/${id}`).then((x) => { setD(x); setEdit({ brochureUrl: x.hotel.brochure_url ?? "", notes: x.hotel.notes ?? "", siteKind: x.hotel.site_kind, features: x.hotel.features }); }).catch((e) => setErr(errorText(e))), [id]);
   useEffect(() => { void load(); api<{ experiences: { slug: string; title: string }[] }>("GET", "ops/policies").then((x) => setExperiences(x.experiences)).catch(() => {}); }, [load]);
+  useEffect(() => { if (d && window.location.hash === "#partner-accounts") document.getElementById("partner-accounts")?.scrollIntoView(); }, [d?.hotel.id]);
   const run = async (fn: () => Promise<unknown>, ok: string) => { setErr(null); setMsg(null); try { await fn(); setMsg(ok); await load(); } catch (e) { setErr(errorText(e)); throw e; } };
   if (!d) return err ? <Notice tone="bad">{err}</Notice> : <Loading />;
   const st = STATUS[d.hotel.status] ?? [d.hotel.status, "neutral" as const];
@@ -71,7 +72,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
         </div>
       </Card>
 
-      <Card title="パートナーアカウント">
+      <section id="partner-accounts"><Card title="パートナーアカウント">
         <Table head={["メール", "氏名", "役割", "状態", "最終サインイン", ""]} rows={d.members.map((m) => [m.email, m.name ?? "—", ROLE[m.role] ?? m.role, m.user_status === "disabled" ? "無効" : m.password_set ? "設定済み" : "初回設定待ち", jst(m.last_login_at), canIssue ? <Button key="r" kind="danger" small onClick={() => { if (confirm(`${m.email} の権限を取り消しますか？`)) void run(() => api("POST", `ops/members/${m.membership_id}/revoke`, {}), "権限を取り消しました。"); }}>取り消す</Button> : null])} empty="担当者はまだいません。" compact />
         {canIssue && <form className="pt-form" onSubmit={async (event) => {
           event.preventDefault();
@@ -103,7 +104,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
         </form>}
         {inviteOutcome === "sent" && <Notice tone="ok">アカウントを発行し、招待メールを送信しました。</Notice>}
         {inviteOutcome && inviteOutcome !== "sent" && <Notice tone="warn">アカウントは発行済みです。招待メールを送信できなかったため、アドレスを確認して再度お試しください。</Notice>}
-      </Card>
+      </Card></section>
 
       <Card title="QRコード・紹介リンク">
         <Table head={["ラベル", "媒体", "対象", "種類", "状態", "アクセス", "URL", "QR", ""]} rows={d.links.map((l) => [l.label ?? "—", MEDIUM[l.medium] ?? l.medium, l.experience_slug ?? "全体験一覧", l.kind === "qr" ? "QR" : "リンク", <Badge key="s" tone={l.status === "active" ? "ok" : "warn"}>{l.status}</Badge>, l.accesses, <a key="u" href={l.url} target="_blank" rel="noreferrer">{l.url}</a>, l.kind === "qr" ? <span key="q" className="pt-row"><a href={`/api/portal/ops/qr?link=${l.id}&format=svg&download=1`} download>SVG</a><a href={`/api/portal/ops/qr?link=${l.id}&format=png`} download>PNG</a></span> : "—",

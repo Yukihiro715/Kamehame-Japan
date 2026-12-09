@@ -27,12 +27,17 @@ export async function createLegalEntity(db: SqlDb, input: { name: unknown; addre
   const partnerType = partnerTypeOf(input.partnerType), entityKind = entityKindOf(input.entityKind);
   const contactEmail = str(input.contactEmail, 200).toLowerCase() || null;
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) throw bad("bad_email");
-  await db.batch([
+  const statements: SqlStatement[] = [
     { sql: `INSERT INTO partner_legal_entities (id, name, address, registration_status, registration_number, partner_type, entity_kind, contact_email, created_at, updated_at) VALUES (?, ?, ?, 'unverified', ?, ?, ?, ?, ?, ?)`, params: [id, name, str(input.address, 400) || null, reg, partnerType, entityKind, contactEmail, at, at] },
     audit(input.by, "legal_entity.create", "legal_entity", id, null, { name, partnerType, entityKind }),
-  ]);
+  ];
   let site: { id: string; publicId: string } | null = null;
-  if (input.withSite === true) site = await createHotel(db, { legalEntityId: id, name, siteKind: siteKindFor(partnerType), features: input.features, by: input.by });
+  if (input.withSite === true) {
+    const plan = await planHotel(db, { legalEntityId: id, name, siteKind: siteKindFor(partnerType), features: input.features, by: input.by });
+    statements.push(...plan.statements);
+    site = plan.site;
+  }
+  await db.batch(statements);
   return { id, site };
 }
 
@@ -61,6 +66,13 @@ export async function createHotel(db: SqlDb, input: { legalEntityId: unknown; na
   const le = await db.first<{ id: string; partner_type: string }>(`SELECT id, partner_type FROM partner_legal_entities WHERE id = ?`, [legalEntityId]);
   if (!le) throw bad("unknown_legal_entity");
   const siteKind = siteKindOf(input.siteKind, siteKindFor(partnerTypeOf(le.partner_type)));
+  const plan = await planHotel(db, { ...input, legalEntityId, name, siteKind });
+  await db.batch(plan.statements);
+  return plan.site;
+}
+
+async function planHotel(db: SqlDb, input: { legalEntityId: string; name: string; siteKind: ReturnType<typeof siteKindOf>; publicId?: unknown; features?: unknown; withProfile?: boolean; by: string }) {
+  const { legalEntityId, name, siteKind } = input;
   const features = parseFeatures(input.features && typeof input.features === "object" ? JSON.stringify(input.features) : null);
   const id = randomId(), at = now_();
   const seq = await db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM hotels`);
@@ -77,8 +89,7 @@ export async function createHotel(db: SqlDb, input: { legalEntityId: unknown; na
       { sql: `INSERT INTO settlement_profile_hotels (profile_id, hotel_id, valid_from) VALUES (?, ?, ?)`, params: [pid, id, jstDate()] },
     );
   }
-  await db.batch(statements);
-  return { id, publicId };
+  return { site: { id, publicId }, statements };
 }
 
 export async function updateHotel(db: SqlDb, hotelId: string, input: { status?: unknown; brochureUrl?: unknown; notes?: unknown; name?: unknown; siteKind?: unknown; features?: unknown; by: string; reason?: unknown }) {
