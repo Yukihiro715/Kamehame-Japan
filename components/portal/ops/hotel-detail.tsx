@@ -11,7 +11,7 @@ interface Detail {
   reservations: { total: number; pending: number; confirmed: number; completed: number; cancelled: number; noShow: number } | null;
   annualGross:number; wholesale:{paid:number;cancelled:number;refunds:number;knownFees:number;unknownFees:number};
   hotel: { id: string; public_id: string; name: string; status: string; brochure_url: string | null; notes: string | null; created_at: string; site_kind: string; features: Features };
-  entity: { id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null } | null;
+  entity: { id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null; login_email: string | null; representative_name: string | null } | null;
   members: { membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null; password_set: number }[];
   links: { id: string; token: string; experience_slug: string | null; medium: string; kind: string; label: string | null; status: string; created_at: string; url: string; accesses: number }[];
   profiles: { id: string; name: string; valid_from: string; valid_to: string | null }[];
@@ -30,7 +30,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
   const [lk, setLk] = useState({ medium: "brochure", kind: "qr", experience: "", label: "" });
   const [edit, setEdit] = useState({ brochureUrl: "", notes: "", siteKind: "hotel", features: { refer: true, cases: false, settlement: true, members: false } as Features });
   const [experiences, setExperiences] = useState<{ slug: string; title: string }[]>([]);
-  const load = useCallback(() => api<Detail>("GET", `ops/hotels/${id}`).then((x) => { setD(x); setEdit({ brochureUrl: x.hotel.brochure_url ?? "", notes: x.hotel.notes ?? "", siteKind: x.hotel.site_kind, features: x.hotel.features }); }).catch((e) => setErr(errorText(e))), [id]);
+  const load = useCallback(() => api<Detail>("GET", `ops/hotels/${id}`).then((x) => { setD(x); if (!x.members.length && x.entity?.login_email) setInv({ email: x.entity.login_email, name: x.entity.representative_name ?? "", role: "partner_manager" }); setEdit({ brochureUrl: x.hotel.brochure_url ?? "", notes: x.hotel.notes ?? "", siteKind: x.hotel.site_kind, features: x.hotel.features }); }).catch((e) => setErr(errorText(e))), [id]);
   useEffect(() => { void load(); api<{ experiences: { slug: string; title: string }[] }>("GET", "ops/policies").then((x) => setExperiences(x.experiences)).catch(() => {}); }, [load]);
   useEffect(() => { if (d && window.location.hash === "#partner-accounts") document.getElementById("partner-accounts")?.scrollIntoView(); }, [d?.hotel.id]);
   const run = async (fn: () => Promise<unknown>, ok: string) => { setErr(null); setMsg(null); try { await fn(); setMsg(ok); await load(); } catch (e) { setErr(errorText(e)); throw e; } };

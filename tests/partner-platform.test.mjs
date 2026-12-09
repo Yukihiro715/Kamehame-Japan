@@ -71,9 +71,13 @@ test("T-N01: type and features are independent; T-N02: an agency without branche
   const db = openTestDb(); await seed(db);
   const ops = client(db); await signIn(ops, "admin@example.com", "ops");
   // An agency that may only refer links.
-  const agency = (await ops.call("POST", "ops/legal-entities", { name: "Sakura Travel", partnerType: "agency", entityKind: "company", contactEmail: "desk@sakura.example", withSite: true, features: { refer: true, cases: false, settlement: true, members: false } })).body;
+  const agency = (await ops.call("POST", "ops/legal-entities", { name: "Sakura Travel", partnerType: "agency", entityKind: "company", contactEmail: "desk@sakura.example", loginEmail: "Admin@Sakura.example", representativeName: "佐藤 美咲", statementEmail: "billing@sakura.example", withSite: true, features: { refer: true, cases: false, settlement: true, members: false } })).body;
   assert.ok(agency.site?.id, "withSite creates the one site");
   const d1 = (await ops.call("GET", `ops/hotels/${agency.site.id}`)).body;
+  assert.equal(d1.entity.login_email, "admin@sakura.example");
+  assert.equal(d1.entity.representative_name, "佐藤 美咲");
+  assert.equal(d1.entity.statement_email, "billing@sakura.example");
+  assert.equal(d1.entity.contact_email, "desk@sakura.example");
   assert.equal(d1.hotel.site_kind, "branch"); assert.equal(d1.entity.partner_type, "agency"); assert.deepEqual(d1.hotel.features.cases, false);
   assert.equal(d1.profiles.length, 1, "a settlement profile like a hotel's");
   assert.equal((await ops.call("POST", `ops/hotels/${agency.site.id}/members`, { email: "a@sakura.example", role: "partner_manager" })).status, 403);

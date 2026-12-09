@@ -1112,3 +1112,11 @@ dialog.pt-share-link-only { height: auto; }
 @media (max-width: 640px) {
   .ops-workspace .pt-contract-registration .pt-form { grid-template-columns: minmax(0, 1fr); }
 }
+
+.pt-partner-registration-dialog { width: min(700px, 94vw); }
+.pt-partner-registration-dialog .pt-btn-primary { background: #234b3c; border-color: #234b3c; }
+.pt-partner-registration-dialog .pt-form { align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pt-partner-registration-dialog .pt-form > .pt-row { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .pt-partner-registration-dialog .pt-form { grid-template-columns: minmax(0, 1fr); }
+}
