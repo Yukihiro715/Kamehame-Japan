@@ -13,6 +13,10 @@ export const HOTEL_ROLES: Role[] = ["hotel_viewer", "hotel_billing", "partner_ag
 export const CASE_ROLES: Role[] = ["partner_agent", "partner_manager"];
 export const ROLE_LABEL_EN: Record<Role, string> = { ops_admin: "Administrator", ops_booking: "Booking operations", ops_finance: "Finance", hotel_viewer: "Viewer", hotel_billing: "Billing contact", partner_agent: "Booking agent", partner_manager: "Site manager" };
 export const ROLE_LABEL: Record<Role, string> = { ops_admin: "管理者", ops_booking: "予約運営", ops_finance: "経理", hotel_viewer: "閲覧担当者", hotel_billing: "請求担当者", partner_agent: "取り次ぎ担当", partner_manager: "拠点管理者" };
+const ROLE_LABEL_ES: Record<Role, string> = {
+  ops_admin: "Administrador", ops_booking: "Operaciones de reservas", ops_finance: "Finanzas",
+  hotel_viewer: "Consulta", hotel_billing: "Facturación", partner_agent: "Agente de reservas", partner_manager: "Administrador de sede",
+};
 
 export const SESSION_COOKIE: Record<PortalKind, string> = { hotel: "kh_sess_hotel", ops: "kh_sess_ops" };
 export const SESSION_TTL_MS: Record<PortalKind, number> = { hotel: 30 * 86400000, ops: 12 * 3600000 };
@@ -159,6 +163,16 @@ export async function canSeeProfile(db: SqlDb, p: Principal, profileId: string):
 
 // ---- invitations and membership management --------------------------------
 
+/** Issue a single-use link. Only its hash is stored. */
+export async function createPasswordSetupLink(db: SqlDb, kind: PortalKind, userId: string, origin: string, now: number) {
+  const token = randomId() + randomId();
+  const prefix = kind === "ops" ? "ops" : "partner";
+  const at = new Date(now).toISOString();
+  await db.run(`INSERT INTO ${prefix}_password_tokens VALUES (?,?,?,?,NULL)`,
+    [await sha256Hex(token), userId, new Date(now + 30 * 60000).toISOString(), at]);
+  return `${origin}/${prefix}/login/#password-token=${token}`;
+}
+
 export interface InviteInput { allowReactivation?:boolean; email: unknown; name?: unknown; role: Role; scopeType: "ops" | "hotel"; scopeId: string | null; by: string; loginOrigin: string; scopeLabel: string; lang?: unknown; skipMail?: boolean }
 
 /** Create (or reuse) the user, add the membership and mail the sign-in steps. */
@@ -188,7 +202,16 @@ export async function inviteMember(db: SqlDb, env: PortalMailEnv, input: InviteI
     ]);
   }
   const loginUrl = `${input.loginOrigin}/${input.scopeType === "ops" ? "ops" : "partner"}/login/`;
-  const mail = input.skipMail ? "not_requested" : await sendPortalMail(env, { to: email, ...inviteMail({ name, loginUrl, scopeLabel: input.scopeLabel, passwordLogin: true, roleLabel: lang === "en" ? ROLE_LABEL_EN[input.role] : ROLE_LABEL[input.role], lang }) });
+  let mail = "not_requested";
+  if (!input.skipMail) {
+    const partner = input.scopeType === "hotel";
+    const hasPassword = partner && !!await db.first("SELECT 1 FROM partner_passwords WHERE user_id = ?", [user.id]);
+    const setupUrl = partner && !hasPassword ? await createPasswordSetupLink(db, "hotel", user.id, input.loginOrigin, now) : undefined;
+    mail = await sendPortalMail(env, {
+      to: email, ...inviteMail({ name, loginUrl, scopeLabel: input.scopeLabel, passwordLogin: true,
+        roleLabel: lang === "es" ? ROLE_LABEL_ES[input.role] : lang === "en" ? ROLE_LABEL_EN[input.role] : ROLE_LABEL[input.role], lang, setupUrl, hasPassword }),
+    });
+  }
   return { userId: user.id, membershipId, mail };
 }
 

@@ -27,7 +27,7 @@ import { notifyCase } from "./case-notify";
 import * as settle from "./settlement";
 import { disputeResolvedMail, mailLangOf, payoutPaidMail, sendPortalMail, statementIssuedMail, type MailLang } from "./mail";
 import { d1Db, isD1Like, jstDate, type SqlDb } from "@/lib/referral/db";
-import { OPS_MASTER_EMAIL, CASE_ROLES, canSeeHotel, canSeeProfile, hasSiteRole, hotelIdsOf, inviteMember, opsRole, principalFromRequest, revokeMembership, disableUser, sessionCookie, signOut, HOTEL_ROLES, OPS_ROLES, type Principal, type Role } from "./auth";
+import { OPS_MASTER_EMAIL, CASE_ROLES, canSeeHotel, canSeeProfile, hasSiteRole, hotelIdsOf, inviteMember, opsRole, principalFromRequest, normalizeEmail, validEmail, revokeMembership, disableUser, sessionCookie, signOut, HOTEL_ROLES, OPS_ROLES, type Principal, type Role } from "./auth";
 import { targetFor, createLink, linksOfHotel, materialLinks, publicLinkUrl, setLinkStatus, MEDIUMS, type Medium } from "./links-admin";
 import { experienceTerms, experiencePopularity, hotelDashboard, hotelReservations } from "./metrics";
 import * as ops from "./ops";
@@ -65,7 +65,7 @@ export async function handlePortalApi(request: Request, env: PortalEnv, path: st
 }
 
 import { verifyDemoLogin } from "./demo-auth";
-import { DEMO_SESSION_SECONDS } from "./demo-config";
+import { DEMO_EMAIL, DEMO_SESSION_SECONDS } from "./demo-config";
 
 interface Ctx { db: SqlDb; env: PortalEnv; request: Request; url: URL; path: string[]; method: string; secure: boolean; origin: string }
 
@@ -317,15 +317,31 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const h=await ctx.db.first<{auto_guest_guide:number}>("SELECT auto_guest_guide FROM hotels WHERE id=?",[site]);
     return json({ok:true,enabled:!!h?.auto_guest_guide});
   }
-  if(head==="staff" && ctx.method==="POST"){
-    const b=await readJson(ctx.request), site=hotelScope(ctx,p,b);
-    await requireFeature(ctx.db,site,"members");
-    await requireFeature(ctx.db,site,"cases");
-    if(!hasSiteRole(p,site,"partner_manager")) throw forbidden();
-    const email=str(b.email,254).toLowerCase().trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad("bad_email");
-    const r=await inviteMember(ctx.db,ctx.env,{email,name:b.name,role:"partner_agent",scopeType:"hotel",scopeId:site,by:p.email,loginOrigin:await publicOrigin(ctx),scopeLabel:(await ctx.db.first<{name:string}>("SELECT name FROM hotels WHERE id=?",[site]))!.name,lang:b.lang,allowReactivation:false});
-    return json({ok:true,mail:r.mail});
+  if (head === "staff" && (ctx.method === "GET" || ctx.method === "POST")) {
+    const body = ctx.method === "POST" ? await readJson(ctx.request) : undefined;
+    const site = hotelScope(ctx, p, body);
+    if (!hasSiteRole(p, site, "partner_manager")) throw forbidden();
+    await requireFeature(ctx.db, site, "members");
+    await requireFeature(ctx.db, site, "cases");
+    if (!body) {
+      const members = await ctx.db.all(`SELECT u.id AS userId, u.email, u.name,
+        CASE WHEN MAX(m.role='partner_manager') THEN 'partner_manager' ELSE 'partner_agent' END AS role, u.status,
+        EXISTS(SELECT 1 FROM partner_passwords pw WHERE pw.user_id=u.id) AS passwordSet
+        FROM memberships m JOIN users u ON u.id=m.user_id
+        WHERE m.scope_type='hotel' AND m.scope_id=? AND m.revoked_at IS NULL
+          AND m.role IN ('partner_agent','partner_manager') GROUP BY u.id ORDER BY u.email`, [site]);
+      return json({ ok: true, members });
+    }
+    const hotel = await ctx.db.first<{ name: string; status: string }>("SELECT name,status FROM hotels WHERE id=?", [site]);
+    if (hotel?.status !== "active") throw bad("site_inactive");
+    const email = normalizeEmail(body.email);
+    if (!validEmail(email) || email === DEMO_EMAIL) throw bad("invalid_email");
+    if (await ctx.db.first("SELECT 1 FROM users WHERE email=? AND status='disabled'", [email])) throw forbidden();
+    const r = await inviteMember(ctx.db, ctx.env, {
+      email, name: body.name, role: "partner_agent", scopeType: "hotel", scopeId: site, by: p.email,
+      loginOrigin: await publicOrigin(ctx), scopeLabel: hotel.name, lang: body.lang, allowReactivation: false,
+    });
+    return json({ ok: true, mail: r.mail });
   }
   if (head === "case-options" && ctx.method === "GET") {
     const hotelId = hotelScope(ctx, p);
@@ -706,10 +722,16 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
       const b = await readJson(ctx.request);
       const role = str(b.role, 20) as Role;
       if (!HOTEL_ROLES.includes(role)) throw bad("bad_role");
-      const h = await ctx.db.first<{ name: string }>(`SELECT name FROM hotels WHERE id = ?`, [id]);
+      const h = await ctx.db.first<{ name: string; status: string }>(`SELECT name,status FROM hotels WHERE id = ?`, [id]);
       if (!h) throw notFound();
+      if (h.status !== "active") throw bad("site_inactive");
+      const email = normalizeEmail(b.email);
+      if (!validEmail(email) || email === DEMO_EMAIL) throw bad("invalid_email");
       if (CASE_ROLES.includes(role)) await requireFeature(ctx.db, id, "cases");
-      const r = await inviteMember(ctx.db, ctx.env, { email: b.email, name: b.name, role, scopeType: "hotel", scopeId: id, by: p.email, loginOrigin: await publicOrigin(ctx), scopeLabel: h.name, lang: b.lang });
+      const r = await inviteMember(ctx.db, ctx.env, { email, name: b.name, role, scopeType: "hotel", scopeId: id, by: p.email, loginOrigin: await publicOrigin(ctx), scopeLabel: h.name, lang: b.lang });
+      if (role === "partner_manager" && b.enableStaff === true) {
+        await ops.updateHotel(ctx.db, id, { features: { members: true }, by: p.email });
+      }
       return json({ ok: true, ...r });
     }
     if (id && action === "links" && post) {

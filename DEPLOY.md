@@ -138,3 +138,10 @@ Google Cloud で Maps JavaScript API と Geocoding API を有効にし、JavaScr
 Stripe のイベント送信先を `/api/webhooks/stripe` に登録し、`checkout.session.completed`、`payment_intent.amount_capturable_updated`、`payment_intent.payment_failed`、`payment_intent.canceled`、`payment_intent.succeeded` を購読します。同じ Stripe アカウントの既存送信先が返金・異議申し立てを扱っている場合は、その購読を維持します。別アカウントの場合は専用送信先でも `charge.refunded` と `charge.dispute.*` のイベントを購読します。
 
 検証 Worker は `KH_ENV=staging` と Stripe Sandbox を使います。アカウント設定でカードを登録し、卸見積もりを共有して仮予約を行い、Stripe 上で売上未確定であることを確認します。運営の予約確定で一度だけ請求されること、取消・見積もり差替えで与信が解放されること、3D セキュアと期限切れの表示を確認します。与信期限までに確定できない場合は、見積もりを再発行してパートナーに改めて与信取得を依頼します。
+
+
+## パートナーアカウントの発行
+
+Prosentのマスターは `yukihiro_ito@prosent.co.jp` の運営アカウントです。初回は `/ops/login/` の初回設定から本人のメールアドレスでパスワードを設定します。運営画面の「提携パートナー」から対象拠点を開き、「パートナーアカウント」で発行します。予約取り次ぎを行う拠点では「予約取り次ぎ」を有効にして「拠点管理者」を発行し、同時にメンバー管理を有効にできます。
+
+拠点管理者は `/partner/account/` でその拠点の取り次ぎ担当者を招待できます。新規メールアドレスには30分間有効の初回設定リンクを送ります。既存のパートナーアカウントを別の拠点に追加した場合は現在のパスワードでサインインできます。

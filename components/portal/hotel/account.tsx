@@ -4,46 +4,14 @@ import { CardSettings } from "./card-settings";
 import { GuestGuideDefault } from "../guest-guide";
 import { useState, useEffect } from "react";
 import { usePortal } from "../shell";
-import { Button, Card, Field, Notice } from "../ui";
+import { Badge, Button, Card, Field, Loading, Notice, Table } from "../ui";
 import { api, errorText } from "../client";
 export function PartnerAccount() {
   const { hotel, me, lang } = usePortal(),
     en = lang !== "ja";
-  const [name, setName] = useState(""),
-    [email, setEmail] = useState(""),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState(""),
-    [error, setError] = useState(""),
-    [version, setVersion] = useState(0);
-  const [members, setMembers] = useState<
-    { userId: string; name: string | null; email: string }[]
-  >([]);
-  const manage =
-    hotel?.features?.cases &&
-    me.memberships?.some(
-      (m) =>
-        m.role === "partner_manager" &&
-        m.scopeId === hotel.id &&
-        m.scopeType === "hotel",
-    );
-  const staff=manage&&hotel?.features?.members;
-  useEffect(() => {
-    if (!staff || !hotel) return;
-    let live = true;
-    api<{ members: typeof members }>(
-      "GET",
-      "hotel/case-options?hotel=" + hotel.id,
-    )
-      .then((r) => {
-        if (live) setMembers(r.members);
-      })
-      .catch((e) => {
-        if (live) setError(errorText(e));
-      });
-    return () => {
-      live = false;
-    };
-  }, [staff, hotel, version]);
+  const manage = hotel?.features?.cases && me.memberships?.some(
+    (m) => m.role === "partner_manager" && m.scopeId === hotel.id && m.scopeType === "hotel",
+  );
   if (!manage)
     return (
       <Notice>
@@ -63,70 +31,71 @@ export function PartnerAccount() {
         </p>
       </Card>
     ) : hotel && <GuestGuideDefault path="hotel/guest-guide-settings" site={hotel.id} en={en}/>}
-    {me.demo&&!staff&&<Card title={tx("担当者登録", "Team members", "Miembros del equipo")}>
+    {hotel && (me.demo ? <Card title={tx("担当者アカウント", "Team accounts", "Cuentas del equipo")}>
       <p className="pt-small pt-muted">
-        {tx("デモ画面：本番アカウントではパートナー管理者がここで担当者を登録・招待し、案件ごとに担当者を設定できます。", "Demo: on a live account a partner manager registers and invites team members here. Each case can then be assigned to a member.", "Demo: en una cuenta real, el administrador del socio registra e invita aquí a los miembros del equipo. Cada caso puede asignarse después a un miembro.")}
+        {tx("本番アカウントでは、拠点管理者が担当者を招待できます。", "Site managers can invite team members on a live account.", "Los administradores de sede pueden invitar a miembros en una cuenta real.")}
       </p>
-    </Card>}
-    {staff&&<Card title={tx("担当者登録", "Team members", "Miembros del equipo")}>
-      <ul>
-        {members.map((m) => (
-          <li key={m.userId}>
-            {m.name} {m.email}
-          </li>
-        ))}
-      </ul>
-      <form
-        className="pt-form"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (busy) return;
-          setBusy(true);
-          setError("");
-          setMessage("");
-          try {
-            const r = await api<{ mail: string }>("POST", "hotel/staff", {
-              hotel: hotel!.id,
-              name,
-              email,
-              lang,
-            });
-            setMessage(
-              (tx("担当者を登録しました", "Member registered", "Miembro registrado")) +
-                " · " +
-                r.mail,
-            );
-            setEmail("");
-            setName("");
-            setVersion((v) => v + 1);
-          } catch (ex) {
-            setError(errorText(ex));
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <Field label={tx("担当者名", "Name", "Nombre")}>
-          <input
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </Field>
-        <Field label={tx("メールアドレス", "Email", "Correo electrónico")}>
-          <input
-            required
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </Field>
-        <Button type="submit" disabled={busy || me.demo}>
-          {tx("登録して招待する", "Register and invite", "Registrar e invitar")}
-        </Button>
-      </form>
-      {message && <Notice>{message}</Notice>}
-      {error && <Notice tone="bad">{error}</Notice>}
-    </Card>}
+    </Card> : hotel.features?.members
+      ? <PartnerTeam key={hotel.id} site={hotel.id} lang={lang} active={hotel.status === "active"}/>
+      : <Notice>{tx("担当者追加を利用するには、KAMEHAME JAPAN に拠点のメンバー管理の有効化をご依頼ください。", "Ask KAMEHAME JAPAN to enable team management for this site.", "Solicite a KAMEHAME JAPAN que habilite la gestión del equipo para esta sede.")}</Notice>)}
   </>);
+}
+
+interface TeamMember { userId: string; name: string | null; email: string; role: string; status: string; passwordSet: number }
+
+function PartnerTeam({ site, lang, active }: { site: string; lang: string; active: boolean }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [mail, setMail] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
+  const [members, setMembers] = useState<TeamMember[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    api<{ members: TeamMember[] }>("GET", `hotel/staff?hotel=${encodeURIComponent(site)}`)
+      .then((r) => { if (live) setMembers(r.members); })
+      .catch((e: unknown) => { if (live) setError(errorText(e)); });
+    return () => { live = false; };
+  }, [site, version]);
+  return <Card title={tx("担当者アカウント", "Team accounts", "Cuentas del equipo")}>
+    <p className="pt-small pt-muted">{tx("この拠点の予約取り次ぎ担当者を招待できます。招待された方は、メールのリンクからご自身のパスワードを設定します。", "Invite a booking agent to this site. New users set their own password from the email link.", "Invite a un agente de reservas para esta sede. Los usuarios nuevos crean su contraseña desde el enlace del correo.")}</p>
+    {members ? <Table compact head={[tx("氏名・メールアドレス", "Name and email", "Nombre y correo"), tx("権限", "Role", "Rol"), tx("状態", "Status", "Estado")]}
+      rows={members.map((member) => [
+        <span key="member">{member.name && <>{member.name}<br/></>}{member.email}</span>,
+        member.role === "partner_manager" ? tx("拠点管理者", "Site manager", "Administrador de sede") : tx("取り次ぎ担当", "Booking agent", "Agente de reservas"),
+        <Badge key="status" tone={member.status === "disabled" ? "bad" : member.passwordSet ? "ok" : "warn"}>
+          {member.status === "disabled" ? tx("無効", "Disabled", "Desactivado") : member.passwordSet ? tx("設定済み", "Ready", "Configurada") : tx("初回設定待ち", "Setup pending", "Configuración pendiente")}
+        </Badge>,
+      ])} empty={tx("担当者はまだ登録されていません。", "No team members yet.", "Aún no hay miembros.")} /> : !error && <Loading />}
+    {!active && <Notice>{tx("現在、この拠点から新しい招待を送ることはできません。", "This site cannot send new invitations right now.", "Esta sede no puede enviar invitaciones nuevas en este momento.")}</Notice>}
+    <form className="pt-form" onSubmit={async (e) => {
+      e.preventDefault();
+      if (busy || !active) return;
+      setBusy(true);
+      setError("");
+      setMail(null);
+      try {
+        const result = await api<{ mail: string }>("POST", "hotel/staff", { hotel: site, name, email, lang });
+        setMail(result.mail);
+        setEmail("");
+        setName("");
+        setVersion((v) => v + 1);
+      } catch (ex) { setError(errorText(ex)); }
+      finally { setBusy(false); }
+    }}>
+      <Field label={tx("担当者名", "Name", "Nombre")}>
+        <input required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label={tx("メールアドレス", "Email", "Correo electrónico")}>
+        <input required type="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
+      </Field>
+      <Button type="submit" disabled={busy || !active}>
+        {tx("担当者を招待する", "Invite team member", "Invitar al miembro")}
+      </Button>
+    </form>
+    {mail === "sent" && <Notice tone="ok">{tx("招待メールを送信しました。", "Invitation sent.", "Se envió la invitación.")}</Notice>}
+    {mail && mail !== "sent" && <Notice tone="warn">{tx("担当者を登録しましたが、招待メールを送信できませんでした。アドレスを確認して再度お試しください。", "The account was added, but the invitation could not be sent. Check the address and try again.", "Se agregó la cuenta, pero no se pudo enviar la invitación. Compruebe la dirección e inténtelo de nuevo.")}</Notice>}
+    {error && <Notice tone="bad">{error}</Notice>}
+  </Card>;
 }

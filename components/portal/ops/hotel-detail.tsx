@@ -2,16 +2,18 @@
 
 import { GuestGuideDefault } from "../guest-guide";
 import { CommissionPlan } from "./commission-plan";
+import { usePortal } from "../shell";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, jst, yen } from "../client";
 import { Badge, Button, Card, Field, Loading, Notice, ReasonAction, Table } from "../ui";
 import { ENTITY_KIND_JA, FEATURE_JA, FEATURE_KEYS, PARTNER_TYPE_JA, SITE_KIND_JA, type Features } from "@/lib/portal/partner";
 
 interface Detail {
+  reservations: { total: number; pending: number; confirmed: number; completed: number; cancelled: number; noShow: number } | null;
   annualGross:number; wholesale:{paid:number;cancelled:number;refunds:number;knownFees:number;unknownFees:number};
   hotel: { id: string; public_id: string; name: string; status: string; brochure_url: string | null; notes: string | null; created_at: string; site_kind: string; features: Features };
   entity: { id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null } | null;
-  members: { membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null }[];
+  members: { membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null; password_set: number }[];
   links: { id: string; token: string; experience_slug: string | null; medium: string; kind: string; label: string | null; status: string; created_at: string; url: string; accesses: number }[];
   profiles: { id: string; name: string; valid_from: string; valid_to: string | null }[];
 }
@@ -20,8 +22,12 @@ const MEDIUM: Record<string, string> = { brochure: "パンフレット", room_tv
 const STATUS: Record<string, [string, "ok" | "warn" | "bad"]> = { active: ["提携中", "ok"], suspended: ["一時停止", "warn"], terminated: ["提携終了", "bad"] };
 
 export function OpsHotelDetail({ id }: { id: string }) {
+  const { me } = usePortal();
+  const canIssue = me.roles?.includes("ops_admin");
   const [d, setD] = useState<Detail | null>(null), [err, setErr] = useState<string | null>(null), [msg, setMsg] = useState<string | null>(null);
-  const [inv, setInv] = useState({ email: "", name: "", role: "hotel_viewer" });
+  const [inv, setInv] = useState({ email: "", name: "", role: "partner_manager", enableStaff: true });
+  const [inviting, setInviting] = useState(false);
+  const [inviteOutcome, setInviteOutcome] = useState<string | null>(null);
   const [lk, setLk] = useState({ medium: "brochure", kind: "qr", experience: "", label: "" });
   const [edit, setEdit] = useState({ brochureUrl: "", notes: "", siteKind: "hotel", features: { refer: true, cases: false, settlement: true, members: false } as Features });
   const [experiences, setExperiences] = useState<{ slug: string; title: string }[]>([]);
@@ -30,11 +36,17 @@ export function OpsHotelDetail({ id }: { id: string }) {
   const run = async (fn: () => Promise<unknown>, ok: string) => { setErr(null); setMsg(null); try { await fn(); setMsg(ok); await load(); } catch (e) { setErr(errorText(e)); throw e; } };
   if (!d) return err ? <Notice tone="bad">{err}</Notice> : <Loading />;
   const st = STATUS[d.hotel.status] ?? [d.hotel.status, "neutral" as const];
+  const stats = d.reservations;
+  const inviteRole = !d.hotel.features.cases && ["partner_manager", "partner_agent"].includes(inv.role) ? "hotel_viewer" : inv.role;
   return (
     <>
       {err && <Notice tone="bad">{err}</Notice>}
       {msg && <Notice tone="ok">{msg}</Notice>}
       {d.hotel.features.cases&&<GuestGuideDefault path={`ops/hotels/${id}/guest-guide-settings`}/>}
+      {stats && <Card title="拠点の予約件数（累計）" actions={<a className="pt-btn pt-btn-secondary pt-btn-small" href={`/ops/reservations/?hotel=${encodeURIComponent(id)}`}>この拠点の予約一覧</a>}>
+        <dl className="pt-kv"><dt>全件</dt><dd>{stats.total} 件</dd><dt>仮予約・手配中</dt><dd>{stats.pending} 件</dd><dt>予約確定</dt><dd>{stats.confirmed} 件</dd>
+          <dt>実施済み</dt><dd>{stats.completed} 件</dd><dt>キャンセル・未実施</dt><dd>{stats.cancelled + stats.noShow} 件</dd></dl>
+      </Card>}
       <CommissionPlan annualGross={d.annualGross}/>
       {d.entity?.partner_type==="agency" && <Card title="卸販売の決済後キャンセル"><p>累計決済 {d.wholesale.paid} 件のうち、キャンセル {d.wholesale.cancelled} 件（{d.wholesale.paid?Math.round(d.wholesale.cancelled/d.wholesale.paid*100):0}%）</p><p>返金累計 {yen(d.wholesale.refunds)} · キャンセル案件の台帳登録済み決済手数料 {yen(d.wholesale.knownFees)}（手数料未確認 {d.wholesale.unknownFees} 件）</p></Card>}
       <Card title={`${d.hotel.name}（${d.hotel.public_id}）`}>
@@ -61,14 +73,41 @@ export function OpsHotelDetail({ id }: { id: string }) {
         </div>
       </Card>
 
-      <Card title="担当者">
-        <Table head={["メール", "氏名", "役割", "状態", "最終サインイン", ""]} rows={d.members.map((m) => [m.email, m.name ?? "—", ROLE[m.role] ?? m.role, m.user_status, jst(m.last_login_at), <Button key="r" kind="danger" small onClick={() => { if (confirm(`${m.email} の権限を取り消しますか？`)) void run(() => api("POST", `ops/members/${m.membership_id}/revoke`, {}), "権限を取り消しました。"); }}>取り消す</Button>])} empty="担当者はまだいません。" compact />
-        <div className="pt-form">
-          <Field label="メールアドレス"><input type="email" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} /></Field>
-          <Field label="氏名（任意）"><input value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} /></Field>
-          <Field label="役割" hint="請求担当者だけが精算書の確認と口座登録を行えます。取り次ぎ担当・拠点管理者は「予約取り次ぎ」が有効な拠点でだけ招待できます。"><select value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })}><option value="hotel_viewer">閲覧担当者</option><option value="hotel_billing">請求担当者</option><option value="partner_agent" disabled={!d.hotel.features.cases}>取り次ぎ担当</option><option value="partner_manager" disabled={!d.hotel.features.cases}>拠点管理者</option></select></Field>
-          <div className="pt-row"><Button disabled={!inv.email} onClick={() => run(async () => { const r = await api<{ mail: string }>("POST", `ops/hotels/${id}/members`, inv); if (r.mail !== "sent") setMsg(`登録しました（招待メールは送られていません: ${r.mail}。サインイン手順を別途伝えてください）。`); setInv({ email: "", name: "", role: "hotel_viewer" }); }, "招待しました。サインイン手順をメールで送りました。")}>招待する</Button></div>
-        </div>
+      <Card title="パートナーアカウント">
+        <Table head={["メール", "氏名", "役割", "状態", "最終サインイン", ""]} rows={d.members.map((m) => [m.email, m.name ?? "—", ROLE[m.role] ?? m.role, m.user_status === "disabled" ? "無効" : m.password_set ? "設定済み" : "初回設定待ち", jst(m.last_login_at), canIssue ? <Button key="r" kind="danger" small onClick={() => { if (confirm(`${m.email} の権限を取り消しますか？`)) void run(() => api("POST", `ops/members/${m.membership_id}/revoke`, {}), "権限を取り消しました。"); }}>取り消す</Button> : null])} empty="担当者はまだいません。" compact />
+        {canIssue && <form className="pt-form" onSubmit={async (event) => {
+          event.preventDefault();
+          if (inviting || d.hotel.status !== "active") return;
+          setInviting(true);
+          setInviteOutcome(null);
+          setErr(null);
+          setMsg(null);
+          try {
+            const r = await api<{ mail: string }>("POST", `ops/hotels/${id}/members`, { ...inv, role: inviteRole });
+            setInviteOutcome(r.mail);
+            setInv((previous) => ({ ...previous, email: "", name: "" }));
+            await load();
+          } catch (e) { setErr(errorText(e)); }
+          finally { setInviting(false); }
+        }}>
+          <Field label="メールアドレス"><input required type="email" maxLength={254} value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} /></Field>
+          <Field label="氏名（任意）"><input maxLength={120} value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} /></Field>
+          <Field label="役割" hint="取り次ぎ担当と拠点管理者を発行するには、上の「予約取り次ぎ」を有効にしてください。">
+            <select value={inviteRole} onChange={(e) => setInv({ ...inv, role: e.target.value })}>
+              <option value="partner_manager" disabled={!d.hotel.features.cases}>拠点管理者</option>
+              <option value="partner_agent" disabled={!d.hotel.features.cases}>取り次ぎ担当</option>
+              <option value="hotel_viewer">閲覧担当者</option>
+              <option value="hotel_billing">請求担当者</option>
+            </select>
+          </Field>
+          {inviteRole === "partner_manager" && !d.hotel.features.members && <label className="pt-check">
+            <input type="checkbox" checked={inv.enableStaff} onChange={(e) => setInv({ ...inv, enableStaff: e.target.checked })} />
+            この拠点の管理者による担当者追加を有効にする
+          </label>}
+          <div className="pt-row"><Button type="submit" disabled={inviting || d.hotel.status !== "active"}>アカウントを発行して招待する</Button></div>
+        </form>}
+        {inviteOutcome === "sent" && <Notice tone="ok">アカウントを発行し、招待メールを送信しました。</Notice>}
+        {inviteOutcome && inviteOutcome !== "sent" && <Notice tone="warn">アカウントは発行済みです。招待メールを送信できなかったため、アドレスを確認して再度お試しください。</Notice>}
       </Card>
 
       <Card title="QRコード・紹介リンク">
