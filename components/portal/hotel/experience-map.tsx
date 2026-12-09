@@ -46,7 +46,7 @@ export function ExperienceMap({ config, lang, points, renderCard }: {
   config: MapConfig | null;
   lang: PortalLang;
   points: MapPoint[];
-  renderCard: (slug: string) => ReactNode;
+  renderCard: (slug: string, compact: boolean) => ReactNode;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -169,7 +169,7 @@ export function ExperienceMap({ config, lang, points, renderCard }: {
         <div ref={list} className={mapError ? "pt-catalog-grid" : "pt-map-results"}>
           {visible.map((point) => <div key={point.slug} data-experience={point.slug} tabIndex={-1}
             className={selected === point.slug ? "pt-map-selected" : undefined}>
-            {renderCard(point.slug)}
+            {renderCard(point.slug, !mapError)}
           </div>)}
           {!visible.length && <Notice>{tx("地図を移動するか、縮小して体験をお探しください。", "Move or zoom out on the map to find experiences.", "Mueva el mapa o reduzca el zoom para encontrar experiencias.")}</Notice>}
         </div>
