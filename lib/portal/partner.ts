@@ -17,7 +17,8 @@ export const SITE_KINDS: SiteKind[] = ["hotel", "branch", "guide", "other"];
 export const FEATURE_KEYS: FeatureKey[] = ["refer", "cases", "settlement"];
 export const PARTNER_TYPE_JA: Record<PartnerType, string> = { hotel: "ホテル", agency: "旅行代理店", guide: "ガイド", other: "その他" };
 export const ENTITY_KIND_JA: Record<EntityKind, string> = { company: "法人", individual: "個人" };
-export const SITE_KIND_JA: Record<SiteKind, string> = { hotel: "施設", branch: "支店・拠点", guide: "ガイド本人", other: "その他" };
+export const SITE_KIND_JA: Record<SiteKind, string> = { hotel: "施設", branch: "店舗・支店", guide: "ガイド本人", other: "その他" };
+export const TAX_REGISTRATION_JA: Record<string, string> = { unverified: "未確認", registered: "登録済み", unregistered: "未登録" };
 export const FEATURE_JA: Record<FeatureKey, string> = { refer: "リンク紹介", cases: "予約取り次ぎ", settlement: "精算閲覧・確認" };
 
 export const DEFAULT_FEATURES: Features = { refer: true, cases: false, settlement: true, members: false };

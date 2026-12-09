@@ -5,7 +5,7 @@ import { usePortal } from "../shell";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, jst, yen } from "../client";
 import { Badge, Button, Card, Field, Loading, Notice, ReasonAction, Table } from "../ui";
-import { ENTITY_KIND_JA, FEATURE_JA, FEATURE_KEYS, PARTNER_TYPE_JA, SITE_KIND_JA, type Features } from "@/lib/portal/partner";
+import { ENTITY_KIND_JA, TAX_REGISTRATION_JA, FEATURE_JA, FEATURE_KEYS, PARTNER_TYPE_JA, SITE_KIND_JA, type Features } from "@/lib/portal/partner";
 
 interface Detail {
   reservations: { total: number; pending: number; confirmed: number; completed: number; cancelled: number; noShow: number } | null;
@@ -63,7 +63,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
           <h3 className="pt-form-full">担当者を招待</h3>
           <Field label="招待先メールアドレス（ログインID）"><input required type="email" maxLength={254} value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} /></Field>
           <Field label="氏名（任意）"><input maxLength={120} value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} /></Field>
-          <Field label="役割" hint="メンバーと管理者を発行するには、上の「予約取り次ぎ」を有効にしてください。">
+          <Field label="役割" hint={d.hotel.features.cases ? undefined : "管理者やメンバーを招待するには、「契約情報・利用設定」で「予約取り次ぎ」を有効にしてください。"}>
             <select value={inviteRole} onChange={(e) => setInv({ ...inv, role: e.target.value })}>
               <option value="partner_manager" disabled={!d.hotel.features.cases}>管理者</option>
               <option value="partner_agent" disabled={!d.hotel.features.cases}>メンバー</option>
@@ -82,7 +82,7 @@ export function OpsHotelDetail({ id }: { id: string }) {
         <dl className="pt-kv">
           <dt>状態</dt><dd><Badge tone={st[1]}>{st[0]}</Badge></dd>
           <dt>種別</dt><dd>{SITE_KIND_JA[d.hotel.site_kind as keyof typeof SITE_KIND_JA] ?? d.hotel.site_kind} · 契約先は{PARTNER_TYPE_JA[d.entity?.partner_type as keyof typeof PARTNER_TYPE_JA] ?? "—"}（{ENTITY_KIND_JA[d.entity?.entity_kind as keyof typeof ENTITY_KIND_JA] ?? "—"}）</dd>
-          <dt>契約先</dt><dd>{d.entity?.name ?? "—"} · 登録状態 {d.entity?.registration_status ?? "—"} {d.entity?.registration_number ? `· ${d.entity.registration_number}` : ""}{d.entity?.contact_email ? ` · ${d.entity.contact_email}` : ""}</dd>
+          <dt>契約先</dt><dd>{d.entity?.name ?? "—"} · インボイス登録：{TAX_REGISTRATION_JA[d.entity?.registration_status ?? ""] ?? "未確認"} {d.entity?.registration_number ? `· ${d.entity.registration_number}` : ""}{d.entity?.contact_email ? ` · ${d.entity.contact_email}` : ""}</dd>
           <dt>使える機能</dt><dd>{FEATURE_KEYS.filter((k) => d.hotel.features[k]).map((k) => FEATURE_JA[k]).join("・") || "なし"}</dd>
           <dt>精算設定</dt><dd>{d.profiles.map((p) => `${p.name}（${p.valid_from}〜${p.valid_to ?? ""}）`).join(" / ") || <span className="pt-muted">未設定</span>}</dd>
           <dt>登録日</dt><dd>{jst(d.hotel.created_at, false)}</dd>
