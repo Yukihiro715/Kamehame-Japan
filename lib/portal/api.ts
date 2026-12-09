@@ -172,6 +172,12 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const hotels = ids.length ? await ctx.db.all<{ id: string; name: string; public_id: string; status: string; brochure_url: string | null; site_kind: string; features_json: string | null }>(`SELECT h.id, h.name, public_id, h.status, brochure_url, site_kind, features_json, le.partner_type FROM hotels h JOIN partner_legal_entities le ON le.id=h.legal_entity_id WHERE h.id IN (${ids.map(() => "?").join(",")}) ORDER BY h.name`, ids) : [];
     return json({ ok: true, user: { email: p.email, name: p.name, lang: p.lang }, demo: p.demo === true, memberships: p.memberships, hotels: hotels.map(({ features_json, ...h }) => ({ ...h, features: parseFeatures(features_json) })) });
   }
+  if (head === "profile" && !sub && ctx.method === "POST") {
+    const { name } = await readJson(ctx.request);
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 120) throw bad("invalid_name");
+    await ctx.db.run("UPDATE users SET name = ? WHERE id = ?", [name.trim(), p.userId]);
+    return json({ ok: true });
+  }
   if (head === "lang" && ctx.method === "POST") {
     // The language the user reads the portal and its mails in (migration 0011).
     const b = await readJson(ctx.request);

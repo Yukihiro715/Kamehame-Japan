@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, MapPin, Clock3, Search, List, Map as MapIcon } from "lucide-react";
+import { ExternalLink, MapPin, Clock3, Search, List, Map as MapIcon } from "lucide-react";
 import { api, errorText, pct, yen } from "../client";
 import { label, t, tx } from "../i18n";
 import { ProductTitleLink } from "./product-title-link";
@@ -11,7 +11,7 @@ import { PortalDialog, InfoHelp, TermLabel } from "../help";
 import { usePortal } from "../shell";
 import { partnerAccess } from "../partner-access";
 import { Badge, Button, Loading, Notice } from "../ui";
-import { ExperienceMap, type MapConfig, type MapPoint } from "./experience-map";
+import { ExperienceMap, type MapConfig } from "./experience-map";
 import { ShareDialog, type ShareLink } from "./share-dialog";
 import { prefectureOf, prefectureOrder } from "@/lib/portal/prefectures";
 
@@ -65,16 +65,17 @@ export function HotelExperiences() {
         && (!pref || region.ja === pref) && (!mode || x.bookingMode === mode);
     }), sort, relay);
   }, [rows, search, pref, mode, sort, relay]);
-  const points = useMemo<MapPoint[]>(() => {
+  const cataloguePoints = useMemo(() => {
     const perCity: Record<string, number> = {};
-    return filtered.map((x) => {
+    return new Map((rows ?? []).map((x) => {
       const p = prefectureOf(x.city, { ja: x.area, en: x.areaEn });
       const exact = typeof x.lat === "number" && typeof x.lng === "number";
       const n = exact ? 0 : (perCity[x.city] = (perCity[x.city] ?? 0) + 1);
       const angle = n * 2.4, r = n ? 0.012 + 0.004 * n : 0;
-      return { slug: x.slug, title: en ? x.titleEn : x.title, lat: exact ? x.lat! : p.lat + Math.sin(angle) * r, lng: exact ? x.lng! : p.lng + Math.cos(angle) * r, exact };
-    });
-  }, [en, filtered]);
+      return [x.slug, { slug: x.slug, title: en ? x.titleEn : x.title, lat: exact ? x.lat! : p.lat + Math.sin(angle) * r, lng: exact ? x.lng! : p.lng + Math.cos(angle) * r, exact }] as const;
+    }));
+  }, [en, rows]);
+  const points = useMemo(() => filtered.map(x => cataloguePoints.get(x.slug)!), [filtered, cataloguePoints]);
   if (err) return <><Notice tone="bad">{err}</Notice><Button kind="secondary" onClick={() => setRetry((v) => v + 1)}>{tx("再読み込み", "Try again", "Reintentar")}</Button></>;
   if (!rows) return <Loading />;
   const clear = () => { setSearch(""); setPref(""); setMode(""); };
@@ -112,21 +113,19 @@ export function HotelExperiences() {
       <div className="pt-experience-image"><img src={x.img} alt="" loading="lazy"/>{!relay && !x.referable && <span><Badge tone="warn">{X.notReferable}</Badge></span>}</div>
       <div className="pt-experience-body">
         <span className="pt-experience-area"><MapPin size={14} aria-hidden="true"/>{whereLabel(x)}</span>
-        <h2>{en ? x.titleEn : x.title}</h2>
+        <h2 className="pt-map-title"><span title={en ? x.titleEn : x.title}>{en ? x.titleEn : x.title}</span><a href={`https://kamehame-japan.com${publicPath(x)}`} target="_blank" rel="noopener noreferrer" aria-label={tx("一般向けサイトで詳細を見る（新しいタブで開く）", "View on the public site (opens in a new tab)", "Ver en el sitio público (se abre en otra pestaña)")}><ExternalLink size={16} aria-hidden="true"/></a></h2>
         {!compact && meta}
         <div className="pt-experience-price">
           {!compact && <small>{X.basePrice}</small>}
           <b>{x.priceUnit === "group" ? tx("1組", "Per group", "Por grupo") : tx("1名", "Per person", "Por persona")}</b>
           <strong>{x.basePrice}</strong><span>{tx("（税込）", "(tax incl.)", "(imp. incl.)")}</span>
         </div>
-        {compact ? <p className="pt-experience-meta">{X.rate} {pct(x.rateBp)} · {X.example} {yen(x.commissionExampleGross)}</p> : terms}
+        {compact ? <p className="pt-experience-meta">{tx("コミッション目安","Est. commission","Comisión estimada")} <strong className="pt-map-commission">{yen(x.commissionExampleGross)}</strong>（{pct(x.rateBp)}）</p> : terms}
         {x.priceNote && !en && !compact && <p className="pt-experience-meta">{x.priceNote}</p>}
         {!compact && x.bookingMode !== "request" && <Badge tone="neutral">{label(S.bookingModeTag, x.bookingMode)}</Badge>}
         <div className="pt-experience-actions">
           {renderActions(x)}
-          <a className="pt-experience-public" href={`https://kamehame-japan.com${publicPath(x)}`} target="_blank" rel="noopener noreferrer">
-            {tx("一般向けサイトで詳細を見る", "View on the public site", "Ver detalles en el sitio público")}<ArrowUpRight size={13} aria-hidden="true" />
-          </a>
+
         </div>
       </div>
     </article>;
