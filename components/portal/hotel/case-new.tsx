@@ -359,7 +359,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               <textarea
                 value={f.requirements}
                 onChange={set("requirements")}
-                placeholder={K.requirementsPh}
+                placeholder={tx("入力例：食事制限、子ども料金、貸し切り希望など条件や相談事項があればご入力ください", "For example: dietary restrictions, child pricing, or a private booking.", "Por ejemplo: restricciones alimentarias, tarifas infantiles o una reserva privada.")}
                 maxLength={3900}
               />
             </Field>
@@ -448,6 +448,9 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       </Card>
       {err && <Notice tone="bad">{err}</Notice>}
       <footer className="pt-case-submit">
+        {hotel.partner_type === "agency" && !me.demo && <p className="pt-case-payment-note">
+          {tx("仮予約の送信時点では、予約は確定せず、請求も発生しません。運営が予約を確定した時点で、登録済みのクレジットカードに請求します。", "Submitting this request does not confirm the booking or charge your card. We charge your registered card when our team confirms the booking.", "Enviar la solicitud no confirma la reserva ni genera un cargo. Cobraremos en la tarjeta registrada cuando nuestro equipo confirme la reserva.")}
+        </p>}
         {!experience && (
           <Link className="pt-btn pt-btn-link" href="/partner/cases/">
             {K.backToList}

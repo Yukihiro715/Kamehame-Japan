@@ -248,7 +248,8 @@
 .pt-partner input[type=checkbox] { accent-color: var(--kame); width: 16px; height: 16px; }
 .pt-result-count { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: -6px 0; }
 .pt-result-count > span:last-child:not(:first-child) { font-size: 11px; }
-.pt-catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.pt-catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 20px; align-items: stretch; }
+.pt-catalog-grid > [data-experience], .pt-map-results > [data-experience] { display: grid; min-width: 0; }
 .pt-experience-card { background: #fff; border: 1px solid var(--pt-line); border-radius: 12px; overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
 .pt-experience-image { aspect-ratio: 16/9; position: relative; background: #eae3db; }
 .pt-experience-image img { display: block; width: 100%; height: 100%; object-fit: cover; position: absolute; }
@@ -257,7 +258,7 @@
 .pt-experience-area { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
 .pt-experience-body h2 { font-size: 16px; line-height: 1.55; font-weight: 650; margin: 0; letter-spacing: -.02em; }
 .pt-experience-body .pt-experience-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; margin: 0; }
-.pt-experience-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; margin-top: auto; padding-top: 6px; }
+.pt-experience-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; padding-top: 6px; }
 .pt-experience-price small { width: 100%; font-size: 11px; color: var(--muted); }
 .pt-experience-price > b { font-size: 13px; font-weight: 650; }
 .pt-experience-price strong { font-size: 24px; font-weight: 650; letter-spacing: -.04em; }
@@ -270,7 +271,7 @@
 .pt-catalog-sort label { display: flex; align-items: center; gap: 8px; }
 .pt-catalog-sort select { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid #dcd6cf; border-radius: 8px; background: #fff; color: #302b27; font: inherit; }
 @media (max-width: 760px) { .pt-catalog-sort select { font-size: 16px; } }
-.pt-experience-actions { display: grid; gap: 8px; }
+.pt-experience-actions { display: grid; gap: 8px; margin-top: auto; }
 .pt-experience-body > .pt-badge { align-self: start; }
 .pt-experience-public { display: inline-flex; align-items: center; justify-content: start; gap: 4px; min-height: 30px; font-size: 12px; justify-self: start; }
 .pt-experience-public svg { flex: none; }
@@ -583,18 +584,19 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
 .pt-request-form .pt-form { align-items: start; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .pt-request-form .pt-field, .pt-date-field, .pt-guest-field { min-width: 0; }
 .pt-request-form .pt-field :is(input,select,textarea) { width: 100%; min-width: 0; }
-.pt-partner .pt-request-form .pt-field :is(input,select),
-.pt-partner .pt-request-form .pt-guest-stepper :is(button,input),
-.pt-partner .pt-request-form .pt-date-field > button {
+.pt-request-form .pt-field :is(input,select),
+.pt-request-form .pt-guest-stepper :is(button,input),
+.pt-request-form .pt-date-field > button {
   box-sizing: border-box;
   height: var(--pt-request-control-height);
   min-height: var(--pt-request-control-height);
   padding-block: 0;
 }
-.pt-case-submit { display: flex; justify-content: flex-end; gap: 12px; }
+.pt-case-submit { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.pt-case-payment-note { flex: 0 0 100%; margin: 0; font-size: 13px; line-height: 1.55; }
 .pt-required { margin-inline-start: 8px; padding: 2px 5px; border-radius: 4px; color: #a83d00; background: #fff2e8; font-size: .86em; }
 .pt-date-field, .pt-guest-field { display: grid; gap: 7px; }
-.pt-partner .pt-date-field > button { min-height: 44px; justify-content: start; text-align: start; white-space: nowrap; }
+.pt-date-field > button { display: flex; align-items: center; gap: 8px; min-height: 44px; justify-content: start; text-align: start; white-space: nowrap; }
 .pt-date-field > button svg { flex: none; }
 .pt-date-field > button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pt-guide-option { align-self: end; min-height: var(--pt-request-control-height); padding-block: 0; }
@@ -661,7 +663,7 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
 .pt-map-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: 16px; }
 .pt-map-split > section { min-width: 0; }
 .pt-map-split > section > p { margin: 0 0 8px; }
-.pt-map-results { display: grid; align-content: start; gap: 12px; max-height: min(590px, calc(100dvh - 290px)); min-height: 330px; overflow: auto; padding: 3px; }
+.pt-map-results { display: grid; grid-auto-rows: 1fr; align-content: start; gap: 12px; max-height: min(590px, calc(100dvh - 290px)); min-height: 330px; overflow: auto; padding: 3px; }
 @media (min-width: 821px) {
   .pt-map-results { gap: 8px; min-height: 360px; }
   .pt-map-results .pt-experience-card {
@@ -697,7 +699,8 @@ dialog.pt-case-modal { width: min(52rem, calc(100vw - 24px)); max-height: calc(1
   .pt-map { height: 340px; min-height: 280px; }
   .pt-map-results { max-height: none; min-height: 0; overflow: visible; }
 }
-.pt-share-issued { margin: 0; overflow-wrap: anywhere; }
+#booking-card { scroll-margin-top: 96px; }
+.pt-card-setup-link { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; text-decoration: none; }
 
 /* Share dialog: referral link + branded PDF */
 dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }

@@ -71,6 +71,35 @@ async function seed(db) {
   ]);
 }
 
+test("an agency needs a registered card to request a booking when card payments are enabled", async () => {
+  const db = openTestDb();
+  await seed(db);
+  await db.run("UPDATE partner_legal_entities SET partner_type='agency' WHERE id='le1'");
+  await db.run(`UPDATE hotels SET features_json='{"cases":true}' WHERE id IN ('hA','hB')`);
+  await auth.inviteMember(db, { KH_ENV: "staging" }, {
+    email: "agent@example.com", role: "partner_agent", scopeType: "hotel", scopeId: "hA",
+    by: "test", loginOrigin: ORIGIN, scopeLabel: "A", skipMail: true,
+  });
+  const c = client(db, {
+    STRIPE_PARTNER_KEY: "rk_test_fixture",
+    STRIPE_PARTNER_PUBLISHABLE_KEY: "pk_test_fixture",
+    STRIPE_PARTNER_WEBHOOK_SECRET: "fixture-webhook-signature",
+  });
+  await signIn(c, "agent@example.com", "hotel");
+  assert.deepEqual((await c.call("GET", "hotel/card?hotel=hA")).body,
+    { ok: true, enabled: true, registered: false, pending: false });
+  assert.equal((await c.call("GET", "hotel/card?hotel=hB")).status, 403);
+  assert.equal((await c.call("POST", "hotel/card/setup", { hotel: "hA" })).status, 403);
+  const booking = { hotel: "hA", kind: "experience", experience: "kanji-name-calligraphy", customerName: "Test Guest" };
+  const blocked = await c.call("POST", "hotel/cases", booking);
+  assert.equal(blocked.status, 400);
+  assert.equal(blocked.body.error, "partner_card_required");
+  assert.equal((await c.call("POST", "hotel/cases", { ...booking, kind: "free" })).status, 200);
+  await db.run("INSERT INTO partner_cards (site_id, stripe_customer_id, stripe_payment_method_id) VALUES ('hA', 'cus_fixture', 'pm_fixture')");
+  assert.equal((await c.call("GET", "hotel/card?hotel=hA")).body.registered, true);
+  assert.equal((await c.call("POST", "hotel/cases", booking)).status, 200);
+});
+
 test('operations password session and retirement of OTP endpoints',async()=>{
  const db=openTestDb();await seed(db);const c=client(db);
  assert.equal((await c.call('POST','auth/request-code',{email:'admin@example.com',kind:'ops'})).status,410);

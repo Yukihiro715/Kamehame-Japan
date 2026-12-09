@@ -173,12 +173,17 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     const body = ctx.method === "POST" ? await readJson(ctx.request) : undefined;
     const site = hotelScope(ctx, p, body);
     await requireFeature(ctx.db, site, "cases");
-    if (!hasSiteRole(p, site, "partner_manager")) throw forbidden();
     const agency = await ctx.db.first(`SELECT 1 FROM hotels h JOIN partner_legal_entities le ON le.id=h.legal_entity_id
       WHERE h.id=? AND le.partner_type='agency'`, [site]);
     if (!agency) throw forbidden();
-    if (ctx.method === "GET" && !sub) return json({ ok: true, ...await partnerPayments.partnerCardStatus(ctx.db, ctx.env, site) });
-    if (ctx.method === "POST" && sub === "setup") return json({ ok: true, ...await partnerPayments.startPartnerCardSetup(ctx.db, ctx.env, site, ctx.origin) });
+    if (ctx.method === "GET" && !sub) {
+      if (!hasSiteRole(p, site, ...CASE_ROLES)) throw forbidden();
+      return json({ ok: true, ...await partnerPayments.partnerCardStatus(ctx.db, ctx.env, site) });
+    }
+    if (ctx.method === "POST" && sub === "setup") {
+      if (!hasSiteRole(p, site, "partner_manager")) throw forbidden();
+      return json({ ok: true, ...await partnerPayments.startPartnerCardSetup(ctx.db, ctx.env, site, ctx.origin) });
+    }
     throw notFound();
   }
   if (head === "brochures") {
@@ -360,6 +365,13 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
       const b = await readJson(ctx.request);
       const hotelId = hotelScope(ctx, p, b);
       await requireCaseRole(ctx, p, hotelId);
+      if (b.kind !== "free" && partnerPayments.partnerPaymentsEnabled(ctx.env)) {
+        const agency = await ctx.db.first(`SELECT 1 FROM hotels h JOIN partner_legal_entities le ON le.id=h.legal_entity_id
+          WHERE h.id=? AND le.partner_type='agency'`, [hotelId]);
+        if (agency && !(await partnerPayments.partnerCardStatus(ctx.db, ctx.env, hotelId)).registered) {
+          throw bad("partner_card_required");
+        }
+      }
       let customerGroup:string|undefined;
       if(b.previousCase){
         const previous=await cases.caseForPartner(ctx.db,p,str(b.previousCase,100));

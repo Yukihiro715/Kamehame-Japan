@@ -19,7 +19,7 @@ export function PartnerAccount() {
       </Notice>
     );
   return (<>
-    {!me.demo && hotel?.partner_type === "agency" && <CardSettings key={hotel.id} site={hotel.id} />}
+    {!me.demo && hotel?.partner_type === "agency" && <div id="booking-card"><CardSettings key={hotel.id} site={hotel.id} /></div>}
     {me.demo ? (
       <Card title={tx("お客様への案内送信", "Guest guide delivery", "Envío de la guía al huésped")}>
         <label className="pt-check">

@@ -1,6 +1,6 @@
 "use client";
 
-import { portalLang, t } from "./i18n";
+import { portalLang, t, tx } from "./i18n";
 
 /** The browser side of the portal API: same-origin JSON calls with the
  *  portal header (lib/portal/api.ts checks it), plus small formatters. */
@@ -38,6 +38,9 @@ export const ERROR_JA: Record<string, string> = {
   hotels_not_in_entity: "同じ契約法人の施設だけをまとめられます。", bad_role: "役割が正しくありません。", invalid_email: "メールアドレスが正しくありません。", fields_required: "必須項目が未入力です。",
 };
 export const errorText = (e: unknown) => {
+  if (e instanceof PortalError && e.code === "partner_card_required") {
+    return tx("予約用のクレジットカードを登録してください。", "Register a credit card before booking.", "Registre una tarjeta de crédito antes de reservar.");
+  }
   const errs = t().errors as Record<string, string>;
   if (e instanceof PortalError) return (portalLang() === "ja" ? ERROR_JA[e.code] : undefined) ?? errs[e.code] ?? (e.message !== e.code ? e.message : undefined) ?? errs.generic;
   return e instanceof Error ? e.message : errs.generic;

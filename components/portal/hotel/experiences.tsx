@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, MapPin, Clock3, Search, LayoutGrid, Map as MapIcon } from "lucide-react";
 import { api, errorText, pct, yen } from "../client";
@@ -77,7 +78,6 @@ export function HotelExperiences() {
   const renderCard = (x: Term, compact = false) => {
     const meta = <p className="pt-experience-meta"><Clock3 size={14} aria-hidden="true"/>{en ? x.durationEn : x.duration}<span>·</span>{en ? x.groupEn : x.group}</p>;
     const terms = <div className="pt-referral-terms"><div><TermLabel label={X.rate} term="rate" en={en}/><b>{x.referable ? pct(x.rateBp) : "—"}</b></div><div><span>{X.example}</span><b>{x.commissionExampleNet !== null ? yen(x.commissionExampleNet) : "—"}</b></div></div>;
-    const bookingMode = <Badge tone="neutral">{label(S.bookingModeTag, x.bookingMode)}</Badge>;
     const publicPath = x.slug === "mt-fuji-golf-day" ? `/${lang}/golf-tours/` : `/${lang}/${x.city}/${x.slug}/`;
     return <article className="pt-experience-card" key={x.slug}>
       <div className="pt-experience-image"><img src={x.img} alt="" loading="lazy"/>{!x.referable && <span><Badge tone="warn">{X.notReferable}</Badge></span>}</div>
@@ -92,7 +92,7 @@ export function HotelExperiences() {
         </div>
         {compact ? <p className="pt-experience-meta">{X.rate} {pct(x.rateBp)} · {X.example} {yen(x.commissionExampleNet)}</p> : terms}
         {x.priceNote && !en && !compact && <p className="pt-experience-meta">{x.priceNote}</p>}
-        {!compact && bookingMode}
+        {!compact && x.bookingMode !== "request" && <Badge tone="neutral">{label(S.bookingModeTag, x.bookingMode)}</Badge>}
         <div className="pt-experience-actions">
           {relay && <Button onClick={() => setSelected(x)}>{tx("予約・相談する", "Book or enquire", "Reservar o consultar")}</Button>}
           {(access.refer || canBrochure) && <Button kind="secondary" onClick={() => setShare(x)}>{shareLabel}</Button>}
@@ -100,7 +100,6 @@ export function HotelExperiences() {
             {tx("一般向けサイトで詳細を見る", "View on the public site", "Ver detalles en el sitio público")}<ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </div>
-        {links[x.slug] && <p className="pt-small pt-muted pt-share-issued">{tx("紹介リンク発行済み", "Referral link issued", "Enlace de recomendación creado")} · <a href={links[x.slug].url} target="_blank" rel="noreferrer">{links[x.slug].url}</a></p>}
       </div>
     </article>;
   };
@@ -122,6 +121,41 @@ export function HotelExperiences() {
     : view === "map" ? <ExperienceMap config={mapConfig} lang={lang} points={points} renderCard={(slug, compact) => { const row = bySlug.get(slug); return row && renderCard(row, compact); }} />
     : <div className="pt-catalog-grid">{filtered.map((x) => renderCard(x))}</div>}
     {share && hotel && <ShareDialog x={share} hotel={hotel} me={me} en={en} canRefer={access.refer} canBrochure={canBrochure} link={links[share.slug]} onLink={(slug, link) => setLinks((l) => ({ ...l, [slug]: link }))} onClose={() => setShare(null)} />}
-    {selected && <PortalDialog title={en ? selected.titleEn : selected.title} onClose={() => setSelected(null)} className="pt-case-modal" closeInFooter={false} subtitle={[en?selected.areaEn:selected.area,en?selected.durationEn:selected.duration,selected.basePrice].join(" · ")}><HotelCaseNew experience={selected.slug}/></PortalDialog>}
+    {selected && <BookingDialog experience={selected} onClose={() => setSelected(null)} />}
   </>;
+}
+
+function BookingDialog({ experience, onClose }: { experience: Term; onClose: () => void }) {
+  const { hotel, me, lang } = usePortal();
+  const site = hotel?.id;
+  const en = lang !== "ja";
+  const requiresCard = !!site && hotel?.partner_type === "agency" && !me.demo;
+  const [card, setCard] = useState<{ enabled: boolean; registered: boolean }>();
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!requiresCard) return;
+    let active = true;
+    api<{ enabled: boolean; registered: boolean }>("GET", `hotel/card?hotel=${encodeURIComponent(site!)}`)
+      .then((status) => { if (active) setCard(status); })
+      .catch((e) => { if (active) setError(errorText(e)); });
+    return () => { active = false; };
+  }, [requiresCard, site]);
+
+  const title = en ? experience.titleEn : experience.title;
+  if (requiresCard && !card?.registered) {
+    const canRegister = me.memberships?.some((m) => m.scopeType === "hotel" && m.scopeId === site && m.role === "partner_manager");
+    return <PortalDialog title={card?.enabled ? tx("クレジットカードの登録が必要です", "Register a credit card first", "Registre primero una tarjeta de crédito") : title} onClose={onClose} subtitle={card?.enabled ? title : undefined}>
+      {error ? <Notice tone="bad">{error}</Notice> : !card ? <Loading /> : !card.enabled ?
+        <Notice>{tx("カード決済は準備中です。運営にお問い合わせください。", "Card payments are being set up. Contact our team.", "El pago con tarjeta está en preparación. Contacte con nuestro equipo.")}</Notice> :
+        <>
+          <p>{tx("予約にはクレジットカードの登録が必要です。登録後、この体験の予約手続きに進めます。", "Register a credit card before booking this experience.", "Registre una tarjeta de crédito para reservar esta experiencia.")}</p>
+          {canRegister
+            ? <Link className="pt-btn pt-btn-primary pt-card-setup-link" href="/partner/account/#booking-card">{tx("カードを登録する", "Register a card", "Registrar una tarjeta")}</Link>
+            : <p>{tx("拠点の管理者にカード登録を依頼してください。", "Ask your site manager to register a card.", "Pida al administrador de su sede que registre una tarjeta.")}</p>}
+        </>}
+    </PortalDialog>;
+  }
+  return <PortalDialog title={title} onClose={onClose} className="pt-case-modal" closeInFooter={false} subtitle={[en ? experience.areaEn : experience.area, en ? experience.durationEn : experience.duration, experience.basePrice].join(" · ")}>
+    <HotelCaseNew experience={experience.slug} />
+  </PortalDialog>;
 }
