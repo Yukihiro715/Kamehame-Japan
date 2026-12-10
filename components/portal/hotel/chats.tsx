@@ -1,5 +1,6 @@
 "use client";
 
+import { caseCommissionGross, CASE_COMMISSION_BP, taxOnTotal } from "@/lib/referral/money";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductTitleLink } from "./product-title-link";
@@ -84,7 +85,8 @@ function Thread({ site, id }: { site: string; id: string }) {
   if (missing) return <section className="pt-empty"><p>{tx("この会話を開けません。チャット一覧から会話を選んでください。","This conversation is unavailable. Choose a chat from the list.","Esta conversación no está disponible.")}</p><Link href="/partner/chats/?view=list">{t().nav.chats}</Link></section>;
   if (!data) return error ? <div><Notice tone="bad">{error}</Notice><Button onClick={reload}>{tx("再読み込み","Retry","Reintentar")}</Button></div> : <Loading/>;
   const c = data.case;
-  const showCommission = !!data.entry && ["paid","partially_refunded","refunded"].includes(data.reservation?.payment_status ?? "");
+  const settled = ["paid","partially_refunded","refunded"].includes(data.reservation?.payment_status ?? "");
+  const amount = settled && data.entry ? data.entry.commission_gross_jpy ?? data.entry.commission_net_jpy + taxOnTotal(data.entry.commission_net_jpy,1000) : active ? caseCommissionGross(active.totalJpy) : null;
   const changes = [
     ...data.messages.filter(m => m.author_kind === "system" && (m.id.startsWith("case-change:") || m.id.startsWith("booking-confirmed:")))
       .map(m => ({id:m.id, at:m.created_at, text:m.id.startsWith("booking-confirmed:") ? tx("予約確定","Booking confirmed","Reserva confirmada") : m.body})),
@@ -121,7 +123,7 @@ function Thread({ site, id }: { site: string; id: string }) {
         [tx("集合場所・当日の案内","Meeting / arrival details","Encuentro / indicaciones"),c.extra.pickup || data.meetingInstructions || tx("未定","To be confirmed","Por confirmar")],
         [tx("食事制限・ご希望","Dietary and other requests","Dieta y solicitudes"),c.requirements || tx("記載なし","Not specified","Sin indicaciones")],
         [tx("合計金額（税込）","Total incl. tax","Total con impuestos"),yen(active?.totalJpy)],
-        ...(showCommission && data.entry ? [[tx("コミッション率","Commission rate","Tasa de comisión"), [pct(data.entry.rate_bp), data.entry.commission_gross_jpy != null ? yen(data.entry.commission_gross_jpy) : null].filter(Boolean).join(" · ")]] : []),
+        ...(amount == null ? [] : [[tx("コミッション","Commission","Comisión"), yen(amount) + "（" + pct(CASE_COMMISSION_BP) + "）"]]),
       ].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}
         <div><dt>{tx("支払状況","Payment","Pago")}</dt><dd><Badge tone={paymentTone(payment)}>{label(t().status.payment,payment)}</Badge></dd></div>
       </dl>
@@ -142,7 +144,7 @@ export function PartnerThreadMessages({id,data,reload}: {id:string; data:CaseDet
       && !!data.case.agency_pays && !["paid","confirmed","performed","cancelled","unavailable"].includes(data.case.displayStatus);
     return { id: "quote-shared:" + q.id, at: q.sharedAt!, content: <article className="pt-chat-offer">
       <h3>{tx("サポートからの見積もり", "Quote from support", "Presupuesto de soporte")}</h3>
-      <QuoteCard kind="hotel" q={q} paidEntry={current ? data.entry : null}/>
+      <QuoteCard kind="hotel" q={q}/>
       {canPay && <WholesaleCardPayment caseId={id} quote={q} manual={!q.hasCheckoutSession} enabled={!!data.cardAuthorizations || !!q.hasCheckoutSession} reload={reload}/>}
       {current && !!data.case.agency_pays && <details><summary className="pt-btn pt-btn-secondary">{tx("お客様向け提案書を作成", "Create guest proposal", "Crear propuesta para el cliente")}</summary><AgencyProposal c={data.case} q={q} en={lang === "en"}/></details>}
     </article> };
