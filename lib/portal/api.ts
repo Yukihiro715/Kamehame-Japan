@@ -10,6 +10,7 @@ import { brochureExperiences, readBrochureConfig, saveBrochureBrand, saveBrochur
 import { deliverTicket, guideSettings, saveGuide } from "./guest-guide";
 import { saveBank, readBank } from "./bank";
 import { demoDashboard, demoPopularity, demoReservations, demoBalance, demoQuarters, demoCases, demoCase } from "./demo-data";
+import { initialRules, validRules, type GuideRules } from "./guide-rules";
 import { passwordLogin, requestPassword, setPassword, provisionPassword, changeInitialPassword, changePartnerPassword } from "./password-auth";
 /** The portal API: one entry point, routed by path, every handler scoped on
  *  the server. Mounted at /api/portal/<path> (app/api/portal/[...path]/route.ts).
@@ -406,7 +407,9 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     await requireCaseRole(ctx, p, hotelId);
     const members = await ctx.db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [hotelId]);
     const experiences = cases.experienceOptions("ja",await experienceCheckoutEnabled());
-    return json({ok:true,hotel:hotelId,experiences,members,me:p.userId});
+    const rules = await ctx.db.all<{slug:string;rules_json:string}>("SELECT slug,rules_json FROM experience_guide_rules");
+    const bySlug = new Map(rules.map(r => [r.slug,JSON.parse(r.rules_json)]));
+    return json({ok:true,hotel:hotelId,experiences:experiences.map(x=>({...x, guideRules:bySlug.get(x.slug) ?? initialRules})),members,me:p.userId});
   }
   if (head === "notifications") {
     const site = hotelScope(ctx, p);
@@ -518,7 +521,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     if (action === "message") {
       const attachment = b.attachment && typeof b.attachment === "object" ? b.attachment as { key: string; name: string; type: string; size: number } : null;
       await cases.addMessage(ctx.db, id, { visibility: b.visibility ?? "partner", authorKind: "partner", authorEmail: p.email, body: b.body, noReply:b.noReply===true, attachment });
-      await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "partner" });
+      await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "partner", body:str(b.body,4000), attachment:attachment?.name });
       return json({ ok: true, ...(await cases.caseDetail(ctx.db, id, "partner", origin)) });
     }
     if (action === "upload") return json({ ok: true, file: await cases.putCaseFile(isBucket(ctx.env.MEDIA) ? ctx.env.MEDIA : null, id, ctx.request) });
@@ -578,6 +581,19 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
     const p=await principalFromRequest(ctx.db,ctx.request,"ops");if(!p)throw new ApiError(401,"unauthenticated");
     const mustChangePassword=!!await ctx.db.first(`SELECT user_id FROM ops_password_changes WHERE user_id=?`,[p.userId]);
     return json({ok:true,user:{email:p.email,name:p.name},roles:p.memberships.map(m=>m.role),isMaster:p.email===OPS_MASTER_EMAIL,mustChangePassword});
+  }
+  if (head === "products" && (get || post)) {
+    await requireOps(ctx,...BOOKING);
+    const products = cases.experienceOptions().map(({slug,title})=>({slug,title}));
+    if (!id && get) return json({products});
+    if (!products.some(x=>x.slug===id)) throw notFound();
+    if (post) {
+      const rules = await readJson(ctx.request) as unknown as GuideRules;
+      if (!validRules(rules)) throw bad("invalid_guide_rules","対応言語・手配元・料金を確認してください。");
+      await ctx.db.run("INSERT INTO experience_guide_rules(slug,rules_json) VALUES(?,?) ON CONFLICT(slug) DO UPDATE SET rules_json=excluded.rules_json",[id,JSON.stringify(rules)]);
+    }
+    const row = await ctx.db.first<{rules_json:string}>("SELECT rules_json FROM experience_guide_rules WHERE slug=?",[id]);
+    return json({title:products.find(x=>x.slug===id)?.title,rules:row ? JSON.parse(row.rules_json) : initialRules});
   }
   if (head === "support-name" && (get || post)) {
     const p = await requireOps(ctx, ...BOOKING);
@@ -714,7 +730,7 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
         case "message": {
           const attachment = b.attachment && typeof b.attachment === "object" ? b.attachment as { key: string; name: string; type: string; size: number } : null;
           await cases.addMessage(ctx.db, id, { visibility: b.visibility ?? "partner", authorKind: "ops", authorEmail: p.email, body: b.body, attachment });
-          const mails = str(b.visibility, 10) === "internal" ? [] : await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "ops" });
+          const mails = str(b.visibility, 10) === "internal" ? [] : await notifyCase(ctx.db, ctx.env, id, origin, { kind: "message", from: "ops", body:str(b.body,4000), attachment:attachment?.name });
           return json({ ok: true, mails, ...(await detail()) });
         }
         case "payment": { const r = await cases.recordExternalPayment(ctx.db, id, { amountJpy: b.amountJpy, occurredAt: b.occurredAt, reference: b.reference, reason: b.reason, by: p.email }); const d = await detail(); const q0 = d.quotes.find((x) => x.id === r?.quoteId); const mails = r ? await notifyCase(ctx.db, ctx.env, id, origin, { kind: "paid", totalJpy: q0?.totalJpy ?? 0 }) : []; return json({ ok: true, mails, ...d }); }

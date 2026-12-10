@@ -416,7 +416,8 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal(thread[0].body, "Private conversation");
     assert.equal((await other.call("GET", hotel + "/message")).status, 404);
     assert.ok(agent.mails.some(m => m.to.includes("agent@agency.example") && m.text.includes("/partner/chats/" + id)));
-    assert.ok(!agent.mails.some(m => m.text.includes("Private conversation")));
+    assert.ok(agent.mails.some(m => m.text.includes("Private conversation")));
+    assert.ok(!agent.mails.some(m => m.text.includes("Operations only")));
     await agent.call("POST", hotel + "/read-messages", { messageId: thread[0].id });
     assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, false);
 
@@ -425,6 +426,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal((await agent.call("GET", "hotel/chats?hotel=sA")).body.total, 1);
 
     await agent.call("POST", hotel + "/message", { body: "Could we change the date?" });
+    assert.ok(agent.mails.some(m => m.to.includes("team@example.com") && m.text.includes("Could we change the date?")));
     const sender = await db.first("SELECT name FROM users WHERE email=?", ["agent@agency.example"]);
     assert.ok(sender.name);
     await db.run("UPDATE users SET name='Renamed sender' WHERE email=?", ["agent@agency.example"]);
@@ -488,4 +490,32 @@ test("partner ramen primary and alternative dates require three calendar days in
   await assert.rejects(C.createCase(db, request, cutoff), /case_date_unavailable/);
   await assert.rejects(C.createCase(db, { ...request, preferredDate: "2026-12-11", altDates: ["2026-12-10"] }, cutoff), /case_date_unavailable/);
   await assert.rejects(C.createCase(db, { ...request, timePref: "14:00" }, before), /case_time_unavailable/);
+});
+
+test("partner guide choices follow the product settings and preserve the recorded arrangements", async () => {
+  const db = openTestDb();
+  await seed(db);
+  const slug = "shibuya-ramen-class";
+  const request = {siteId:"sA",userId:"u-agent",by:"agent@agency.example",kind:"experience",experience:slug,customerName:"Sample"};
+  const none = {language:"",interpreter:false,interpreterLanguage:"",source:"none"};
+  async function configure(languages,required,sources,fee="quote") {
+    await db.run("INSERT OR REPLACE INTO experience_guide_rules VALUES(?,?)",[slug,JSON.stringify({languages,required,sources,fee})]);
+  }
+  const book = guide=>C.createCase(db,{...request,guide});
+  await assert.rejects(book({...none,language:"en"}),{code:"invalid_guide"});
+  await configure(["ja"],false,["kamehame","partner"]);
+  await book(none);
+  await assert.rejects(book({...none,language:"ja"}),{code:"invalid_guide"});
+  await configure(["ja"],true,["partner"]);
+  const cantonese = {...none,interpreter:true,interpreterLanguage:"yue",source:"partner"};
+  const {id} = await book(cantonese);
+  const row = await C.getCase(db,id);
+  assert.equal(row.interpreter_language,"yue");
+  assert.equal(row.guide_source,"partner");
+  await book({...none,source:"partner"});
+  for(const invalid of [none,{...cantonese,source:""},{...cantonese,source:"none"},{...cantonese,source:"kamehame"},{...cantonese,interpreterLanguage:""},{...cantonese,interpreter:false}])
+    await assert.rejects(book(invalid),{code:"invalid_guide"});
+  await configure(["en"],false,["kamehame"],"included");
+  const english = await book({...none,language:"en",source:"kamehame"});
+  assert.equal((await C.getCase(db,english.id)).guide_fee,"included");
 });

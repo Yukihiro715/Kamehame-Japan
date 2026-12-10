@@ -254,12 +254,12 @@ export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: strin
   };
 };
 
-/** The message and attachments stay in the authenticated case. */
-export const caseMessageMail = (p: { publicRef: string; experienceTitle: string; from: "ops" | "partner"; url: string; lang?: MailLang }) => {
+/** Reply links open the authenticated case. */
+export const caseMessageMail = (p: { publicRef: string; experienceTitle: string; from: "ops" | "partner"; body:string; attachment?:string; url: string; lang?: MailLang }) => {
   const en = p.lang === "en" || p.lang === "es";
   const sender = p.from === "ops" ? "KAMEHAME JAPAN" : en ? "the partner" : "パートナー";
   return {
     subject: en ? `[KAMEHAME JAPAN] New case message · ${p.publicRef}` : `【KAMEHAME JAPAN】案件チャットに${p.from === "ops" ? "運営から" : "パートナーから"}新着 · ${p.publicRef}`,
-    text: [p.experienceTitle, en ? `You have a new message from ${sender}. Open the case to reply.` : `${sender}から新しいメッセージがあります。案件チャットでご確認ください。`, "", p.url, "", en ? SIGN_EN : SIGN].join("\n"),
+    text: [p.experienceTitle, en ? `You have a new message from ${sender}. Open the case to reply.` : `${sender}から新しいメッセージがあります。`, "", p.body, ...(p.attachment ? [(en ? "Attachment: " : "添付：") + p.attachment] : []), "", p.url, "", en ? SIGN_EN : SIGN].join("\n"),
   };
 };

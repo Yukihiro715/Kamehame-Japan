@@ -10,7 +10,7 @@ export type NotifyEnv = PortalMailEnv & { CONTACT_TO?: string };
 
 async function partnerRecipients(db: SqlDb, c: CaseRow): Promise<{ to: string; lang: MailLang }[]> {
   const ids = [c.created_by_user_id, c.assignee_user_id].filter((x): x is string => !!x);
-  const rows = await db.all<{ email: string; lang: string }>(`SELECT DISTINCT u.email, u.lang FROM users u WHERE u.id IN (${ids.map(() => "?").join(",")}) AND u.status != 'disabled'`, ids);
+  const rows = await db.all<{ email: string; lang: string }>(`SELECT DISTINCT u.email, u.lang FROM users u WHERE u.id IN (${ids.map(() => "?").join(",")}) AND u.status != 'disabled' AND EXISTS (SELECT 1 FROM memberships m WHERE m.user_id=u.id AND m.scope_type='hotel' AND m.scope_id=? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager'))`, [...ids,c.site_id]);
   return rows.map((r) => ({ to: r.email, lang: mailLangOf(r.lang) }));
 }
 async function opsRecipient(db: SqlDb, env: NotifyEnv): Promise<string | null> {
@@ -27,7 +27,7 @@ export type CaseEvent =
   | { kind: "quote_shared"; totalJpy: number; validUntil: string | null; paymentModeJa: string; paymentModeEn: string; shareUrl: string; toCustomer: boolean }
   | { kind: "paid"; totalJpy: number }
   | { kind: "confirmed" }
-  | { kind: "message"; from: "ops" | "partner" };
+  | { kind: "message"; from: "ops" | "partner"; body:string; attachment?:string };
 
 export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, origin: string, ev: CaseEvent): Promise<{ to: string; outcome: MailOutcome }[]> {
   const c = await getCase(db, caseId);
@@ -59,8 +59,8 @@ export async function notifyCase(db: SqlDb, env: NotifyEnv, caseId: string, orig
       break;
     }
     case "message":
-      if (ev.from === "ops") for (const { to, lang } of partners) await send(to, caseMessageMail({ publicRef: c.public_ref, from: "ops", experienceTitle: titleIn(lang), url: chatUrl(origin, c.id), lang }));
-      else await send(ops, caseMessageMail({ publicRef: c.public_ref, from: "partner", experienceTitle: title, url: opsUrl(origin, c.id) }));
+      if (ev.from === "ops") for (const { to, lang } of partners) await send(to, caseMessageMail({ body:ev.body, attachment:ev.attachment, publicRef: c.public_ref, from: "ops", experienceTitle: titleIn(lang), url: chatUrl(origin, c.id), lang }));
+      else await send(ops, caseMessageMail({ body:ev.body, attachment:ev.attachment, publicRef: c.public_ref, from: "partner", experienceTitle: title, url: opsUrl(origin, c.id) }));
       break;
   }
   return out;
