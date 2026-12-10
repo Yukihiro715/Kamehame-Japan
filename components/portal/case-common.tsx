@@ -17,7 +17,7 @@ export interface QuoteView { payOnAgreement?: boolean; hasCheckoutSession?: bool
 export interface MessageRow { id: string; visibility: "internal" | "partner" | "customer"; visibilityJa: string; author_kind: "ops" | "partner" | "system"; author_email: string | null; author_name?: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
 export interface CaseView { agency_pays?:number;
   id: string; public_ref: string; partner_ref: string | null; site_id: string; siteName: string; sitePublicId: string; entityName: string; createdBy: string | null; assignee: string | null; assignee_user_id: string | null;
-  kind: "experience" | "free"; experience_slug: string | null; experienceTitle: string; experienceTitleEn: string; preferred_date: string | null; altDates: string[]; time_pref: string | null; guests: number | null; lang: string | null; requirements: string | null;
+  kind: "experience" | "free"; experience_slug: string | null; experienceTitle: string; experienceTitleEn: string; preferred_date: string | null; altDates: string[]; time_pref: string | null; child_ages_json?: string|null; guests: number | null; lang: string | null; requirements: string | null;
   customer_name: string; customer_email: string | null; customer_phone: string | null; customer_country: string | null; extra: Record<string, string>; extraFields: ExtraField[];
   status: string; statusJa: string; displayStatus: string; displayStatusJa: string; status_reason: string | null; reservation_id: string | null; assigned_ops: string | null; created_at: string; updated_at: string;
 }
@@ -48,6 +48,14 @@ export const extraLabel = (f: ExtraField) => (portalLang() === "en" ? EXTRA_EN[f
 export const optionLabel = (o: { value: string; label: string }) => (portalLang() === "en" ? OPTION_EN[o.value] ?? o.label : o.label);
 
 /** What the partner wrote about the customer and the request. */
+export function caseParty(c: CaseView) {
+  if (!c.child_ages_json || c.guests == null) return c.guests;
+  const ages: number[] = JSON.parse(c.child_ages_json);
+  const adults = c.guests - ages.length;
+  return tx(`大人${adults}名・子ども${ages.length}名`, `${adults} adults · ${ages.length} children`, `${adults} adultos · ${ages.length} niños`) +
+    (ages.length ? tx(`（${ages.join("、")}歳）`, ` (ages ${ages.join(", ")})`, ` (edades ${ages.join(", ")})`) : "");
+}
+
 export function CaseFacts({ c, showCustomer = true }: { c: CaseView; showCustomer?: boolean }) {
   const F = t().cases.facts, S = t().status, C = t().common;
   const extra = c.extraFields.filter((f) => c.extra[f.key]).map((f) => { const o = f.options?.find((x) => x.value === c.extra[f.key]); return [extraLabel(f), f.type === "select" && o ? optionLabel(o) : c.extra[f.key]] as const; });
@@ -55,7 +63,7 @@ export function CaseFacts({ c, showCustomer = true }: { c: CaseView; showCustome
     <dl className="pt-kv">
       <dt>{F.experience}</dt><dd>{caseTitle(c)}{c.kind === "free" && <span className="pt-muted">{F.free}</span>}</dd>
       <dt>{F.date}</dt><dd>{c.preferred_date?.replaceAll("-", "/") ?? C.undecided}{c.altDates.length ? <span className="pt-muted">{F.alt(c.altDates.map(day => day.replaceAll("-", "/")).join(", "))}</span> : null}{c.time_pref ? ` · ${c.time_pref}` : ""}</dd>
-      <dt>{F.guests}</dt><dd>{c.guests ?? C.undecided}</dd>
+      <dt>{F.guests}</dt><dd>{caseParty(c) ?? C.undecided}</dd>
       <dt>{F.lang}</dt><dd>{label(S.lang, c.lang)}</dd>
       {showCustomer && <><dt>{F.customer}</dt><dd>{c.customer_name}{c.customer_country ? ` (${c.customer_country})` : ""}<br /><span className="pt-small">{c.customer_email ?? F.noEmail}{c.customer_phone ? ` · ${c.customer_phone}` : ""}</span></dd></>}
       {c.requirements && <><dt>{F.requirements}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{c.requirements}</dd></>}

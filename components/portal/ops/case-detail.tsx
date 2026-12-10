@@ -7,7 +7,7 @@ import { Button, Card, Field, Loading, Notice, ReasonAction } from "../ui";
 import { GuestGuide } from "../guest-guide";
 import { CaseFacts, CaseLedger, CaseMessages, LANG_JA, QuoteCard, StatusBadge, type CaseDetail, type ExtraField, type QuoteLine } from "../case-common";
 
-interface Options { experiences: { slug: string; title: string; price: string | null; extraFields: ExtraField[] }[]; statuses: { value: string; label: string }[] }
+interface Options { experiences: { slug: string; title: string; price: string | null; extraFields: ExtraField[]; defaults: Record<"includes"|"excludes"|"onsiteNote"|"cancelTerms"|"confirmationNote",string> }[]; statuses: { value: string; label: string }[] }
 type Line = Omit<QuoteLine, "grossJpy">;
 const blankLine = (): Line => ({ kind: "base", description: "", quantity: 1, unitJpy: 0, taxRateBp: 1000, commissionable: true });
 const plusDays = (n: number) => new Date(Date.now() + n * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
@@ -18,7 +18,9 @@ export function OpsCaseDetail({ id }: { id: string }) {
   const [edit, setEdit] = useState(false), [f, setF] = useState({ experience: "", preferredDate: "", timePref: "", guests: "", lang: "", assignedOps: "", customerEmail: "", requirements: "" });
   const [status, setStatus] = useState(""), [reason, setReason] = useState("");
   const [composer, setComposer] = useState(false);
-  const [qf, setQf] = useState({ title: "", remarks: "", experience: "", includes: "", excludes: "", onsiteNote: "", cancelTerms: "Free cancellation up to 7 days before the experience. Full refund if the session is cancelled by the venue.", confirmationNote: "", validUntil: plusDays(7), paymentMode: "stripe" });
+  const [qf, setQf] = useState({ title: "", remarks: "", experience: "", includes: "", excludes: "", onsiteNote: "", cancelTerms: "", confirmationNote: "", validUntil: plusDays(7), paymentMode: "stripe" });
+  const [supportName, setSupportName] = useState<string | null>(null);
+  useEffect(() => { api<{name:string}>("GET","ops/support-name").then(r => setSupportName(r.name)).catch(() => {}); }, []);
   const [lines, setLines] = useState<Line[]>([blankLine()]);
   const [pay, setPay] = useState({ amountJpy: "", reference: "", reason: "" });
   const [notifyCustomer, setNotifyCustomer] = useState(true);
@@ -101,12 +103,14 @@ export function OpsCaseDetail({ id }: { id: string }) {
         </> : <Notice tone="bad">カードの与信期限が過ぎました。見積もりを再発行してください。</Notice>}
       </Card>}
       {authorization?.status === "canceled" && <Notice tone="bad">カード与信が失効しました。見積もりを再発行してください。</Notice>}
-      <Card title={"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small onClick={() => { if (current) { setQf(v => ({ ...v, remarks: current.remarks ?? "" })); prefill(current.lines); } else setComposer(true); }}>{d.quotes.length ? "見積もりを作り直す" : "見積もりを作る"}</Button> : undefined}>
+      <Card title={"見積もり"} actions={!closed && !["paid", "confirmed"].includes(c.displayStatus) && !composer ? <Button small disabled={!opt} onClick={() => { const defaults = opt?.experiences.find(x => x.slug === c.experience_slug)?.defaults;
+          setQf(v => ({ ...v, experience: c.experience_slug ?? "", ...defaults, ...(current ? {includes:current.includes ?? "", excludes:current.excludes ?? "", onsiteNote:current.onsiteNote ?? "", cancelTerms:current.cancelTerms ?? "", confirmationNote:current.confirmationNote ?? "", remarks:current.remarks ?? ""} : {}) }));
+          if (current) prefill(current.lines); else setComposer(true); }}>{d.quotes.length ? "見積もりを作り直す" : "見積もりを作る"}</Button> : undefined}>
         {composer && (
           <div className="pt-quote pt-quote-edit">
             <div className="pt-form">
               <Field label="件名（お客様に表示）" hint="空欄なら体験名をお客様の言語で表示します"><input value={qf.title} onChange={(e) => setQf({ ...qf, title: e.target.value })} placeholder={c.experienceTitle} /></Field>
-              <Field label="対象の体験"><select value={qf.experience} onChange={(e) => setQf({ ...qf, experience: e.target.value })}><option value="">—</option>{opt?.experiences.map((x) => <option key={x.slug} value={x.slug}>{x.title}</option>)}</select></Field>
+              <Field label="対象の体験"><select value={qf.experience} onChange={(e) => setQf({ ...qf, includes:"", excludes:"", onsiteNote:"", cancelTerms:"", confirmationNote:"", ...opt?.experiences.find(x => x.slug === e.target.value)?.defaults, experience: e.target.value })}><option value="">—</option>{opt?.experiences.map((x) => <option key={x.slug} value={x.slug}>{x.title}</option>)}</select></Field>
               <Field label="お支払い方法"><select value={qf.paymentMode} onChange={(e) => setQf({ ...qf, paymentMode: e.target.value })}><option value="stripe">オンライン決済（カード）</option><option disabled={!!c.agency_pays} value="external">提携先への支払い（乗合バスなど、運営が決済済みを登録）</option><option value="none">決済なし（現地払いのみ）</option></select></Field>
               <Field label="有効期限"><input type="date" value={qf.validUntil} onChange={(e) => setQf({ ...qf, validUntil: e.target.value })} /></Field>
             </div>
@@ -160,7 +164,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
       <Card title="予約台帳・紹介料"><CaseLedger d={d} kind="ops" /></Card>
       <GuestGuide path={`ops/cases/${id}/guest-guide`} operator messages={d.messages}/>
       <Card title="案件チャット" actions={!closed && <Button small kind="secondary" onClick={() => {setEdit(true); requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#case-edit-fields input[type=number]")?.focus());}}>人数・日程を変更</Button>}>
-        <p className="pt-small pt-muted">人数・日程を保存すると、パートナーの案件詳細とチャットの変更履歴に反映されます。料金変更は見積もりで手続きしてください。決済済みの金額は保存時に変更されません。</p><CaseMessages kind="ops" caseId={id} messages={d.messages} onPosted={load} /></Card>
+        <p className="pt-small pt-muted">人数・日程を保存すると、パートナーの案件詳細とチャットの変更履歴に反映されます。料金変更は見積もりで手続きしてください。決済済みの金額は保存時に変更されません。</p>{supportName !== null && <details><summary className="pt-btn pt-btn-secondary">自分のサポート名を設定</summary><Field label="パートナーに表示するサポート名"><input value={supportName} maxLength={40} placeholder="Yuki" onChange={e => setSupportName(e.target.value)} /></Field><p>Kamehameサポート {supportName.trim()}</p><Button small onClick={() => run(() => api("POST","ops/support-name",{name:supportName}), "サポート名を保存しました。")}>保存</Button></details>}<CaseMessages kind="ops" caseId={id} messages={d.messages} onPosted={load} /></Card>
     </>
   );
 }

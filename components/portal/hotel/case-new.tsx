@@ -2,13 +2,13 @@
 
 import { quote, type PricingView } from "@/lib/pricing";
 import { caseCommissionGross } from "@/lib/referral/money";
-import { earliestBookingDate, firstOpenDate, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
+import { earliestPartnerDate, firstOpenDate, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
 import { CaseDate } from "./case-date";
 import { Nationality } from "./nationality";
 import { addLocalDemoCase } from "./demo-cases";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, errorText, yen } from "../client";
 import { portalLang, t, tx } from "../i18n";
 import { usePortal } from "../shell";
@@ -70,8 +70,10 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
   const [previousCase, setPreviousCase] = useState("");
   const [extra, setExtra] = useState<Record<string, string>>({});
   const [wantsGuide, setWantsGuide] = useState(false);
-  const [guestSuggestions, setGuestSuggestions] = useState<{ query: string; names: string[] } | null>(null);
-  const guestListId = useId();
+  const [selectedGuestCase, setSelectedGuestCase] = useState("");
+  const [guestSuggestions, setGuestSuggestions] = useState<{ query: string; rows: {id:string;customerName:string;publicRef:string;customerContact:string}[] } | null>(null);
+  const [childAges, setChildAges] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const guestQuery = f.customerName.trim().toLocaleLowerCase();
   const siteId = hotel?.id;
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
@@ -119,18 +121,24 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       });
   }, [hotel, experience]);
   useEffect(() => {
-    if (!siteId || me.demo || previousCase || guestQuery.length < 2) return;
+    if (!siteId || me.demo || previousCase || !showSuggestions) return;
     let active = true;
     const timer = setTimeout(() => {
       const search = new URLSearchParams({ hotel: siteId, q: guestQuery, limit: "20" });
-      void api<{ rows: { customerName: string }[] }>("GET", `hotel/cases?${search}`).then(({ rows }) => {
+      void api<{ rows: { id:string;customerName:string;publicRef:string;customerContact:string }[] }>("GET", `hotel/cases?${search}`).then(({ rows }) => {
         if (!active) return;
-        const names = rows.map(({ customerName }) => customerName).filter((name) => name.toLocaleLowerCase().includes(guestQuery));
-        setGuestSuggestions({ query: guestQuery, names: [...new Set(names)].slice(0, 6) });
+        const seen = new Set<string>();
+        const matches = rows.filter(r => {
+          const key = JSON.stringify([r.customerName, r.customerContact]);
+          if (seen.has(key) || !r.customerName.toLocaleLowerCase().includes(guestQuery)) return false;
+          seen.add(key);
+          return true;
+        });
+        setGuestSuggestions({ query: guestQuery, rows: matches.slice(0, 6) });
       }).catch(() => { /* New names remain available as free text if suggestions fail. */ });
     }, 250);
     return () => { active = false; clearTimeout(timer); };
-  }, [siteId, me.demo, previousCase, guestQuery]);
+  }, [siteId, me.demo, previousCase, guestQuery, showSuggestions]);
   if (denied) return <Notice tone="warn">{K.noAccess}</Notice>;
   if (err && !opt) return <Notice tone="bad">{err}</Notice>;
   if (!opt || !hotel) return <Loading />;
@@ -139,10 +147,12 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       ? opt.experiences.find((x) => x.slug === f.experience)
       : null;
   const schedule = chosen?.schedule;
-  const earliest = schedule && !schedule.paused ? firstOpenDate(schedule, earliestBookingDate(schedule)) : undefined;
+  const earliest = schedule && !schedule.paused ? firstOpenDate(schedule, earliestPartnerDate(schedule)) : undefined;
   const times = schedule ? timesFor(schedule, f.preferredDate) : [];
   const fields = chosen?.extraFields ?? [];
-  const party = Number(f.guests);
+  const adults = Number(f.guests);
+  const maxChildren = 99 - Math.max(0, Math.min(99, Math.trunc(adults) || 0));
+  const party = adults + childAges.length;
   const estimate = Number.isInteger(party) && party > 0 && chosen?.pricing ? quote(chosen.pricing, "", party, f.preferredDate)?.total : null;
   const commission = estimate ? caseCommissionGross(estimate) : null;
   const submit = async () => {
@@ -153,7 +163,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
     }
     if (!f.preferredDate) { setErr(tx("希望日を選択してください。", "Choose the preferred date.", "Elija la fecha preferida.")); return; }
     if (!f.timePref.trim()) { setErr(tx("時間帯を選択してください。", "Choose the preferred time.", "Elija la hora preferida.")); return; }
-    if (!f.guests || Number(f.guests) < 1) { setErr(tx("人数を入力してください。", "Enter the number of guests.", "Indique el número de personas.")); return; }
+    if (!f.guests || !Number.isInteger(adults) || adults < 0 || party < 1 || party > 99) { setErr(tx("人数を入力してください。", "Enter the number of guests.", "Indique el número de personas.")); return; }
     setBusy(true);
     setErr(null);
     const requirements = wantsGuide ? ["ガイド希望", f.requirements.trim()].filter(Boolean).join("\n") : f.requirements;
@@ -168,10 +178,10 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           experienceTitleEn: chosen?.titleEn ?? K.kindFree,
           customerName: f.customerName.trim(),
           preferredDate: f.preferredDate,
-          guests: f.guests,
+          guests: String(party),
           timePref: f.timePref,
           updatedAt: new Date().toISOString(),
-          altDates: f.altDates, lang: f.lang, requirements, customerEmail: f.customerEmail, customerCountry: f.customerCountry, partnerRef: f.partnerRef,
+          altDates: f.altDates, lang: f.lang, requirements: [requirements, childAges.length ? `大人 ${f.guests}名・子ども ${childAges.length}名（${childAges.join("、")}歳）` : ""].filter(Boolean).join("\n"), customerEmail: f.customerEmail, customerCountry: f.customerCountry, partnerRef: f.partnerRef,
           assignee: opt.members.find((m) => m.userId === f.assigneeUserId)?.name ?? opt.members.find((m) => m.userId === f.assigneeUserId)?.email ?? "",
           extra: Object.fromEntries(fields.filter((x) => extra[x.key]).map((x) => [extraLabel(x), x.type === "select" ? (optionLabel(x.options?.find((o) => o.value === extra[x.key]) ?? { value: extra[x.key], label: extra[x.key] })) : extra[x.key]])),
           area: chosen?.area ?? null, price: chosen?.price ?? null,
@@ -183,8 +193,8 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
         hotel: hotel.id,
         ...f,
         requirements,
-        previousCase,
-        guests: f.guests ? Number(f.guests) : null,
+        previousCase: previousCase || selectedGuestCase,
+        guests: party, adults: Number(f.guests), childAges: childAges.map(Number),
         altDates: f.altDates,
         extra,
       });
@@ -314,18 +324,18 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           </Field>
           <div className="pt-field">
             <label className="pt-field-l" htmlFor="case-guests">
-              {required(K.guests)}
+              {required(tx("大人（18歳以上）","Adults (18+)","Adultos (18+)"))}
             </label>
             <div className="pt-guest-stepper">
               <button
                 type="button"
                 className="pt-btn pt-btn-secondary"
                 aria-label={tx("人数を減らす", "Fewer guests", "Menos personas")}
-                disabled={Number(f.guests) <= 1}
+                disabled={adults <= 0}
                 onClick={() =>
                   setF((v) => ({
                     ...v,
-                    guests: String(Math.max(1, Number(v.guests) - 1)),
+                    guests: String(Math.max(0, Number(v.guests) - 1)),
                   }))
                 }
               >
@@ -334,8 +344,8 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               <input
                 id="case-guests"
                 type="number"
-                min={1}
-                max={99}
+                min={0}
+                max={99-childAges.length}
                 inputMode="numeric"
                 required
                 value={f.guests}
@@ -345,7 +355,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
                 type="button"
                 className="pt-btn pt-btn-secondary"
                 aria-label={tx("人数を増やす", "More guests", "Más personas")}
-                disabled={Number(f.guests) >= 99}
+                disabled={party >= 99}
                 onClick={() =>
                   setF((v) => ({
                     ...v,
@@ -357,6 +367,18 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               </button>
             </div>
           </div>
+          <Field label={tx("子ども（0〜17歳）","Children (0–17)","Niños (0–17)")}>
+            <select value={childAges.length} onChange={e => {
+              const count = Number(e.target.value);
+              setChildAges(old => Array.from({length: count}, (_, i) => old[i] ?? ""));
+            }}>{Array.from({length: Math.max(childAges.length, maxChildren) + 1}, (_, n) => <option key={n} value={n}>{n}</option>)}</select>
+          </Field>
+          {childAges.map((age, i) => <Field key={i} label={required(tx(`子ども${i+1}の年齢`, `Child ${i+1} age`, `Edad del niño ${i+1}`))}>
+            <select required value={age} onChange={e => setChildAges(old => old.map((a,j) => i===j ? e.target.value : a))}>
+              <option value="">{tx("年齢を選択","Select age","Seleccione la edad")}</option>
+              {Array.from({length:18}, (_, n) => <option key={n} value={n}>{tx(`${n}歳`,String(n),String(n))}</option>)}
+            </select>
+          </Field>)}
           {chosen && <div className="pt-note-box pt-form-full" aria-live="polite">
             <div>{tx("基本料金合計（税込目安）","Estimated base total incl. tax","Total base estimado con impuestos")}　<strong>{estimate ? yen(estimate) : tx("個別見積もり","On request","A consultar")}</strong></div>
             <div>{tx("コミッション（5%・税込目安）","Estimated commission incl. tax","Comisión estimada con impuestos")}　{commission === null ? tx("見積もりで確認","See quote","Ver presupuesto") : yen(commission)}</div>
@@ -424,15 +446,17 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
             <input
               readOnly={!!previousCase}
               value={f.customerName}
-              onChange={set("customerName")}
-              list={!previousCase && !me.demo ? guestListId : undefined}
+              onChange={e => { setSelectedGuestCase(""); set("customerName")(e); }}
+              onFocus={() => setShowSuggestions(true)} onChangeCapture={() => setShowSuggestions(true)} autoComplete="off"
               maxLength={120}
               required
             />
           </Field>
-          {!previousCase && !me.demo && <datalist id={guestListId}>
-            {guestSuggestions?.query === guestQuery && guestSuggestions.names.map((name) => <option key={name} value={name} />)}
-          </datalist>}
+          {showSuggestions && !previousCase && guestSuggestions?.query === guestQuery && !!guestSuggestions.rows.length && <div className="pt-row pt-form-full" aria-label={tx("既存のお客様","Existing guests","Clientes existentes")}>
+            {guestSuggestions.rows.map(guest => <Button key={guest.id} kind="secondary" small onClick={() => {
+              setF(old => ({...old, customerName:guest.customerName})); setSelectedGuestCase(guest.id); setShowSuggestions(false);
+            }}>{guest.customerName} · {guest.customerContact || guest.publicRef}</Button>)}
+          </div>}
           <Field
             label={optional(tx("お客様のメールアドレス", "Guest email", "Correo del huésped"))}
           >
