@@ -1,5 +1,6 @@
 "use client";
 
+import { caseCommissionGross } from "@/lib/referral/money";
 import {guideLanguages, sourceLabels} from "@/lib/portal/guide-rules";
 import { Fragment, useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, MessageCircle, Plus, Search } from "lucide-react";
@@ -146,6 +147,9 @@ export function HotelCases() {
     const r = c.hotelRef ? resByRef.get(c.hotelRef) : undefined;
     if (r) resByRef.delete(r.hotelRef);
     const payment = r?.paymentStatus ?? c.paymentStatus ?? "unpaid";
+    const quotedCommission = c.totalJpy == null ? null : caseCommissionGross(c.totalJpy);
+    const settledCommission = c.commissionGross ?? r?.commissionGrossRef ?? null;
+    const refunded = payment === "refunded" || payment === "partially_refunded";
     return {
       group: c.customerGroup ?? JSON.stringify([c.customerName.normalize("NFKC").trim().toLowerCase(), c.customerContact || ""]),
       slug: c.experienceSlug, caseId: c.id, customer: c.customerName, ref: c.publicRef,
@@ -157,7 +161,7 @@ export function HotelCases() {
       unread: c.unread,
       open: ["received", "checking", "proposed", "awaiting_customer", "awaiting_payment", "paid"].includes(c.status),
       href: "/partner/cases/" + c.id + "/", source: tx("代理手配", "Partner request", "Solicitud del socio"), created:c.createdAt ?? c.updatedAt, updated: c.updatedAt,
-      amount: c.totalJpy, commission: ["paid", "partially_refunded", "refunded"].includes(payment) ? c.commissionGross ?? r?.commissionGrossRef ?? null : null, assignee: c.assigneeName, assigneeEmail: c.assignee, partnerRef: c.partnerRef,
+      amount: c.totalJpy, commission: refunded ? settledCommission : payment === "paid" ? settledCommission ?? quotedCommission : quotedCommission, assignee: c.assigneeName, assigneeEmail: c.assignee, partnerRef: c.partnerRef,
     };
   });
   for (const r of resByRef.values())
@@ -314,7 +318,7 @@ function BookingFacts({ item, demo }: { item: Item; demo: boolean }) {
     [tx("状態", "Status", "Estado"), item.status],
     [tx("決済", "Payment", "Pago"), item.payment],
     [tx("金額", "Amount", "Importe"), yen(item.amount)],
-    [tx("コミッション（税込目安）", "Commission (incl. tax, est.)", "Comisión (aprox., con impuestos)"), item.commission !== null ? yen(item.commission) : "—"],
+    [tx("コミッション", "Commission", "Comisión"), item.commission !== null ? yen(item.commission) : "—"],
     [F.assignee, item.assignee || "—"],
     [tx("更新日", "Updated", "Actualizado"), jst(item.updated, true)],
   ];

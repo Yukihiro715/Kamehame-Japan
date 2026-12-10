@@ -331,57 +331,13 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               />
             )}
           </Field>
-          <div className="pt-field">
-            <label className="pt-field-l" htmlFor="case-guests">
-              {required(tx("大人（18歳以上）","Adults (18+)","Adultos (18+)"))}
-            </label>
-            <div className="pt-guest-stepper">
-              <button
-                type="button"
-                className="pt-btn pt-btn-secondary"
-                aria-label={tx("人数を減らす", "Fewer guests", "Menos personas")}
-                disabled={adults <= 0}
-                onClick={() =>
-                  setF((v) => ({
-                    ...v,
-                    guests: String(Math.max(0, Number(v.guests) - 1)),
-                  }))
-                }
-              >
-                −
-              </button>
-              <input
-                id="case-guests"
-                type="number"
-                min={0}
-                max={99-childAges.length}
-                inputMode="numeric"
-                required
-                value={f.guests}
-                onChange={set("guests")}
-              />
-              <button
-                type="button"
-                className="pt-btn pt-btn-secondary"
-                aria-label={tx("人数を増やす", "More guests", "Más personas")}
-                disabled={party >= 99}
-                onClick={() =>
-                  setF((v) => ({
-                    ...v,
-                    guests: String(Math.min(99, Number(v.guests) + 1)),
-                  }))
-                }
-              >
-                +
-              </button>
-            </div>
+          <div className="pt-form pt-form-full">
+            <PartyCounter id="case-guests" label={tx("大人（18歳以上）","Adults (18+)","Adultos (18+)")} value={f.guests} max={99-childAges.length} onChange={guests=>setF(old=>({...old,guests}))}/>
+            <PartyCounter id="case-children" label={tx("子ども（0〜17歳）","Children (0–17)","Niños (0–17)")} value={String(childAges.length)} max={maxChildren} onChange={value=>{
+              const count=Number(value);
+              if (Number.isInteger(count) && count>=0 && count<=maxChildren) setChildAges(old=>Array.from({length:count},(_,i)=>old[i]??""));
+            }}/>
           </div>
-          <Field label={tx("子ども（0〜17歳）","Children (0–17)","Niños (0–17)")}>
-            <select value={childAges.length} onChange={e => {
-              const count = Number(e.target.value);
-              setChildAges(old => Array.from({length: count}, (_, i) => old[i] ?? ""));
-            }}>{Array.from({length: Math.max(childAges.length, maxChildren) + 1}, (_, n) => <option key={n} value={n}>{n}</option>)}</select>
-          </Field>
           {childAges.map((age, i) => <Field key={i} label={required(tx(`子ども${i+1}の年齢`, `Child ${i+1} age`, `Edad del niño ${i+1}`))}>
             <select required value={age} onChange={e => setChildAges(old => old.map((a,j) => i===j ? e.target.value : a))}>
               <option value="">{tx("年齢を選択","Select age","Seleccione la edad")}</option>
@@ -390,7 +346,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           </Field>)}
           {chosen && <div className="pt-note-box pt-form-full" aria-live="polite">
             <div>{tx("基本料金合計（税込目安）","Estimated base total incl. tax","Total base estimado con impuestos")}　<strong>{estimate ? yen(estimate) : tx("個別見積もり","On request","A consultar")}</strong></div>
-            <div>{tx("コミッション（5%・税込目安）","Estimated commission incl. tax","Comisión estimada con impuestos")}　{commission === null ? tx("見積もりで確認","See quote","Ver presupuesto") : yen(commission)}</div>
+            <div>{tx("コミッション","Commission","Comisión")}　{commission === null ? tx("見積もりで確認","See quote","Ver presupuesto") : yen(commission)}（5%）</div>
             {guide?.source==="kamehame" && chosen.guideRules.fee==="quote" && <div>{tx("通訳・ガイド料：別途お見積もり","Guide or interpreter fee quoted separately","Guía o intérprete con presupuesto aparte")}</div>}
             <small>{tx("基本プランの参考額です。手配金額はサポートからの見積もりでご確認ください。","Base plan estimate. Support will confirm the price in your quote.","Estimación del plan básico. Soporte confirmará el precio en el presupuesto.")}</small>
           </div>}
@@ -518,4 +474,16 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       </footer>
     </form>
   );
+}
+
+function PartyCounter({id,label,value,max,onChange}:{id:string;label:string;value:string;max:number;onChange:(value:string)=>void}) {
+  const count = Number(value);
+  return <div className="pt-field">
+    <label className="pt-field-l" htmlFor={id}>{label}</label>
+    <div className="pt-guest-stepper">
+      <button type="button" className="pt-btn pt-btn-secondary" aria-label={label + tx("を減らす"," −"," −")} disabled={count<=0} onClick={()=>onChange(String(Math.max(0,count-1)))}>−</button>
+      <input id={id} type="number" inputMode="numeric" required min={0} max={max} value={value} onFocus={e=>e.target.select()} onChange={e=>onChange(e.target.value)}/>
+      <button type="button" className="pt-btn pt-btn-secondary" aria-label={label + tx("を増やす"," +"," +")} disabled={count>=max} onClick={()=>onChange(String(Math.min(max,count+1)))}>+</button>
+    </div>
+  </div>;
 }
