@@ -4,7 +4,7 @@
  *  status badges, the facts block, the quote card and the message thread. */
 import { guideLanguages, sourceLabels, type GuideSource } from "@/lib/portal/guide-rules";
 import type { BookingSchedule } from "@/lib/booking-schedule";
-import { taxOnTotal } from "@/lib/referral/money";
+import { caseCommissionGross, CASE_COMMISSION_BP, taxOnTotal } from "@/lib/referral/money";
 import { Paperclip, Send } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, errorText, jst, pct, yen } from "./client";
@@ -83,7 +83,7 @@ export function CaseFacts({ c, showCustomer = true }: { c: CaseView; showCustome
 const ExtraRow = ({ k, v }: { k: string; v: string }) => <><dt>{k}</dt><dd>{v}</dd></>;
 
 /** One quote version. Partners see the commission preview; customers never see this card. */
-export function QuoteCard({ q, kind, actions, paidEntry }: { q: QuoteView; kind: Kind; actions?: ReactNode; paidEntry?: CaseDetail["entry"] }) {
+export function QuoteCard({ q, kind, actions }: { q: QuoteView; kind: Kind; actions?: ReactNode }) {
   const Q = t().cases.quote, S = t().status, C = t().common;
   const [copied, setCopied] = useState(false);
 
@@ -113,7 +113,7 @@ export function QuoteCard({ q, kind, actions, paidEntry }: { q: QuoteView; kind:
         {q.cancelTerms && <><dt>{Q.cancel}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.cancelTerms}</dd></>}
         {q.confirmationNote && <><dt>{Q.confirmation}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{q.confirmationNote}</dd></>}
         {q.remarks && <><dt>{tx("備考", "Notes", "Observaciones")}</dt><dd style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{q.remarks}</dd></>}
-        {(kind === "ops" || q.status === "paid") && <><dt>{tx("コミッション率", "Commission rate", "Tasa de comisión")}</dt><dd>{pct((q.status === "paid" ? paidEntry?.rate_bp : null) ?? q.commission.rateBp)}{q.status === "paid" && paidEntry?.commission_gross_jpy != null && <> · {yen(paidEntry.commission_gross_jpy)}</>}</dd></>}
+        <dt>{tx("コミッション", "Commission", "Comisión")}</dt><dd>{yen(caseCommissionGross(q.totalJpy))}（{pct(CASE_COMMISSION_BP)}）</dd>
       </dl>
       {q.shareUrl && (
         <div className="pt-row">
@@ -285,7 +285,7 @@ export function CaseLedger({ d, kind }: { d: CaseDetail; kind: Kind }) {
       <dt>{tx("予約番号", "Booking number", "Número de reserva")}</dt><dd>{r.hotel_ref ?? "—"}</dd>
       <dt>{tx("決済状況", "Payment status", "Estado del pago")}</dt><dd>{label(S.payment, r.payment_status)} {r.amount_status === "pending" && <Badge tone="warn">{K.amountCheck}</Badge>}</dd>
       {offer && <><dt>{tx("提示金額（税込）", "Offer incl. tax", "Importe con impuestos")}</dt><dd>{yen(offer.totalJpy)}</dd></>}
-      {e && ["paid", "partially_refunded", "refunded"].includes(r.payment_status) && <><dt>{tx("コミッション（税込目安）", "Est. commission incl. tax", "Comisión aprox. con impuestos")}</dt><dd><strong>{yen(e.commission_gross_jpy ?? e.commission_net_jpy + taxOnTotal(e.commission_net_jpy,1000))}</strong> · {pct(e.rate_bp)}</dd>
+      {e && ["paid", "partially_refunded", "refunded"].includes(r.payment_status) && <><dt>{tx("コミッション", "Commission", "Comisión")}</dt><dd><strong>{yen(e.commission_gross_jpy ?? e.commission_net_jpy + taxOnTotal(e.commission_net_jpy,1000))}</strong> · {pct(e.rate_bp)}</dd>
       <dt>{tx("精算状況", "Settlement status", "Estado de liquidación")}</dt><dd>{label(S.entry, e.status)}{e.hold_reason && ` · ${e.hold_reason.split(",").map(h => label(S.hold,h)).join("、")}`}</dd></>}
     </dl>;
   }

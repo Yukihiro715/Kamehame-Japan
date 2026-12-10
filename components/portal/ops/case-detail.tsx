@@ -1,5 +1,6 @@
 "use client";
 
+import { caseCommissionGross } from "@/lib/referral/money";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, jst, yen } from "../client";
@@ -127,7 +128,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
                     <td><Button kind="link" small onClick={() => setLines(lines.filter((_, j) => j !== i))}>削除</Button></td>
                   </tr>
                 ))}
-                <tr><td colSpan={6}><Button kind="secondary" small onClick={() => setLines([...lines, blankLine()])}>明細を追加</Button> <Button kind="secondary" small onClick={() => setLines([...lines, { ...blankLine(), kind: "onsite", commissionable: false }])}>現地払いを追加</Button> <span className="pt-small">お支払い総額（税込） <b>{yen(total)}</b></span></td></tr>
+                <tr><td colSpan={6}><Button kind="secondary" small onClick={() => setLines([...lines, blankLine()])}>明細を追加</Button> <Button kind="secondary" small onClick={() => setLines([...lines, { ...blankLine(), kind: "onsite", commissionable: false }])}>現地払いを追加</Button> <span className="pt-small">お支払い総額（税込） <b>{yen(total)}</b>　コミッション <b>{yen(caseCommissionGross(total))}</b>（5%）</span></td></tr>
               </tbody>
             </table>
             <div className="pt-form">
@@ -138,7 +139,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
               <Field label="キャンセル条件"><textarea value={qf.cancelTerms} onChange={(e) => setQf({ ...qf, cancelTerms: e.target.value })} /></Field>
               <Field label="空き枠・予約確定の条件"><textarea value={qf.confirmationNote} onChange={(e) => setQf({ ...qf, confirmationNote: e.target.value })} placeholder="決済後に会場の空きを確保して確定します、など" /></Field>
             </div>
-            {c.agency_pays ? <p className="pt-note-box">KAMEHAMEの予約額を代理店に提示します。コミッションは予約額の5%です。代理店が見積もりに合意して支払うと、運営で手配確定を登録できます。お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
+            {c.agency_pays ? <p className="pt-note-box">KAMEHAMEの予約額を代理店に提示します。代理店が見積もりに合意して支払うと、運営で手配確定を登録できます。お客様への販売総額は代理店が設定します。</p> : <p className="pt-note-box">お客様向けページには件名・明細・総額・含む/含まない・現地払い・キャンセル条件・有効期限・確定条件だけが載ります。紹介料・パートナー名・内部メモは表示されません。</p>}
             <div className="pt-row">
               <Button disabled={!lines.length || lines.some((l) => !l.description.trim())} onClick={() => run(async () => { await api("POST", `ops/cases/${id}/quote`, { ...qf, lines }); setComposer(false); }, "下書きを作成しました。内容を確認して共有してください。")}>下書きとして保存</Button>
               <Button kind="link" onClick={() => setComposer(false)}>キャンセル</Button>
@@ -147,7 +148,7 @@ export function OpsCaseDetail({ id }: { id: string }) {
         )}
         {d.quotes.length === 0 && !composer && <p className="pt-small pt-muted">まだ見積もりはありません。</p>}
         {d.quotes.map((q) => (
-          <QuoteCard key={q.id} q={q} kind="ops" paidEntry={q.status === "paid" ? d.entry : null} actions={
+          <QuoteCard key={q.id} q={q} kind="ops" actions={
             q.status === "draft" ? (
               <>
                 {!c.agency_pays && <label className="pt-small"><input type="checkbox" checked={notifyCustomer} onChange={(e) => setNotifyCustomer(e.target.checked)} /> お客様にもメールで送る{c.customer_email ? `（${c.customer_email}）` : "（メール未登録）"}</label>}
