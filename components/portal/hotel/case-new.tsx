@@ -3,6 +3,8 @@
 import { quote, type PricingView } from "@/lib/pricing";
 import { caseCommissionGross } from "@/lib/referral/money";
 import { earliestPartnerDate, firstOpenDate, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
+import { BookingGuide, startingChoice } from "./booking-guide";
+import { validChoice, type GuideChoice, type GuideRules } from "@/lib/portal/guide-rules";
 import { CaseDate } from "./case-date";
 import { Nationality } from "./nationality";
 import { addLocalDemoCase } from "./demo-cases";
@@ -28,7 +30,7 @@ interface Option {
   group: string | null;
   price: string | null;
   bookingMode: string;
-  extraFields: ExtraField[];
+  guideRules:GuideRules; extraFields: ExtraField[];
 }
 interface Options {
   experiences: Option[];
@@ -69,6 +71,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
   });
   const [previousCase, setPreviousCase] = useState("");
   const [extra, setExtra] = useState<Record<string, string>>({});
+  const [guideInput,setGuideInput] = useState<{slug:string;choice:GuideChoice} | null>(null);
   const [wantsGuide, setWantsGuide] = useState(false);
   const [selectedGuestCase, setSelectedGuestCase] = useState("");
   const [guestSuggestions, setGuestSuggestions] = useState<{ query: string; rows: {id:string;customerName:string;publicRef:string;customerContact:string}[] } | null>(null);
@@ -146,10 +149,11 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
     f.kind === "experience"
       ? opt.experiences.find((x) => x.slug === f.experience)
       : null;
+  const guide = chosen ? guideInput?.slug===chosen.slug ? guideInput.choice : startingChoice(chosen.guideRules) : undefined;
   const schedule = chosen?.schedule;
   const earliest = schedule && !schedule.paused ? firstOpenDate(schedule, earliestPartnerDate(schedule)) : undefined;
   const times = schedule ? timesFor(schedule, f.preferredDate) : [];
-  const fields = chosen?.extraFields ?? [];
+  const fields = (chosen?.extraFields ?? []).filter(x=>x.key!=="interpreter");
   const adults = Number(f.guests);
   const maxChildren = 99 - Math.max(0, Math.min(99, Math.trunc(adults) || 0));
   const party = adults + childAges.length;
@@ -164,9 +168,10 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
     if (!f.preferredDate) { setErr(tx("希望日を選択してください。", "Choose the preferred date.", "Elija la fecha preferida.")); return; }
     if (!f.timePref.trim()) { setErr(tx("時間帯を選択してください。", "Choose the preferred time.", "Elija la hora preferida.")); return; }
     if (!f.guests || !Number.isInteger(adults) || adults < 0 || party < 1 || party > 99) { setErr(tx("人数を入力してください。", "Enter the number of guests.", "Indique el número de personas.")); return; }
+    if (chosen && guide && !validChoice(chosen.guideRules,guide)) { setErr(tx("ガイドの手配元と通訳言語を確認してください。","Check guide arrangements and language.","Revise los datos del guía.")); return; }
     setBusy(true);
     setErr(null);
-    const requirements = wantsGuide ? ["ガイド希望", f.requirements.trim()].filter(Boolean).join("\n") : f.requirements;
+    const requirements = !chosen && wantsGuide ? ["ガイド希望", f.requirements.trim()].filter(Boolean).join("\n") : f.requirements;
     try {
       if (me.demo) {
         const id = "local-" + crypto.randomUUID();
@@ -181,7 +186,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           guests: String(party),
           timePref: f.timePref,
           updatedAt: new Date().toISOString(),
-          altDates: f.altDates, lang: f.lang, requirements: [requirements, childAges.length ? `大人 ${f.guests}名・子ども ${childAges.length}名（${childAges.join("、")}歳）` : ""].filter(Boolean).join("\n"), customerEmail: f.customerEmail, customerCountry: f.customerCountry, partnerRef: f.partnerRef,
+          altDates: f.altDates, guide, lang: f.lang, requirements: [requirements, childAges.length ? `大人 ${f.guests}名・子ども ${childAges.length}名（${childAges.join("、")}歳）` : ""].filter(Boolean).join("\n"), customerEmail: f.customerEmail, customerCountry: f.customerCountry, partnerRef: f.partnerRef,
           assignee: opt.members.find((m) => m.userId === f.assigneeUserId)?.name ?? opt.members.find((m) => m.userId === f.assigneeUserId)?.email ?? "",
           extra: Object.fromEntries(fields.filter((x) => extra[x.key]).map((x) => [extraLabel(x), x.type === "select" ? (optionLabel(x.options?.find((o) => o.value === extra[x.key]) ?? { value: extra[x.key], label: extra[x.key] })) : extra[x.key]])),
           area: chosen?.area ?? null, price: chosen?.price ?? null,
@@ -192,6 +197,8 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
       const r = await api<{ id: string }>("POST", "hotel/cases", {
         hotel: hotel.id,
         ...f,
+        guide,
+        lang: chosen ? undefined : f.lang,
         requirements,
         previousCase: previousCase || selectedGuestCase,
         guests: party, adults: Number(f.guests), childAges: childAges.map(Number),
@@ -232,6 +239,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
               <select
                 value={f.kind}
                 onChange={(e) => {
+                  setGuideInput(null);
                   setF({ ...f, kind: e.target.value, preferredDate: "", altDates: "", timePref: "" });
                   setExtra({});
                 }}
@@ -256,6 +264,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
                 required
                 value={f.experience}
                 onChange={(e) => {
+                  setGuideInput(null);
                   setF({ ...f, experience: e.target.value, preferredDate: "", altDates: "", timePref: "" });
                   setExtra({});
                 }}
@@ -382,8 +391,10 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           {chosen && <div className="pt-note-box pt-form-full" aria-live="polite">
             <div>{tx("基本料金合計（税込目安）","Estimated base total incl. tax","Total base estimado con impuestos")}　<strong>{estimate ? yen(estimate) : tx("個別見積もり","On request","A consultar")}</strong></div>
             <div>{tx("コミッション（5%・税込目安）","Estimated commission incl. tax","Comisión estimada con impuestos")}　{commission === null ? tx("見積もりで確認","See quote","Ver presupuesto") : yen(commission)}</div>
+            {guide?.source==="kamehame" && chosen.guideRules.fee==="quote" && <div>{tx("通訳・ガイド料：別途お見積もり","Guide or interpreter fee quoted separately","Guía o intérprete con presupuesto aparte")}</div>}
             <small>{tx("基本プランの参考額です。手配金額はサポートからの見積もりでご確認ください。","Base plan estimate. Support will confirm the price in your quote.","Estimación del plan básico. Soporte confirmará el precio en el presupuesto.")}</small>
           </div>}
+          {chosen && guide ? <BookingGuide rules={chosen.guideRules} choice={guide} onChange={choice=>setGuideInput({slug:chosen.slug,choice})}/> : <>
           <Field label={optional(K.lang)}>
             <select value={f.lang} onChange={set("lang")}>
               {Object.entries(S.lang).map(([k, v]) => (
@@ -396,7 +407,7 @@ export function HotelCaseNew({ experience }: { experience?: string } = {}) {
           <label className="pt-check pt-guide-option">
             <input type="checkbox" checked={wantsGuide} onChange={(e) => setWantsGuide(e.target.checked)} />
             {tx("ガイドを希望する", "Request a guide", "Solicitar un guía")}
-          </label>
+          </label></>}
           <div className="pt-form-full">
             <Field label={optional(tx("希望条件・相談事項", "Requests or questions", "Solicitudes o consultas"))}>
               <textarea

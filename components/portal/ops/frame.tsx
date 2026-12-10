@@ -10,6 +10,7 @@ const groups = [
  {label:"予約・手配", items:[["reservations","予約一覧"],["cases","取り次ぎ案件"],["bus-tours","乗合ゴルフ"],["exceptions","要対応"]]},
  {label:"ゴルフ場",items:[["golf-courses","ゴルフ場・料金"]]},
  {label:"提携・精算",items:[["partners","提携パートナー"],["referrals","紹介料サマリー"],["settlement","精算書"],["payouts","支払"],["policies","紹介料率"]]},
+ {label:"掲載商品",items:[["products","掲載商品"]]},
  {label:"掲載コンテンツ",items:[["popular","人気体験"],["reviews","レビュー素材"]]},
  {label:"管理・設定",items:[["settings","設定"],["members","運営メンバー"],["audit","操作履歴"],["export","CSV出力"]]},
 ];
@@ -18,7 +19,7 @@ export function OpsFrame({me, children, title}:{me:Me;children:ReactNode;title?:
  const [open,setOpen]=useState(false),[hash,setHash]=useState('overview');
  const finance=me.roles?.some(r=>r==='ops_admin'||r==='ops_finance');
  const path=usePathname()??'/ops/';
- const allowed=(key:string)=>key==='members'?!!me.isMaster:!['settings','policies'].includes(key)||!!me.roles?.includes('ops_admin');
+ const allowed=(key:string)=>key==="products"?!!me.roles?.some(r=>r==="ops_admin"||r==="ops_booking"):key==='members'?!!me.isMaster:!['settings','policies'].includes(key)||!!me.roles?.includes('ops_admin');
  const visibleGroups=groups.map(g=>({...g,items:g.items.filter(([key])=>allowed(key))})).filter(g=>g.items.length);
  const routeKey=path.split('/')[2];
  const sectionKey=routeKey==="hotels"?"partners":routeKey;
@@ -26,7 +27,7 @@ export function OpsFrame({me, children, title}:{me:Me;children:ReactNode;title?:
  const home=/^\/ops\/?$/.test(path);
  useEffect(()=>{const change=()=>{setHash(window.location.hash.slice(1)||'overview');setOpen(false)};change();window.addEventListener('hashchange',change);window.addEventListener('popstate',change);return()=>{window.removeEventListener('hashchange',change);window.removeEventListener('popstate',change)}},[path]);
  useEffect(()=>{if(!open)return;const old=document.body.style.overflow;document.body.style.overflow='hidden';const handler=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false);if(e.key==='Tab'){const items=Array.from(document.querySelectorAll<HTMLElement>('#ops-navigation a[href],#ops-navigation button'));const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};window.addEventListener('keydown',handler);document.getElementById('ops-close')?.focus();return()=>{document.body.style.overflow=old;window.removeEventListener('keydown',handler)}},[open]);
- const label=home?business.find(x=>x[0]===hash)?.[1]??'事業サマリー':title??group?.items.find(([key])=>key===routeKey)?.[1]??extraTitles[routeKey]??'運営管理';
+ const label=routeKey==="products"&&path.split("/")[3]?"商品詳細":home?business.find(x=>x[0]===hash)?.[1]??'事業サマリー':title??group?.items.find(([key])=>key===routeKey)?.[1]??extraTitles[routeKey]??'運営管理';
  return <div className="ops-workspace"><div className="app-shell">
  {open&&<button className="ops-backdrop" aria-label="メニューを閉じる" onClick={()=>setOpen(false)}/>}
  <aside className={'sidebar '+(open?'open':'')} id="ops-navigation" aria-label="運営メニュー"><button id="ops-close" className="icon-button ops-close" onClick={()=>setOpen(false)} aria-label="メニューを閉じる"><X/></button><Link className="brand" href="/ops/" onClick={e=>{if(home&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();window.history.pushState({...window.history.state},'','#overview');window.dispatchEvent(new HashChangeEvent('hashchange'))}}}><div className="brand-mark">K<span>↗</span></div><div>KAMEHAME<small>JAPAN · BUSINESS</small></div></Link>
