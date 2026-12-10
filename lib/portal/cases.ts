@@ -1,3 +1,4 @@
+import { initialRules, validChoice, type GuideRules, type GuideChoice } from "./guide-rules";
 import { earliestPartnerDate, availableDate, bookingSchedule, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
 import { checkoutCancellationCopy, checkoutProductConfigured, EXPERIENCE_PRODUCTS } from "@/lib/provisional-booking";
 import { experienceCheckoutEnabled } from "@/lib/experience-checkout";
@@ -169,7 +170,7 @@ export async function caseForPartner(db: SqlDb, p: Principal, id: string): Promi
 // ---- create / update -------------------------------------------------------
 
 export interface NewCaseInput {
-  customerGroup?:string; adults?: unknown; childAges?: unknown;
+  guide?: GuideChoice; customerGroup?:string; adults?: unknown; childAges?: unknown;
   kind: unknown; experience?: unknown; preferredDate?: unknown; altDates?: unknown; timePref?: unknown; guests?: unknown; lang?: unknown; requirements?: unknown;
   customerName: unknown; customerEmail?: unknown; customerPhone?: unknown; customerCountry?: unknown; partnerRef?: unknown; extra?: unknown; assigneeUserId?: unknown;
 }
@@ -219,6 +220,10 @@ export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: stri
   const customerName = str(input.customerName, 120);
   if (!customerName) throw bad("customer_name_required");
   validateRequestedDates(await caseSchedule(slug), isoDate(input.preferredDate), JSON.parse(altDatesOf(input.altDates) ?? "[]"), str(input.timePref, 120), now);
+  const ruleRow = slug ? await db.first<{rules_json:string}>("SELECT rules_json FROM experience_guide_rules WHERE slug=?", [slug]) : null;
+  const rules:GuideRules = ruleRow ? JSON.parse(ruleRow.rules_json) : initialRules;
+  const guide = input.guide === undefined ? {language:"", interpreter:false, interpreterLanguage:"", source:"none" as const} : input.guide;
+  if (slug && !validChoice(rules,guide)) throw bad("invalid_guide", "商品のガイド条件と希望言語を確認してください。");
   const guests = int(input.guests);
   if (guests !== null && (guests < 1 || guests > 99)) throw bad("bad_guests");
   const ages = input.childAges;
@@ -234,10 +239,10 @@ export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: stri
   }
   const id = randomId(), at = now_(now), ref = await nextPublicRef(db, now);
   await db.batch([
-    { sql: `INSERT INTO partner_cases (id, public_ref, legal_entity_id, site_id, created_by_user_id, assignee_user_id, partner_ref, kind, experience_slug, preferred_date, alt_dates_json, time_pref, guests, lang, requirements, customer_name, customer_email, customer_phone, customer_country, extra_json, status, created_at, updated_at, agency_pays, customer_group, child_ages_json)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?, ?, ?, ?)`,
+    { sql: `INSERT INTO partner_cases (id, public_ref, legal_entity_id, site_id, created_by_user_id, assignee_user_id, partner_ref, kind, experience_slug, preferred_date, alt_dates_json, time_pref, guests, lang, requirements, customer_name, customer_email, customer_phone, customer_country, extra_json, status, created_at, updated_at, agency_pays, customer_group, child_ages_json, venue_language, interpreter_requested, interpreter_language, guide_source, guide_fee)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params: [id, ref, site.legal_entity_id, site.id, input.userId, assignee, str(input.partnerRef, 60) || null, kind, slug || null, isoDate(input.preferredDate), altDatesOf(input.altDates), str(input.timePref, 120) || null, guests, lang && isLang(lang) ? lang : null, str(input.requirements, 4000) || null,
-        customerName, email(input.customerEmail), str(input.customerPhone, 40) || null, str(input.customerCountry, 60) || null, extraOf(slug || null, input.extra), at, at, site.partner_type==="agency" ? 1 : 0, input.customerGroup ?? null, ages === undefined ? null : JSON.stringify(ages)] },
+        customerName, email(input.customerEmail), str(input.customerPhone, 40) || null, str(input.customerCountry, 60) || null, extraOf(slug || null, input.extra), at, at, site.partner_type==="agency" ? 1 : 0, input.customerGroup ?? null, ages === undefined ? null : JSON.stringify(ages), slug ? guide.language || null : null, slug && input.guide ? Number(guide.interpreter) : null, slug && guide.interpreter ? guide.interpreterLanguage : null, slug && input.guide ? guide.source : null, slug && guide.source==="kamehame" ? rules.fee : null] },
     audit(input.by, "case.create", id, null, { ref, kind, slug: slug || null, site: site.id }, at),
   ]);
   return { id, publicRef: ref };

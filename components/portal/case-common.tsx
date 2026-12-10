@@ -2,6 +2,7 @@
 
 /** Pieces both portals use for a booking-relay case (lib/portal/cases.ts):
  *  status badges, the facts block, the quote card and the message thread. */
+import { guideLanguages, sourceLabels, type GuideSource } from "@/lib/portal/guide-rules";
 import type { BookingSchedule } from "@/lib/booking-schedule";
 import { taxOnTotal } from "@/lib/referral/money";
 import { Paperclip, Send } from "lucide-react";
@@ -16,6 +17,7 @@ export interface QuoteLine { kind: "base" | "addon" | "arrangement" | "onsite"; 
 export interface QuoteView { payOnAgreement?: boolean; hasCheckoutSession?: boolean; authorization?: { status: string; captureBefore: string | null; expired: boolean } | null; id: string; version: number; status: string; statusJa: string; title: string; remarks?: string | null; lines: QuoteLine[]; totalJpy: number; onsiteJpy: number; includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: string; paymentModeJa: string; shareUrl: string | null; createdBy: string; createdAt: string; sharedAt: string | null; paidAt: string | null; stripeSessionId: string | null; commission: { baseNetJpy: number; rateBp: number | null; estimateNetJpy: number | null; policyMissing: boolean } }
 export interface MessageRow { id: string; visibility: "internal" | "partner" | "customer"; visibilityJa: string; author_kind: "ops" | "partner" | "system"; author_email: string | null; author_name?: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
 export interface CaseView { agency_pays?:number;
+  venue_language?:string|null; interpreter_requested?:number|null; interpreter_language?:string|null; guide_source?:GuideSource|null; guide_fee?:string|null;
   id: string; public_ref: string; partner_ref: string | null; site_id: string; siteName: string; sitePublicId: string; entityName: string; createdBy: string | null; assignee: string | null; assignee_user_id: string | null;
   kind: "experience" | "free"; experience_slug: string | null; experienceTitle: string; experienceTitleEn: string; preferred_date: string | null; altDates: string[]; time_pref: string | null; child_ages_json?: string|null; guests: number | null; lang: string | null; requirements: string | null;
   customer_name: string; customer_email: string | null; customer_phone: string | null; customer_country: string | null; extra: Record<string, string>; extraFields: ExtraField[];
@@ -64,7 +66,12 @@ export function CaseFacts({ c, showCustomer = true }: { c: CaseView; showCustome
       <dt>{F.experience}</dt><dd>{caseTitle(c)}{c.kind === "free" && <span className="pt-muted">{F.free}</span>}</dd>
       <dt>{F.date}</dt><dd>{c.preferred_date?.replaceAll("-", "/") ?? C.undecided}{c.altDates.length ? <span className="pt-muted">{F.alt(c.altDates.map(day => day.replaceAll("-", "/")).join(", "))}</span> : null}{c.time_pref ? ` · ${c.time_pref}` : ""}</dd>
       <dt>{F.guests}</dt><dd>{caseParty(c) ?? C.undecided}</dd>
-      <dt>{F.lang}</dt><dd>{label(S.lang, c.lang)}</dd>
+      {c.guide_source ? <>
+        <dt>{tx("体験での希望言語","Preferred venue language","Idioma preferido")}</dt><dd>{c.venue_language ? tx(...guideLanguages[c.venue_language]) : "—"}</dd>
+        <dt>{tx("通訳希望","Interpreter requested","Intérprete solicitado")}</dt><dd>{c.interpreter_requested ? tx("希望あり","Yes","Sí") : tx("希望なし","No","No")}</dd>
+        {c.interpreter_language && <><dt>{tx("通訳言語","Interpreter language","Idioma de interpretación")}</dt><dd>{tx(...guideLanguages[c.interpreter_language])}</dd></>}
+      </> : <><dt>{F.lang}</dt><dd>{label(S.lang, c.lang)}</dd></>}
+      <dt>{tx("ガイド手配元","Guide arrangements","Organización del guía")}</dt><dd>{c.guide_source ? tx(...sourceLabels[c.guide_source]) : tx("未記録","Not recorded","Sin registrar")}{c.guide_fee && (c.guide_fee==="included" ? tx("（基本料金に含む）"," (included)"," (incluido)") : tx("（別途お見積もり）"," (quoted separately)"," (presupuesto aparte)"))}</dd>
       {showCustomer && <><dt>{F.customer}</dt><dd>{c.customer_name}{c.customer_country ? ` (${c.customer_country})` : ""}<br /><span className="pt-small">{c.customer_email ?? F.noEmail}{c.customer_phone ? ` · ${c.customer_phone}` : ""}</span></dd></>}
       {c.requirements && <><dt>{F.requirements}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{c.requirements}</dd></>}
       {extra.map(([k, v]) => <ExtraRow key={k} k={k} v={v} />)}

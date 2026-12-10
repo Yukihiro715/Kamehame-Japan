@@ -1,5 +1,6 @@
 "use client";
 
+import {guideLanguages, sourceLabels} from "@/lib/portal/guide-rules";
 import { Fragment, useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, MessageCircle, Plus, Search } from "lucide-react";
 import { ProductTitleLink } from "./product-title-link";
@@ -332,7 +333,9 @@ function DemoCaseFacts({ sample, item, en }: { sample: LocalDemoCase; item: Item
     [F.experience, item.title + (sample.area || sample.price ? ` (${[sample.area, sample.price].filter(Boolean).join(" · ")})` : "")],
     [F.date, `${sample.preferredDate || "—"}${sample.timePref ? ` · ${sample.timePref}` : ""}${sample.altDates ? (en ? ` (alternatives: ${sample.altDates.split(",").join(", ")})` : `（代替日: ${sample.altDates.split(",").join("、")}）`) : ""}`],
     [F.guests, sample.guests || "—"],
-    [F.lang, label(S.lang, sample.lang ?? "en")],
+    [F.lang, sample.guide ? (sample.guide.language ? tx(...guideLanguages[sample.guide.language]) : "—") : label(S.lang, sample.lang ?? "en")],
+    [tx("通訳希望","Interpreter requested","Intérprete solicitado"),sample.guide ? (sample.guide.interpreter ? tx(...guideLanguages[sample.guide.interpreterLanguage]) : tx("希望なし","No","No")) : "—"],
+    [tx("ガイド手配元","Guide arrangements","Organización del guía"),sample.guide?.source ? tx(...sourceLabels[sample.guide.source]) : tx("未記録","Not recorded","Sin registrar")],
     [F.customer, `${sample.customerName}${sample.customerCountry ? ` (${sample.customerCountry})` : ""}${sample.customerEmail ? ` · ${sample.customerEmail}` : ""}`],
     ...(sample.requirements ? [[F.requirements, sample.requirements] as [string, string]] : []),
     ...Object.entries(sample.extra ?? {}),
