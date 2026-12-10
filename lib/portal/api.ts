@@ -368,7 +368,8 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
     if (!body && !sub) {
       const members = await ctx.db.all(`SELECT u.id AS userId, u.email, u.name,
         CASE WHEN MAX(m.role='partner_manager') THEN 'partner_manager' ELSE 'partner_agent' END AS role, u.status,
-        EXISTS(SELECT 1 FROM partner_passwords pw WHERE pw.user_id=u.id) AS passwordSet
+        EXISTS(SELECT 1 FROM partner_passwords pw WHERE pw.user_id=u.id) AS passwordSet,
+        (SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id=u.id AND s.kind='hotel') AS partnerLogin
         FROM memberships m JOIN users u ON u.id=m.user_id
         WHERE m.scope_type='hotel' AND m.scope_id=? AND m.revoked_at IS NULL
           AND m.role IN ('partner_agent','partner_manager') GROUP BY u.id ORDER BY u.email`, [site]);
@@ -462,7 +463,7 @@ async function hotel(ctx: Ctx, path: string[]): Promise<Response> {
         if(previous.site_id!==hotelId) throw notFound();
         b.customerName=previous.customer_name;
         const contact=previous.customer_email?.trim().toLowerCase() || previous.customer_phone?.trim();
-        customerGroup=previous.customer_group ?? (contact?JSON.stringify([previous.customer_name.trim().toLowerCase(),contact]):previous.id);
+        customerGroup=previous.customer_group ?? JSON.stringify([previous.customer_name.normalize("NFKC").trim().toLowerCase(),contact || ""]);
         await ctx.db.run("UPDATE partner_cases SET customer_group=? WHERE id=? AND customer_group IS NULL", [customerGroup, previous.id]);
       }
       const r = await cases.createCase(ctx.db, { ...(b as unknown as cases.NewCaseInput), customerGroup, siteId: hotelId, userId: p.userId, by: p.email });
@@ -578,6 +579,15 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
     const mustChangePassword=!!await ctx.db.first(`SELECT user_id FROM ops_password_changes WHERE user_id=?`,[p.userId]);
     return json({ok:true,user:{email:p.email,name:p.name},roles:p.memberships.map(m=>m.role),isMaster:p.email===OPS_MASTER_EMAIL,mustChangePassword});
   }
+  if (head === "support-name" && (get || post)) {
+    const p = await requireOps(ctx, ...BOOKING);
+    if (post) {
+      const { name } = await readJson(ctx.request);
+      if (typeof name !== "string" || name.trim().length > 40) throw bad("bad_support_name");
+      await ctx.db.run("UPDATE users SET support_name=? WHERE id=?", [name.trim(), p.userId]);
+    }
+    return json(await ctx.db.first("SELECT COALESCE(support_name,'') AS name FROM users WHERE id=?", [p.userId]));
+  }
   if (head === "business") {
     const p = await requireOps(ctx, ...FINANCE);
     if(get && id === "ledger-state")return json(await ledgerState(ctx.db,ctx.env));
@@ -679,7 +689,7 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
     }
     return json({ ok: true, mails });
   }
-  if (head === "case-options" && get) { await requireOps(ctx); return json({ ok: true, experiences: cases.experienceOptions(), statuses: cases.MANUAL_CASE_STATUSES.map((s) => ({ value: s, label: cases.CASE_STATUS_JA[s] })) }); }
+  if (head === "case-options" && get) { await requireOps(ctx); return json({ ok: true, experiences: cases.opsExperienceOptions(), statuses: cases.MANUAL_CASE_STATUSES.map((s) => ({ value: s, label: cases.CASE_STATUS_JA[s] })) }); }
   if (head === "cases") {
     // The booking relay (lib/portal/cases.ts): every partner's cases, the quotes and the customer's page.
     if (!id && get) { await requireOps(ctx); return json({ ok: true, counts: await cases.opsCaseCounts(ctx.db), ...(await cases.listCases(ctx.db, { siteIds: q(ctx, "site") ? [q(ctx, "site")!] : undefined, status: q(ctx, "status"), q: q(ctx, "q"), open: q(ctx, "open") === "1", limit: int(q(ctx, "limit")) ?? undefined, offset: int(q(ctx, "offset")) ?? undefined })) }); }

@@ -6,7 +6,7 @@ import { CardSettings } from "./card-settings";
 import { useState, useEffect } from "react";
 import { usePortal } from "../shell";
 import { Badge, Button, Card, Field, Loading, Notice, Table } from "../ui";
-import { api, errorText } from "../client";
+import { api, errorText, jst } from "../client";
 export function PartnerAccount() {
   const { hotel, me, lang } = usePortal();
   const [cardLoaded, setCardLoaded] = useState(false);
@@ -31,7 +31,7 @@ export function PartnerAccount() {
   </>;
 }
 
-interface TeamMember { userId: string; name: string | null; email: string; role: string; status: string; passwordSet: number }
+interface TeamMember { userId: string; name: string | null; email: string; role: string; status: string; passwordSet: number; partnerLogin: string | null }
 
 function PartnerTeam({ site, lang, active, onLoaded }: { site: string; lang: string; active: boolean; onLoaded: (ready: boolean) => void }) {
   const [inviting, setInviting] = useState(false);
@@ -49,6 +49,11 @@ function PartnerTeam({ site, lang, active, onLoaded }: { site: string; lang: str
       .finally(() => { if (live) onLoaded(true); });
     return () => { live = false; };
   }, [site, version, onLoaded]);
+  useEffect(() => {
+    const refresh = () => setVersion(v => v + 1);
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
   async function manageMember(member: TeamMember, action: "resend" | "remove") {
     if (pending) return;
     setPending(true); setMail(null); setError("");
@@ -62,13 +67,14 @@ function PartnerTeam({ site, lang, active, onLoaded }: { site: string; lang: str
     active && <Button small kind="secondary" onClick={() => { setMail(null); setInviting(true); }}>{tx("担当者を招待", "Invite member", "Invitar miembro")}</Button>
   }>
     <p className="pt-small pt-muted">{tx("管理者は担当者の招待と予約用カードの登録・変更ができます。メンバーは担当する予約・案件を管理できます。", "Administrators can invite members and manage the booking card. Members can manage their bookings and cases.", "Los administradores pueden invitar a miembros y gestionar la tarjeta de reservas. Los miembros pueden gestionar sus reservas y casos.")}</p>
-    {members ? <Table compact head={[tx("氏名", "Name", "Nombre"), tx("メールアドレス", "Email", "Correo electrónico"), tx("権限", "Role", "Rol"), tx("状態", "Status", "Estado"), tx("操作","Actions","Acciones")]}
+    {members ? <Table compact head={[tx("氏名", "Name", "Nombre"), tx("メールアドレス", "Email", "Correo electrónico"), tx("権限", "Role", "Rol"), tx("状態", "Status", "Estado"), tx("最終ログイン","Last sign-in","Último acceso"), tx("操作","Actions","Acciones")]}
       rows={members.map((member) => [
         member.name || "—", member.email,
         member.role === "partner_manager" ? tx("管理者", "Administrator", "Administrador") : tx("メンバー", "Member", "Miembro"),
         <Badge key="status" tone={member.status === "disabled" ? "bad" : member.passwordSet ? "ok" : "warn"}>
-          {member.status === "disabled" ? tx("無効", "Disabled", "Desactivado") : member.passwordSet ? tx("設定済み", "Ready", "Configurada") : tx("初回設定待ち", "Setup pending", "Configuración pendiente")}
+          {member.status === "disabled" ? tx("無効", "Disabled", "Desactivado") : member.passwordSet ? tx("設定済み", "Ready", "Configurada") : tx("パスワード未設定", "Password not set", "Contraseña sin configurar")}
         </Badge>,
+        member.partnerLogin ? jst(member.partnerLogin) : "—",
         member.role === "partner_agent" && <div key="actions" className="pt-row">
           {active && !member.passwordSet && member.status !== "disabled" && <Button small kind="secondary" disabled={pending} onClick={() => void manageMember(member,"resend")}>{tx("再送","Resend","Reenviar")}</Button>}
           <Button small kind="secondary" disabled={pending} onClick={() => setRemoving(member)}>{member.passwordSet ? tx("担当者を削除","Remove member","Quitar miembro") : tx("招待を取り消す","Cancel invitation","Cancelar invitación")}</Button>

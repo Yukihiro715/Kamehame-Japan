@@ -4,7 +4,7 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { enUS, es, ja } from "react-day-picker/locale";
 import { CalendarDays } from "lucide-react";
-import { availableDate, earliestBookingDate, firstOpenDate, type BookingSchedule } from "@/lib/booking-schedule";
+import { availableDate, earliestPartnerDate, firstOpenDate, type BookingSchedule } from "@/lib/booking-schedule";
 import { lastAdvanceBookingDate } from "@/lib/booking-window";
 import { Button } from "../ui";
 
@@ -38,8 +38,6 @@ export function CaseDate({
     setOpen(false);
     trigger.current?.focus();
   }
-  // Japan's calendar date, fixed for the life of the picker (the lint forbids clock reads during render).
-  const [today] = useState(() => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
   const display = new Intl.DateTimeFormat(tx("ja-JP", "en-US", "es-ES"), {
     year: "numeric",
     month: "short",
@@ -47,7 +45,7 @@ export function CaseDate({
     weekday: "short",
   });
   const dates = values.map(localDate);
-  const minimum = schedule ? earliestBookingDate(schedule) : today;
+  const minimum = earliestPartnerDate(schedule);
   const maximum = schedule?.maxAdvanceMonths ? lastAdvanceBookingDate(schedule.maxAdvanceMonths) : undefined;
   const first = schedule ? firstOpenDate(schedule, minimum) ?? minimum : minimum;
   const summary = multiple && dates.length
@@ -60,7 +58,7 @@ export function CaseDate({
     endMonth: maximum ? localDate(maximum) : undefined,
     disabled: (day: Date) => {
       const iso = dateValue(day);
-      return iso === exclude || iso < minimum || (!!schedule && !availableDate(iso, schedule));
+      return (multiple && values.length >= 5 && !values.includes(iso)) || iso === exclude || iso < minimum || (!!schedule && !availableDate(iso, schedule));
     },
     showOutsideDays: true,
     fixedWeeks: true,

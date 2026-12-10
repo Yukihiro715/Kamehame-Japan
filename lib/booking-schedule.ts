@@ -27,6 +27,13 @@ export function earliestBookingDate(x: Pick<BookingSchedule, "leadDays" | "cutof
   return jst.toISOString().slice(0, 10);
 }
 
+/** Partner requests need three calendar days in Japan, or the venue's longer lead time. */
+export function earliestPartnerDate(schedule?: BookingSchedule, now = Date.now()) {
+  const minimum = new Date(now + (3 * 24 + 9) * 3600000).toISOString().slice(0, 10);
+  const venue = schedule && earliestBookingDate(schedule, now);
+  return venue && venue > minimum ? venue : minimum;
+}
+
 export function availableDate(date: string, schedule: BookingSchedule, now = Date.now()) {
   const parsed = new Date(`${date}T00:00:00Z`);
   if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return false;
