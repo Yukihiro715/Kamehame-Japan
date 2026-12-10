@@ -26,9 +26,11 @@ export function GuideProductDetail({slug}:{slug:string}){
   return <><Link href="/ops/products/">掲載商品一覧へ</Link><h2>{title}</h2><Card title="対応言語・ガイド条件">
     <fieldset disabled={busy} className="pt-stack"><fieldset><legend>体験先の対応言語</legend><p>当日、口頭でご案内できる言語を選んでください。未確認の場合は空欄にします。</p>
       <div className="pt-row">{Object.entries(guideLanguages).map(([key,[name]])=><label key={key}><input type="checkbox" checked={rules.languages.includes(key)} onChange={e=>change({...rules,languages:e.target.checked?[...rules.languages,key]:rules.languages.filter(l=>l!==key)})}/> {name}</label>)}</div></fieldset>
+      <Field label="対応言語の補足"><textarea maxLength={500} value={rules.languageNote ?? ""} onChange={e=>change({...rules,languageNote:e.target.value})}/></Field>
       <Field label="ガイドの同行条件"><select value={rules.required?"required":"optional"} onChange={e=>change({...rules,required:e.target.value==="required"})}><option value="optional">任意</option><option value="required">必須</option></select></Field>
       <fieldset><legend>ガイドの手配元（1つ以上）</legend>{(["kamehame","partner"] as const).map(v=><label key={v}><input type="checkbox" checked={rules.sources.includes(v)} onChange={e=>change({...rules,sources:e.target.checked?[...rules.sources,v]:rules.sources.filter(s=>s!==v)})}/> {v==="partner"?"パートナー":"KAMEHAME"}　</label>)}</fieldset>
-      {rules.sources.includes("kamehame")&&<Field label="KAMEHAME手配時の料金"><select value={rules.fee} onChange={e=>change({...rules,fee:e.target.value as GuideRules["fee"]})}><option value="included">基本料金に含む</option><option value="quote">別途見積もり</option></select></Field>}
+      {rules.sources.includes("kamehame")&&<Field label="KAMEHAME手配時の料金"><select value={rules.fee} onChange={e=>change({...rules,fee:e.target.value as GuideRules["fee"]})}><option value="included">基本料金に含む</option><option value="quote">別途見積もり</option><option value="fixed">1組あたりの固定料金</option></select></Field>}
+      {rules.sources.includes("kamehame") && rules.fee==="fixed" && <Field label="1組あたりの料金（円）"><input type="number" min="1" step="1" value={rules.feeJpy ?? ""} onChange={e=>change({...rules,feeJpy:e.target.value ? Number(e.target.value) : undefined})}/></Field>}
       <Button small disabled={busy||!validRules(rules)} onClick={save}>保存</Button>
     </fieldset>{error&&<Notice tone="bad">{error}</Notice>}{saved&&<Notice tone="ok">保存しました。</Notice>}</Card></>;
 }
