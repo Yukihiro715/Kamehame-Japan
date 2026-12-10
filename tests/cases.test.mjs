@@ -502,6 +502,8 @@ test("partner guide choices follow the product settings and preserve the recorde
     await db.run("INSERT OR REPLACE INTO experience_guide_rules VALUES(?,?)",[slug,JSON.stringify({languages,required,sources,fee})]);
   }
   const book = guide=>C.createCase(db,{...request,guide});
+  await book({...none,language:"en"});
+  await configure([],false,["partner"]);
   await assert.rejects(book({...none,language:"en"}),{code:"invalid_guide"});
   await configure(["ja"],false,["kamehame","partner"]);
   await book(none);
@@ -518,4 +520,24 @@ test("partner guide choices follow the product settings and preserve the recorde
   await configure(["en"],false,["kamehame"],"included");
   const english = await book({...none,language:"en",source:"kamehame"});
   assert.equal((await C.getCase(db,english.id)).guide_fee,"included");
+});
+
+test("confirmed venue rules retain qualifications and snapshot Yuki's fee once per group", async () => {
+  const db = openTestDb();
+  await seed(db);
+  async function rules(slug) {
+    const row = await db.first("SELECT rules_json FROM experience_guide_rules WHERE slug=?", [slug]);
+    return row && JSON.parse(row.rules_json);
+  }
+  assert.deepEqual((await rules("matsuyama-tobe-pottery-full-course")).languages, ["ja"]);
+  assert.match((await rules("yakushima-sea-turtle-snorkeling")).languageNote, /翻訳アプリ/);
+  assert.ok(!(await rules("yakushima-jomonsugi-trekking")));
+  const request = {siteId:"sA",userId:"u-agent",by:"agent@agency.example",kind:"experience",
+    experience:"hiroshima-yuki-konnyaku-making",customerName:"Sample",guests:3};
+  const guide = {language:"",interpreter:true,interpreterLanguage:"en",source:"kamehame"};
+  await assert.rejects(C.createCase(db,request),{code:"invalid_guide"});
+  const booking = await C.createCase(db,{...request,guide});
+  assert.equal((await C.getCase(db,booking.id)).guide_fee_jpy,20000);
+  const partner = await C.createCase(db,{...request,guide:{...guide,source:"partner"}});
+  assert.equal((await C.getCase(db,partner.id)).guide_fee_jpy,null);
 });
