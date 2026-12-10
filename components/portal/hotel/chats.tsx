@@ -9,7 +9,7 @@ import { partnerAccess } from "../partner-access";
 import { api, errorText, jst, pct, yen, PortalError } from "../client";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ChatCaseActions } from "./chat-case-actions";
-import { CaseMessages, QuoteCard, bookingTone, paymentTone, type CaseDetail } from "../case-common";
+import { caseParty, CaseMessages, QuoteCard, bookingTone, paymentTone, type CaseDetail } from "../case-common";
 import { Badge, Button, Loading, Notice } from "../ui";
 import { AgencyProposal } from "./proposal";
 import { WholesaleCardPayment } from "./wholesale-card-payment";
@@ -116,7 +116,7 @@ function Thread({ site, id }: { site: string; id: string }) {
       </dl>
       <ChatCaseActions d={data} reload={reload}/>
       <dl>{[
-        [tx("人数","Guests","Personas"),c.guests == null ? null : tx(c.guests+"名",String(c.guests),String(c.guests))],
+        [tx("人数","Guests","Personas"),caseParty(c) == null ? null : String(caseParty(c))],
         [tx("お客様","Guest","Cliente"),data.guest],
         [tx("集合場所・当日の案内","Meeting / arrival details","Encuentro / indicaciones"),c.extra.pickup || data.meetingInstructions || tx("未定","To be confirmed","Por confirmar")],
         [tx("食事制限・ご希望","Dietary and other requests","Dieta y solicitudes"),c.requirements || tx("記載なし","Not specified","Sin indicaciones")],
@@ -144,7 +144,7 @@ export function PartnerThreadMessages({id,data,reload}: {id:string; data:CaseDet
       <h3>{tx("サポートからの見積もり", "Quote from support", "Presupuesto de soporte")}</h3>
       <QuoteCard kind="hotel" q={q} paidEntry={current ? data.entry : null}/>
       {canPay && <WholesaleCardPayment caseId={id} quote={q} manual={!q.hasCheckoutSession} enabled={!!data.cardAuthorizations || !!q.hasCheckoutSession} reload={reload}/>}
-      {current && !!data.case.agency_pays && <details><summary>{tx("お客様向け提案書を作成", "Create guest proposal", "Crear propuesta para el cliente")}</summary><AgencyProposal c={data.case} q={q} en={lang === "en"}/></details>}
+      {current && !!data.case.agency_pays && <details><summary className="pt-btn pt-btn-secondary">{tx("お客様向け提案書を作成", "Create guest proposal", "Crear propuesta para el cliente")}</summary><AgencyProposal c={data.case} q={q} en={lang === "en"}/></details>}
     </article> };
   });
   return <CaseMessages kind="hotel" caseId={id} messages={data.messages} offers={offers} onPosted={reload}/>;

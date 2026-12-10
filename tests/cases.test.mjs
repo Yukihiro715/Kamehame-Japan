@@ -384,13 +384,14 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal(related[0].customerName, "Guide sample");
     assert.equal((await other.call("POST", "hotel/cases", { hotel: "sB", experience: "golf-bus", previousCase: id })).status, 404);
 
+    assert.equal((await ops.call("POST", "ops/support-name", { name: "Yuki" })).status, 200);
     await ops.call("POST", op + "/message", { body: "Private conversation", visibility: "partner" });
     assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, true);
     const inbox = "hotel/chats?hotel=sA&unread=1";
     await ops.call("POST", op + "/message", { body: "Operations only", visibility: "internal" });
     const firstPage = (await agent.call("GET", inbox)).body;
     assert.equal(firstPage.total, 1);
-    assert.equal(firstPage.rows[0].authorName, "Ops");
+    assert.equal(firstPage.rows[0].authorName, "Kamehameサポート Yuki");
     assert.equal(firstPage.rows[0].preview, "Private conversation");
     assert.equal(firstPage.rows[0].id, id);
     assert.equal((await other.call("GET", "hotel/chats?hotel=sB")).body.total, 0);
@@ -409,7 +410,7 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
     assert.equal((await agent.call("GET", notices)).body.total, 1);
     assert.equal((await other.call("GET","hotel/notifications?hotel=sB")).body.total, 2);
     const visibleChat = (await agent.call("GET", "hotel/chats/" + id + "?hotel=sA")).body;
-    assert.equal(visibleChat.messages[0].author_name, "Ops");
+    assert.equal(visibleChat.messages[0].author_name, "Kamehameサポート Yuki");
     assert.deepEqual(visibleChat.messages.map(m => m.body), ["Private conversation"]);
     const thread = (await agent.call("GET", hotel + "/message")).body.messages;
     assert.equal(thread[0].body, "Private conversation");
@@ -472,13 +473,18 @@ test("ticket delivery is manual, applies after capture and confirmation, and rec
 });
 
 
-test("partner ramen primary and alternative dates use the public Japan cutoff and actual session times", async () => {
+test("partner ramen primary and alternative dates require three calendar days in Japan and actual session times", async () => {
   const db = openTestDb();
   await seed(db);
   const request = { siteId: "sA", userId: "u-agent", by: "agent@agency.example", kind: "experience", experience: "shibuya-ramen-class", customerName: "Example", preferredDate: "2026-12-10", timePref: "11:00" };
-  const before = Date.parse("2026-12-09T17:59:00+09:00");
-  const cutoff = Date.parse("2026-12-09T18:00:00+09:00");
-  await C.createCase(db, request, before);
+  const before = Date.parse("2026-12-07T23:59:00+09:00");
+  const cutoff = Date.parse("2026-12-08T00:00:00+09:00");
+  const created = await C.createCase(db, { ...request, guests: 3, adults: 1, childAges: [0, 17] }, before);
+  const row = await db.first("SELECT guests,child_ages_json FROM partner_cases WHERE id=?", [created.id]);
+  assert.equal(row.guests, 3);
+  assert.deepEqual(JSON.parse(row.child_ages_json), [0, 17]);
+  await assert.rejects(C.createCase(db, { ...request, guests: 2, adults: 1, childAges: [18] }, before), /bad_guests/);
+  await assert.rejects(C.createCase(db, { ...request, guests: 2, adults: 1, childAges: [] }, before), /bad_guests/);
   await assert.rejects(C.createCase(db, request, cutoff), /case_date_unavailable/);
   await assert.rejects(C.createCase(db, { ...request, preferredDate: "2026-12-11", altDates: ["2026-12-10"] }, cutoff), /case_date_unavailable/);
   await assert.rejects(C.createCase(db, { ...request, timePref: "14:00" }, before), /case_time_unavailable/);

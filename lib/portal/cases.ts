@@ -1,5 +1,5 @@
-import { availableDate, bookingSchedule, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
-import { checkoutProductConfigured, EXPERIENCE_PRODUCTS } from "@/lib/provisional-booking";
+import { earliestPartnerDate, availableDate, bookingSchedule, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
+import { checkoutCancellationCopy, checkoutProductConfigured, EXPERIENCE_PRODUCTS } from "@/lib/provisional-booking";
 import { experienceCheckoutEnabled } from "@/lib/experience-checkout";
 import { closePartnerAuthorization, type PartnerPaymentEnv } from "./partner-payments";
 import { pricingFor, type PricingView } from "@/lib/pricing";
@@ -88,6 +88,20 @@ export function experienceOptions(lang: Lang = "ja", checkout = false): Experien
   live.push({ slug: BUS_GOLF_SLUG, title: BUS_GOLF_TITLE[lang], titleEn: BUS_GOLF_TITLE.en, city: "tokyo", area: "Tokyo → Mt. Fuji area", duration: null, group: null, price: null, bookingMode: "request", extraFields: GOLF_EXTRA_FIELDS });
   return partnerExperienceOrder(live);
 }
+export function opsExperienceOptions() {
+  const catalog = new Map(catalogFor("ja").experiences.map(x => [x.slug, x]));
+  return experienceOptions().map(option => {
+    const x = catalog.get(option.slug);
+    const localTerms = [...(x?.notIncluded ?? []), ...(x?.goodToKnow ?? []), x?.cta?.note ?? ""].filter(s => /(?:現地|当日|入口|会場|受付).*(?:支払|払い|精算|決済)/.test(s));
+    return { ...option, defaults: {
+      includes: x?.included?.join("\n") || x?.includedShort || "",
+      excludes: x?.notIncluded?.join("\n") || "",
+      onsiteNote: [...new Set(localTerms)].join("\n"),
+      cancelTerms: x?.cancellation || (x && checkoutProductConfigured(x.slug) ? checkoutCancellationCopy("ja", x.slug) : ""),
+      confirmationNote: option.bookingMode === "instant" ? "支払い後、予約確定" : "支払い後、手配を完了し予約確定",
+    }};
+  });
+}
 export function experienceTitle(slug: string | null, lang: Lang = "ja"): string {
   if (!slug) return "自由相談";
   if (slug === BUS_GOLF_SLUG) return BUS_GOLF_TITLE[lang];
@@ -97,7 +111,7 @@ export function experienceTitle(slug: string | null, lang: Lang = "ja"): string 
 // ---- rows ------------------------------------------------------------------
 
 export interface CaseRow {
-  agency_pays: number; customer_group:string|null;
+  agency_pays: number; child_ages_json: string|null; customer_group:string|null;
   id: string; public_ref: string; legal_entity_id: string; site_id: string; created_by_user_id: string; assignee_user_id: string | null; partner_ref: string | null;
   kind: "experience" | "free"; experience_slug: string | null; preferred_date: string | null; alt_dates_json: string | null; time_pref: string | null; guests: number | null; lang: string | null; requirements: string | null;
   customer_name: string; customer_email: string | null; customer_phone: string | null; customer_country: string | null; extra_json: string | null;
@@ -155,7 +169,7 @@ export async function caseForPartner(db: SqlDb, p: Principal, id: string): Promi
 // ---- create / update -------------------------------------------------------
 
 export interface NewCaseInput {
-  customerGroup?:string;
+  customerGroup?:string; adults?: unknown; childAges?: unknown;
   kind: unknown; experience?: unknown; preferredDate?: unknown; altDates?: unknown; timePref?: unknown; guests?: unknown; lang?: unknown; requirements?: unknown;
   customerName: unknown; customerEmail?: unknown; customerPhone?: unknown; customerCountry?: unknown; partnerRef?: unknown; extra?: unknown; assigneeUserId?: unknown;
 }
@@ -187,6 +201,7 @@ async function caseSchedule(slug: string | null) {
 }
 
 function validateRequestedDates(schedule: BookingSchedule | undefined, preferred: string | null, alternatives: string[], time: string, now: number) {
+  if ([preferred, ...alternatives].some(day => day && day < earliestPartnerDate(schedule, now))) throw bad("case_date_unavailable");
   if (!schedule) return;
   if (schedule.paused) throw bad("case_date_unavailable");
   if ([preferred, ...alternatives].some(date => date && !availableDate(date, schedule, now))) throw bad("case_date_unavailable");
@@ -206,6 +221,11 @@ export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: stri
   validateRequestedDates(await caseSchedule(slug), isoDate(input.preferredDate), JSON.parse(altDatesOf(input.altDates) ?? "[]"), str(input.timePref, 120), now);
   const guests = int(input.guests);
   if (guests !== null && (guests < 1 || guests > 99)) throw bad("bad_guests");
+  const ages = input.childAges;
+  if (ages !== undefined || input.adults !== undefined) {
+    if (!Array.isArray(ages) || !Number.isInteger(input.adults) || Number(input.adults) < 0 ||
+        ages.some(age => !Number.isInteger(age) || age < 0 || age > 17) || Number(input.adults) + ages.length !== guests) throw bad("bad_guests");
+  }
   const lang = str(input.lang, 8);
   const assignee = str(input.assigneeUserId, 64) || input.userId;
   if (assignee !== input.userId) {
@@ -214,10 +234,10 @@ export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: stri
   }
   const id = randomId(), at = now_(now), ref = await nextPublicRef(db, now);
   await db.batch([
-    { sql: `INSERT INTO partner_cases (id, public_ref, legal_entity_id, site_id, created_by_user_id, assignee_user_id, partner_ref, kind, experience_slug, preferred_date, alt_dates_json, time_pref, guests, lang, requirements, customer_name, customer_email, customer_phone, customer_country, extra_json, status, created_at, updated_at, agency_pays, customer_group)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?, ?, ?)`,
+    { sql: `INSERT INTO partner_cases (id, public_ref, legal_entity_id, site_id, created_by_user_id, assignee_user_id, partner_ref, kind, experience_slug, preferred_date, alt_dates_json, time_pref, guests, lang, requirements, customer_name, customer_email, customer_phone, customer_country, extra_json, status, created_at, updated_at, agency_pays, customer_group, child_ages_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?, ?, ?, ?)`,
       params: [id, ref, site.legal_entity_id, site.id, input.userId, assignee, str(input.partnerRef, 60) || null, kind, slug || null, isoDate(input.preferredDate), altDatesOf(input.altDates), str(input.timePref, 120) || null, guests, lang && isLang(lang) ? lang : null, str(input.requirements, 4000) || null,
-        customerName, email(input.customerEmail), str(input.customerPhone, 40) || null, str(input.customerCountry, 60) || null, extraOf(slug || null, input.extra), at, at, site.partner_type==="agency" ? 1 : 0, input.customerGroup ?? null] },
+        customerName, email(input.customerEmail), str(input.customerPhone, 40) || null, str(input.customerCountry, 60) || null, extraOf(slug || null, input.extra), at, at, site.partner_type==="agency" ? 1 : 0, input.customerGroup ?? null, ages === undefined ? null : JSON.stringify(ages)] },
     audit(input.by, "case.create", id, null, { ref, kind, slug: slug || null, site: site.id }, at),
   ]);
   return { id, publicRef: ref };
@@ -239,7 +259,7 @@ export async function updateCase(db: SqlDb, id: string, input: Partial<NewCaseIn
   if ("preferredDate" in input) set("preferred_date", isoDate(input.preferredDate));
   if ("altDates" in input) set("alt_dates_json", altDatesOf(input.altDates));
   if ("timePref" in input) set("time_pref", str(input.timePref, 120) || null);
-  if ("guests" in input) { const g = int(input.guests); if (g !== null && (g < 1 || g > 99)) throw bad("bad_guests"); set("guests", g); }
+  if ("guests" in input) { const g = int(input.guests); if (g !== null && (g < 1 || g > 99)) throw bad("bad_guests"); if (c.child_ages_json && (g ?? 0) < JSON.parse(c.child_ages_json).length) throw bad("bad_guests"); set("guests", g); }
   if ("lang" in input) { const l = str(input.lang, 8); set("lang", l && isLang(l) ? l : null); }
   let slug = c.experience_slug;
   if ("experience" in input) {
@@ -355,8 +375,8 @@ export async function addMessage(db: SqlDb, caseId: string, input: { visibility:
   if (input.attachment && !isCaseFileKeyFor(input.attachment.key, caseId)) throw bad("bad_attachment");
   const id = randomId(), at = now_(now);
   await db.batch([
-    { sql: `INSERT INTO case_messages (id, case_id, visibility, author_kind, author_email, author_name, body, attachment_key, attachment_name, attachment_type, attachment_size, created_at, no_reply) VALUES (?, ?, ?, ?, ?, (SELECT NULLIF(TRIM(name),'') FROM users WHERE email=?), ?, ?, ?, ?, ?, ?, ?)`,
-      params: [id, caseId, visibility, input.authorKind, input.authorEmail, input.authorEmail, body, input.attachment?.key ?? null, input.attachment?.name ?? null, input.attachment?.type ?? null, input.attachment?.size ?? null, at, input.noReply === true ? 1 : 0] },
+    { sql: `INSERT INTO case_messages (id, case_id, visibility, author_kind, author_email, author_name, body, attachment_key, attachment_name, attachment_type, attachment_size, created_at, no_reply) VALUES (?, ?, ?, ?, ?, CASE WHEN ?='ops' THEN 'Kamehameサポート' || COALESCE((SELECT ' ' || NULLIF(TRIM(support_name),'') FROM users WHERE email=?),'') ELSE (SELECT NULLIF(TRIM(name),'') FROM users WHERE email=?) END, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [id, caseId, visibility, input.authorKind, input.authorEmail, input.authorKind, input.authorEmail, input.authorEmail, body, input.attachment?.key ?? null, input.attachment?.name ?? null, input.attachment?.type ?? null, input.attachment?.size ?? null, at, input.noReply === true ? 1 : 0] },
     { sql: `UPDATE partner_cases SET updated_at = ? WHERE id = ?`, params: [at, caseId] },
   ]);
   return { id };
@@ -704,7 +724,7 @@ export async function partnerChatInbox(db: SqlDb, p: Principal, site: string, un
     waiting: number; unreadCount: number; messageId: string | null; authorName: string | null; attachment: string | null; author: string; sentAt: string; allCount: number; unreadThreads: number; waitingThreads: number;
   }>(`WITH threads AS (
       SELECT c.id,c.public_ref AS ref,c.customer_name AS guest,c.experience_slug AS slug,
-             m.rowid AS sequence, substr(m.body,1,160) AS preview, m.id AS messageId, m.author_name AS authorName, m.attachment_name AS attachment,
+             m.rowid AS sequence, substr(m.body,1,160) AS preview, m.id AS messageId, CASE WHEN m.author_kind='ops' AND COALESCE(m.author_name,'') NOT LIKE 'Kamehameサポート%' THEN 'Kamehameサポート' ELSE m.author_name END AS authorName, m.attachment_name AS attachment,
              COALESCE(m.author_kind,'system') AS author,COALESCE(m.created_at,q.shared_at) AS sentAt,
              (SELECT COUNT(*) FROM case_messages n WHERE n.case_id=c.id AND n.visibility!='internal' AND n.author_kind!='partner'
                 AND n.rowid>COALESCE((SELECT last_message_rowid FROM case_message_reads WHERE case_id=c.id AND user_id=?),0)) AS unreadCount,
@@ -788,9 +808,10 @@ export interface CaseDetail {
   members: { userId: string; email: string; name: string | null; role: string }[];
 }
 
-export function caseMessages(db: SqlDb, id: string, viewer: "ops" | "partner") {
+export async function caseMessages(db: SqlDb, id: string, viewer: "ops" | "partner") {
   const filter = viewer === "partner" ? " AND visibility != 'internal'" : "";
-  return db.all<MessageRow>(`SELECT * FROM case_messages WHERE case_id=?${filter} ORDER BY rowid`, [id]);
+  const messages = await db.all<MessageRow>(`SELECT * FROM case_messages WHERE case_id=?${filter} ORDER BY rowid`, [id]);
+  return messages.map(m => m.author_kind === "ops" && m.visibility !== "internal" && !m.author_name?.startsWith("Kamehameサポート") ? {...m, author_name:"Kamehameサポート"} : m);
 }
 
 /** The case as a partner or operations see it. `viewer` decides which messages, and whether internal notes, come along. */

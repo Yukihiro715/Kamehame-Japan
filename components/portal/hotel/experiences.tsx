@@ -13,7 +13,7 @@ import { partnerAccess } from "../partner-access";
 import { Badge, Button, Loading, Notice } from "../ui";
 import { ExperienceMap, type MapConfig } from "./experience-map";
 import { ShareDialog, type ShareLink } from "./share-dialog";
-import { prefectureOf, prefectureOrder } from "@/lib/portal/prefectures";
+import { CITY_PREFECTURE, prefectureOf, prefectureOrder } from "@/lib/portal/prefectures";
 
 import { caseCommissionGross, CASE_COMMISSION_BP } from "@/lib/referral/money";
 import { sortExperiences, type ExperienceSort } from "@/lib/portal/experience-sort";
@@ -26,7 +26,7 @@ export function HotelExperiences() {
   const [rows, setRows] = useState<Term[] | null>(null), [err, setErr] = useState<string | null>(null), [relay, setRelay] = useState(false);
   const [selected, setSelected] = useState<Term | null>(null), [share, setShare] = useState<Term | null>(null);
   const [sort, setSort] = useState<ExperienceSort>("default");
-  const [search, setSearch] = useState(""), [pref, setPref] = useState(""), [mode, setMode] = useState("");
+  const [search, setSearch] = useState(""), [pref, setPref] = useState("");
   const [preference, setView] = useState<"rows" | "map">("rows");
   const [mapConfig, setMapConfig] = useState<MapConfig | null>(null);
   const view = preference === "map" && !mapConfig ? "rows" : preference;
@@ -59,12 +59,13 @@ export function HotelExperiences() {
   }, [rows, en]);
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
+    const locationMatch = Object.values(CITY_PREFECTURE).find(p => [p.ja, p.ja.replace(/[都府県]$/, ""), p.en.toLowerCase()].includes(query));
     return sortExperiences((rows ?? []).filter((x) => {
       const region = prefectureOf(x.city, { ja: x.area, en: x.areaEn });
-      return (!query || [x.title, x.titleEn, x.area, x.areaEn, x.city, region.ja, region.en].join(" ").toLocaleLowerCase().includes(query))
-        && (!pref || region.ja === pref) && (!mode || x.bookingMode === mode);
+      return (locationMatch ? region.ja === locationMatch.ja : [x.title, x.titleEn, x.area, x.areaEn, x.city, region.ja, region.en].some(value => value.toLocaleLowerCase().includes(query)))
+        && (!pref || region.ja === pref);
     }), sort, relay);
-  }, [rows, search, pref, mode, sort, relay]);
+  }, [rows, search, pref, sort, relay]);
   const cataloguePoints = useMemo(() => {
     const perCity: Record<string, number> = {};
     return new Map((rows ?? []).map((x) => {
@@ -78,7 +79,7 @@ export function HotelExperiences() {
   const points = useMemo(() => filtered.map(x => cataloguePoints.get(x.slug)!), [filtered, cataloguePoints]);
   if (err) return <><Notice tone="bad">{err}</Notice><Button kind="secondary" onClick={() => setRetry((v) => v + 1)}>{tx("再読み込み", "Try again", "Reintentar")}</Button></>;
   if (!rows) return <Loading />;
-  const clear = () => { setSearch(""); setPref(""); setMode(""); };
+  const clear = () => { setSearch(""); setPref(""); };
   const canBrochure = hotel?.partner_type === "agency" || me.demo === true;
   const shareLabel = canBrochure ? tx("パンフレットを作成する", "Create a brochure", "Crear un folleto") : tx("紹介リンク・QRを取得", "Get referral link & QR", "Obtener enlace y QR");
   const publicPath = (x: Term) => x.slug === "mt-fuji-golf-day" ? `/${lang}/golf-tours/` : `/${lang}/${x.city}/${x.slug}/`;
@@ -137,15 +138,14 @@ export function HotelExperiences() {
     <div className="pt-catalog-tools">
       <label className="pt-search"><Search size={18} aria-hidden="true"/><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx("体験名・都道府県で検索", "Search experiences or prefectures", "Buscar experiencias o prefecturas")} aria-label={tx("体験名・都道府県で検索", "Search experiences or prefectures", "Buscar experiencias o prefecturas")}/></label>
       <select value={pref} onChange={(e) => setPref(e.target.value)} aria-label={tx("都道府県", "Prefecture", "Prefectura")}><option value="">{tx("すべての都道府県", "All prefectures", "Todas las prefecturas")}</option>{prefectures.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select>
-      <select value={mode} onChange={(e) => setMode(e.target.value)} aria-label={tx("予約方法", "Booking type", "Tipo de reserva")}><option value="">{tx("すべての予約方法", "All booking types", "Todos los tipos de reserva")}</option>{Object.entries(S.bookingModeTag).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       <div className="pt-view-toggle" role="group" aria-label={tx("表示方法", "View", "Ver")}>
         <button type="button" className={view === "rows" ? "on" : ""} aria-pressed={view === "rows"} onClick={() => setView("rows")}><List size={16}/>{tx("リスト一覧","List","Lista")}</button>
         {mapConfig && <button type="button" className={view === "map" ? "on" : ""} aria-pressed={view === "map"} onClick={() => setView("map")}><MapIcon size={16} aria-hidden="true"/>{tx("地図", "Map", "Mapa")}</button>}
       </div>
     </div>
-    <div className="pt-result-count"><span role="status">{t().common.items(filtered.length)}</span><div className="pt-catalog-sort"><label>{tx("並べ替え", "Sort", "Ordenar")}<select value={sort} onChange={e => setSort(e.target.value as ExperienceSort)}><option value="default">{tx("掲載順", "Listed order", "Orden del catálogo")}</option><option value="commission">{tx("コミッションが高い順", "Highest commission", "Mayor comisión")}</option><option value="popular">{tx("人気順", "Most popular", "Más populares")}</option></select></label><InfoHelp label={tx("並べ替えの基準", "Sorting experiences", "Orden de las experiencias")}><p>{tx("コミッションが高い順は、表示されているコミッションの目安（税込）の金額で並べます。1名あたり・1組あたりの違いは各料金表示をご確認ください。金額未定・紹介対象外の体験は最後に表示します。", "Highest commission uses the displayed estimate including tax. The basis may be per person or per group; check each price label. Experiences without an estimate appear last.", "«Mayor comisión» usa la estimación mostrada con impuestos. La base puede ser por persona o por grupo; compruebe cada etiqueta de precio. Las experiencias sin estimación aparecen al final.")}</p><p>{me.demo ? (tx("デモの人気順は、架空の予約確定・実施済みサンプルを基に並べています。", "Popularity in the demo uses fictional confirmed and completed bookings.", "La popularidad en la demo usa reservas ficticias confirmadas y completadas.")) : (tx("人気順は、直近90日間にKAMEHAME JAPAN全体で登録された、現在「予約確定」「実施済み」の予約件数を基準にします。キャンセル・全額返金・決済異議のある予約は除外します。同数・実績なしの場合は掲載順になります。", "Popularity uses bookings registered across KAMEHAME JAPAN in the past 90 days that are currently confirmed or completed. Cancelled, fully refunded and disputed bookings are excluded. Ties and experiences without bookings retain their listed order.", "La popularidad usa las reservas registradas en todo KAMEHAME JAPAN en los últimos 90 días que están confirmadas o completadas. Se excluyen las canceladas, reembolsadas por completo y en disputa. Los empates y las experiencias sin reservas mantienen el orden del catálogo."))}</p></InfoHelp></div>{(search || pref || mode) && <Button kind="link" small onClick={clear}>{t().common.clear}</Button>}</div>
+    <div className="pt-result-count"><span role="status">{t().common.items(filtered.length)}</span><div className="pt-catalog-sort"><label>{tx("並べ替え", "Sort", "Ordenar")}<select value={sort} onChange={e => setSort(e.target.value as ExperienceSort)}><option value="default">{tx("掲載順", "Listed order", "Orden del catálogo")}</option><option value="commission">{tx("コミッションが高い順", "Highest commission", "Mayor comisión")}</option><option value="popular">{tx("人気順", "Most popular", "Más populares")}</option></select></label><InfoHelp label={tx("並べ替えの基準", "Sorting experiences", "Orden de las experiencias")}><p>{tx("コミッションが高い順は、表示されているコミッションの目安（税込）の金額で並べます。1名あたり・1組あたりの違いは各料金表示をご確認ください。金額未定・紹介対象外の体験は最後に表示します。", "Highest commission uses the displayed estimate including tax. The basis may be per person or per group; check each price label. Experiences without an estimate appear last.", "«Mayor comisión» usa la estimación mostrada con impuestos. La base puede ser por persona o por grupo; compruebe cada etiqueta de precio. Las experiencias sin estimación aparecen al final.")}</p><p>{me.demo ? (tx("デモの人気順は、架空の予約確定・実施済みサンプルを基に並べています。", "Popularity in the demo uses fictional confirmed and completed bookings.", "La popularidad en la demo usa reservas ficticias confirmadas y completadas.")) : (tx("人気順は、直近90日間にKAMEHAME JAPAN全体で登録された、現在「予約確定」「実施済み」の予約件数を基準にします。キャンセル・全額返金・決済異議のある予約は除外します。同数・実績なしの場合は掲載順になります。", "Popularity uses bookings registered across KAMEHAME JAPAN in the past 90 days that are currently confirmed or completed. Cancelled, fully refunded and disputed bookings are excluded. Ties and experiences without bookings retain their listed order.", "La popularidad usa las reservas registradas en todo KAMEHAME JAPAN en los últimos 90 días que están confirmadas o completadas. Se excluyen las canceladas, reembolsadas por completo y en disputa. Los empates y las experiencias sin reservas mantienen el orden del catálogo."))}</p></InfoHelp></div>{(search || pref) && <Button kind="link" small onClick={clear}>{t().common.clear}</Button>}</div>
     {sort === "popular" && filtered.length > 0 && filtered.every(x => x.popularityRank === null) && <p className="pt-small pt-muted">{tx("表示中の体験には直近90日の予約実績がないため、掲載順で表示しています。", "No recent confirmed bookings for these experiences. Showing listed order.", "No hay reservas confirmadas recientes para estas experiencias. Se muestra el orden del catálogo.")}</p>}
-    {filtered.length === 0 ? <div className="pt-card pt-empty-state"><Search size={28}/><h2>{tx("条件に合う体験がありません", "No matching experiences", "No hay experiencias que coincidan")}</h2><p>{tx("キーワードや都道府県、予約方法を変えてお試しください。", "Try another name, prefecture or booking type.", "Pruebe con otro nombre, prefectura o tipo de reserva.")}</p><Button kind="secondary" onClick={clear}>{t().common.clear}</Button></div>
+    {filtered.length === 0 ? <div className="pt-card pt-empty-state"><Search size={28}/><h2>{tx("条件に合う体験がありません", "No matching experiences", "No hay experiencias que coincidan")}</h2><p>{tx("キーワードや都道府県を変えてお試しください。", "Try another name or prefecture.", "Pruebe con otro nombre o prefectura.")}</p><Button kind="secondary" onClick={clear}>{t().common.clear}</Button></div>
     : view === "map" ? <ExperienceMap config={mapConfig} lang={lang} points={points} renderCard={(slug, compact) => { const row = bySlug.get(slug); return row && renderCard(row, compact); }} />
     : <div className="pt-experience-rows"><div className="pt-row-grid">{filtered.map(renderRow)}</div></div>}
     {share && hotel && <ShareDialog x={share} hotel={hotel} me={me} en={en} canRefer={access.refer} canBrochure={canBrochure} link={links[share.slug]} onLink={(slug, link) => setLinks((l) => ({ ...l, [slug]: link }))} onClose={() => setShare(null)} />}

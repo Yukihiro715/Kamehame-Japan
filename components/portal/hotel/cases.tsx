@@ -146,7 +146,7 @@ export function HotelCases() {
     if (r) resByRef.delete(r.hotelRef);
     const payment = r?.paymentStatus ?? c.paymentStatus ?? "unpaid";
     return {
-      group: c.customerGroup ?? (c.customerContact ? JSON.stringify([c.customerName.trim().toLowerCase(), c.customerContact]) : c.id),
+      group: c.customerGroup ?? JSON.stringify([c.customerName.normalize("NFKC").trim().toLowerCase(), c.customerContact || ""]),
       slug: c.experienceSlug, caseId: c.id, customer: c.customerName, ref: c.publicRef,
       title: en ? c.experienceTitleEn : c.experienceTitle, day: r?.experienceDate ?? c.preferredDate,
       status: stageLabel(partnerStage(c.status, c.authorized)), payment: c.authorized ? tx("カード与信済み", "Card authorized", "Tarjeta autorizada") : label(t().status.payment, payment),
