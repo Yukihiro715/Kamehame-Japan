@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { quote, type PricingView, type Quote, addOnTotal } from "@/lib/pricing";
-import { lastAdvanceBookingDate, scheduleSeason, type ScheduleSeason } from "@/lib/booking-window";
+import { lastAdvanceBookingDate, type ScheduleSeason } from "@/lib/booking-window";
+import { availableDate, earliestBookingDate, isBookable, timesFor } from "@/lib/booking-schedule";
 import { track } from "@/lib/analytics";
 import { readGolfTravelQuery, type GolfTransferChoice } from "@/lib/golf-travel";
 
@@ -119,48 +120,7 @@ interface Booking extends BookingState {
 
 const Ctx = createContext<Booking | null>(null);
 
-/** True when a guest can pick `iso`: an announced date for dated products,
- *  otherwise any day outside the closed windows. */
-export function isBookable(iso: string, x: Pick<BookingExperience, "dates" | "closed" | "weekdaysOnly" | "weekendsOnly" | "openFrom" | "closedWeekdays" | "cutoffHours" | "startTimes" | "scheduleSeason">) {
-  if (x.openFrom && iso < x.openFrom) return false;
-  const day = new Date(`${iso}T00:00:00Z`).getUTCDay();
-  if (x.weekdaysOnly && [0,6].includes(day)) return false;
-  if (x.weekendsOnly && ![0,6].includes(day)) return false;
-  if (x.closedWeekdays?.includes(day) || scheduleSeason(iso, x.scheduleSeason)?.closedWeekdays?.includes(day)) return false;
-  if (x.dates ? !x.dates.some((d) => d.date === iso) : isClosed(iso, x.closed)) return false;
-  return !x.cutoffHours || timesFor(x, iso).length > 0;
-}
-
-/** The first selectable date after the cutoff, respecting weekdays and closures. */
-export function firstOpenDate(x: Pick<BookingExperience, "dates" | "closed" | "weekdaysOnly" | "weekendsOnly" | "openFrom" | "closedWeekdays" | "cutoffHours" | "startTimes" | "scheduleSeason">, min?: string): string | undefined {
-  if (!min) return undefined;
-  if (x.dates) return x.dates.filter(d => d.times.length > 0).map(d => d.date).sort().find(d => d >= min && isBookable(d, x));
-  const day = new Date(`${min}T00:00:00Z`);
-  if (!Number.isFinite(day.getTime())) return undefined;
-  for (let i = 0; i <= 366; i++, day.setUTCDate(day.getUTCDate() + 1)) {
-    const iso = day.toISOString().slice(0, 10);
-    if (isBookable(iso, x)) return iso;
-  }
-  return undefined;
-}
-
-/** Start times offered on `iso` (all of them when no date is chosen yet). */
-export function timesFor(x: Pick<BookingExperience, "dates" | "startTimes" | "cutoffHours" | "scheduleSeason">, iso?: string): string[] {
-  const offered = x.dates && iso ? x.dates.find((d) => d.date === iso)?.times ?? [] : (iso ? scheduleSeason(iso, x.scheduleSeason)?.startTimes : undefined) ?? x.startTimes ?? [];
-  if (!x.cutoffHours || !iso) return offered;
-  const earliest = Date.now() + x.cutoffHours * 60 * 60 * 1000;
-  return offered.filter((time) => {
-    const start = new Date(`${iso}T${time}:00+09:00`).getTime();
-    return Number.isFinite(start) && start >= earliest;
-  });
-}
-
-/** True when the month-day of `iso` falls inside a closed window (windows may wrap the year end). */
-export function isClosed(iso: string, windows?: { from: string; to: string }[]) {
-  if (!windows?.length) return false;
-  const md = iso.slice(5);
-  return windows.some((w) => (w.from <= w.to ? md >= w.from && md <= w.to : md >= w.from || md <= w.to));
-}
+export { firstOpenDate, isBookable, isClosed, timesFor } from "@/lib/booking-schedule";
 
 /** `pricing` is the product's single price view; two-plan pages pass one view
  *  per variant in `pricings` and the active one follows the choice. */
@@ -194,18 +154,8 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
   const [minDate, setMinDate] = useState<string>();
   const maxDate = minDate && experience.maxAdvanceMonths ? lastAdvanceBookingDate(experience.maxAdvanceMonths) : undefined;
   useEffect(() => {
-    if (experience.cutoffHours) {
-      const earliestJst = new Date(Date.now() + (experience.cutoffHours + 9) * 3600 * 1000);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only clock
-      setMinDate(earliestJst.toISOString().slice(0, 10));
-      return;
-    }
-    const [ch, cm] = experience.cutoffTime.split(":").map(Number);
-    const jst = new Date(Date.now() + 9 * 3600 * 1000);
-    const past = jst.getUTCHours() * 60 + jst.getUTCMinutes() >= ch * 60 + cm;
-    jst.setUTCDate(jst.getUTCDate() + experience.leadDays + (past ? 1 : 0));
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- depends on the clock, so it cannot be an initial state
-    setMinDate(jst.toISOString().slice(0, 10));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-side Japan clock
+    setMinDate(earliestBookingDate({ leadDays: experience.leadDays, cutoffTime: experience.cutoffTime, cutoffHours: experience.cutoffHours }));
   }, [experience.leadDays, experience.cutoffTime, experience.cutoffHours]);
 
   // Two-plan pages: an advert may pre-select the area and party size with
@@ -217,13 +167,9 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
     if (experience.slug === "tokyo-matcha-cultural-experience" && q.get("utm_campaign") === "tokyo_add_on") {
       const date = q.get("date") || "";
       const guests = Number(q.get("guests"));
-      const today = new Date(Date.now() + 9 * 3600000);
-      const [hour, minute] = experience.cutoffTime.split(":").map(Number);
-      today.setUTCDate(today.getUTCDate() + experience.leadDays + Number(today.getUTCHours() * 60 + today.getUTCMinutes() >= hour * 60 + minute));
-      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today.toISOString().slice(0,10)
-          && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date
-          && isBookable(date, experience) && timesFor(experience, date).includes("11:00")
+      if (availableDate(date, experience) && timesFor(experience, date).includes("11:00")
           && Number.isInteger(guests) && guests >= experience.minGuests && guests <= maxGuests) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the browser query after mount
         setState(s => ({ ...s, date, guests: String(guests), time: "11:00" }));
       }
     }
@@ -241,7 +187,6 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
       patch.time = pickDefault(variantTime(area));
     }
     if (Number.isInteger(golfers) && golfers >= experience.minGuests && golfers <= maxGuests) patch.guests = String(golfers);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the query string is only known in the browser
     if (Object.keys(patch).length) setState((s) => ({ ...s, ...patch }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);

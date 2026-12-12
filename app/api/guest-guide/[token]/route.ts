@@ -1,5 +1,6 @@
 import { referralDb } from "@/lib/referral/attach";
 import { publicGuide } from "@/lib/portal/guest-guide";
+import { pick } from "@/lib/portal/lang-pick";
 import { CASE_FILE_PREFIX } from "@/lib/portal/cases";
 import { isBucket, serveMedia } from "@/lib/review-media";
 
@@ -39,9 +40,10 @@ export async function GET(
       return new Response("File unavailable", { status: 404, headers });
     return serveMedia(env.MEDIA, g.fileKey, true, CASE_FILE_PREFIX);
   }
-  const title = g.en ? "Your booking guide" : "ご予約のご案内";
+  const title = pick(g.lang, "ご予約のご案内", "Your booking guide", "Guía de su reserva");
+  const details = [g.date, g.time, g.guests != null ? pick(g.lang, `${g.guests}名`, `${g.guests} guests`, `${g.guests} personas`) : null].filter(Boolean).join(" · ");
   return new Response(
-    `<!doctype html><html lang="${g.en ? "en" : "ja"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | KAMEHAME JAPAN</title><style>body{font:16px/1.7 system-ui;color:#302b27;max-width:680px;margin:48px auto;padding:0 20px}h1{border-bottom:3px solid #ee7c18}p{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#93400e}</style><body><strong>KAMEHAME JAPAN</strong><h1>${title}</h1><h2>${escape(g.title)}</h2><p>${escape(g.date ?? "")}</p><p>${escape(g.instructions ?? "")}</p>${g.fileKey ? `<a href="?file=1">${g.en ? "Download guide or ticket" : "案内・チケットをダウンロード"}</a>` : ""}</body></html>`,
+    `<!doctype html><html lang="${g.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | KAMEHAME JAPAN</title><style>body{font:16px/1.7 system-ui;color:#302b27;max-width:680px;margin:48px auto;padding:0 20px}h1{border-bottom:3px solid #ee7c18}p{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#93400e}</style><body><strong>KAMEHAME JAPAN</strong><h1>${title}</h1><h2>${escape(g.title)}</h2><p>${escape(details)}</p><p>${escape(g.instructions ?? "")}</p>${g.fileKey ? `<a href="?file=1">${pick(g.lang, "チケット・案内資料をダウンロード", "Download ticket or guide", "Descargar entradas o guía")}</a>` : ""}</body></html>`,
     { headers },
   );
 }

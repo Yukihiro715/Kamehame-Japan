@@ -1,3 +1,9 @@
+import { initialRules, validChoice, type GuideRules, type GuideChoice } from "./guide-rules";
+import { earliestPartnerDate, availableDate, bookingSchedule, timesFor, type BookingSchedule } from "@/lib/booking-schedule";
+import { checkoutCancellationCopy, checkoutProductConfigured, EXPERIENCE_PRODUCTS } from "@/lib/provisional-booking";
+import { experienceCheckoutEnabled } from "@/lib/experience-checkout";
+import { closePartnerAuthorization, type PartnerPaymentEnv } from "./partner-payments";
+import { pricingFor, type PricingView } from "@/lib/pricing";
 import { partnerExperienceOrder } from "./experience-sort";
 /** The booking relay (docs/PARTNER_PLATFORM_STAGE1.md 4.5): a partner's case,
  *  the quotes operations make for it, the customer's shared page and the
@@ -14,7 +20,7 @@ import { partnerExperienceOrder } from "./experience-sort";
 import { catalogFor, type Experience } from "@/lib/catalog";
 import { isLang, type Lang } from "@/lib/i18n";
 import { jstDate, randomId, type SqlDb, type SqlStatement } from "@/lib/referral/db";
-import { commissionNet, netFromGross } from "@/lib/referral/money";
+import { caseCommissionGross, CASE_COMMISSION_BP, netFromGross, taxOnTotal } from "@/lib/referral/money";
 import { createReservation, policyFor, recomputeCommission, applyPayment, type LineKind, type NewLine } from "@/lib/referral/reservations";
 import type { R2Like } from "@/lib/review-media";
 import type { Principal } from "./auth";
@@ -72,14 +78,30 @@ export function bookingModeOf(x: Experience): BookingMode {
   if (x.pricePending || x.variants?.length) return "quote";
   return x.bookingType === "instant" ? "instant" : "request";
 }
-export interface ExperienceOption { dates?:{date:string;times:string[]}[]; startTimes?: string[]; slug: string; title: string; titleEn: string; city: string | null; area: string | null; duration: string | null; group: string | null; price: string | null; bookingMode: BookingMode; extraFields: ExtraField[] }
+export interface ExperienceOption { pricing?:PricingView; schedule?: BookingSchedule; dates?:{date:string;times:string[]}[]; startTimes?: string[]; slug: string; title: string; titleEn: string; city: string | null; area: string | null; duration: string | null; group: string | null; price: string | null; bookingMode: BookingMode; extraFields: ExtraField[] }
 /** What a partner may open a case for: the live catalog (in Japanese, for the portal) plus the shared-bus golf day. */
-export function experienceOptions(lang: Lang = "ja"): ExperienceOption[] {
+export function experienceOptions(lang: Lang = "ja", checkout = false): ExperienceOption[] {
   const live: ExperienceOption[] = catalogFor(lang).experiences.filter((x) => x.status === "live").map((x) => ({
+    pricing: !x.pricePending && !x.variants?.length ? pricingFor(x,lang) : undefined,
+    schedule: bookingSchedule(x, checkout && checkoutProductConfigured(x.slug) ? EXPERIENCE_PRODUCTS[x.slug] : undefined),
     slug: x.slug, title: x.title, titleEn: experienceTitle(x.slug, "en"), city: x.city, area: x.area, duration: x.duration, group: x.group, price: x.pricePending ? null : x.price, dates:x.availability?.dates, startTimes: x.availability?.startTimes, bookingMode: bookingModeOf(x), extraFields: extraFieldsFor(x.slug),
   }));
   live.push({ slug: BUS_GOLF_SLUG, title: BUS_GOLF_TITLE[lang], titleEn: BUS_GOLF_TITLE.en, city: "tokyo", area: "Tokyo → Mt. Fuji area", duration: null, group: null, price: null, bookingMode: "request", extraFields: GOLF_EXTRA_FIELDS });
   return partnerExperienceOrder(live);
+}
+export function opsExperienceOptions() {
+  const catalog = new Map(catalogFor("ja").experiences.map(x => [x.slug, x]));
+  return experienceOptions().map(option => {
+    const x = catalog.get(option.slug);
+    const localTerms = [...(x?.notIncluded ?? []), ...(x?.goodToKnow ?? []), x?.cta?.note ?? ""].filter(s => /(?:現地|当日|入口|会場|受付).*(?:支払|払い|精算|決済)/.test(s));
+    return { ...option, defaults: {
+      includes: x?.included?.join("\n") || x?.includedShort || "",
+      excludes: x?.notIncluded?.join("\n") || "",
+      onsiteNote: [...new Set(localTerms)].join("\n"),
+      cancelTerms: x?.cancellation || (x && checkoutProductConfigured(x.slug) ? checkoutCancellationCopy("ja", x.slug) : ""),
+      confirmationNote: option.bookingMode === "instant" ? "支払い後、予約確定" : "支払い後、手配を完了し予約確定",
+    }};
+  });
 }
 export function experienceTitle(slug: string | null, lang: Lang = "ja"): string {
   if (!slug) return "自由相談";
@@ -90,7 +112,7 @@ export function experienceTitle(slug: string | null, lang: Lang = "ja"): string 
 // ---- rows ------------------------------------------------------------------
 
 export interface CaseRow {
-  agency_pays: number; customer_group:string|null;
+  agency_pays: number; child_ages_json: string|null; customer_group:string|null;
   id: string; public_ref: string; legal_entity_id: string; site_id: string; created_by_user_id: string; assignee_user_id: string | null; partner_ref: string | null;
   kind: "experience" | "free"; experience_slug: string | null; preferred_date: string | null; alt_dates_json: string | null; time_pref: string | null; guests: number | null; lang: string | null; requirements: string | null;
   customer_name: string; customer_email: string | null; customer_phone: string | null; customer_country: string | null; extra_json: string | null;
@@ -98,12 +120,12 @@ export interface CaseRow {
 }
 export interface QuoteLine { kind: LineKind; description: string; quantity: number; unitJpy: number; grossJpy: number; taxRateBp: number; commissionable: boolean }
 export interface QuoteRow {
-  id: string; case_id: string; version: number; status: QuoteStatus; title: string; lines_json: string; total_jpy: number; onsite_jpy: number;
+  id: string; case_id: string; version: number; status: QuoteStatus; title: string; partner_remarks: string | null; lines_json: string; total_jpy: number; onsite_jpy: number;
   includes: string | null; excludes: string | null; onsite_note: string | null; cancel_terms: string | null; confirmation_note: string | null; valid_until: string | null;
-  payment_mode: PaymentMode; share_token: string | null; stripe_session_id: string | null; stripe_session_created_at: string | null; checkout_url: string | null;
+  pay_on_agreement: number; payment_mode: PaymentMode; share_token: string | null; stripe_session_id: string | null; stripe_session_created_at: string | null; checkout_url: string | null;
   created_by: string; created_at: string; shared_at: string | null; paid_at: string | null; superseded_at: string | null; expired_at: string | null;
 }
-export interface MessageRow { id: string; case_id: string; visibility: Visibility; author_kind: "ops" | "partner" | "system"; author_email: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
+export interface MessageRow { id: string; case_id: string; visibility: Visibility; author_kind: "ops" | "partner" | "system"; author_email: string | null; author_name: string | null; body: string; attachment_key: string | null; attachment_name: string | null; attachment_type: string | null; attachment_size: number | null; created_at: string }
 
 const now_ = (now?: number) => new Date(now ?? Date.now()).toISOString();
 const audit = (actor: string, action: string, targetId: string, reason: string | null, after?: unknown, at = now_()): SqlStatement => ({
@@ -148,7 +170,7 @@ export async function caseForPartner(db: SqlDb, p: Principal, id: string): Promi
 // ---- create / update -------------------------------------------------------
 
 export interface NewCaseInput {
-  customerGroup?:string;
+  guide?: GuideChoice; customerGroup?:string; adults?: unknown; childAges?: unknown;
   kind: unknown; experience?: unknown; preferredDate?: unknown; altDates?: unknown; timePref?: unknown; guests?: unknown; lang?: unknown; requirements?: unknown;
   customerName: unknown; customerEmail?: unknown; customerPhone?: unknown; customerCountry?: unknown; partnerRef?: unknown; extra?: unknown; assigneeUserId?: unknown;
 }
@@ -172,6 +194,21 @@ function altDatesOf(v: unknown): string | null {
   return dates.length ? JSON.stringify(dates) : null;
 }
 
+async function caseSchedule(slug: string | null) {
+  const x = catalogFor("ja").experiences.find(item => item.slug === slug);
+  if (!x) return undefined;
+  const product = checkoutProductConfigured(x.slug) && await experienceCheckoutEnabled() ? EXPERIENCE_PRODUCTS[x.slug] : undefined;
+  return bookingSchedule(x, product);
+}
+
+function validateRequestedDates(schedule: BookingSchedule | undefined, preferred: string | null, alternatives: string[], time: string, now: number) {
+  if ([preferred, ...alternatives].some(day => day && day < earliestPartnerDate(schedule, now))) throw bad("case_date_unavailable");
+  if (!schedule) return;
+  if (schedule.paused) throw bad("case_date_unavailable");
+  if ([preferred, ...alternatives].some(date => date && !availableDate(date, schedule, now))) throw bad("case_date_unavailable");
+  if (preferred && time && (schedule.startTimes?.length || schedule.dates) && !timesFor(schedule, preferred, now).includes(time)) throw bad("case_time_unavailable");
+}
+
 /** A partner registers a case (要件 5-1). Only the customer's name is required at this stage. */
 export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: string; userId: string; by: string }, now = Date.now()) {
   const site = await db.first<{ id: string; legal_entity_id: string; status: string; partner_type: string }>(`SELECT h.id, h.legal_entity_id, h.status, le.partner_type FROM hotels h JOIN partner_legal_entities le ON le.id=h.legal_entity_id WHERE h.id = ?`, [input.siteId]);
@@ -182,8 +219,18 @@ export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: stri
   if (kind === "experience" && !experienceOptions().some((x) => x.slug === slug)) throw bad("unknown_experience");
   const customerName = str(input.customerName, 120);
   if (!customerName) throw bad("customer_name_required");
+  validateRequestedDates(await caseSchedule(slug), isoDate(input.preferredDate), JSON.parse(altDatesOf(input.altDates) ?? "[]"), str(input.timePref, 120), now);
+  const ruleRow = slug ? await db.first<{rules_json:string}>("SELECT rules_json FROM experience_guide_rules WHERE slug=?", [slug]) : null;
+  const rules:GuideRules = ruleRow ? JSON.parse(ruleRow.rules_json) : initialRules;
+  const guide = input.guide === undefined ? {language:"", interpreter:false, interpreterLanguage:"", source:"none" as const} : input.guide;
+  if (slug && !validChoice(rules,guide)) throw bad("invalid_guide", "商品のガイド条件と希望言語を確認してください。");
   const guests = int(input.guests);
   if (guests !== null && (guests < 1 || guests > 99)) throw bad("bad_guests");
+  const ages = input.childAges;
+  if (ages !== undefined || input.adults !== undefined) {
+    if (!Array.isArray(ages) || !Number.isInteger(input.adults) || Number(input.adults) < 0 ||
+        ages.some(age => !Number.isInteger(age) || age < 0 || age > 17) || Number(input.adults) + ages.length !== guests) throw bad("bad_guests");
+  }
   const lang = str(input.lang, 8);
   const assignee = str(input.assigneeUserId, 64) || input.userId;
   if (assignee !== input.userId) {
@@ -192,10 +239,10 @@ export async function createCase(db: SqlDb, input: NewCaseInput & { siteId: stri
   }
   const id = randomId(), at = now_(now), ref = await nextPublicRef(db, now);
   await db.batch([
-    { sql: `INSERT INTO partner_cases (id, public_ref, legal_entity_id, site_id, created_by_user_id, assignee_user_id, partner_ref, kind, experience_slug, preferred_date, alt_dates_json, time_pref, guests, lang, requirements, customer_name, customer_email, customer_phone, customer_country, extra_json, status, created_at, updated_at, agency_pays, customer_group)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?, ?, ?)`,
+    { sql: `INSERT INTO partner_cases (id, public_ref, legal_entity_id, site_id, created_by_user_id, assignee_user_id, partner_ref, kind, experience_slug, preferred_date, alt_dates_json, time_pref, guests, lang, requirements, customer_name, customer_email, customer_phone, customer_country, extra_json, status, created_at, updated_at, agency_pays, customer_group, child_ages_json, venue_language, interpreter_requested, interpreter_language, guide_source, guide_fee, guide_fee_jpy)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params: [id, ref, site.legal_entity_id, site.id, input.userId, assignee, str(input.partnerRef, 60) || null, kind, slug || null, isoDate(input.preferredDate), altDatesOf(input.altDates), str(input.timePref, 120) || null, guests, lang && isLang(lang) ? lang : null, str(input.requirements, 4000) || null,
-        customerName, email(input.customerEmail), str(input.customerPhone, 40) || null, str(input.customerCountry, 60) || null, extraOf(slug || null, input.extra), at, at, site.partner_type==="agency" ? 1 : 0, input.customerGroup ?? null] },
+        customerName, email(input.customerEmail), str(input.customerPhone, 40) || null, str(input.customerCountry, 60) || null, extraOf(slug || null, input.extra), at, at, site.partner_type==="agency" ? 1 : 0, input.customerGroup ?? null, ages === undefined ? null : JSON.stringify(ages), slug ? guide.language || null : null, slug && input.guide ? Number(guide.interpreter) : null, slug && guide.interpreter ? guide.interpreterLanguage : null, slug && input.guide ? guide.source : null, slug && guide.source==="kamehame" ? rules.fee : null, slug && guide.source==="kamehame" && rules.fee==="fixed" ? rules.feeJpy ?? null : null] },
     audit(input.by, "case.create", id, null, { ref, kind, slug: slug || null, site: site.id }, at),
   ]);
   return { id, publicRef: ref };
@@ -217,7 +264,7 @@ export async function updateCase(db: SqlDb, id: string, input: Partial<NewCaseIn
   if ("preferredDate" in input) set("preferred_date", isoDate(input.preferredDate));
   if ("altDates" in input) set("alt_dates_json", altDatesOf(input.altDates));
   if ("timePref" in input) set("time_pref", str(input.timePref, 120) || null);
-  if ("guests" in input) { const g = int(input.guests); if (g !== null && (g < 1 || g > 99)) throw bad("bad_guests"); set("guests", g); }
+  if ("guests" in input) { const g = int(input.guests); if (g !== null && (g < 1 || g > 99)) throw bad("bad_guests"); if (c.child_ages_json && (g ?? 0) < JSON.parse(c.child_ages_json).length) throw bad("bad_guests"); set("guests", g); }
   if ("lang" in input) { const l = str(input.lang, 8); set("lang", l && isLang(l) ? l : null); }
   let slug = c.experience_slug;
   if ("experience" in input) {
@@ -226,6 +273,14 @@ export async function updateCase(db: SqlDb, id: string, input: Partial<NewCaseIn
     if (s && !experienceOptions().some((x) => x.slug === s)) throw bad("unknown_experience");
     slug = s || null; set("experience_slug", slug);
     if (c.kind === "free" && slug) set("kind", "experience");
+  }
+  if (input.actor === "partner") {
+    const date = "preferredDate" in input ? isoDate(input.preferredDate) : c.preferred_date;
+    const time = "timePref" in input ? str(input.timePref, 120) : c.time_pref ?? "";
+    const dayChanged = date !== c.preferred_date || time !== (c.time_pref ?? "") || slug !== c.experience_slug;
+    if (dayChanged || "altDates" in input) {
+      validateRequestedDates(await caseSchedule(slug), dayChanged ? date : null, JSON.parse(altDatesOf(input.altDates) ?? "[]"), time, now);
+    }
   }
   if ("extra" in input) set("extra_json", extraOf(slug, input.extra));
   if ("assigneeUserId" in input) {
@@ -237,16 +292,28 @@ export async function updateCase(db: SqlDb, id: string, input: Partial<NewCaseIn
   if (!sets.length) return;
   const at = now_(now);
   set("updated_at", at);
-  await db.batch([{ sql: `UPDATE partner_cases SET ${sets.join(", ")} WHERE id = ?`, params: [...params, id] }, audit(input.by, "case.update", id, null, Object.keys(input).filter((k) => !["by", "actor"].includes(k)), at)]);
-  // A reservation already opened for the case follows the date and party.
-  if (c.reservation_id && ("preferredDate" in input || "guests" in input || "experience" in input)) {
-    const fresh = await getCase(db, id);
-    await db.run(`UPDATE reservations SET experience_date = ?, guests = ?, experience_slug = ?, updated_at = ? WHERE id = ?`, [fresh.preferred_date, fresh.guests, fresh.experience_slug ?? "free", at, c.reservation_id]);
+  const events: SqlStatement[] = [];
+  for (const [key, column, value, title] of [
+    ["guests", "guests", int(input.guests), "人数"],
+    ["preferredDate", "preferred_date", isoDate(input.preferredDate), "日程"],
+  ] as const) {
+    if (!(key in input)) continue;
+    events.push({ sql: `INSERT INTO case_messages (id,case_id,visibility,author_kind,body,created_at)
+      SELECT ?,id,'partner','system',? || '：' || COALESCE(${column},'—') || ' → ' || COALESCE(?,'—'),?
+      FROM partner_cases WHERE id=? AND ${column} IS NOT ?`,
+      params: ["case-change:" + randomId(), title, value, at, id, value] });
   }
+  const writes: SqlStatement[] = [...events, { sql: `UPDATE partner_cases SET ${sets.join(", ")} WHERE id = ?`, params: [...params, id] }];
+  if ("preferredDate" in input || "guests" in input || "experience" in input) {
+    writes.push({sql: `UPDATE reservations SET (experience_date,guests,experience_slug) =
+      (SELECT preferred_date,guests,COALESCE(experience_slug,'free') FROM partner_cases WHERE id=?), updated_at=?
+      WHERE id=(SELECT reservation_id FROM partner_cases WHERE id=?)`, params:[id,at,id]});
+  }
+  await db.batch([...writes, audit(input.by, "case.update", id, null, Object.keys(input).filter(k => !["by","actor"].includes(k)), at)]);
 }
 
 /** Operations move the case along by hand where no event does it; cancellation and "unavailable" need a reason. */
-export async function setCaseStatus(db: SqlDb, id: string, input: { status: unknown; reason?: unknown; by: string; actor: "ops" | "partner" }, now = Date.now()) {
+export async function setCaseStatus(db: SqlDb, id: string, input: { status: unknown; reason?: unknown; by: string; actor: "ops" | "partner" }, now = Date.now(), env?: StripeEnv) {
   const c = await getCase(db, id);
   const status = str(input.status, 30) as CaseStatus;
   const reason = str(input.reason, 500) || null;
@@ -258,6 +325,10 @@ export async function setCaseStatus(db: SqlDb, id: string, input: { status: unkn
   }
   if (["cancelled", "unavailable"].includes(status) && !reason) throw bad("reason_required");
   if (c.status === "performed") throw bad("case_closed");
+  if (env && c.agency_pays && ["cancelled", "unavailable"].includes(status)) {
+    const shared = await db.all<QuoteRow>("SELECT * FROM case_quotes WHERE case_id = ? AND status = 'shared'", [id]);
+    for (const quote of shared) await closePartnerAuthorization(db, env, c, quote);
+  }
   const at = now_(now);
   const statements: SqlStatement[] = [
     { sql: `UPDATE partner_cases SET status = ?, status_reason = ?, updated_at = ? WHERE id = ?`, params: [status, reason, at, id] },
@@ -300,7 +371,7 @@ export async function putCaseFile(bucket: R2Like | null, caseId: string, request
   return { key, name: safe(name), type, size };
 }
 
-export async function addMessage(db: SqlDb, caseId: string, input: { visibility: unknown; authorKind: "ops" | "partner" | "system"; authorEmail: string | null; body: unknown; attachment?: { key: string; name: string; type: string; size: number } | null }, now = Date.now()) {
+export async function addMessage(db: SqlDb, caseId: string, input: { visibility: unknown; authorKind: "ops" | "partner" | "system"; authorEmail: string | null; body: unknown; noReply?:boolean; attachment?: { key: string; name: string; type: string; size: number } | null }, now = Date.now()) {
   const visibility = str(input.visibility, 10) as Visibility;
   if (!["internal", "partner", "customer"].includes(visibility)) throw bad("bad_visibility");
   if (input.authorKind === "partner" && visibility === "internal") throw forbidden();
@@ -309,16 +380,34 @@ export async function addMessage(db: SqlDb, caseId: string, input: { visibility:
   if (input.attachment && !isCaseFileKeyFor(input.attachment.key, caseId)) throw bad("bad_attachment");
   const id = randomId(), at = now_(now);
   await db.batch([
-    { sql: `INSERT INTO case_messages (id, case_id, visibility, author_kind, author_email, body, attachment_key, attachment_name, attachment_type, attachment_size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      params: [id, caseId, visibility, input.authorKind, input.authorEmail, body, input.attachment?.key ?? null, input.attachment?.name ?? null, input.attachment?.type ?? null, input.attachment?.size ?? null, at] },
+    { sql: `INSERT INTO case_messages (id, case_id, visibility, author_kind, author_email, author_name, body, attachment_key, attachment_name, attachment_type, attachment_size, created_at, no_reply) VALUES (?, ?, ?, ?, ?, CASE WHEN ?='ops' THEN 'Kamehameサポート' || COALESCE((SELECT ' ' || NULLIF(TRIM(support_name),'') FROM users WHERE email=?),'') ELSE (SELECT NULLIF(TRIM(name),'') FROM users WHERE email=?) END, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [id, caseId, visibility, input.authorKind, input.authorEmail, input.authorKind, input.authorEmail, input.authorEmail, body, input.attachment?.key ?? null, input.attachment?.name ?? null, input.attachment?.type ?? null, input.attachment?.size ?? null, at, input.noReply === true ? 1 : 0] },
     { sql: `UPDATE partner_cases SET updated_at = ? WHERE id = ?`, params: [at, caseId] },
   ]);
   return { id };
 }
 
+export async function markCaseMessagesRead(db: SqlDb, caseId: string, userId: string, messageId: unknown) {
+  await db.run(`INSERT INTO case_message_reads(case_id,user_id,last_message_rowid)
+    SELECT ?, ?, rowid FROM case_messages WHERE id=? AND case_id=? AND visibility!='internal'
+    ON CONFLICT(case_id,user_id) DO UPDATE SET last_message_rowid=MAX(last_message_rowid,excluded.last_message_rowid)`,
+    [caseId, userId, str(messageId, 100), caseId]);
+}
+
+/** Write one visible event even when the capture API and webhook both reconcile. */
+export function confirmationMessage(caseId: string, at: string, amount?: number): SqlStatement {
+  return {
+    sql: `INSERT INTO case_messages (id,case_id,visibility,author_kind,body,created_at)
+      SELECT ?||id,id,'partner','system',json_object('amount',?,'date',preferred_date,'time',time_pref,'guests',guests),?
+      FROM partner_cases WHERE id=? AND status='confirmed'
+      ON CONFLICT DO NOTHING`,
+    params: ["booking-confirmed:", amount ?? null, at, caseId],
+  };
+}
+
 // ---- quotes ----------------------------------------------------------------
 
-export interface QuoteInput { title?: unknown; lines: unknown; includes?: unknown; excludes?: unknown; onsiteNote?: unknown; cancelTerms?: unknown; confirmationNote?: unknown; validUntil?: unknown; paymentMode?: unknown; experience?: unknown }
+export interface QuoteInput { title?: unknown; remarks?: unknown; lines: unknown; includes?: unknown; excludes?: unknown; onsiteNote?: unknown; cancelTerms?: unknown; confirmationNote?: unknown; validUntil?: unknown; paymentMode?: unknown; experience?: unknown }
 const LINE_KINDS: LineKind[] = ["base", "addon", "arrangement", "onsite"];
 export function parseQuoteLines(v: unknown): QuoteLine[] {
   const raw = Array.isArray(v) ? v : [];
@@ -345,7 +434,7 @@ export async function createQuote(db: SqlDb, caseId: string, input: QuoteInput &
   const slug = str(input.experience, 80) || c.experience_slug;
   if (!slug || !experienceOptions().some((x) => x.slug === slug)) throw bad("experience_required", "見積もりには対象の体験が必要です");
   const lines = parseQuoteLines(input.lines);
-  if (c.agency_pays) for (const line of lines) line.commissionable = false;
+  for (const line of lines) line.commissionable = line.kind !== "onsite";
   const mode = str(input.paymentMode, 10) as PaymentMode;
   const paymentMode: PaymentMode = ["stripe", "external", "none"].includes(mode) ? mode : chargedTotal(lines) > 0 ? "stripe" : "none";
   if (c.agency_pays && chargedTotal(lines)>0 && paymentMode!=="stripe") throw bad("card_required");
@@ -355,9 +444,9 @@ export async function createQuote(db: SqlDb, caseId: string, input: QuoteInput &
   const last = await db.first<{ v: number | null }>(`SELECT MAX(version) AS v FROM case_quotes WHERE case_id = ?`, [caseId]);
   const id = randomId(), at = now_(now), version = (last?.v ?? 0) + 1;
   const statements: SqlStatement[] = [
-    { sql: `INSERT INTO case_quotes (id, case_id, version, status, title, lines_json, total_jpy, onsite_jpy, includes, excludes, onsite_note, cancel_terms, confirmation_note, valid_until, payment_mode, created_by, created_at)
-            VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      params: [id, caseId, version, str(input.title, 200) || experienceTitle(slug, c.lang && isLang(c.lang) ? c.lang : "en"), JSON.stringify(lines), chargedTotal(lines), onsiteTotal(lines), str(input.includes, 2000) || null, str(input.excludes, 2000) || null, str(input.onsiteNote, 1000) || null, str(input.cancelTerms, 2000) || null, str(input.confirmationNote, 1000) || null, validUntil, paymentMode, input.by, at] },
+    { sql: `INSERT INTO case_quotes (id, case_id, version, status, title, lines_json, total_jpy, onsite_jpy, includes, excludes, onsite_note, cancel_terms, confirmation_note, valid_until, payment_mode, created_by, created_at, partner_remarks, pay_on_agreement)
+            VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [id, caseId, version, str(input.title, 200) || experienceTitle(slug, c.lang && isLang(c.lang) ? c.lang : "en"), JSON.stringify(lines), chargedTotal(lines), onsiteTotal(lines), str(input.includes, 2000) || null, str(input.excludes, 2000) || null, str(input.onsiteNote, 1000) || null, str(input.cancelTerms, 2000) || null, str(input.confirmationNote, 1000) || null, validUntil, paymentMode, input.by, at, str(input.remarks, 2000) || null, c.agency_pays && paymentMode === "stripe" ? 1 : 0] },
     audit(input.by, "quote.create", caseId, null, { quote: id, version, total: chargedTotal(lines) }, at),
   ];
   if (slug !== c.experience_slug) statements.push({ sql: `UPDATE partner_cases SET experience_slug = ?, kind = 'experience', extra_json = CASE WHEN ? THEN extra_json ELSE NULL END, updated_at = ? WHERE id = ?`, params: [slug, extraFieldsFor(slug).length > 0 ? 1 : 0, at, caseId] });
@@ -365,7 +454,7 @@ export async function createQuote(db: SqlDb, caseId: string, input: QuoteInput &
   return { id, version };
 }
 
-export interface StripeEnv { STRIPE_CHECKOUT_KEY?: string; STRIPE_READ_KEY?: string; KH_ENV?: string }
+export interface StripeEnv extends PartnerPaymentEnv { STRIPE_CHECKOUT_KEY?: string; STRIPE_READ_KEY?: string; KH_ENV?: string }
 const STRIPE_VERSION = "2026-08-26.dahlia";
 const stripeConfigured = (env: StripeEnv) => !!env.STRIPE_CHECKOUT_KEY;
 
@@ -407,6 +496,7 @@ export async function shareQuote(db: SqlDb, env: StripeEnv, quoteId: string, inp
   const prev = await db.all<QuoteRow>(`SELECT * FROM case_quotes WHERE case_id = ? AND status = 'shared'`, [q.case_id]);
   let expire: "expired" | "skipped" | "failed" = "skipped";
   for (const p of prev) {
+    await closePartnerAuthorization(db, env, c, p);
     const r = await expireStripeSession(env, p.stripe_session_id, fetchImpl);
     if (r === "failed") expire = "failed"; else if (r === "expired" && expire !== "failed") expire = "expired";
     await db.batch([
@@ -442,6 +532,8 @@ export async function shareQuote(db: SqlDb, env: StripeEnv, quoteId: string, inp
   await db.batch([
     { sql: `UPDATE case_quotes SET status = 'shared', share_token = ?, shared_at = ? WHERE id = ?`, params: [token, at, q.id] },
     { sql: `UPDATE partner_cases SET status = ?, status_reason = NULL, updated_at = ? WHERE id = ?`, params: [status, at, c.id] },
+    { sql: `INSERT INTO case_messages (id,case_id,visibility,author_kind,body,created_at)
+            VALUES (?,?,'partner','system',?,?) ON CONFLICT(id) DO NOTHING`, params: [`quote-shared:${q.id}`, c.id, "見積もりが届きました。", at] },
     audit(input.by, "quote.share", c.id, null, { quote: q.id, version: q.version, total: q.total_jpy, paymentMode: q.payment_mode }, at),
   ]);
   return { token, reservationId, expire, superseded: prev.length };
@@ -451,6 +543,7 @@ export async function shareQuote(db: SqlDb, env: StripeEnv, quoteId: string, inp
 export async function voidQuote(db: SqlDb, env: StripeEnv, quoteId: string, input: { reason?: unknown; by: string }, now = Date.now(), fetchImpl: typeof fetch = fetch) {
   const q = await getQuote(db, quoteId);
   if (!["draft", "shared"].includes(q.status)) throw bad("not_open");
+  if (q.status === "shared") await closePartnerAuthorization(db, env, await getCase(db, q.case_id), q);
   const at = now_(now);
   const r = await expireStripeSession(env, q.stripe_session_id, fetchImpl);
   await db.batch([
@@ -466,6 +559,11 @@ export async function expireQuotes(db: SqlDb, env: StripeEnv, now = Date.now(), 
   const rows = await db.all<QuoteRow>(`SELECT * FROM case_quotes WHERE status = 'shared' AND valid_until IS NOT NULL AND valid_until < ?`, [jstDate(now)]);
   const at = now_(now);
   for (const q of rows) {
+    try { await closePartnerAuthorization(db, env, await getCase(db, q.case_id), q); }
+    catch (error) {
+      console.error("Could not close expired quote authorization", q.id, error instanceof ApiError ? error.code : "stripe_error");
+      continue;
+    }
     const r = await expireStripeSession(env, q.stripe_session_id, fetchImpl);
     await db.batch([
       { sql: `UPDATE case_quotes SET status = 'expired', expired_at = ?, checkout_url = NULL WHERE id = ? AND status = 'shared'`, params: [at, q.id] },
@@ -595,6 +693,7 @@ export async function confirmCase(db: SqlDb, caseId: string, input: { note?: unk
   await db.batch([
     { sql: `UPDATE reservations SET status = CASE WHEN status IN ('provisional','arranging') THEN 'confirmed' ELSE status END, updated_at = ? WHERE id = ?`, params: [at, c.reservation_id] },
     { sql: `UPDATE partner_cases SET status = 'confirmed', status_reason = ?, updated_at = ? WHERE id = ?`, params: [str(input.note, 500) || null, at, caseId] },
+    confirmationMessage(caseId, at),
     audit(input.by, "case.confirm", caseId, str(input.note, 500) || null, { reservation: c.reservation_id }, at),
   ]);
 }
@@ -602,7 +701,7 @@ export async function confirmCase(db: SqlDb, caseId: string, input: { note?: unk
 // ---- views -----------------------------------------------------------------
 
 interface ReservationSummary { id: string; hotel_ref: string | null; status: string; payment_status: string; amount_status: string; experience_date: string | null }
-interface EntrySummary { base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; hold_reason: string | null }
+interface EntrySummary { commission_gross_jpy:number|null; base_net_jpy: number; rate_bp: number | null; commission_net_jpy: number; status: string; hold_reason: string | null }
 
 /** The one status a partner reads, derived from the four axes (要件 5-3). */
 export function displayStatus(c: Pick<CaseRow, "status">, res: ReservationSummary | null, quote: Pick<QuoteRow, "status" | "payment_mode"> | null): CaseStatus {
@@ -618,9 +717,50 @@ export function displayStatus(c: Pick<CaseRow, "status">, res: ReservationSummar
   return c.status;
 }
 
-export interface CaseListRow { id: string; publicRef: string; partnerRef: string | null; siteId: string; siteName: string; kind: string; experienceSlug: string | null; experienceTitle: string; experienceTitleEn: string; preferredDate: string | null; guests: number | null; customerName: string; status: CaseStatus; statusJa: string; assignee: string | null; assignedOps: string | null; createdAt: string; updatedAt: string; quoteVersion: number | null; totalJpy: number | null }
+// Both the case ledger and inbox use this per-user read receipt.
+const partnerUnread = `EXISTS (SELECT 1 FROM case_messages m WHERE m.case_id=c.id AND m.visibility!='internal'
+                AND m.author_kind!='partner' AND m.rowid>COALESCE(
+                  (SELECT last_message_rowid FROM case_message_reads WHERE case_id=c.id AND user_id=?),0))`;
 
-export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: string; status?: string; q?: string; open?: boolean; limit?: number; offset?: number }): Promise<{ rows: CaseListRow[]; total: number }> {
+export async function partnerChatInbox(db: SqlDb, p: Principal, site: string, unreadOnly: boolean, limit: number, offset: number, search = "", waitingOnly = false) {
+  const own = !hasSiteRole(p, site, "partner_manager");
+  const rows = await db.all<{
+    id: string; ref: string; guest: string; slug: string | null; preview: string;
+    waiting: number; unreadCount: number; messageId: string | null; authorName: string | null; attachment: string | null; author: string; sentAt: string; allCount: number; unreadThreads: number; waitingThreads: number;
+  }>(`WITH threads AS (
+      SELECT c.id,c.public_ref AS ref,c.customer_name AS guest,c.experience_slug AS slug,
+             m.rowid AS sequence, substr(m.body,1,160) AS preview, m.id AS messageId, CASE WHEN m.author_kind='ops' AND COALESCE(m.author_name,'') NOT LIKE 'Kamehameサポート%' THEN 'Kamehameサポート' ELSE m.author_name END AS authorName, m.attachment_name AS attachment,
+             COALESCE(m.author_kind,'system') AS author,COALESCE(m.created_at,q.shared_at) AS sentAt,
+             (SELECT COUNT(*) FROM case_messages n WHERE n.case_id=c.id AND n.visibility!='internal' AND n.author_kind!='partner'
+                AND n.rowid>COALESCE((SELECT last_message_rowid FROM case_message_reads WHERE case_id=c.id AND user_id=?),0)) AS unreadCount,
+             (c.status NOT IN ('performed','cancelled','unavailable') AND 'partner'=(
+                SELECT CASE WHEN last.no_reply=1 THEN NULL ELSE last.author_kind END FROM case_messages last WHERE last.case_id=c.id AND last.visibility!='internal'
+                AND (last.author_kind!='system' OR last.id LIKE 'quote-shared:%' OR last.id LIKE 'booking-confirmed:%') ORDER BY last.rowid DESC LIMIT 1)) AS waiting
+        FROM partner_cases c LEFT JOIN case_messages m ON m.rowid=(
+          SELECT MAX(last.rowid) FROM case_messages last WHERE last.case_id=c.id AND last.visibility!='internal')
+        LEFT JOIN case_quotes q ON m.id IS NULL AND q.id=(
+          SELECT id FROM case_quotes WHERE case_id=c.id AND shared_at IS NOT NULL ORDER BY version DESC LIMIT 1)
+       WHERE (m.id IS NOT NULL OR q.id IS NOT NULL) AND c.site_id=? ${own ? "AND (c.created_by_user_id=? OR c.assignee_user_id=?)" : ""}
+         AND (instr(lower(c.customer_name),lower(?))>0 OR instr(lower(c.public_ref),lower(?))>0)
+    ), totals AS (
+      SELECT count(*) AS allCount, count(*) FILTER (WHERE unreadCount>0) AS unreadThreads,
+             count(*) FILTER (WHERE waiting=1) AS waitingThreads FROM threads
+    ), page AS (
+      SELECT * FROM threads WHERE 1=1 ${unreadOnly ? "AND unreadCount>0" : ""} ${waitingOnly ? "AND waiting=1" : ""}
+      ORDER BY sentAt DESC,sequence DESC,id LIMIT ? OFFSET ?
+    ) SELECT * FROM totals LEFT JOIN page ON TRUE ORDER BY sentAt DESC,sequence DESC,id`,
+    [p.userId, site, ...(own ? [p.userId,p.userId] : []), search, search, limit, offset]);
+  const counts = { all: rows[0].allCount, unread: rows[0].unreadThreads, waiting: rows[0].waitingThreads };
+  return { counts, total: unreadOnly ? counts.unread : waitingOnly ? counts.waiting : counts.all, rows: rows.filter(r => r.id).map(r => ({
+    id: r.id, ref: r.ref, guest: r.guest, title: experienceTitle(r.slug), titleEn: experienceTitle(r.slug, "en"),
+    preview: r.author === "system" ? (r.messageId?.startsWith("quote-shared:") ? "見積もりが届きました。" : "") : r.preview, attachment: r.attachment, author: r.author, authorName: r.authorName,
+    sentAt: r.sentAt, unread: r.unreadCount > 0, unreadCount: r.unreadCount, waiting: !!r.waiting,
+  })) };
+}
+
+export interface CaseListRow { id: string; publicRef: string; partnerRef: string | null; siteId: string; siteName: string; kind: string; experienceSlug: string | null; experienceTitle: string; experienceTitleEn: string; preferredDate: string | null; guests: number | null; customerName: string; status: CaseStatus; statusJa: string; unread: boolean; assigneeName?: string | null; assignee: string | null; assignedOps: string | null; createdAt: string; updatedAt: string; quoteVersion: number | null; totalJpy: number | null }
+
+export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: string; readerId?: string; status?: string; q?: string; open?: boolean; limit?: number; offset?: number }): Promise<{ rows: CaseListRow[]; total: number }> {
   const where: string[] = [], params: unknown[] = [];
   if (f.siteIds) { if (!f.siteIds.length) return { rows: [], total: 0 }; where.push(`c.site_id IN (${f.siteIds.map(() => "?").join(",")})`); params.push(...f.siteIds); }
   if (f.userId) { where.push(`(c.created_by_user_id = ? OR c.assignee_user_id = ?)`); params.push(f.userId, f.userId); }
@@ -630,31 +770,41 @@ export async function listCases(db: SqlDb, f: { siteIds?: string[]; userId?: str
   const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const limit = Math.min(Math.max(f.limit ?? 50, 1), 200), offset = Math.max(f.offset ?? 0, 0);
   const [rows, total] = await Promise.all([
-    db.all<CaseRow & { site_name: string; assignee_email: string | null; r_status: string | null; r_payment: string | null; r_amount: string | null; r_ref: string | null; q_status: QuoteStatus | null; q_mode: PaymentMode | null; q_version: number | null; q_total: number | null }>(
-      `SELECT c.*, h.name AS site_name, u.email AS assignee_email, r.status AS r_status, r.payment_status AS r_payment, r.amount_status AS r_amount, r.hotel_ref AS r_ref,
+    db.all<CaseRow & { site_name: string; assignee_email: string | null; assignee_name: string | null; r_status: string | null; r_payment: string | null; r_amount: string | null; r_ref: string | null; commission_gross:number|null; commission_net: number | null; unread: number; authorized: number; q_status: QuoteStatus | null; q_mode: PaymentMode | null; q_version: number | null; q_total: number | null }>(
+      `SELECT c.*, h.name AS site_name, u.email AS assignee_email, u.name AS assignee_name, r.status AS r_status, r.payment_status AS r_payment, r.amount_status AS r_amount, r.hotel_ref AS r_ref, e.commission_net_jpy AS commission_net,e.commission_gross_jpy AS commission_gross,
+              ${partnerUnread} AS unread,
+              EXISTS (SELECT 1 FROM partner_card_authorizations a
+                WHERE a.quote_id=q.id AND a.status='requires_capture' AND a.capture_before>?
+                AND (q.valid_until IS NULL OR q.valid_until>=?)) AS authorized,
               q.status AS q_status, q.payment_mode AS q_mode, q.version AS q_version, q.total_jpy AS q_total
          FROM partner_cases c JOIN hotels h ON h.id = c.site_id LEFT JOIN users u ON u.id = c.assignee_user_id LEFT JOIN reservations r ON r.id = c.reservation_id
+         LEFT JOIN commission_entries e ON e.reservation_id=r.id
          LEFT JOIN case_quotes q ON q.id = (SELECT id FROM case_quotes x WHERE x.case_id = c.id AND x.status IN ('shared','paid') ORDER BY x.version DESC LIMIT 1)
-         ${w} ORDER BY c.updated_at DESC,c.id ASC LIMIT ? OFFSET ?`, [...params, limit, offset]),
+         ${w} ORDER BY c.updated_at DESC,c.id ASC LIMIT ? OFFSET ?`, [f.readerId ?? null, now_(Date.now()), jstDate(), ...params, limit, offset]),
     db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM partner_cases c ${w}`, params),
   ]);
   return {
     total: total?.n ?? 0,
     rows: rows.map((c) => {
       const st = displayStatus(c, c.r_status ? { id: c.reservation_id!, hotel_ref: c.r_ref, status: c.r_status, payment_status: c.r_payment!, amount_status: c.r_amount!, experience_date: null } : null, c.q_status ? { status: c.q_status, payment_mode: c.q_mode! } : null);
-      return { id: c.id, customerGroup:c.customer_group, customerContact: c.customer_email?.trim().toLowerCase() || c.customer_phone?.trim() || "", hotelRef:c.r_ref, paymentStatus:c.r_payment ?? (c.q_status==="paid"?"paid":"unpaid"), publicRef: c.public_ref, partnerRef: c.partner_ref, siteId: c.site_id, siteName: c.site_name, kind: c.kind, experienceSlug: c.experience_slug, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), preferredDate: c.preferred_date, guests: c.guests, customerName: c.customer_name, status: st, statusJa: CASE_STATUS_JA[st], assignee: c.assignee_email, assignedOps: c.assigned_ops, createdAt: c.created_at, updatedAt: c.updated_at, quoteVersion: c.q_version, totalJpy: c.q_total };
+      return { id: c.id, authorized: !!c.authorized, unread: !!f.readerId && !!c.unread, customerGroup:c.customer_group, customerContact: c.customer_email?.trim().toLowerCase() || c.customer_phone?.trim() || "", hotelRef:c.r_ref, commissionGross: c.commission_net == null || !["paid","refunded","partially_refunded"].includes(c.r_payment ?? "") ? null : c.commission_gross ?? c.commission_net + taxOnTotal(c.commission_net,1000), paymentStatus:c.r_payment ?? (c.q_status==="paid"?"paid":"unpaid"), publicRef: c.public_ref, partnerRef: c.partner_ref, siteId: c.site_id, siteName: c.site_name, kind: c.kind, experienceSlug: c.experience_slug, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), preferredDate: c.preferred_date, guests: c.guests, customerName: c.customer_name, status: st, statusJa: CASE_STATUS_JA[st], assignee: c.assignee_email, assigneeName: c.assignee_name, assignedOps: c.assigned_ops, createdAt: c.created_at, updatedAt: c.updated_at, quoteVersion: c.q_version, totalJpy: c.q_total };
     }),
   };
 }
 
 export interface QuoteView {
+  payOnAgreement?: boolean;
+  hasCheckoutSession?: boolean;
+  authorization?: { status: string; captureBefore: string | null; expired: boolean } | null;
   id: string; version: number; status: QuoteStatus; statusJa: string; title: string; lines: QuoteLine[]; totalJpy: number; onsiteJpy: number;
-  includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: PaymentMode; paymentModeJa: string;
+  remarks: string | null; includes: string | null; excludes: string | null; onsiteNote: string | null; cancelTerms: string | null; confirmationNote: string | null; validUntil: string | null; paymentMode: PaymentMode; paymentModeJa: string;
   shareUrl: string | null; createdBy: string; createdAt: string; sharedAt: string | null; paidAt: string | null; stripeSessionId: string | null;
   /** Partner-only figures (要件 6): the commissionable base, the rate and the estimate. Never on the customer page. */
   commission: { baseNetJpy: number; rateBp: number | null; estimateNetJpy: number | null; policyMissing: boolean };
 }
 export interface CaseDetail {
+  publicPath: string | null;
+  schedule?: BookingSchedule;
   case: CaseRow & { siteName: string; sitePublicId: string; entityName: string; createdBy: string | null; assignee: string | null; experienceTitle: string; experienceTitleEn: string; altDates: string[]; extra: Record<string, string>; extraFields: ExtraField[]; statusJa: string; displayStatus: CaseStatus; displayStatusJa: string };
   quotes: QuoteView[];
   messages: (MessageRow & { visibilityJa: string })[];
@@ -663,36 +813,51 @@ export interface CaseDetail {
   members: { userId: string; email: string; name: string | null; role: string }[];
 }
 
+export async function caseMessages(db: SqlDb, id: string, viewer: "ops" | "partner") {
+  const filter = viewer === "partner" ? " AND visibility != 'internal'" : "";
+  const messages = await db.all<MessageRow>(`SELECT * FROM case_messages WHERE case_id=?${filter} ORDER BY rowid`, [id]);
+  return messages.map(m => m.author_kind === "ops" && m.visibility !== "internal" && !m.author_name?.startsWith("Kamehameサポート") ? {...m, author_name:"Kamehameサポート"} : m);
+}
+
 /** The case as a partner or operations see it. `viewer` decides which messages, and whether internal notes, come along. */
 export async function caseDetail(db: SqlDb, id: string, viewer: "ops" | "partner", origin: string, now = Date.now()): Promise<CaseDetail> {
   const c = await db.first<CaseRow & { site_name: string; site_public_id: string; entity_name: string; created_by: string | null; assignee: string | null }>(
     `SELECT c.*, h.name AS site_name, h.public_id AS site_public_id, le.name AS entity_name, cu.email AS created_by, au.email AS assignee
        FROM partner_cases c JOIN hotels h ON h.id = c.site_id JOIN partner_legal_entities le ON le.id = c.legal_entity_id LEFT JOIN users cu ON cu.id = c.created_by_user_id LEFT JOIN users au ON au.id = c.assignee_user_id WHERE c.id = ?`, [id]);
   if (!c) throw notFound();
-  const [quotes, messages, res, entry, members, policy] = await Promise.all([
+  const [quotes, messages, res, entry, members, authorizations] = await Promise.all([
     db.all<QuoteRow>(`SELECT * FROM case_quotes WHERE case_id = ? ORDER BY version DESC`, [id]),
-    db.all<MessageRow>(viewer === "ops" ? `SELECT * FROM case_messages WHERE case_id = ? ORDER BY created_at` : `SELECT * FROM case_messages WHERE case_id = ? AND visibility != 'internal' ORDER BY created_at`, [id]),
+    caseMessages(db, id, viewer),
     c.reservation_id ? db.first<ReservationSummary>(`SELECT id, hotel_ref, status, payment_status, amount_status, experience_date FROM reservations WHERE id = ?`, [c.reservation_id]) : Promise.resolve(null),
-    c.reservation_id ? db.first<EntrySummary>(`SELECT base_net_jpy, rate_bp, commission_net_jpy, status, hold_reason FROM commission_entries WHERE reservation_id = ?`, [c.reservation_id]) : Promise.resolve(null),
+    c.reservation_id ? db.first<EntrySummary>(`SELECT base_net_jpy, rate_bp, commission_net_jpy, commission_gross_jpy, status, hold_reason FROM commission_entries WHERE reservation_id = ?`, [c.reservation_id]) : Promise.resolve(null),
     db.all<{ userId: string; email: string; name: string | null; role: string }>(`SELECT u.id AS userId, u.email, u.name, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL AND m.role IN ('partner_agent','partner_manager') AND u.status != 'disabled' ORDER BY u.email`, [c.site_id]),
-    c.experience_slug ? policyFor(db, c.experience_slug, now, c.site_id) : Promise.resolve(null),
+    c.agency_pays ? db.all<{ quote_id: string; status: string; capture_before: string | null }>(
+      "SELECT a.quote_id,a.status,a.capture_before FROM partner_card_authorizations a JOIN case_quotes q ON q.id=a.quote_id WHERE q.case_id=?", [id]) : Promise.resolve([]),
   ]);
   // Partners see what was shared with them; drafts, and drafts dropped before a share, stay with operations.
   const visible = viewer === "ops" ? quotes : quotes.filter((q) => q.status !== "draft" && !(q.status === "void" && !q.shared_at));
   const current = quotes.find((q) => ["shared", "paid"].includes(q.status)) ?? null;
   const st = displayStatus(c, res, current);
+  const product = catalogFor("ja").experiences.find(x => x.slug === c.experience_slug && x.status === "live");
+  const publicPath = c.experience_slug === "golf-bus" ? "golf-bus" : product?.slug === "mt-fuji-golf-day" ? "golf-tours" : product ? `${product.city}/${product.slug}` : null;
   const { site_name, site_public_id, entity_name, created_by, assignee, ...row } = c;
   return {
+    publicPath,
+    ...(viewer === "partner" ? { schedule: await caseSchedule(c.experience_slug) } : {}),
     case: { ...row, siteName: site_name, sitePublicId: site_public_id, entityName: entity_name, createdBy: created_by, assignee, experienceTitle: experienceTitle(c.experience_slug), experienceTitleEn: experienceTitle(c.experience_slug, "en"), altDates: parseJson<string[]>(c.alt_dates_json, []), extra: parseJson<Record<string, string>>(c.extra_json, {}), extraFields: extraFieldsFor(c.experience_slug), statusJa: CASE_STATUS_JA[c.status], displayStatus: st, displayStatusJa: CASE_STATUS_JA[st] },
     quotes: visible.map((q) => {
       const lines = parseLines(q.lines_json);
       const base = lines.filter((l) => l.commissionable).reduce((s, l) => s + netFromGross(l.grossJpy, l.taxRateBp), 0);
+      const authorization = authorizations.find((a) => a.quote_id === q.id);
       return {
+        hasCheckoutSession: !!q.stripe_session_id, payOnAgreement: !!q.pay_on_agreement,
+        authorization: authorization ? { status: authorization.status, captureBefore: authorization.capture_before,
+          expired: (!!authorization.capture_before && Date.parse(authorization.capture_before) <= now) || (!!q.valid_until && q.valid_until < jstDate(now)) } : null,
         id: q.id, version: q.version, status: q.status, statusJa: QUOTE_STATUS_JA[q.status], title: q.title, lines, totalJpy: q.total_jpy, onsiteJpy: q.onsite_jpy,
-        includes: q.includes, excludes: q.excludes, onsiteNote: q.onsite_note, cancelTerms: q.cancel_terms, confirmationNote: q.confirmation_note, validUntil: q.valid_until, paymentMode: q.payment_mode, paymentModeJa: PAYMENT_MODE_JA[q.payment_mode],
+        remarks: q.partner_remarks, includes: q.includes, excludes: q.excludes, onsiteNote: q.onsite_note, cancelTerms: q.cancel_terms, confirmationNote: q.confirmation_note, validUntil: q.valid_until, paymentMode: q.payment_mode, paymentModeJa: PAYMENT_MODE_JA[q.payment_mode],
         shareUrl: !c.agency_pays && q.share_token && ["shared", "paid"].includes(q.status) ? `${origin}/${c.lang && isLang(c.lang) ? c.lang : "en"}/quote/${q.share_token}/` : null,
         createdBy: q.created_by, createdAt: q.created_at, sharedAt: q.shared_at, paidAt: q.paid_at, stripeSessionId: viewer === "ops" ? q.stripe_session_id : null,
-        commission: { baseNetJpy: base, rateBp: policy?.rate_bp ?? null, estimateNetJpy: policy ? commissionNet([{ netJpy: base, rateBp: policy.rate_bp }]) : null, policyMissing: !policy },
+        commission: { baseNetJpy: base, rateBp: CASE_COMMISSION_BP, estimateNetJpy: netFromGross(caseCommissionGross(q.total_jpy),1000), policyMissing:false },
       };
     }),
     messages: messages.map((m) => ({ ...m, visibilityJa: VISIBILITY_JA[m.visibility] })),

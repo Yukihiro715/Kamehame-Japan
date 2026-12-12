@@ -1,3 +1,5 @@
-import { PortalShell } from "@/components/portal/shell";
+import { PartnerPage } from "@/components/portal/shell";
 import { HotelSettlement } from "@/components/portal/hotel/settlement";
-export default function Page() { return <PortalShell kind="hotel" titleKey="nav.settlement"><HotelSettlement /></PortalShell>; }
+export default function Page() { return <PartnerPage titleKey="nav.settlement"><HotelSettlement /></PartnerPage>; }
+
+export const metadata = { title: "コミッション実績 | KAMEHAME JAPAN" };

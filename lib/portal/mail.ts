@@ -1,3 +1,5 @@
+import { pick } from "./lang-pick";
+import { PARTNER_INVITE_HOURS } from "./password-policy";
 /** Mail from the portals (sign-in codes, invitations, later statement notices).
  *
  *  Sent through Resend with the existing key. On the staging Worker nothing
@@ -61,41 +63,52 @@ export const loginCodeMail = (code: string, kind: "hotel" | "ops", lang: MailLan
   ].join("\n"),
 });
 
-export const inviteMail = (p: { name: string | null; loginUrl: string; scopeLabel: string; roleLabel: string; passwordLogin?: boolean; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
-  subject: "[KAMEHAME JAPAN] Your invitation to the partner portal",
-  text: [
-    `${p.name ? `Dear ${p.name},` : "Hello,"}`,
-    "",
-    `You have been registered on the KAMEHAME JAPAN partner portal (${p.scopeLabel}) as ${p.roleLabel}.`,
-    "",
-    p.passwordLogin ? "Open the login page and choose First-time setup / Forgot password to receive your personal password setup link." : "How to sign in:",
-    `1. Open ${p.loginUrl}`,
-    "2. Enter this e-mail address",
-    p.passwordLogin ? "3. Choose First-time setup / Forgot password and set a password from the emailed link." : "3. Enter the six-digit code you receive",
-    "",
-    p.passwordLogin ? "After setup, sign in with your email and password." : "There is no password: you sign in with an e-mailed code each time.",
-    "Questions? Write to hello@kamehame-japan.com.",
-    "",
-    SIGN_EN,
-  ].join("\n"),
-}) : ({
-  subject: "【KAMEHAME JAPAN】パートナー向け管理画面へのご招待",
-  text: [
-    `${p.name ? `${p.name} 様` : "ご担当者様"}`,
-    "",
-    `KAMEHAME JAPAN のパートナー向け管理画面（${p.scopeLabel}）に、${p.roleLabel}として登録しました。`,
-    "",
-    "サインインの手順:",
-    `1. ${p.loginUrl} を開く`,
-    "2. このメールアドレスを入力する",
-    p.passwordLogin ? "3.「初回設定・パスワードを忘れた方」からメールを受け取り、リンク先でパスワードを設定する" : "3. 届いた6桁のコードを入力する",
-    "",
-    p.passwordLogin ? "設定後は、ご自身のメールアドレスとパスワードでログインできます。" : "パスワードはありません。毎回メールのコードでサインインします。",
-    "ご不明な点は hello@kamehame-japan.com までご連絡ください。",
-    "",
-    "KAMEHAME JAPAN（株式会社プロセント）",
-  ].join("\n"),
-});
+export const inviteMail = (p: {
+  name: string | null; loginUrl: string; scopeLabel: string; roleLabel: string;
+  passwordLogin?: boolean; lang?: MailLang; setupUrl?: string; hasPassword?: boolean;
+}) => {
+  const recoveryJa = `期限が切れた場合は、${p.loginUrl} の「パスワードを忘れた方」から再発行できます。`;
+  const recoveryEn = `If the link expires, request a new one from Forgot password at ${p.loginUrl}.`;
+  const recoveryEs = `Si el enlace caduca, solicite otro desde la opción para configurar o recuperar la contraseña en ${p.loginUrl}.`;
+  const login = p.setupUrl ? pick(p.lang,
+    `以下のリンクから初回パスワードを設定してください（${PARTNER_INVITE_HOURS}時間有効・1回限り）。
+${p.setupUrl}
+
+${recoveryJa}`,
+    `Set your password using this link (valid for ${PARTNER_INVITE_HOURS} hours, one use).
+${p.setupUrl}
+
+${recoveryEn}`,
+    `Configure su contraseña con este enlace (válido durante ${PARTNER_INVITE_HOURS} horas, de un solo uso).
+${p.setupUrl}
+
+${recoveryEs}`)
+    : p.hasPassword ? pick(p.lang,
+      `現在のメールアドレスとパスワードでサインインしてください。
+${p.loginUrl}`,
+      `Sign in using your existing email and password.
+${p.loginUrl}`,
+      `Inicie sesión con su correo electrónico y contraseña actuales.
+${p.loginUrl}`)
+    : p.passwordLogin ? pick(p.lang, recoveryJa, recoveryEn, recoveryEs)
+    : pick(p.lang, `${p.loginUrl} を開き、メールで届く6桁のコードでサインインしてください。`,
+      `Open ${p.loginUrl} and sign in with the six-digit code sent by email.`,
+      `Abra ${p.loginUrl} e inicie sesión con el código de seis dígitos recibido por correo.`);
+  return {
+    subject: pick(p.lang, "【KAMEHAME JAPAN】パートナー向け管理画面へのご招待", "[KAMEHAME JAPAN] Your invitation to the partner portal", "[KAMEHAME JAPAN] Invitación al portal de socios"),
+    text: [
+      pick(p.lang, p.name ? `${p.name} 様` : "ご担当者様", p.name ? `Dear ${p.name},` : "Hello,", p.name ? `Hola, ${p.name}:` : "Hola:"),
+      "",
+      pick(p.lang, "KAMEHAME JAPAN のパートナー向け管理画面を発行いたしました。",
+        `You have been registered on the KAMEHAME JAPAN partner portal (${p.scopeLabel}) as ${p.roleLabel}.`,
+        `Se le ha registrado en el portal de socios de KAMEHAME JAPAN (${p.scopeLabel}) con el rol ${p.roleLabel}.`),
+      "",
+      login,
+      "",
+      pick(p.lang, "ご不明な点は hello@kamehame-japan.com までご連絡ください。", "Questions? Write to hello@kamehame-japan.com.", "Si tiene preguntas, escriba a hello@kamehame-japan.com."),
+    ].join("\n"),
+  };
+};
 
 const yenJa = (n: number) => `${n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("ja-JP")}円`;
 const periodJa = (period: string) => { const [y, q] = period.split("-Q"); return `${y}年 第${q}四半期（${(Number(q) - 1) * 3 + 1}〜${Number(q) * 3}月）`; };
@@ -224,18 +237,29 @@ export const casePaidMail = (p: { publicRef: string; experienceTitle: string; to
   text: [`案件 ${p.publicRef}（${p.experienceTitle}）のお支払い ${yenJa(p.totalJpy)} を確認しました。`, "", p.forOps ? "空き枠を確保し、案件ページで「予約確定」を登録してください。" : "予約確定は運営が空き枠を確保したうえで登録します。確定後にあらためてお知らせします。", "", p.url, "", SIGN].join("\n"),
 });
 /** To the partner: the booking is confirmed. */
-export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: string; date: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
-  subject: `[KAMEHAME JAPAN] Booking confirmed for case ${p.publicRef}`,
-  text: [`The booking for case ${p.publicRef} (${p.experienceTitle}${p.date ? `, ${p.date}` : ""}) is confirmed.`, "", "Meeting point and day-of details will be posted in the case's messages.", p.url, "", SIGN_EN].join("\n"),
-}) : ({
-  subject: `【KAMEHAME JAPAN】予約が確定しました ${p.publicRef}`,
-  text: [`案件 ${p.publicRef}（${p.experienceTitle}${p.date ? `、${p.date}` : ""}）の予約が確定しました。`, "", "集合場所や当日のご案内は案件ページの連絡欄に掲載します。", p.url, "", SIGN].join("\n"),
-});
-/** To the other side of a case: a new comment or file. */
-export const caseMessageMail = (p: { publicRef: string; from: "ops" | "partner"; excerpt: string; attachmentName: string | null; url: string; lang?: MailLang }) => (p.lang === "en" || p.lang === "es") ? ({
-  subject: `[KAMEHAME JAPAN] New message on case ${p.publicRef}`,
-  text: [`There is a new message on case ${p.publicRef} from ${p.from === "ops" ? "KAMEHAME JAPAN" : "the partner"}.`, "", p.excerpt, p.attachmentName ? `Attachment: ${p.attachmentName}` : "", "", p.url, "", SIGN_EN].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n"),
-}) : ({
-  subject: `【KAMEHAME JAPAN】案件 ${p.publicRef} に${p.from === "ops" ? "運営から" : "パートナーから"}連絡があります`,
-  text: [`案件 ${p.publicRef} に新しい連絡があります。`, "", p.excerpt, p.attachmentName ? `添付: ${p.attachmentName}` : "", "", p.url, "", SIGN].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n"),
-});
+export const caseConfirmedMail = (p: { publicRef: string; experienceTitle: string; date: string | null; time?: string | null; totalJpy?: number; url: string; lang?: MailLang }) => {
+  const details = [p.experienceTitle, p.date, p.time].filter(Boolean).join(" · ");
+  const en = p.lang === "en" || p.lang === "es";
+  return {
+    subject: en ? `[KAMEHAME JAPAN] Booking confirmed · ${p.publicRef}` : `【KAMEHAME JAPAN】予約が確定しました · ${p.publicRef}`,
+    text: [
+      details,
+      p.totalJpy !== undefined ? (en ? `Charged to the registered card: ${yenEn(p.totalJpy)}` : `登録済みカードへの請求額 ${yenEn(p.totalJpy)}`) : "",
+      "",
+      en ? "Open the case to view the reservation and choose how to deliver the ticket." : "案件ページで予約内容の確認とチケットの受け渡しができます。",
+      p.url,
+      "",
+      en ? SIGN_EN : SIGN,
+    ].join("\n"),
+  };
+};
+
+/** Reply links open the authenticated case. */
+export const caseMessageMail = (p: { publicRef: string; experienceTitle: string; from: "ops" | "partner"; body:string; attachment?:string; url: string; lang?: MailLang }) => {
+  const en = p.lang === "en" || p.lang === "es";
+  const sender = p.from === "ops" ? "KAMEHAME JAPAN" : en ? "the partner" : "パートナー";
+  return {
+    subject: en ? `[KAMEHAME JAPAN] New case message · ${p.publicRef}` : `【KAMEHAME JAPAN】案件チャットに${p.from === "ops" ? "運営から" : "パートナーから"}新着 · ${p.publicRef}`,
+    text: [p.experienceTitle, en ? `You have a new message from ${sender}. Open the case to reply.` : `${sender}から新しいメッセージがあります。`, "", p.body, ...(p.attachment ? [(en ? "Attachment: " : "添付：") + p.attachment] : []), "", p.url, "", en ? SIGN_EN : SIGN].join("\n"),
+  };
+};

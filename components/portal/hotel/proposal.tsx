@@ -1,4 +1,7 @@
 "use client";
+import { api, errorText } from "../client";
+import { asPdfLang, pick } from "@/lib/portal/lang-pick";
+import type { BrochureConfig } from "@/lib/portal/brochure-types";
 import { tx } from "../i18n";
 import { useState } from "react";
 import { Button, Card, Field, Notice } from "../ui";
@@ -16,7 +19,7 @@ export function AgencyProposal({
     [amount, setAmount] = useState(""),
     [show, setShow] = useState(false),
     [error, setError] = useState("");
-  function print() {
+  async function print() {
     const win = window.open("", "_blank");
     if (!win) {
       setError(
@@ -27,20 +30,44 @@ export function AgencyProposal({
     win.opener = null;
     const doc = win.document,
       isEn = language !== "ja";
+    const label = (ja:string,en:string,es:string) => pick(language,ja,en,es);
+    let config: BrochureConfig;
+    try {
+      config = await api<BrochureConfig>("GET", "hotel/brochures?hotel=" + encodeURIComponent(c.site_id));
+    } catch (e) { win.close(); setError(errorText(e)); return; }
+    const experience = config.experiences[asPdfLang(language)]?.find(x => x.slug === c.experience_slug);
     doc.documentElement.lang = language;
-    doc.title = tx("体験のご提案", "Experience proposal", "Propuesta de experiencia");
+    doc.title = label("体験のご提案", "Experience proposal", "Propuesta de experiencia");
     const style = doc.createElement("style");
     style.textContent =
-      "body{max-width:680px;margin:56px auto;padding:24px;color:#222;font:16px/1.7 sans-serif}h1{border-bottom:3px solid #ee7c18}p{white-space:pre-wrap}h3{margin-bottom:0}";
+      `@page{size:A4;margin:12mm}
+      @font-face{font-family:Editorial;src:url("${location.origin}/fonts/brochure-editorial-${asPdfLang(language)}.woff")}
+      body{--accent:#b74908;margin:0 auto;padding:6mm;max-width:186mm;background:#fcfaf6;color:#26231f;font:11pt/1.5 Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      header,h2,h3{font-family:Editorial,Georgia,serif;font-weight:400}header{font-size:19pt;border-bottom:1px solid var(--accent);padding-bottom:4mm}
+      h1{font:600 10pt sans-serif;color:var(--accent);margin:5mm 0 2mm}h2{font-size:27pt;margin:0 0 4mm}h3{break-after:avoid;margin:4mm 0 1mm}
+      p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 2mm}.hero{width:100%;height:55mm;object-fit:cover}.logo{max-height:12mm;max-width:28mm;vertical-align:middle;margin-right:4mm}`;
+    doc.body.style.setProperty("--accent",config.brand.accentColor);
     doc.head.append(style);
     function line(tag: string, value: string) {
       const node = doc.createElement(tag);
       node.textContent = value;
       doc.body.append(node);
     }
-    line("p", c.siteName);
+    line("header", config.brand.companyName || c.siteName);
+    if (config.brand.logoDataUrl) {
+      const logo = doc.createElement("img");
+      logo.src = config.brand.logoDataUrl;
+      logo.className = "logo";
+      doc.querySelector("header")?.prepend(logo);
+    }
     line("h1", doc.title);
-    line("h2", isEn ? c.experienceTitleEn : c.experienceTitle);
+    line("h2", experience?.title || (isEn ? c.experienceTitleEn : c.experienceTitle));
+    if (experience?.img) {
+      const photo = doc.createElement("img");
+      photo.src = new URL(experience.img, location.origin).href;
+      photo.className = "hero";
+      doc.body.append(photo);
+    }
     line(
       "p",
       [
@@ -55,27 +82,29 @@ export function AgencyProposal({
     if (show)
       line(
         "h3",
-        (tx("ご提案総額　", "Total price  ", "Precio total  ")) +
+        (label("ご提案総額　", "Total price  ", "Precio total  ")) +
           "JPY " +
           Number(amount).toLocaleString(),
       );
     for (const [title, value] of [
-      [tx("含まれるもの", "Includes", "Incluye"), q.includes],
-      [tx("含まれないもの", "Excludes", "No incluye"), q.excludes],
+      [label("含まれるもの", "Includes", "Incluye"), q.includes],
+      [label("含まれないもの", "Excludes", "No incluye"), q.excludes],
       [
-        tx("現地でのお支払い", "Pay locally", "Pago en el lugar"),
+        label("現地でのお支払い", "Pay locally", "Pago en el lugar"),
         q.onsiteJpy ? "JPY " + q.onsiteJpy.toLocaleString() : "",
       ],
-      [tx("現地払いの詳細", "Local payment details", "Detalles del pago en el lugar"), q.onsiteNote],
-      [tx("キャンセル条件", "Cancellation", "Cancelación"), q.cancelTerms],
-      [tx("予約条件", "Booking conditions", "Condiciones de reserva"), q.confirmationNote],
-      [tx("回答期限", "Offer valid through", "Oferta válida hasta"), q.validUntil],
+      [label("現地払いの詳細", "Local payment details", "Detalles del pago en el lugar"), q.onsiteNote],
+      [label("キャンセル条件", "Cancellation", "Cancelación"), q.cancelTerms],
+      [label("予約条件", "Booking conditions", "Condiciones de reserva"), q.confirmationNote],
+      [label("回答期限", "Offer valid through", "Oferta válida hasta"), q.validUntil],
     ]) {
       if (title && value) {
         line("h3", title);
         line("p", value);
       }
     }
+    await Promise.allSettled([...Array.from(doc.images, image => image.decode()), doc.fonts.ready]);
+    if (win.closed) return;
     win.focus();
     win.print();
   }
@@ -94,10 +123,10 @@ export function AgencyProposal({
             onChange={(e) => setLanguage(e.target.value)}
           >
             <option value="ja">日本語</option>
-            <option value="en">English</option>
+            <option value="en">English</option><option value="es">Español</option>
           </select>
         </Field>
-        <label>
+        <label className="pt-proposal-check">
           <input
             type="checkbox"
             checked={show}

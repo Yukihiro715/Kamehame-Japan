@@ -8,8 +8,8 @@ import { Badge, Button, Card, Loading, Notice, Table } from "../ui";
 interface Row { id: string; hotel_ref: string; external_ref: string | null; flow: string; experience: string; experience_date: string | null; guests: number | null; status: string; statusJa: string; paymentJa: string; amount_status: string; created_at: string; hotel_name: string | null; referral_status: string | null; entryJa: string; holdJa: string | null; commission_net_jpy: number | null }
 interface Hotel { id: string; name: string }
 
-export function OpsReservations() {
-  const [f, setF] = useState({ from: "", to: "", hotel: "", status: "", q: "" });
+export function OpsReservations({ initialHotel = "" }: { initialHotel?: string }) {
+  const [f, setF] = useState({ from: "", to: "", hotel: initialHotel, status: "", q: "" });
   const [loaded, setLoaded] = useState<{ key: string; rows: Row[] } | null>(null), [hotels, setHotels] = useState<Hotel[]>([]), [err, setErr] = useState<string | null>(null);
   const [applied, setApplied] = useState(f);
   const key = JSON.stringify(applied);

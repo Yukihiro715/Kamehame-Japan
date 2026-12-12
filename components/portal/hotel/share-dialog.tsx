@@ -25,7 +25,7 @@ export function ShareDialog({ x, hotel, me, en, canRefer, canBrochure, link, onL
   link: ShareLink | undefined; onLink: (slug: string, link: ShareLink) => void; onClose: () => void;
 }) {
   const title = en ? x.titleEn : x.title;
-  return <PortalDialog title={canBrochure ? (tx("紹介用リンク・PDFを作成する", "Referral link & PDF", "Enlace de recomendación y PDF")) : (tx("紹介用リンク・QRを取得", "Referral link & QR", "Enlace de recomendación y QR"))} subtitle={`${title} · ${en ? x.areaEn : x.area} · ${x.basePrice}`} className="pt-case-modal pt-share-modal" closeInFooter={false} onClose={onClose}>
+  return <PortalDialog title={canBrochure ? (tx("パンフレットを作成する", "Create a brochure", "Crear un folleto")) : (tx("紹介用リンク・QRを取得", "Referral link & QR", "Enlace de recomendación y QR"))} subtitle={`${title} · ${en ? x.areaEn : x.area} · ${x.basePrice}`} className={canBrochure ? "pt-case-modal pt-share-modal" : "pt-case-modal pt-share-modal pt-share-link-only"} closeInFooter={false} onClose={onClose}>
     <div className="pt-share-sections">
       {canRefer && <ReferralSection slug={x.slug} hotel={hotel} me={me} en={en} link={link} onLink={onLink} />}
       {canBrochure && <BrochureSection x={x} hotel={hotel} en={en} />}
@@ -45,7 +45,7 @@ function ReferralSection({ slug, hotel, me, link, onLink }: { slug: string; hote
   };
   return <section className="pt-share-section">
     <h3>{tx("紹介リンク・QRコード", "Referral link & QR code", "Enlace de recomendación y código QR")}</h3>
-    <p className="pt-small pt-muted">{tx("お客様がこのリンクを開くかQRを読み取ると、KAMEHAME JAPANでご自身で予約でき、予約は貴サイトの実績になります。", "Guests who open this link or scan the QR book on KAMEHAME JAPAN themselves; the booking is credited to your site.", "Los huéspedes que abren este enlace o escanean el QR reservan por sí mismos en KAMEHAME JAPAN; la reserva se acredita a su sitio.")}</p>
+    <p className="pt-small pt-muted">{tx("お客様がこのリンクを開くかQRを読み取ると、KAMEHAME JAPANでご自身で予約でき、予約は貴社の実績になります。", "Guests who open this link or scan the QR book on KAMEHAME JAPAN themselves; the booking is credited to your organization.", "Los huéspedes que abren este enlace o escanean el QR reservan por sí mismos en KAMEHAME JAPAN; la reserva se acredita a su sitio.")}</p>
     {error && <Notice tone="bad">{error}</Notice>}
     {!link ? <Button disabled={busy} onClick={() => void issue()}>{busy ? (tx("発行中…", "Creating…", "Creando…")) : (tx("リンク・QRを発行する", "Create link & QR", "Crear enlace y QR"))}</Button> : <div className="pt-generated-link">
       <a href={link.url} target="_blank" rel="noreferrer">{link.url}</a>
@@ -91,7 +91,7 @@ function BrochureSection({ x, hotel, en }: { x: ShareTarget; hotel: HotelInfo; e
     if (!ready) return; const input = makeInput(); setPending("pdf"); setError("");
     try { const canvas = await prepareBrochure(input); downloadBrochure(canvas, input); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setPending(""); }
   };
-  const modeLabel = { unset: tx("未設定", "Not set", "Sin fijar"), fixed: tx("案内価格を表示", "Show my price", "Mostrar mi precio"), inquiry: tx("料金を非表示(要問い合わせ)", "Hide the price (on request)", "Ocultar el precio (bajo consulta)") };
+  const modeLabel = { unset: tx("未設定", "Not set", "Sin fijar"), fixed: tx("案内価格を表示", "Show my price", "Mostrar mi precio"), inquiry: tx("料金を非表示", "Hide the price", "Ocultar el precio") };
   return <section className="pt-share-section">
     <h3>{tx("自社価格の紹介PDF", "Branded PDF with your price", "PDF con su marca y su precio")}</h3>
     <p className="pt-small pt-muted">{tx("貴社名義のA4紹介資料です。案内価格を表示するか、非表示にするかを選べます。ここで設定する価格は資料専用で、KAMEHAMEへの予約・決済額やコミッションには影響しません。", "An A4 sheet in your company's name. Choose whether to print your own price, hide it, or leave it unset. The price is for this material only and never changes KAMEHAME bookings or commissions.", "Una hoja A4 a nombre de su empresa. Elija si imprimir su propio precio, ocultarlo o dejarlo sin fijar. El precio es solo para este material y nunca modifica las reservas ni las comisiones de KAMEHAME.")}</p>

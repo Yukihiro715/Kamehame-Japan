@@ -33,7 +33,7 @@ export function OpsCases() {
         </div>
         <Table head={["案件", "状態", "拠点", "体験", "希望日", "人数", "お客様", "見積もり", "担当（運営）", "更新", ""]} rows={d.rows.map((r) => [
           <span key="r">{r.publicRef}{r.partnerRef ? <span className="pt-muted"> / {r.partnerRef}</span> : null}</span>, <StatusBadge key="s" status={r.status} label={r.statusJa} />, r.siteName, r.experienceTitle, r.preferredDate ?? "未定", r.guests ?? "—", r.customerName,
-          r.quoteVersion ? `第${r.quoteVersion}版 ${yen(r.totalJpy)}` : "—", r.assignedOps ?? "—", jst(r.updatedAt), <a key="a" href={`/ops/cases/${r.id}/`}>詳細</a>,
+          r.quoteVersion ? yen(r.totalJpy) : "—", r.assignedOps ?? "—", jst(r.updatedAt), <a key="a" href={`/ops/cases/${r.id}/`}>詳細</a>,
         ])} compact />
         <p className="pt-small pt-muted">{d.total} 件</p>
       </Card>

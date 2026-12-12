@@ -1,9 +1,11 @@
 "use client";
-import { tx } from "../i18n";
-import { type ReactNode, useRef, useState } from "react";
+import { portalLang, tx } from "../i18n";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
-import { enUS, ja } from "react-day-picker/locale";
+import { enUS, es, ja } from "react-day-picker/locale";
 import { CalendarDays } from "lucide-react";
+import { availableDate, earliestPartnerDate, firstOpenDate, type BookingSchedule } from "@/lib/booking-schedule";
+import { lastAdvanceBookingDate } from "@/lib/booking-window";
 import { Button } from "../ui";
 
 const localDate = (v: string) => new Date(v + "T12:00:00");
@@ -18,22 +20,24 @@ export function CaseDate({
   values,
   onChange,
   en,
-  multiple = false,
+  multiple = false, schedule, exclude,
 }: {
   label: ReactNode;
   values: string[];
   onChange: (v: string[]) => void;
   en: boolean;
   multiple?: boolean;
+  schedule?: BookingSchedule;
+  exclude?: string;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const labelId = useId();
+  const valueId = useId();
   function close() {
     setOpen(false);
     trigger.current?.focus();
   }
-  // Japan's calendar date, fixed for the life of the picker (the lint forbids clock reads during render).
-  const [today] = useState(() => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
   const display = new Intl.DateTimeFormat(tx("ja-JP", "en-US", "es-ES"), {
     year: "numeric",
     month: "short",
@@ -41,37 +45,46 @@ export function CaseDate({
     weekday: "short",
   });
   const dates = values.map(localDate);
+  const minimum = earliestPartnerDate(schedule);
+  const maximum = schedule?.maxAdvanceMonths ? lastAdvanceBookingDate(schedule.maxAdvanceMonths) : undefined;
+  const first = schedule ? firstOpenDate(schedule, minimum) ?? minimum : minimum;
+  const summary = multiple && dates.length
+    ? tx(`${dates.length}日を選択中`, `${dates.length} selected`, `${dates.length} seleccionadas`)
+    : dates[0] ? display.format(dates[0]) : tx("カレンダーで選択", "Choose a date", "Elegir una fecha");
   const common = {
-    locale: en ? enUS : ja,
-    defaultMonth: dates[0] ?? localDate(today),
-    disabled: { before: localDate(today) },
+    locale: portalLang() === "es" ? es : en ? enUS : ja,
+    defaultMonth: dates[0] ?? localDate(first),
+    startMonth: localDate(minimum),
+    endMonth: maximum ? localDate(maximum) : undefined,
+    disabled: (day: Date) => {
+      const iso = dateValue(day);
+      return (multiple && values.length >= 5 && !values.includes(iso)) || iso === exclude || iso < minimum || (!!schedule && !availableDate(iso, schedule));
+    },
     showOutsideDays: true,
     fixedWeeks: true,
     autoFocus: true,
   };
   return (
     <div className="pt-date-field">
-      <span className="pt-field-l">{label}</span>
+      <span className="pt-field-l" id={labelId}>{label}</span>
       <button
         type="button"
         className="pt-btn pt-btn-secondary"
         ref={trigger}
-        aria-label={
-          label +
-          (dates.length
-            ? ": " + dates.map((d) => display.format(d)).join(" · ")
-            : "")
-        }
+        aria-labelledby={dates.length ? `${labelId} ${valueId}` : labelId}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <CalendarDays size={17} />
-        {dates.length
-          ? dates.map((d) => display.format(d)).join(" · ")
-          : tx("カレンダーで選択", "Choose a date", "Elegir una fecha")}
+        <CalendarDays size={17} aria-hidden="true" />
+        <span id={valueId}>
+          {summary}
+        </span>
       </button>
+      {multiple && dates.length > 0 && <ul className="pt-selected-dates" aria-label={tx("選択した代替日", "Selected alternatives", "Fechas alternativas seleccionadas")}>
+        {dates.map((date, i) => <li key={values[i]}>{display.format(date)}</li>)}
+      </ul>}
       {open && (
-        <div className="pt-case-calendar" aria-label={typeof label === "string" ? label : undefined}>
+        <div className="pt-case-calendar" role="group" aria-labelledby={labelId}>
           {multiple ? (
             <DayPicker
               {...common}

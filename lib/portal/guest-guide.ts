@@ -11,18 +11,17 @@ import { sendPortalMail, type PortalMailEnv } from "./mail";
 
 interface GuideRow {
   case_id: string;
-  send_mode: "default" | "auto" | "manual";
   instructions: string | null;
   file_key: string | null;
   token: string | null;
-  send_status: string | null;
   sent_at: string | null;
-  attempt_at: string | null;
-  auto_guest_guide: number;
   customer_email: string | null;
   lang: string | null;
   experience_slug: string | null;
   preferred_date: string | null;
+  public_ref: string;
+  time_pref: string | null;
+  customer_name: string;
   experience_date: string | null;
   guests: number | null;
   status: string | null;
@@ -31,63 +30,57 @@ interface GuideRow {
 }
 function read(db: SqlDb, id: string, token = false) {
   return db.first<GuideRow>(
-    `SELECT g.*,h.auto_guest_guide,c.customer_email,c.lang,c.experience_slug,c.preferred_date,r.experience_date,r.guests,
-    r.status,r.payment_status,c.status AS case_status FROM case_guest_guides g JOIN partner_cases c ON c.id=g.case_id
-    JOIN hotels h ON h.id=c.site_id LEFT JOIN reservations r ON r.id=c.reservation_id WHERE ${token ? "g.token" : "g.case_id"}=?`,
+    `SELECT g.instructions,g.file_key,g.token,g.sent_at,c.customer_email,c.lang,c.experience_slug,
+    c.public_ref,c.customer_name,c.preferred_date,c.time_pref,r.experience_date,r.guests,
+    r.status,r.payment_status,c.status AS case_status FROM partner_cases c
+    LEFT JOIN case_guest_guides g ON c.id=g.case_id LEFT JOIN reservations r ON r.id=c.reservation_id
+    WHERE ${token ? "g.token" : "c.id"}=?`,
     [id],
   );
 }
 function canShare(g: GuideRow) {
-  return (
-    !!g.token &&
-    !!(g.instructions || g.file_key) &&
-    ["confirmed", "completed"].includes(g.status ?? "") &&
+  return ["confirmed", "completed"].includes(g.status ?? "") &&
     ["paid", "partially_refunded"].includes(g.payment_status ?? "") &&
-    !["cancelled", "unavailable"].includes(g.case_status)
-  );
+    !["cancelled", "unavailable"].includes(g.case_status);
 }
 export function guideUrl(origin: string, token: string) {
   return `${origin}/api/guest-guide/${token}`;
 }
+
+interface TicketDelivery {
+  destination: "guest" | "guide" | "handed_over";
+  recipient: string | null;
+  status: string;
+  updated_at: string;
+}
+
 export async function guideSettings(db: SqlDb, id: string, origin: string) {
   const g = await read(db, id);
-  const site =
-    g ??
-    (await db.first<{
-      auto_guest_guide: number;
-      customer_email: string | null;
-    }>(
-      "SELECT h.auto_guest_guide,c.customer_email FROM partner_cases c JOIN hotels h ON h.id=c.site_id WHERE c.id=?",
-      [id],
-    ));
-  const share = g && canShare(g);
+  if (!g) throw bad("ticket_unavailable");
+  const ready = canShare(g);
+  const deliveries = await db.all<TicketDelivery>(`SELECT destination,recipient,status,updated_at
+    FROM case_ticket_deliveries WHERE case_id=? ORDER BY updated_at DESC,id`, [id]);
   return {
-    mode: g?.send_mode ?? "default",
-    defaultAuto: !!site?.auto_guest_guide,
-    instructions: g?.instructions ?? "",
-    fileKey: g?.file_key ?? "",
-    url: share ? guideUrl(origin, g.token!) : null,
-    hasGuestEmail: !!site?.customer_email,
-    sentAt: g?.sent_at ?? null,
-    outcome: g?.send_status ?? null,
+    instructions: g.instructions ?? "",
+    fileKey: g.file_key ?? "",
+    url: ready && g.token ? guideUrl(origin, g.token) : null,
+    guestEmail: g.customer_email ?? "",
+    ticket: ready ? {
+      title: experienceTitle(g.experience_slug, mailLangOf(g.lang)),
+      lang: mailLangOf(g.lang),
+      reference: g.public_ref,
+      guest: g.customer_name,
+      date: g.experience_date,
+      time: g.time_pref,
+      guests: g.guests,
+    } : null,
+    deliveries,
+    legacySentAt: g.sent_at,
   };
 }
-export async function saveGuide(
-  db: SqlDb,
-  id: string,
-  input: Record<string, unknown>,
-  operator: boolean,
-) {
-  const mode = input.mode;
-  if (
-    mode !== undefined &&
-    mode !== "default" &&
-    mode !== "auto" &&
-    mode !== "manual"
-  )
-    throw bad("bad_guide_mode");
+export async function saveGuide(db: SqlDb, id: string, input: Record<string, unknown>) {
   const key = str(input.fileKey, 500);
-  if (operator && input.fileKey !== undefined && key) {
+  if (key) {
     const message = await db.first(
       "SELECT 1 FROM case_messages WHERE case_id=? AND visibility='customer' AND attachment_key=?",
       [id, key],
@@ -96,30 +89,23 @@ export async function saveGuide(
   }
   await db.run(
     `INSERT INTO case_guest_guides(case_id,send_mode,instructions,file_key,token)
-    VALUES (?,COALESCE(?,'default'),?,?,?)
-    ON CONFLICT(case_id) DO UPDATE SET send_mode=COALESCE(?,send_mode), instructions=CASE WHEN ? THEN excluded.instructions ELSE instructions END,
-    file_key=CASE WHEN ? THEN excluded.file_key ELSE file_key END`,
-    [
-      id,
-      mode ?? null,
-      operator ? str(input.instructions, 5000) || null : null,
-      operator ? key || null : null,
-      randomId() + randomId().slice(0, 10),
-      mode ?? null,
-      operator && input.instructions !== undefined ? 1 : 0,
-      operator && input.fileKey !== undefined ? 1 : 0,
-    ],
+     VALUES (?,'manual',?,?,?)
+     ON CONFLICT(case_id) DO UPDATE SET instructions=excluded.instructions,
+     file_key=excluded.file_key, token=COALESCE(case_guest_guides.token,excluded.token)`,
+    [id, str(input.instructions, 5000) || null, key || null, randomId() + randomId().slice(0, 10)],
   );
 }
+
 export async function publicGuide(db: SqlDb, token: string) {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
   const g = await read(db, token, true);
   if (!g || !canShare(g)) return null;
-  const en = g.lang !== "ja";
   return {
     title: experienceTitle(g.experience_slug, mailLangOf(g.lang)),
-    en,
+    lang: mailLangOf(g.lang),
     date: g.experience_date ?? g.preferred_date,
+    time: g.time_pref,
+    guests: g.guests,
     instructions: g.instructions,
     fileKey: g.file_key,
   };
@@ -147,45 +133,65 @@ export function extraTokyoSession(g: Pick<GuideRow, "experience_slug" | "experie
   const label = lang === "ja" ? "同日の午前に追加でお申し込みいただける体験（空き確認制）" : "Optional morning experience on the same date (subject to host confirmation)";
   return `\n\n${label}\n${date} · 11:00 · ${matcha.title} · ${matcha.price} / ${matcha.priceUnit}\n${url}`;
 }
-export async function sendGuide(
+export async function deliverTicket(
   db: SqlDb,
   env: PortalMailEnv,
   id: string,
   origin: string,
-  manual = false,
+  input: Record<string, unknown>,
+  actor: string,
 ) {
   const g = await read(db, id);
-  if (!g || !canShare(g) || !g.customer_email || g.sent_at) return null;
-  if (
-    !manual &&
-    (g.send_mode === "manual" ||
-      (g.send_mode === "default" && !g.auto_guest_guide))
-  )
-    return null;
-  const now = new Date().toISOString(),
-    expired = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-  const claimed = await db.first(
-    `UPDATE case_guest_guides SET attempt_at=?,send_status='sending' WHERE case_id=? AND sent_at IS NULL
-    AND (send_status IS NULL OR send_status!='sending' OR attempt_at<?) RETURNING case_id`,
-    [now, id, expired],
+  if (!g || !canShare(g)) throw bad("ticket_unavailable");
+  const destination = input.destination;
+  const at = new Date().toISOString();
+  if (destination === "handed_over") {
+    await db.run(`INSERT INTO case_ticket_deliveries
+      (id,case_id,destination,status,updated_at,actor) VALUES (?,?,'handed_over','handed_over',?,?)
+      ON CONFLICT DO NOTHING`, [randomId(), id, at, actor]);
+    return "handed_over";
+  }
+  if (destination !== "guest" && destination !== "guide") throw bad("bad_ticket_destination");
+  const recipient = str(destination === "guest" ? g.customer_email : input.recipient, 200).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw bad("bad_email");
+
+  // Issue the private link on the first explicit send if CS hasn't saved a guide.
+  const guide = await db.first<{ token: string }>(
+    `INSERT INTO case_guest_guides(case_id,send_mode,token) VALUES (?,'manual',?)
+     ON CONFLICT(case_id) DO UPDATE SET token=COALESCE(case_guest_guides.token,excluded.token) RETURNING token`,
+    [id, randomId() + randomId().slice(0, 10)],
   );
-  if (!claimed) return null;
-  const en = g.lang !== "ja",
-    title = experienceTitle(g.experience_slug, mailLangOf(g.lang));
+  const expired = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  const delivery = await db.first<{ id: string }>(
+    `INSERT INTO case_ticket_deliveries(id,case_id,destination,recipient,status,updated_at,actor)
+     VALUES (?,?,?,?,'sending',?,?)
+     ON CONFLICT(case_id,recipient) WHERE recipient IS NOT NULL DO UPDATE SET
+     status='sending',updated_at=excluded.updated_at,actor=excluded.actor
+     WHERE case_ticket_deliveries.status NOT IN ('sent','sending')
+        OR (case_ticket_deliveries.status='sending' AND case_ticket_deliveries.updated_at<?)
+     RETURNING id`,
+    [randomId(), id, destination, recipient, at, actor, expired],
+  );
+  if (!delivery) {
+    const existing = await db.first<{ status: string }>(
+      "SELECT status FROM case_ticket_deliveries WHERE case_id=? AND recipient=?", [id, recipient],
+    );
+    return existing?.status ?? "sending";
+  }
+  const lang = mailLangOf(g.lang);
+  const title = experienceTitle(g.experience_slug, lang);
   const outcome = await sendPortalMail(env, {
-    to: g.customer_email,
-    subject: en
-      ? `[KAMEHAME JAPAN] Your booking guide — ${title}`
-      : `【KAMEHAME JAPAN】ご予約のご案内｜${title}`,
-    text:
-      (pick(g.lang, "ご予約が確定しました。アクセスやチケットは下記のご案内をご確認ください。", "Your booking is confirmed. Open your guide for directions and any tickets.", "Su reserva está confirmada. Abra su guía para ver cómo llegar y sus entradas.")) +
-      "\n\n" +
-      guideUrl(origin, g.token!) + extraTokyoSession(g, origin),
-    idempotencyKey: "guest-guide/" + id,
+    to: recipient,
+    subject: pick(lang, `【KAMEHAME JAPAN】予約確認・チケット｜${title}`, `[KAMEHAME JAPAN] Booking confirmation & tickets — ${title}`, `[KAMEHAME JAPAN] Confirmación y entradas — ${title}`),
+    text: [
+      pick(lang, "ご予約が確定しました。下記のリンクから体験のご案内とチケットをご確認ください。", "The booking is confirmed. Open the link below for the booking details and any tickets.", "La reserva está confirmada. Abra el enlace para ver los detalles y las entradas disponibles."),
+      title,
+      [g.experience_date, g.time_pref].filter(Boolean).join(" · "),
+      guideUrl(origin, guide!.token) + (destination === "guest" ? extraTokyoSession(g, origin) : ""),
+    ].filter(Boolean).join("\n\n"),
+    idempotencyKey: "case-ticket/" + delivery.id,
   });
-  await db.run(
-    "UPDATE case_guest_guides SET send_status=?,sent_at=? WHERE case_id=? AND attempt_at=?",
-    [outcome, outcome === "sent" ? now : null, id, now],
-  );
+  await db.run("UPDATE case_ticket_deliveries SET status=?,updated_at=? WHERE id=? AND updated_at=?",
+    [outcome, new Date().toISOString(), delivery.id, at]);
   return outcome;
 }

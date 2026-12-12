@@ -4,6 +4,7 @@ import { readCookie } from "@/lib/referral/links";
 import { inviteMail, loginCodeMail, mailLangOf, sendPortalMail, type MailLang, type PortalMailEnv } from "./mail";
 
 import { DEMO_EMAIL, DEMO_USER_ID, DEMO_SITE_ID } from "./demo-config";
+import { PARTNER_INVITE_HOURS } from "./password-policy";
 
 export type PortalKind = "hotel" | "ops";
 export type Role = "ops_admin" | "ops_booking" | "ops_finance" | "hotel_viewer" | "hotel_billing" | "partner_agent" | "partner_manager";
@@ -11,8 +12,12 @@ export const OPS_ROLES: Role[] = ["ops_admin", "ops_booking", "ops_finance"];
 export const HOTEL_ROLES: Role[] = ["hotel_viewer", "hotel_billing", "partner_agent", "partner_manager"];
 /** Roles that take part in the booking relay (docs/PARTNER_PLATFORM_STAGE1.md 4.2). */
 export const CASE_ROLES: Role[] = ["partner_agent", "partner_manager"];
-export const ROLE_LABEL_EN: Record<Role, string> = { ops_admin: "Administrator", ops_booking: "Booking operations", ops_finance: "Finance", hotel_viewer: "Viewer", hotel_billing: "Billing contact", partner_agent: "Booking agent", partner_manager: "Site manager" };
-export const ROLE_LABEL: Record<Role, string> = { ops_admin: "管理者", ops_booking: "予約運営", ops_finance: "経理", hotel_viewer: "閲覧担当者", hotel_billing: "請求担当者", partner_agent: "取り次ぎ担当", partner_manager: "拠点管理者" };
+export const ROLE_LABEL_EN: Record<Role, string> = { ops_admin: "Administrator", ops_booking: "Booking operations", ops_finance: "Finance", hotel_viewer: "Viewer", hotel_billing: "Billing contact", partner_agent: "Member", partner_manager: "Administrator" };
+export const ROLE_LABEL: Record<Role, string> = { ops_admin: "管理者", ops_booking: "予約運営", ops_finance: "経理", hotel_viewer: "閲覧担当者", hotel_billing: "請求担当者", partner_agent: "メンバー", partner_manager: "管理者" };
+const ROLE_LABEL_ES: Record<Role, string> = {
+  ops_admin: "Administrador", ops_booking: "Operaciones de reservas", ops_finance: "Finanzas",
+  hotel_viewer: "Consulta", hotel_billing: "Facturación", partner_agent: "Miembro", partner_manager: "Administrador",
+};
 
 export const SESSION_COOKIE: Record<PortalKind, string> = { hotel: "kh_sess_hotel", ops: "kh_sess_ops" };
 export const SESSION_TTL_MS: Record<PortalKind, number> = { hotel: 30 * 86400000, ops: 12 * 3600000 };
@@ -159,6 +164,21 @@ export async function canSeeProfile(db: SqlDb, p: Principal, profileId: string):
 
 // ---- invitations and membership management --------------------------------
 
+/** Issue a single-use link. Only its hash is stored. */
+export async function createPasswordSetupLink(db: SqlDb, kind: PortalKind, userId: string, origin: string, now: number, ttlMs = 30 * 60000, membershipId?: string) {
+  const token = randomId() + randomId();
+  const prefix = kind === "ops" ? "ops" : "partner";
+  const at = new Date(now).toISOString();
+  if (membershipId && kind === "hotel") {
+    await db.run(`INSERT INTO partner_password_tokens (token_hash,user_id,expires_at,created_at,membership_id)
+      SELECT ?,user_id,?,?,id FROM memberships WHERE id=? AND user_id=? AND revoked_at IS NULL`,
+      [await sha256Hex(token), new Date(now + ttlMs).toISOString(), at, membershipId, userId]);
+  } else await db.run(`INSERT INTO ${prefix}_password_tokens (token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)`,
+    [await sha256Hex(token), userId, new Date(now + ttlMs).toISOString(), at]);
+  // "setup", not "password-token": the wording in the URL fed a phishing heuristic (NordVPN, 2026-12-11); the shell still accepts the old name.
+  return `${origin}/${prefix}/login/#setup=${token}`;
+}
+
 export interface InviteInput { allowReactivation?:boolean; email: unknown; name?: unknown; role: Role; scopeType: "ops" | "hotel"; scopeId: string | null; by: string; loginOrigin: string; scopeLabel: string; lang?: unknown; skipMail?: boolean }
 
 /** Create (or reuse) the user, add the membership and mail the sign-in steps. */
@@ -187,9 +207,20 @@ export async function inviteMember(db: SqlDb, env: PortalMailEnv, input: InviteI
       { sql: `INSERT INTO audit_logs (id, at, actor, action, target_type, target_id, after_json) VALUES (?, ?, ?, 'membership.invite', 'user', ?, ?)`, params: [randomId(), at, input.by, user.id, JSON.stringify({ email, role: input.role, scopeType: input.scopeType, scopeId: input.scopeId })] },
     ]);
   }
-  const loginUrl = `${input.loginOrigin}/${input.scopeType === "ops" ? "ops" : "partner"}/login/`;
-  const mail = input.skipMail ? "not_requested" : await sendPortalMail(env, { to: email, ...inviteMail({ name, loginUrl, scopeLabel: input.scopeLabel, passwordLogin: true, roleLabel: lang === "en" ? ROLE_LABEL_EN[input.role] : ROLE_LABEL[input.role], lang }) });
+  const mail = input.skipMail ? "not_requested" : await sendMembershipInvite(db, env, input, user.id, membershipId, now);
   return { userId: user.id, membershipId, mail };
+}
+
+export async function sendMembershipInvite(db: SqlDb, env: PortalMailEnv, input: InviteInput, userId: string, membershipId: string, now = Date.now()) {
+  const partner = input.scopeType === "hotel";
+  const lang = mailLangOf(input.lang);
+  const loginUrl = `${input.loginOrigin}/${partner ? "partner" : "ops"}/login/`;
+  const hasPassword = partner && !!await db.first("SELECT 1 FROM partner_passwords WHERE user_id=?", [userId]);
+  const setupUrl = partner && !hasPassword ? await createPasswordSetupLink(db, "hotel", userId, input.loginOrigin, now, PARTNER_INVITE_HOURS * 3600000, membershipId) : undefined;
+  return sendPortalMail(env, { to: normalizeEmail(input.email), ...inviteMail({
+    name: typeof input.name === "string" ? input.name : null, loginUrl, scopeLabel: input.scopeLabel, passwordLogin: true,
+    roleLabel: lang === "es" ? ROLE_LABEL_ES[input.role] : lang === "en" ? ROLE_LABEL_EN[input.role] : ROLE_LABEL[input.role], lang, setupUrl, hasPassword,
+  }) });
 }
 
 /** End a membership; sessions of a user with nothing left in that portal are revoked too. */
@@ -199,6 +230,9 @@ export async function revokeMembership(db: SqlDb, membershipId: string, by: stri
   if (!m) return false;
   await db.batch([
     { sql: `UPDATE memberships SET revoked_at = ?, revoked_by = ? WHERE id = ?`, params: [at, by, m.id] },
+    ...(m.scope_type === "hotel" ? [{ sql: `UPDATE partner_password_tokens SET consumed_by='membership-revoked'
+      WHERE user_id=? AND consumed_by IS NULL AND (membership_id=? OR NOT EXISTS
+      (SELECT 1 FROM memberships WHERE user_id=? AND scope_type='hotel' AND revoked_at IS NULL))`, params: [m.user_id, m.id, m.user_id] }] : []),
     { sql: `INSERT INTO audit_logs (id, at, actor, action, target_type, target_id) VALUES (?, ?, ?, 'membership.revoke', 'membership', ?)`, params: [randomId(), at, by, m.id] },
   ]);
   const left = await db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM memberships WHERE user_id = ? AND scope_type = ? AND revoked_at IS NULL`, [m.user_id, m.scope_type]);

@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/site/site-header";
@@ -5,7 +6,13 @@ import { SiteFooter } from "@/components/site/site-footer";
 
 /** Shown for any address that no longer exists — including the pages of
  *  experiences that were withdrawn (lib/catalog.ts PLACEHOLDERS_PUBLISHED). */
-export default function NotFound() {
+export default async function NotFound() {
+  const area = (await headers()).get("x-kh-portal-area");
+  if (area === "partner" || area === "ops") return <main lang="ja" style={{maxWidth:"40rem",margin:"12vh auto",padding:"1.5rem"}}>
+    <p>404</p><h1>ページが見つかりません</h1>
+    <p>リンクの有効期限が切れたか、ページが移動した可能性があります。</p>
+    <a href={area === "partner" ? "/partner/" : "/ops/"}>{area === "partner" ? "パートナー管理画面に戻る" : "運営管理画面に戻る"}</a>
+  </main>;
   return (
     <main className="subpage not-found" lang="en">
       <SiteHeader variant="solid" lang="en" />

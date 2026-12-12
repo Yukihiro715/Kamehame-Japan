@@ -71,6 +71,35 @@ async function seed(db) {
   ]);
 }
 
+test("an agency needs a registered card to request a booking when card payments are enabled", async () => {
+  const db = openTestDb();
+  await seed(db);
+  await db.run("UPDATE partner_legal_entities SET partner_type='agency' WHERE id='le1'");
+  await db.run(`UPDATE hotels SET features_json='{"cases":true}' WHERE id IN ('hA','hB')`);
+  await auth.inviteMember(db, { KH_ENV: "staging" }, {
+    email: "agent@example.com", role: "partner_agent", scopeType: "hotel", scopeId: "hA",
+    by: "test", loginOrigin: ORIGIN, scopeLabel: "A", skipMail: true,
+  });
+  const c = client(db, {
+    STRIPE_PARTNER_KEY: "rk_test_fixture",
+    STRIPE_PARTNER_PUBLISHABLE_KEY: "pk_test_fixture",
+    STRIPE_PARTNER_WEBHOOK_SECRET: "fixture-webhook-signature",
+  });
+  await signIn(c, "agent@example.com", "hotel");
+  assert.deepEqual((await c.call("GET", "hotel/card?hotel=hA")).body,
+    { ok: true, enabled: true, registered: false, pending: false });
+  assert.equal((await c.call("GET", "hotel/card?hotel=hB")).status, 403);
+  assert.equal((await c.call("POST", "hotel/card/setup", { hotel: "hA" })).status, 403);
+  const booking = { hotel: "hA", kind: "experience", experience: "kanji-name-calligraphy", customerName: "Test Guest" };
+  const blocked = await c.call("POST", "hotel/cases", booking);
+  assert.equal(blocked.status, 400);
+  assert.equal(blocked.body.error, "partner_card_required");
+  assert.equal((await c.call("POST", "hotel/cases", { ...booking, kind: "free" })).status, 200);
+  await db.run("INSERT INTO partner_cards (site_id, stripe_customer_id, stripe_payment_method_id) VALUES ('hA', 'cus_fixture', 'pm_fixture')");
+  assert.equal((await c.call("GET", "hotel/card?hotel=hA")).body.registered, true);
+  assert.equal((await c.call("POST", "hotel/cases", booking)).status, 200);
+});
+
 test('operations password session and retirement of OTP endpoints',async()=>{
  const db=openTestDb();await seed(db);const c=client(db);
  assert.equal((await c.call('POST','auth/request-code',{email:'admin@example.com',kind:'ops'})).status,410);
@@ -102,6 +131,11 @@ test("T02/T03: a hotel user sees only their hotel; the same legal entity's other
   assert.equal((await admin.call("POST", "ops/hotels/hA/members", { email: "x@hotel-a.example", role: "ops_admin" })).status, 400, "an ops role cannot be given on a hotel");
   const a = client(db); await signIn(a, "front@hotel-a.example", "hotel");
   const me = await a.call("GET", "hotel/me");
+  assert.equal(me.body.user.name, "Front A");
+  assert.equal((await a.call("POST", "hotel/profile", { name: "   " })).status, 400);
+  assert.equal((await a.call("POST", "hotel/profile", { name: "  New Name  ", email: "admin@example.com" })).status, 200);
+  assert.equal((await a.call("GET", "hotel/me")).body.user.name, "New Name");
+  assert.notEqual((await admin.call("GET", "ops/me")).body.user.name, "New Name");
   assert.deepEqual(me.body.hotels.map((h) => h.id), ["hA"]);
   assert.equal((await a.call("GET", "hotel/dashboard?hotel=hA")).status, 200);
   assert.equal((await a.call("GET", "hotel/dashboard?hotel=hB")).status, 403);
@@ -312,14 +346,20 @@ test('demo attempts are bounded, sessions honor revocation and account disableme
 
 test('partner password setup mail, login, reset revocation, token replay and OTP retirement', async (t) => {
   const db = openTestDb(); await seed(db);
-  await auth.inviteMember(db, { KH_ENV: 'staging' }, { email: 'password@example.com', role: 'hotel_viewer', scopeType: 'hotel', scopeId: 'hA', by: 'test', loginOrigin: ORIGIN, scopeLabel: 'A' });
   const mails = [];
   t.mock.method(globalThis, 'fetch', async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 200 }); });
-  const c = client(db, { RESEND_API_KEY: 'test', NOTIFY_ALLOWLIST: '@example.com' });
+  const mailEnv = { RESEND_API_KEY: 'test', NOTIFY_ALLOWLIST: '@example.com' };
+  const invite = await auth.inviteMember(db, { KH_ENV: 'staging', ...mailEnv }, { email: 'password@example.com', role: 'hotel_viewer', scopeType: 'hotel', scopeId: 'hA', by: 'test', loginOrigin: ORIGIN, scopeLabel: 'A' });
+  assert.equal(invite.mail, 'sent');
+  assert.match(mails.pop().text, /パートナー向け管理画面を発行いたしました。\n\n.*72時間有効・1回限り/);
+  const inviteToken = await db.first('SELECT expires_at FROM partner_password_tokens WHERE user_id = ?', [invite.userId]);
+  assert.equal(inviteToken.expires_at, iso(Date.now() + 72 * 3600000));
+  const c = client(db, mailEnv);
   const request = async email => c.call('POST', 'auth/password-request', { email, kind: 'hotel' });
   assert.deepEqual((await request('nobody@example.com')).body, { ok: true });
   assert.equal(mails.length, 0);
   assert.deepEqual((await request('password@example.com')).body, { ok: true });
+  assert.match(mails.at(-1).text, /30分間有効・1回限り/);
   const token = mails.at(-1).text.match(/setup=([A-Za-z0-9_-]+)/)[1];
   assert.ok(!JSON.stringify(await db.all('SELECT * FROM partner_password_tokens')).includes(token));
   const password = 'Test-123';

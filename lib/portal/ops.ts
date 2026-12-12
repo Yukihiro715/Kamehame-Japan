@@ -1,10 +1,11 @@
 /** Operations: partners, settlement profiles, policies, reservation actions,
  *  exceptions, export. Every change is reasoned and logged; original data is
  *  never deleted to correct something (要件 6). */
+import { normalizeEmail, validEmail } from "./auth";
 import { ledgerSheetId } from "@/lib/business/ledger-contract";
 import { catalogFor } from "@/lib/catalog";
 import { jstDate, randomId, type SqlDb, type SqlStatement } from "@/lib/referral/db";
-import { netFromGross, taxOnTotal } from "@/lib/referral/money";
+import { CASE_COMMISSION_BP, netFromGross, taxOnTotal } from "@/lib/referral/money";
 import { allocateRefund, applyPayment, confirmAttendance, policyFor, recomputeCommission, setReservationOutcome } from "@/lib/referral/reservations";
 import { bad, int, isoDate, notFound, periodBounds, str, toCsv, ENTRY_STATUS_JA, HOLD_JA, PAYMENT_STATUS_JA, RESERVATION_STATUS_JA } from "./util";
 import { entityKindOf, featuresJson, parseFeatures, partnerTypeOf, siteKindFor, siteKindOf, FEATURE_KEYS, type Features } from "./partner";
@@ -19,7 +20,7 @@ const audit = (actor: string, action: string, targetType: string, targetId: stri
 
 /** A contracting partner (the settlement counterparty). `withSite` also creates its one site, for an individual
  *  guide or an agency without branches, so the referral and ledger code sees the same shape as a hotel. */
-export async function createLegalEntity(db: SqlDb, input: { name: unknown; address?: unknown; registrationNumber?: unknown; partnerType?: unknown; entityKind?: unknown; contactEmail?: unknown; withSite?: unknown; features?: unknown; by: string }) {
+export async function createLegalEntity(db: SqlDb, input: { name: unknown; address?: unknown; registrationNumber?: unknown; partnerType?: unknown; entityKind?: unknown; contactEmail?: unknown; representativeName?: unknown; loginEmail?: unknown; statementEmail?: unknown; withSite?: unknown; features?: unknown; by: string }) {
   const name = str(input.name, 200);
   if (!name) throw bad("name_required");
   const id = randomId(), at = now_();
@@ -27,12 +28,22 @@ export async function createLegalEntity(db: SqlDb, input: { name: unknown; addre
   const partnerType = partnerTypeOf(input.partnerType), entityKind = entityKindOf(input.entityKind);
   const contactEmail = str(input.contactEmail, 200).toLowerCase() || null;
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) throw bad("bad_email");
-  await db.batch([
-    { sql: `INSERT INTO partner_legal_entities (id, name, address, registration_status, registration_number, partner_type, entity_kind, contact_email, created_at, updated_at) VALUES (?, ?, ?, 'unverified', ?, ?, ?, ?, ?, ?)`, params: [id, name, str(input.address, 400) || null, reg, partnerType, entityKind, contactEmail, at, at] },
+  const representativeName = str(input.representativeName, 120);
+  const loginEmail = normalizeEmail(input.loginEmail);
+  const statementEmail = normalizeEmail(input.statementEmail);
+  if ((loginEmail && !validEmail(loginEmail)) || (statementEmail && !validEmail(statementEmail))) throw bad("bad_email");
+  if (Boolean(representativeName) !== Boolean(loginEmail)) throw bad("fields_required");
+  const statements: SqlStatement[] = [
+    { sql: `INSERT INTO partner_legal_entities (id, name, address, registration_status, registration_number, partner_type, entity_kind, contact_email, representative_name, login_email, statement_email, created_at, updated_at) VALUES (?, ?, ?, 'unverified', ?, ?, ?, ?, ?, ?, ?, ?, ?)`, params: [id, name, str(input.address, 400) || null, reg, partnerType, entityKind, contactEmail, representativeName || null, loginEmail || null, statementEmail || null, at, at] },
     audit(input.by, "legal_entity.create", "legal_entity", id, null, { name, partnerType, entityKind }),
-  ]);
+  ];
   let site: { id: string; publicId: string } | null = null;
-  if (input.withSite === true) site = await createHotel(db, { legalEntityId: id, name, siteKind: siteKindFor(partnerType), features: input.features, by: input.by });
+  if (input.withSite === true) {
+    const plan = await planHotel(db, { legalEntityId: id, name, siteKind: siteKindFor(partnerType), features: input.features, by: input.by });
+    statements.push(...plan.statements);
+    site = plan.site;
+  }
+  await db.batch(statements);
   return { id, site };
 }
 
@@ -61,6 +72,13 @@ export async function createHotel(db: SqlDb, input: { legalEntityId: unknown; na
   const le = await db.first<{ id: string; partner_type: string }>(`SELECT id, partner_type FROM partner_legal_entities WHERE id = ?`, [legalEntityId]);
   if (!le) throw bad("unknown_legal_entity");
   const siteKind = siteKindOf(input.siteKind, siteKindFor(partnerTypeOf(le.partner_type)));
+  const plan = await planHotel(db, { ...input, legalEntityId, name, siteKind });
+  await db.batch(plan.statements);
+  return plan.site;
+}
+
+async function planHotel(db: SqlDb, input: { legalEntityId: string; name: string; siteKind: ReturnType<typeof siteKindOf>; publicId?: unknown; features?: unknown; withProfile?: boolean; by: string }) {
+  const { legalEntityId, name, siteKind } = input;
   const features = parseFeatures(input.features && typeof input.features === "object" ? JSON.stringify(input.features) : null);
   const id = randomId(), at = now_();
   const seq = await db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM hotels`);
@@ -77,8 +95,7 @@ export async function createHotel(db: SqlDb, input: { legalEntityId: unknown; na
       { sql: `INSERT INTO settlement_profile_hotels (profile_id, hotel_id, valid_from) VALUES (?, ?, ?)`, params: [pid, id, jstDate()] },
     );
   }
-  await db.batch(statements);
-  return { id, publicId };
+  return { site: { id, publicId }, statements };
 }
 
 export async function updateHotel(db: SqlDb, hotelId: string, input: { status?: unknown; brochureUrl?: unknown; notes?: unknown; name?: unknown; siteKind?: unknown; features?: unknown; by: string; reason?: unknown }) {
@@ -90,7 +107,9 @@ export async function updateHotel(db: SqlDb, hotelId: string, input: { status?: 
   if (input.features !== undefined) {
     if (!input.features || typeof input.features !== "object") throw bad("bad_features");
     const cur = parseFeatures(h.features_json), patch = input.features as Partial<Record<string, unknown>>;
-    features = Object.fromEntries(FEATURE_KEYS.map((k) => [k, k in patch ? patch[k] === true : cur[k]])) as Features;
+    features = { ...cur };
+    for (const key of FEATURE_KEYS) if (key in patch) features[key] = patch[key] === true;
+    features.members = features.cases;
     sets.push("features_json = ?"); params.push(featuresJson(features));
   }
   if (input.status !== undefined) { const s = str(input.status, 20); if (!["active", "suspended", "terminated"].includes(s)) throw bad("bad_status"); sets.push("status = ?"); params.push(s); }
@@ -147,12 +166,19 @@ export async function partnerList(db: SqlDb) {
 export async function hotelDetail(db: SqlDb, hotelId: string) {
   const hotel = await db.first<{ id: string; legal_entity_id: string; public_id: string; name: string; status: string; brochure_url: string | null; notes: string | null; created_at: string; site_kind: string; features_json: string | null }>(`SELECT id, legal_entity_id, public_id, name, status, brochure_url, notes, created_at, site_kind, features_json FROM hotels WHERE id = ?`, [hotelId]);
   if (!hotel) throw notFound();
-  const [entity, members, links, profiles] = await Promise.all([
-    db.first<{ id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null }>(`SELECT id, name, registration_status, registration_number, address, partner_type, entity_kind, contact_email FROM partner_legal_entities WHERE id = ?`, [hotel.legal_entity_id]),
-    db.all<{ membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null }>(
-      `SELECT m.id AS membership_id, u.id AS user_id, u.email, u.name, m.role, u.status AS user_status, u.last_login_at FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL ORDER BY u.email`, [hotelId]),
+  const [entity, members, links, profiles, reservations] = await Promise.all([
+    db.first<{ id: string; name: string; registration_status: string; registration_number: string | null; address: string | null; partner_type: string; entity_kind: string; contact_email: string | null }>(`SELECT id, name, registration_status, registration_number, address, partner_type, entity_kind, contact_email, representative_name, login_email, statement_email FROM partner_legal_entities WHERE id = ?`, [hotel.legal_entity_id]),
+    db.all<{ membership_id: string; user_id: string; email: string; name: string | null; role: string; user_status: string; last_login_at: string | null; password_set: number }>(
+      `SELECT m.id AS membership_id, u.id AS user_id, u.email, u.name, m.role, u.status AS user_status, u.last_login_at, EXISTS(SELECT 1 FROM partner_passwords pw WHERE pw.user_id=u.id) AS password_set FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.scope_type = 'hotel' AND m.scope_id = ? AND m.revoked_at IS NULL ORDER BY u.email`, [hotelId]),
     db.all<{ id: string; token: string; experience_slug: string | null; medium: string; kind: string; label: string | null; status: string; created_at: string; target_path: string }>(`SELECT id, token, experience_slug, medium, kind, label, status, created_at, target_path FROM referral_links WHERE hotel_id = ? ORDER BY created_at DESC`, [hotelId]),
     db.all<{ id: string; name: string; valid_from: string; valid_to: string | null }>(`SELECT p.id, p.name, ph.valid_from, ph.valid_to FROM settlement_profile_hotels ph JOIN settlement_profiles p ON p.id = ph.profile_id WHERE ph.hotel_id = ? ORDER BY ph.valid_from DESC`, [hotelId]),
+    db.first<{ total: number; pending: number; confirmed: number; completed: number; cancelled: number; noShow: number }>(`
+      SELECT COUNT(*) AS total, COUNT(CASE WHEN r.status IN ('provisional','arranging') THEN 1 END) AS pending,
+        COUNT(CASE WHEN r.status='confirmed' THEN 1 END) AS confirmed,
+        COUNT(CASE WHEN r.status='completed' THEN 1 END) AS completed,
+        COUNT(CASE WHEN r.status='cancelled' THEN 1 END) AS cancelled,
+        COUNT(CASE WHEN r.status='no_show' THEN 1 END) AS noShow
+      FROM reservation_referrals rr JOIN reservations r ON r.id=rr.reservation_id WHERE rr.hotel_id=?`, [hotelId]),
   ]);
   const accessCounts = await db.all<{ link_id: string; n: number }>(`SELECT link_id, COUNT(*) AS n FROM referral_events WHERE hotel_id = ? AND excluded = 0 GROUP BY link_id`, [hotelId]);
   const byLink = new Map(accessCounts.map((c) => [c.link_id, Number(c.n)]));
@@ -172,7 +198,7 @@ export async function hotelDetail(db: SqlDb, hotelId: string) {
     SELECT COUNT(*) paid, COALESCE(SUM(cancelled),0) cancelled,
       COALESCE((SELECT SUM(amount_delta_jpy) FROM refunds WHERE reservation_id IN (SELECT id FROM paid)),0) refunds,
       COALESCE(SUM(CASE WHEN cancelled THEN fee END),0) knownFees, COUNT(CASE WHEN cancelled AND fee IS NULL THEN 1 END) unknownFees FROM costs`,[hotelId]);
-  return { annualGross:gross?.n??0, wholesale, hotel: { ...hotel, features: parseFeatures(hotel.features_json) }, entity, members, links: links.map((l) => ({ ...l, accesses: byLink.get(l.id) ?? 0 })), profiles };
+  return { annualGross:gross?.n??0, wholesale, reservations, hotel: { ...hotel, features: parseFeatures(hotel.features_json) }, entity, members, links: links.map((l) => ({ ...l, accesses: byLink.get(l.id) ?? 0 })), profiles };
 }
 
 // ---- policies --------------------------------------------------------------
@@ -275,7 +301,7 @@ export async function correctReferral(db: SqlDb, id: string, input: { hotelId: u
   if (!r) throw notFound();
   const hotelId = input.hotelId === null || input.hotelId === "" ? null : str(input.hotelId, 64);
   if (hotelId && !(await db.first(`SELECT id FROM hotels WHERE id = ?`, [hotelId]))) throw bad("unknown_hotel");
-  const existing = await db.first<{ hotel_id: string | null; status: string; policy_id: string | null; policy_version: number | null; rate_bp: number | null; rate_setting_id: string | null }>(`SELECT hotel_id, status, policy_id, policy_version, rate_bp, rate_setting_id FROM reservation_referrals WHERE reservation_id = ?`, [id]);
+  const existing = await db.first<{ hotel_id: string | null; status: string; case_id:string|null; basis:string; policy_id: string | null; policy_version: number | null; rate_bp: number | null; rate_setting_id: string | null }>(`SELECT hotel_id, status, case_id, basis, policy_id, policy_version, rate_bp, rate_setting_id FROM reservation_referrals WHERE reservation_id = ?`, [id]);
   const entry = await db.first<{ id: string; status: string }>(`SELECT id, status FROM commission_entries WHERE reservation_id = ?`, [id]);
   if (entry && ["confirmed", "adjusted"].includes(entry.status) && entry) {
     // Settled or confirmed amounts are reversed and re-created rather than moved silently (要件 7).
@@ -284,7 +310,7 @@ export async function correctReferral(db: SqlDb, id: string, input: { hotelId: u
   }
   const at = new Date(now).toISOString();
   const resolved = await policyFor(db, r.experience_slug, Date.parse(r.created_at), hotelId);
-  const policy = existing?.hotel_id === hotelId && existing.rate_bp !== null && existing.policy_id ? { ...resolved, id: existing.policy_id, version: existing.policy_version, rate_bp: existing.rate_bp, rate_setting_id: existing.rate_setting_id } : resolved;
+  const policy = existing && (existing.case_id || existing.basis === "case") ? { id:null, version:null, rate_bp:CASE_COMMISSION_BP, tax_rate_bp:1000, rate_setting_id:null } : existing?.hotel_id === hotelId && existing.rate_bp !== null && existing.policy_id ? { ...resolved, id: existing.policy_id, version: existing.policy_version, rate_bp: existing.rate_bp, rate_setting_id: existing.rate_setting_id } : resolved;
   const status = hotelId === null ? "removed" : policy ? "corrected" : "rate_missing";
   const statements: SqlStatement[] = [];
   if (existing) {
@@ -424,14 +450,14 @@ export async function exportCsv(db: SqlDb, f: { from: string; to: string; basis?
   const rows = await db.all<Record<string, unknown>>(
     `SELECT r.hotel_ref, r.external_ref, r.created_at, r.experience_slug, r.experience_date, r.guests, r.status, r.payment_status, r.amount_status,
             h.public_id AS hotel_public_id, h.name AS hotel_name, rr.medium, rr.basis, rr.status AS referral_status,
-            e.base_net_jpy, e.rate_bp, e.commission_net_jpy, e.status AS entry_status, e.hold_reason, e.performed_on_jst, e.confirmed_at, e.settlement_profile_id
+            e.base_net_jpy, e.rate_bp, e.commission_net_jpy, e.commission_gross_jpy, e.status AS entry_status, e.hold_reason, e.performed_on_jst, e.confirmed_at, e.settlement_profile_id
        FROM reservations r JOIN reservation_referrals rr ON rr.reservation_id = r.id LEFT JOIN hotels h ON h.id = rr.hotel_id LEFT JOIN commission_entries e ON e.reservation_id = r.id
       WHERE ${byPerformed ? "e.performed_on_jst >= ? AND e.performed_on_jst <= ?" : "r.created_at >= ? AND r.created_at < ?"} ORDER BY r.created_at`,
     byPerformed ? [f.from, f.to] : [b.start, b.end]);
   const header = ["照合番号", "外部参照", "予約日時(UTC)", "体験", "体験日", "人数", "予約状況", "決済状況", "金額確定", "施設ID", "施設名", "媒体", "帰属根拠", "帰属状態", "税抜対象額", "料率(bp)", "税抜紹介料", "税込参考", "紹介料状態", "保留理由", "実施日(JST)", "確定日時", "精算設定ID"];
   return toCsv(header, rows.map((r) => {
     const net = r.commission_net_jpy === null || r.commission_net_jpy === undefined ? null : Number(r.commission_net_jpy);
-    return [String(r.hotel_ref ?? ""), String(r.external_ref ?? ""), String(r.created_at), titles.get(String(r.experience_slug)) ?? String(r.experience_slug), String(r.experience_date ?? ""), r.guests as number | null, RESERVATION_STATUS_JA[String(r.status)] ?? String(r.status), PAYMENT_STATUS_JA[String(r.payment_status)] ?? String(r.payment_status), String(r.amount_status), String(r.hotel_public_id ?? ""), String(r.hotel_name ?? ""), String(r.medium ?? ""), String(r.basis ?? ""), String(r.referral_status ?? ""), r.base_net_jpy as number | null, r.rate_bp as number | null, net, net === null ? null : net + taxOnTotal(net, 1000), r.entry_status ? ENTRY_STATUS_JA[String(r.entry_status)] ?? String(r.entry_status) : "", r.hold_reason ? String(r.hold_reason).split(",").map((h) => HOLD_JA[h] ?? h).join("、") : "", String(r.performed_on_jst ?? ""), String(r.confirmed_at ?? ""), String(r.settlement_profile_id ?? "")];
+    return [String(r.hotel_ref ?? ""), String(r.external_ref ?? ""), String(r.created_at), titles.get(String(r.experience_slug)) ?? String(r.experience_slug), String(r.experience_date ?? ""), r.guests as number | null, RESERVATION_STATUS_JA[String(r.status)] ?? String(r.status), PAYMENT_STATUS_JA[String(r.payment_status)] ?? String(r.payment_status), String(r.amount_status), String(r.hotel_public_id ?? ""), String(r.hotel_name ?? ""), String(r.medium ?? ""), String(r.basis ?? ""), String(r.referral_status ?? ""), r.base_net_jpy as number | null, r.rate_bp as number | null, net, net === null ? null : Number(r.commission_gross_jpy ?? net + taxOnTotal(net, 1000)), r.entry_status ? ENTRY_STATUS_JA[String(r.entry_status)] ?? String(r.entry_status) : "", r.hold_reason ? String(r.hold_reason).split(",").map((h) => HOLD_JA[h] ?? h).join("、") : "", String(r.performed_on_jst ?? ""), String(r.confirmed_at ?? ""), String(r.settlement_profile_id ?? "")];
   }));
 }
 

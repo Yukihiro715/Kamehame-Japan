@@ -11,7 +11,7 @@ const { sortExperiences, partnerExperienceOrder } = await vite.ssrLoadModule('/l
 const { experiencePopularity } = await vite.ssrLoadModule('/lib/portal/metrics.ts');
 
 test('experience sorts use numeric commission, keep unknowns last and preserve tied order', () => {
-  const row = (slug, amount, rank, referable = true) => ({ slug, commissionExampleNet: amount, popularityRank: rank, referable });
+  const row = (slug, amount, rank, referable = true) => ({ slug, commissionExampleGross: amount, popularityRank: rank, referable });
   const rows = [row('unknown', null, null), row('small', 900, 2), row('large', 10000, 1), row('tie', 10000, 1), row('disabled', 20000, null, false), row('zero', 0, null)];
   const slugs = xs => xs.map(x => x.slug);
   assert.deepEqual(slugs(sortExperiences(rows, 'commission')), ['large','tie','small','zero','unknown','disabled']);
@@ -53,7 +53,7 @@ test('partner default promotes ramen across catalogues without overriding explic
     assert.equal(experienceOptions(lang)[0].slug,ramen);
   }
   assert.equal((await experienceTerms(openTestDb()))[0].slug,ramen);
-  const rows=[{slug:'spa',referable:true,commissionExampleNet:2000,popularityRank:1},{slug:ramen,referable:true,commissionExampleNet:1000,popularityRank:2}];
+  const rows=[{slug:'spa',referable:true,commissionExampleGross:2000,popularityRank:1},{slug:ramen,referable:true,commissionExampleGross:1000,popularityRank:2}];
   const ordered=partnerExperienceOrder(rows);
   assert.equal(ordered[0].slug,ramen);assert.equal(rows[0].slug,'spa');
   assert.equal(sortExperiences(ordered,'commission')[0].slug,'spa');

@@ -5,6 +5,7 @@
 // paid; T-N07 nothing internal on the customer page; T-N08 other partners'
 // cases are invisible.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import test, { after, before, mock } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -112,11 +113,11 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
 
     // Operations quote it and share.
     const ops = client(db, new Map(), agent.mails, agent.stripe); await signIn(ops, "ops@example.com", "ops");
-    const q1 = await ops.call("POST", `ops/cases/${caseId}/quote`, { lines: LINES, includes: "Teacher, materials", excludes: "Transport", validUntil: "2026-11-20", cancelTerms: "Free until 7 days before" });
+    const q1 = await ops.call("POST", `ops/cases/${caseId}/quote`, { lines: LINES, remarks: "Meet upstairs\nBring ID", includes: "Teacher, materials", excludes: "Transport", validUntil: "2026-11-20", cancelTerms: "Free until 7 days before" });
     assert.equal(q1.status, 200, JSON.stringify(q1.body));
     assert.equal(q1.body.quotes[0].status, "draft");
     assert.equal(q1.body.quotes[0].totalJpy, 39600); assert.equal(q1.body.quotes[0].onsiteJpy, 3000);
-    assert.deepEqual(q1.body.quotes[0].commission, { baseNetJpy: 36000, rateBp: 1000, estimateNetJpy: 3600, policyMissing: false }, "partner-only commission preview from the commissionable lines");
+    assert.deepEqual(q1.body.quotes[0].commission, { baseNetJpy: 36000, rateBp: 500, estimateNetJpy: 1800, policyMissing: false }, "partner-only commission preview from the commissionable lines");
     const agentDraft = await agent.call("GET", `hotel/cases/${caseId}`);
     assert.equal(agentDraft.body.quotes.length, 0, "a draft is not shown to the partner");
     const shared = await ops.call("POST", `ops/quotes/${q1.body.id}/share`, { notifyCustomer: true });
@@ -124,10 +125,12 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
     assert.match(shared.body.shareUrl, new RegExp(`^${ORIGIN}/en/quote/[A-Za-z0-9_-]{20,}/$`));
     assert.equal(shared.body.case.displayStatus, "awaiting_payment");
     assert.ok(shared.body.reservation, "the reservation exists from the share"); assert.equal(shared.body.reservation.payment_status, "unpaid");
+    assert.equal(q1.body.quotes[0].remarks, "Meet upstairs\nBring ID");
+    assert.equal((await agent.call("GET", `hotel/chats/${caseId}?hotel=sA`)).body.quotes[0].remarks, "Meet upstairs\nBring ID");
     const ref = await db.first(`SELECT * FROM reservation_referrals WHERE reservation_id = ?`, [shared.body.reservation.id]);
     assert.equal(ref.basis, "case"); assert.equal(ref.case_id, caseId); assert.equal(ref.hotel_id, "sA"); assert.equal(ref.status, "attributed"); assert.equal(ref.link_id, null);
     const entry0 = await db.first(`SELECT * FROM commission_entries WHERE reservation_id = ?`, [shared.body.reservation.id]);
-    assert.equal(entry0.status, "estimated"); assert.equal(entry0.commission_net_jpy, 3600); assert.equal(entry0.settlement_profile_id, "spA");
+    assert.equal(entry0.status, "estimated"); assert.equal(entry0.commission_net_jpy, 1800); assert.equal(entry0.settlement_profile_id, "spA");
     const toCustomer = agent.mails.find((m) => m.to[0] === "jane@customer.example");
     assert.ok(toCustomer, "the customer gets the link when asked"); assert.doesNotMatch(toCustomer.text, /Agency|commission|紹介/i);
     assert.ok(agent.mails.some((m) => m.to[0] === "agent@agency.example" && m.subject.includes("見積もりを共有")), "the partner hears of the share");
@@ -174,7 +177,7 @@ test("T-N03/T-N04/T-N05: case → quote → shared page → payment from anywher
     assert.ok(agent.mails.some((m) => m.to[0] === "agent@agency.example" && m.subject.includes("予約が確定")));
     // The partner's booking list shows the case's reservation under its site, like any referral.
     const list = await agent.call("GET", "hotel/reservations?hotel=sA");
-    assert.equal(list.body.rows.length, 1); assert.equal(list.body.rows[0].commissionNet, 3600);
+    assert.equal(list.body.rows.length, 1); assert.equal(list.body.rows[0].commissionNet, 1800);
   } finally { agent.restore(); }
 });
 
@@ -311,57 +314,230 @@ test("expiry: shared quotes past their date close on the cron; the customer page
   } finally { agent.restore(); }
 });
 
-test("agency wholesale quote is payable only through its partner case and earns no referral commission",async()=>{
+test("agency wholesale quote is payable only through its partner case and earns 5% on the KAMEHAME booking amount",async()=>{
   const db=openTestDb();await seed(db,"agency");
   const agent=client(db);await signIn(agent,"agent@agency.example","hotel");
   const ops=client(db,new Map(),agent.mails,agent.stripe);await signIn(ops,"ops@example.com","ops");
   try{
     const created=await agent.call("POST","hotel/cases",{hotel:"sA",kind:"experience",experience:"kanji-name-calligraphy",customerName:"Guest",customerEmail:"guest@customer.example"});
     const id=created.body.id;
-    const quote=await ops.call("POST",`ops/cases/${id}/quote`,{lines:LINES});
+    const lines = [
+      {kind:"base",description:"Experience",quantity:1,unitJpy:1500,taxRateBp:1000,commissionable:false},
+      {kind:"addon",description:"Materials",quantity:1,unitJpy:500,taxRateBp:800,commissionable:false},
+      LINES[1],
+    ];
+    const quote=await ops.call("POST",`ops/cases/${id}/quote`,{lines});
     const shared=await ops.call("POST",`ops/quotes/${quote.body.id}/share`,{notifyCustomer:true});
     assert.equal(shared.status,200,JSON.stringify(shared.body));
     assert.equal(shared.body.shareUrl,null);
     assert.equal(await C.quoteByToken(db,shared.body.token,T),null);
-    assert.equal(shared.body.quotes[0].commission.estimateNetJpy,0);
+    assert.equal(shared.body.quotes[0].totalJpy,2000);
+    assert.equal(shared.body.quotes[0].commission.estimateNetJpy,91);
     assert.ok(!agent.mails.some(m=>m.to.includes("guest@customer.example")));
+    const unavailable = await agent.call("POST", `hotel/cases/${id}/pay-wholesale`, { quoteId: quote.body.id });
+    assert.equal(unavailable.status, 503, "unconfigured authorization must not open a legacy Checkout");
+    await db.run("UPDATE case_quotes SET stripe_session_id='cs_fixture_legacy' WHERE id=?", [quote.body.id]);
     const pay=await agent.call("POST",`hotel/cases/${id}/pay-wholesale`,{quoteId:quote.body.id});
     assert.equal(pay.status,200,JSON.stringify(pay.body));
     assert.match(pay.body.url,/checkout.stripe.com/);
+    const entry = await db.first("SELECT e.* FROM commission_entries e JOIN partner_cases c ON c.reservation_id=e.reservation_id WHERE c.id=?",[id]);
+    assert.equal(entry.commission_gross_jpy,100);
+    // Recreate a pre-migration ledger with the old agency exclusion.
+    await db.run("UPDATE commission_entries SET commission_net_jpy=0,rate_bp=0 WHERE id=?",[entry.id]);
+    await db.run("UPDATE reservation_lines SET commissionable=0 WHERE reservation_id=?",[entry.reservation_id]);
+    db.raw.exec("ALTER TABLE commission_entries DROP COLUMN commission_gross_jpy; ALTER TABLE commission_adjustments DROP COLUMN delta_gross_jpy;");
+    db.raw.exec(readFileSync(new URL("../migrations/0037_partner_booking_commissions.sql",import.meta.url),"utf8"));
+    assert.deepEqual(await db.first("SELECT commission_gross_jpy,rate_bp FROM commission_entries WHERE id=?",[entry.id]),{commission_gross_jpy:100,rate_bp:500});
+    const {recomputeCommission} = await vite.ssrLoadModule("/lib/referral/reservations.ts");
+    await db.run("UPDATE reservation_lines SET refunded_gross_jpy=390 WHERE reservation_id=? AND kind='base'",[entry.reservation_id]);
+    assert.equal((await recomputeCommission(db,entry.reservation_id,"test")).commission_gross_jpy,81);
+    await db.run("UPDATE commission_entries SET status='confirmed',performed_on_jst='2026-01-01',settlement_profile_id='spA',hold_reason=NULL WHERE id=?",[entry.id]);
+    const {closeQuarter} = await vite.ssrLoadModule("/lib/portal/settlement.ts");
+    await closeQuarter(db,{period:"2026-Q1",by:"test"},Date.UTC(2026,4,1));
+    assert.equal((await db.first("SELECT gross_jpy FROM statements WHERE profile_id='spA'")).gross_jpy,81);
   }finally{ops.restore();agent.restore();}
 });
 
-test("guest guide requires payment and confirmation, supports overrides, and sends only once", async () => {
-  const db = openTestDb(); await seed(db,"agency");
-  const agent=client(db); await signIn(agent,"agent@agency.example","hotel");
-  const ops=client(db,new Map(),agent.mails,agent.stripe); await signIn(ops,"ops@example.com","ops");
-  const manager=client(db,new Map(),agent.mails,agent.stripe); await signIn(manager,"manager@agency.example","hotel");
-  const {publicGuide}=await vite.ssrLoadModule("/lib/portal/guest-guide.ts");
+test("ticket delivery is manual, applies after capture and confirmation, and records each recipient once", async () => {
+  const db = openTestDb(); await seed(db, "agency");
+  const agent = client(db); await signIn(agent, "agent@agency.example", "hotel");
+  const ops = client(db, new Map(), agent.mails, agent.stripe); await signIn(ops, "ops@example.com", "ops");
+  const other = client(db, new Map(), agent.mails, agent.stripe); await signIn(other, "agent@other.example", "hotel");
+  const { publicGuide } = await vite.ssrLoadModule("/lib/portal/guest-guide.ts");
   try {
-    const reg=await agent.call("POST","hotel/cases",{hotel:"sA",experience:"kanji-name-calligraphy",customerName:"Guide sample",customerEmail:"guide@customer.example"});
-    assert.equal(reg.status,200,JSON.stringify(reg.body));
-    const id=reg.body.id, op=`ops/cases/${id}`, hotel=`hotel/cases/${id}`;
-    assert.equal((await agent.call("POST","hotel/guest-guide-settings",{hotel:"sA",enabled:true})).status,403);
-    assert.equal((await manager.call("POST","hotel/guest-guide-settings",{hotel:"sA",enabled:true})).status,200);
-    assert.equal((await ops.call("POST",op+"/guest-guide",{instructions:"Meet at the north entrance",mode:"default"})).status,200);
-    await agent.call("POST",hotel+"/guest-guide",{mode:"manual",instructions:"Untrusted replacement"});
-    const quote=await ops.call("POST",op+"/quote",{lines:LINES});
-    const shared=await ops.call("POST",`ops/quotes/${quote.body.id}/share`,{});
-    assert.equal((await ops.call("POST",op+"/confirm",{})).status,200);
-    assert.equal((await agent.call("GET",hotel+"/guest-guide")).body.url,null);
-    assert.equal(agent.mails.filter(m=>m.to.includes("guide@customer.example")).length,0);
-    await db.run("UPDATE reservations SET payment_status='paid' WHERE id=?",[shared.body.reservation.id]);
-    assert.equal((await ops.call("POST",op+"/confirm",{})).status,200);
-    const details=(await agent.call("GET",hotel+"/guest-guide")).body;
-    assert.match(details.url,/\/api\/guest-guide\//);
-    assert.equal(details.instructions,"Meet at the north entrance");
-    assert.equal(agent.mails.filter(m=>m.to.includes("guide@customer.example")).length,0);
-    const token=details.url.split("/").at(-1);
-    assert.equal((await publicGuide(db,token)).instructions,"Meet at the north entrance");
-    await agent.call("POST",hotel+"/guest-guide",{mode:"auto"});
-    await ops.call("POST",op+"/guest-guide",{send:true});
-    assert.equal(agent.mails.filter(m=>m.to.includes("guide@customer.example")).length,1);
-    await db.run("UPDATE reservations SET status='cancelled' WHERE id=?",[shared.body.reservation.id]);
-    assert.equal(await publicGuide(db,token),null);
-  } finally { manager.restore();ops.restore();agent.restore(); }
+    const reg = await agent.call("POST", "hotel/cases", {
+      hotel: "sA", experience: "kanji-name-calligraphy", customerName: "Guide sample",
+      customerEmail: "guest@customer.example", preferredDate: "2026-12-23", timePref: "10:30", guests: 2,
+    });
+    assert.equal(reg.status, 200, JSON.stringify(reg.body));
+    const id = reg.body.id, op = `ops/cases/${id}`, hotel = `hotel/cases/${id}`;
+    await db.run("UPDATE hotels SET auto_guest_guide=1 WHERE id='sA'");
+    await ops.call("POST", op + "/guest-guide", { instructions: "Meet at the north entrance" });
+    await db.run("UPDATE case_guest_guides SET send_mode='auto' WHERE case_id=?", [id]);
+    const child = await agent.call("POST", "hotel/cases", {
+      hotel: "sA", experience: "golf-bus", customerName: "Not the actual name", previousCase: id,
+    });
+    assert.equal(child.status, 200, JSON.stringify(child.body));
+    const related = (await agent.call("GET", "hotel/cases?hotel=sA")).body.rows;
+    assert.equal(related.length, 2);
+    assert.equal(related[0].customerGroup, related[1].customerGroup);
+    assert.equal(related[0].customerName, "Guide sample");
+    assert.equal((await other.call("POST", "hotel/cases", { hotel: "sB", experience: "golf-bus", previousCase: id })).status, 404);
+
+    assert.equal((await ops.call("POST", "ops/support-name", { name: "Yuki" })).status, 200);
+    await ops.call("POST", op + "/message", { body: "Private conversation", visibility: "partner" });
+    assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, true);
+    const inbox = "hotel/chats?hotel=sA&unread=1";
+    await ops.call("POST", op + "/message", { body: "Operations only", visibility: "internal" });
+    const firstPage = (await agent.call("GET", inbox)).body;
+    assert.equal(firstPage.total, 1);
+    assert.equal(firstPage.rows[0].authorName, "Kamehameサポート Yuki");
+    assert.equal(firstPage.rows[0].preview, "Private conversation");
+    assert.equal(firstPage.rows[0].id, id);
+    assert.equal((await other.call("GET", "hotel/chats?hotel=sB")).body.total, 0);
+    assert.equal((await other.call("GET", "hotel/chats/" + id + "?hotel=sB")).status, 404);
+    const notices = "hotel/notifications?hotel=sA";
+    await db.run(`INSERT INTO partner_announcements (id,site_id,title,body,published_at) VALUES
+      ('global',NULL,'General','Public notice',?),('branch','sB','Branch','Branch notice',?),('future',NULL,'Upcoming','Scheduled',?)`,
+      [iso(T), iso(T), iso(T + 86_400_000)]);
+    const feed = (await agent.call("GET", notices)).body;
+    assert.deepEqual(feed.rows.map(n => n.kind).sort(), ["announcement", "message"]);
+    assert.equal(feed.rows.find(n => n.kind === "message").id, id);
+    assert.deepEqual((await other.call("GET","hotel/notifications?hotel=sB")).body.rows.map(n => n.id).sort(), ["branch","global"]);
+    await agent.call("POST","hotel/notifications/branch/read?hotel=sA",{});
+    assert.equal(await db.first("SELECT 1 FROM partner_announcement_reads WHERE announcement_id='branch'"), null);
+    await agent.call("POST","hotel/notifications/global/read?hotel=sA",{});
+    assert.equal((await agent.call("GET", notices)).body.total, 1);
+    assert.equal((await other.call("GET","hotel/notifications?hotel=sB")).body.total, 2);
+    const visibleChat = (await agent.call("GET", "hotel/chats/" + id + "?hotel=sA")).body;
+    assert.equal(visibleChat.messages[0].author_name, "Kamehameサポート Yuki");
+    assert.deepEqual(visibleChat.messages.map(m => m.body), ["Private conversation"]);
+    const thread = (await agent.call("GET", hotel + "/message")).body.messages;
+    assert.equal(thread[0].body, "Private conversation");
+    assert.equal((await other.call("GET", hotel + "/message")).status, 404);
+    assert.ok(agent.mails.some(m => m.to.includes("agent@agency.example") && m.text.includes("/partner/chats/" + id)));
+    assert.ok(agent.mails.some(m => m.text.includes("Private conversation")));
+    assert.ok(!agent.mails.some(m => m.text.includes("Operations only")));
+    await agent.call("POST", hotel + "/read-messages", { messageId: thread[0].id });
+    assert.equal((await agent.call("GET", "hotel/cases?hotel=sA")).body.rows.find(r => r.id === id).unread, false);
+
+    assert.equal((await agent.call("GET", notices)).body.total, 0);
+    assert.equal((await agent.call("GET", inbox)).body.total, 0);
+    assert.equal((await agent.call("GET", "hotel/chats?hotel=sA")).body.total, 1);
+
+    await agent.call("POST", hotel + "/message", { body: "Could we change the date?" });
+    assert.ok(agent.mails.some(m => m.to.includes("team@example.com") && m.text.includes("Could we change the date?")));
+    const sender = await db.first("SELECT name FROM users WHERE email=?", ["agent@agency.example"]);
+    assert.ok(sender.name);
+    await db.run("UPDATE users SET name='Renamed sender' WHERE email=?", ["agent@agency.example"]);
+    assert.equal((await agent.call("GET", hotel + "/message")).body.messages.at(-1).author_name, sender.name);
+    assert.equal((await agent.call("GET", "hotel/chats?hotel=sA&search=Guide&waiting=1")).body.rows[0].id, id);
+    assert.equal((await agent.call("GET", "hotel/chats?hotel=sA&search=Nobody&waiting=1")).body.total, 0);
+    const quote = await ops.call("POST", op + "/quote", { lines: LINES });
+    const shared = await ops.call("POST", `ops/quotes/${quote.body.id}/share`, {});
+    assert.equal((await agent.call("GET", notices)).body.rows[0].kind, "quote");
+    const chatQuote = (await agent.call("GET","hotel/chats/" + id + "?hotel=sA")).body;
+    assert.equal(chatQuote.quotes[0].id,quote.body.id);
+    assert.equal(chatQuote.messages.filter(m => m.id === "quote-shared:" + quote.body.id).length,1);
+    assert.equal((await agent.call("GET",inbox)).body.rows[0].unreadCount,1);
+    assert.equal((await agent.call("GET","hotel/chats?hotel=sA&waiting=1")).body.total,0);
+    await db.run("UPDATE case_quotes SET stripe_session_id='cs_fixture_legacy' WHERE id=?", [quote.body.id]);
+    assert.equal((await ops.call("POST", op + "/confirm", {})).status, 400);
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guest" })).status, 400);
+    assert.equal((await agent.call("GET", hotel + "/guest-guide")).body.ticket, null);
+    await db.batch([
+      { sql: "UPDATE reservations SET payment_status='paid' WHERE id=?", params: [shared.body.reservation.id] },
+      { sql: "UPDATE case_quotes SET status='paid' WHERE id=?", params: [quote.body.id] },
+      { sql: "UPDATE partner_cases SET status='paid' WHERE id=?", params: [id] },
+    ]);
+    assert.equal((await ops.call("POST", op + "/confirm", {})).status, 200);
+    assert.equal((await ops.call("POST", op + "/confirm", {})).status, 200);
+    assert.equal((await agent.call("GET", hotel + "/message")).body.messages.filter(m => m.id.startsWith("booking-confirmed:")).length, 1);
+    assert.equal(agent.mails.filter(m => m.to.includes("guest@customer.example")).length, 0, "old automatic settings are ignored");
+    const details = (await agent.call("GET", hotel + "/guest-guide")).body;
+    assert.equal(details.ticket.time, "10:30");
+    assert.equal(details.ticket.guests, 2);
+    assert.match(details.url, /\/api\/guest-guide\//);
+    const token = details.url.split("/").at(-1);
+    assert.equal((await publicGuide(db, token)).instructions, "Meet at the north entrance");
+    assert.equal((await other.call("POST", hotel + "/guest-guide", { destination: "guest" })).status, 404);
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guide", recipient: "outside@not-allowed.example" })).body.outcome, "blocked");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guide", recipient: "guide@customer.example" })).body.outcome, "sent");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guest", recipient: "ignore@customer.example" })).body.outcome, "sent");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "guest" })).body.outcome, "sent");
+    assert.equal((await agent.call("POST", hotel + "/guest-guide", { destination: "handed_over" })).body.outcome, "handed_over");
+    assert.equal(agent.mails.filter(m => m.to.includes("guest@customer.example")).length, 1);
+    assert.equal(agent.mails.filter(m => m.to.includes("guide@customer.example")).length, 1);
+    assert.equal(agent.mails.filter(m => m.to.includes("ignore@customer.example")).length, 0);
+    await db.run("UPDATE reservations SET status='cancelled' WHERE id=?", [shared.body.reservation.id]);
+    assert.equal(await publicGuide(db, token), null);
+  } finally { other.restore(); ops.restore(); agent.restore(); }
+});
+
+
+test("partner ramen primary and alternative dates require three calendar days in Japan and actual session times", async () => {
+  const db = openTestDb();
+  await seed(db);
+  const request = { siteId: "sA", userId: "u-agent", by: "agent@agency.example", kind: "experience", experience: "shibuya-ramen-class", customerName: "Example", preferredDate: "2026-12-10", timePref: "11:00" };
+  const before = Date.parse("2026-12-07T23:59:00+09:00");
+  const cutoff = Date.parse("2026-12-08T00:00:00+09:00");
+  const created = await C.createCase(db, { ...request, guests: 3, adults: 1, childAges: [0, 17] }, before);
+  const row = await db.first("SELECT guests,child_ages_json FROM partner_cases WHERE id=?", [created.id]);
+  assert.equal(row.guests, 3);
+  assert.deepEqual(JSON.parse(row.child_ages_json), [0, 17]);
+  await assert.rejects(C.createCase(db, { ...request, guests: 2, adults: 1, childAges: [18] }, before), /bad_guests/);
+  await assert.rejects(C.createCase(db, { ...request, guests: 2, adults: 1, childAges: [] }, before), /bad_guests/);
+  await assert.rejects(C.createCase(db, request, cutoff), /case_date_unavailable/);
+  await assert.rejects(C.createCase(db, { ...request, preferredDate: "2026-12-11", altDates: ["2026-12-10"] }, cutoff), /case_date_unavailable/);
+  await assert.rejects(C.createCase(db, { ...request, timePref: "14:00" }, before), /case_time_unavailable/);
+});
+
+test("partner guide choices follow the product settings and preserve the recorded arrangements", async () => {
+  const db = openTestDb();
+  await seed(db);
+  const slug = "shibuya-ramen-class";
+  const request = {siteId:"sA",userId:"u-agent",by:"agent@agency.example",kind:"experience",experience:slug,customerName:"Sample"};
+  const none = {language:"",interpreter:false,interpreterLanguage:"",source:"none"};
+  async function configure(languages,required,sources,fee="quote") {
+    await db.run("INSERT OR REPLACE INTO experience_guide_rules VALUES(?,?)",[slug,JSON.stringify({languages,required,sources,fee})]);
+  }
+  const book = guide=>C.createCase(db,{...request,guide});
+  await book({...none,language:"en"});
+  await configure([],false,["partner"]);
+  await assert.rejects(book({...none,language:"en"}),{code:"invalid_guide"});
+  await configure(["ja"],false,["kamehame","partner"]);
+  await book(none);
+  await assert.rejects(book({...none,language:"ja"}),{code:"invalid_guide"});
+  await configure(["ja"],true,["partner"]);
+  const cantonese = {...none,interpreter:true,interpreterLanguage:"yue",source:"partner"};
+  const {id} = await book(cantonese);
+  const row = await C.getCase(db,id);
+  assert.equal(row.interpreter_language,"yue");
+  assert.equal(row.guide_source,"partner");
+  await book({...none,source:"partner"});
+  for(const invalid of [none,{...cantonese,source:""},{...cantonese,source:"none"},{...cantonese,source:"kamehame"},{...cantonese,interpreterLanguage:""},{...cantonese,interpreter:false}])
+    await assert.rejects(book(invalid),{code:"invalid_guide"});
+  await configure(["en"],false,["kamehame"],"included");
+  const english = await book({...none,language:"en",source:"kamehame"});
+  assert.equal((await C.getCase(db,english.id)).guide_fee,"included");
+});
+
+test("confirmed venue rules retain qualifications and snapshot Yuki's fee once per group", async () => {
+  const db = openTestDb();
+  await seed(db);
+  async function rules(slug) {
+    const row = await db.first("SELECT rules_json FROM experience_guide_rules WHERE slug=?", [slug]);
+    return row && JSON.parse(row.rules_json);
+  }
+  assert.deepEqual((await rules("matsuyama-tobe-pottery-full-course")).languages, ["ja"]);
+  assert.match((await rules("yakushima-sea-turtle-snorkeling")).languageNote, /翻訳アプリ/);
+  assert.ok(!(await rules("yakushima-jomonsugi-trekking")));
+  const request = {siteId:"sA",userId:"u-agent",by:"agent@agency.example",kind:"experience",
+    experience:"hiroshima-yuki-konnyaku-making",customerName:"Sample",guests:3};
+  const guide = {language:"",interpreter:true,interpreterLanguage:"en",source:"kamehame"};
+  await assert.rejects(C.createCase(db,request),{code:"invalid_guide"});
+  const booking = await C.createCase(db,{...request,guide});
+  assert.equal((await C.getCase(db,booking.id)).guide_fee_jpy,20000);
+  const partner = await C.createCase(db,{...request,guide:{...guide,source:"partner"}});
+  assert.equal((await C.getCase(db,partner.id)).guide_fee_jpy,null);
 });

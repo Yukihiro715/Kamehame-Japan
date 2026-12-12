@@ -25,6 +25,11 @@ declare module "cloudflare:workers" {
     STRIPE_READ_KEY?: string;
     /** Restricted live key: Checkout Sessions write, Prices read. */
     STRIPE_CHECKOUT_KEY?: string;
+    STRIPE_PARTNER_KEY?: string;
+    STRIPE_PARTNER_PUBLISHABLE_KEY?: string;
+    STRIPE_PARTNER_WEBHOOK_SECRET?: string;
+    PARTNER_GOOGLE_MAPS_KEY?: string;
+    PARTNER_GOOGLE_MAPS_ID?: string;
     /** Opt-in after the Apps Script readiness probe passes. */
     EXPERIENCE_CHECKOUT_ENABLED?: string;
     GOLF_AUTOMATION_URL?: string;

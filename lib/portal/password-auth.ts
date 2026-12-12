@@ -1,7 +1,7 @@
 import { validNewPassword } from "./password-policy";
 import { pick } from "./lang-pick";
 import { randomId, type SqlDb } from "@/lib/referral/db";
-import { normalizeEmail, validEmail, sha256Hex, SESSION_TTL_MS, bootstrapAdmin, type PortalKind, type Principal, type VerifyResult } from "./auth";
+import { normalizeEmail, validEmail, sha256Hex, SESSION_TTL_MS, bootstrapAdmin, createPasswordSetupLink, type PortalKind, type Principal, type VerifyResult } from "./auth";
 import { DEMO_EMAIL } from "./demo-config";
 import { sendPortalMail, type PortalMailEnv } from "./mail";
 
@@ -23,15 +23,13 @@ async function allowed(db: SqlDb, purpose: string, key: string, max: number, now
   return !!r && r.attempts <= max;
 }
 export async function requestPassword(db: SqlDb, env: PortalMailEnv, input: { email: unknown; ip: string; origin: string; kind?: PortalKind }, now = Date.now()) {
-  const kind = input.kind ?? "hotel", prefix = kind === "ops" ? "ops" : "partner";
+  const kind = input.kind ?? "hotel";
   const email = normalizeEmail(input.email);
   if (!await allowed(db, "reset-ip", input.ip, 20, now) || !await allowed(db, "reset-email", email, 3, now)) return { ok: true };
   if (kind === "ops") await bootstrapAdmin(db, env, email, now);
   const user = await eligible(db, email, kind);
   if (!user) return { ok: true };
-  const token = randomId() + randomId(), at = new Date(now).toISOString();
-  await db.run(`INSERT INTO ${prefix}_password_tokens VALUES (?,?,?,?,NULL)`, [await sha256Hex(token), user.id, new Date(now + 30 * 60000).toISOString(), at]);
-  const url = `${input.origin}/${kind === "ops" ? "ops" : "partner"}/login/#setup=${token}`;
+  const url = await createPasswordSetupLink(db, kind, user.id, input.origin, now);
   const en = user.lang === "en" || user.lang === "es";
   await sendPortalMail(env, { to: email, subject: pick(user.lang, "【KAMEHAME JAPAN】パスワードの初回設定・再設定", "[KAMEHAME JAPAN] Set your password", "[KAMEHAME JAPAN] Cree su contraseña"), text: en ? `Set your password using the link below (valid for 30 minutes, one use).\n${url}\nIf you did not request this, ignore this email.` : `以下のリンクからパスワードを設定してください（30分間有効・1回限り）。\n${url}\n心当たりがない場合は、このメールを破棄してください。` });
   return { ok: true };
@@ -108,4 +106,28 @@ export async function changeInitialPassword(db: SqlDb, p: Principal, input: {pas
     {sql:`UPDATE users SET status='active' WHERE id=? AND status!='disabled' AND EXISTS (SELECT 1 FROM ops_passwords WHERE user_id=? AND password_hash=?)`,params:[p.userId,p.userId,verifier]},
   ]);
   return (await db.first<{password_hash:string}>(`SELECT password_hash FROM ops_passwords WHERE user_id=?`,[p.userId]))?.password_hash===verifier;
+}
+
+export async function changePartnerPassword(db: SqlDb, principal: Principal, current: unknown, next: unknown, ip: string, now = Date.now()) {
+  if (principal.kind !== "hotel" || principal.demo || principal.email === DEMO_EMAIL) return false;
+  if (!await allowed(db, "partner-change-user", principal.userId, 6, now) || !await allowed(db, "partner-change-ip", ip, 30, now)) return false;
+  if (!validNewPassword(next) || typeof current !== "string" || !current.length || current.length > 128 || current === next) return false;
+  const row = await db.first<{ salt: string; password_hash: string }>("SELECT salt,password_hash FROM partner_passwords WHERE user_id=?", [principal.userId]);
+  if (!row) return false;
+  const candidate = await passwordHash(current, row.salt);
+  let difference = candidate.length ^ row.password_hash.length;
+  for (let i = 0; i < candidate.length; i++) difference |= candidate.charCodeAt(i) ^ row.password_hash.charCodeAt(i);
+  if (difference) return false;
+
+  const salt = hex(crypto.getRandomValues(new Uint8Array(32))), verifier = await passwordHash(next, salt);
+  const at = new Date(now).toISOString(), id = principal.userId;
+  const updated = "EXISTS (SELECT 1 FROM partner_passwords WHERE user_id=? AND password_hash=?)";
+  await db.batch([
+    { sql: `UPDATE partner_passwords SET salt=?, password_hash=?, updated_at=? WHERE user_id=? AND password_hash=?
+      AND EXISTS (SELECT 1 FROM sessions WHERE id=? AND user_id=? AND kind='hotel' AND revoked_at IS NULL AND expires_at>?)`,
+      params: [salt, verifier, at, id, row.password_hash, principal.sessionId, id, at] },
+    { sql: `UPDATE sessions SET revoked_at=? WHERE user_id=? AND kind='hotel' AND revoked_at IS NULL AND ${updated}`, params: [at,id,id,verifier] },
+    { sql: `UPDATE partner_password_tokens SET consumed_by='password-changed' WHERE user_id=? AND consumed_by IS NULL AND ${updated}`, params: [id,id,verifier] },
+  ]);
+  return !!await db.first("SELECT 1 FROM partner_passwords WHERE user_id=? AND password_hash=?", [id,verifier]);
 }

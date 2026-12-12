@@ -13,6 +13,7 @@ import { BookingBox } from "@/components/site/booking-box";
 import { EnquiryForm } from "@/components/site/enquiry-form";
 import { BookingProvider } from "@/components/site/booking-context";
 import { experienceCheckoutEnabled } from "@/lib/experience-checkout";
+import { bookingSchedule } from "@/lib/booking-schedule";
 import { EXPERIENCE_PRODUCTS, provisionalCopy, checkoutProductConfigured } from "@/lib/provisional-booking";
 import { BookingCard } from "@/components/site/booking-card";
 import { DateList } from "@/components/site/date-list";
@@ -243,11 +244,9 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   ];
   const booking = {
     slug: exp.slug, title: exp.title,
-    provisionalCheckout: provisional, consultationOnly: consultOnly || undefined, weekdaysOnly: provisional && !!EXPERIENCE_PRODUCTS[exp.slug].adultOnly,
-    weekendsOnly: avail?.weekendsOnly, openFrom: avail?.openFrom, closedWeekdays: avail?.closedWeekdays,
+    provisionalCheckout: provisional, consultationOnly: consultOnly || undefined,
+    ...bookingSchedule(exp, provisional ? EXPERIENCE_PRODUCTS[exp.slug] : undefined),
     cancellationText: cancellation, cancellationTiers: exp.cancellationTiers,
-    leadDays: avail?.cutoffDays ?? 3, cutoffTime: avail?.cutoffTime ?? "17:00", cutoffHours: avail?.cutoffHours, maxAdvanceMonths: avail?.maxAdvanceMonths, scheduleSeason: avail?.scheduleSeason,
-    startTimes: provisional && !EXPERIENCE_PRODUCTS[exp.slug].timeOnConfirmation && !avail?.startTimes ? ["10:00"] : avail?.startTimes, defaultTime: avail?.defaultTime, closed: avail?.closed,
     minGuests: exp.partySize?.min ?? 1,
     listedMax: provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
     maxGuests: exp.partySize?.max,

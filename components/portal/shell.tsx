@@ -1,11 +1,14 @@
 "use client";
 
+import { NotificationBell } from "./hotel/notification-bell";
 import { PasswordInput } from "./password-input";
+import { LoginIdentity } from "./login-identity";
 import { passwordRules, validNewPassword } from "@/lib/portal/password-policy";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { OpsFrame } from "./ops/frame";
 import { Fragment, createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, MapPin, Menu, FileText, PanelLeftClose, PanelLeftOpen, QrCode, Wallet, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, MapPin, Menu, MessageCircle, FileText, PanelLeftClose, PanelLeftOpen, QrCode, Settings, Wallet, X } from "lucide-react";
 import { partnerAccess, type PartnerSite } from "./partner-access";
 import { api, errorText } from "./client";
 import { asPortalLang, detectPortalLang, DICT, PORTAL_LANG_NAME, PORTAL_LANGS, setPortalLang, type PortalLang, tx } from "./i18n";
@@ -21,8 +24,8 @@ const Ctx = createContext<PortalState | null>(null);
 export const usePortal = () => { const c = useContext(Ctx); if (!c) throw new Error("usePortal outside PortalShell"); return c; };
 
 /** Partner navigation is labelled from the dictionary; operations stay Japanese. */
-const HOTEL_NAV: [string, keyof typeof DICT.ja.nav][] = [["/partner/", "dashboard"], ["/partner/experiences/", "experiences"], ["/partner/cases/", "cases"], ["/partner/materials/", "materials"], ["/partner/settlement/", "settlement"], ["/partner/account/", "account"], ["/partner/guide/", "guide"]];
-const NAV_ICONS = { account: FileText, dashboard: LayoutDashboard, experiences: MapPin, cases: ClipboardList, reservations: CalendarDays, materials: QrCode, brochures: FileText, settlement: Wallet, guide: BookOpen };
+const HOTEL_NAV: [string, keyof typeof DICT.ja.nav][] = [["/partner/", "dashboard"], ["/partner/experiences/", "experiences"], ["/partner/cases/", "cases"], ["/partner/chats/", "chats"], ["/partner/materials/", "materials"], ["/partner/settlement/", "settlement"], ["/partner/account/", "account"], ["/partner/guide/", "guide"]];
+const NAV_ICONS = { chats: MessageCircle, account: Settings, dashboard: LayoutDashboard, experiences: MapPin, cases: ClipboardList, reservations: CalendarDays, materials: QrCode, brochures: FileText, settlement: Wallet, guide: BookOpen };
 const HOTEL_KEY = "kh-portal-hotel";
 const LANG_KEY = "kh-portal-lang";
 /** The password set-up token from the mailed link (`#setup=`; `#password-token=` for links sent before 2026-12-12). */
@@ -36,8 +39,8 @@ const DESKTOP = "(min-width: 961px)";
 /** The frame around every portal page: sign-in when there is no session, the
  *  navigation, the hotel switcher, sign-out. Everything is fetched from the
  *  API; the HTML the server sends holds nothing about any hotel. */
-/** `titleKey` names a dictionary entry ("nav.dashboard"); server pages cannot hand a function to this client component. */
-export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; children: ReactNode; title?: string; titleKey?: string }) {
+export function PortalShell({ kind, children, title }: { kind: Kind; children: ReactNode; title?: string }) {
+  const [unreadChats,setUnreadChats] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   // On desktop the menu is always shown and can be folded away; on phones it is a drawer.
   const [desktop, setDesktop] = useState(true);
@@ -104,16 +107,27 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKey); };
   }, [drawerOpen, closeMenu]);
   const rootClass = kind === "hotel" ? "pt-root pt-partner" : "pt-root pt-ops-login";
-  const path = typeof window !== "undefined" ? window.location.pathname : "";
+  const path = usePathname() ?? "";
+  const router = useRouter();
   const isLogin = path.endsWith("/login/") || path.endsWith("/login");
 
-  if (me === undefined) return <div className={rootClass}><Loading /></div>;
+  useEffect(() => {
+    if (!me || !isLogin || (kind === "ops" && me.mustChangePassword)) return;
+    if (kind === "hotel") router.replace("/partner/");
+    else window.location.replace("/ops/");
+  }, [me, isLogin, kind, router]);
+
+  // On the sign-in routes the operator identity is part of the server-rendered HTML (see login-identity.tsx).
+  const identity = isLogin ? <LoginIdentity kind={kind} /> : null;
+  if (me === undefined) return kind === "hotel"
+    ? <><div className="pt-root pt-portal-start" role="status" aria-busy="true"><strong>KAMEHAME JAPAN</strong><Loading /></div>{identity}</>
+    : <><div className={rootClass}><Loading /></div>{identity}</>;
   if (me === null) {
     if (error) return <div className={rootClass}><div className="pt-login"><div className="pt-login-box"><Notice tone="bad">{error}</Notice><Button onClick={() => void load()}>{tx("再読み込み", "Try again", "Reintentar")}</Button></div></div></div>;
-    return <div className={rootClass} lang={lang}><Login kind={kind} onDone={load} lang={lang} onLang={applyLang} /></div>;
+    return <><div className={rootClass} lang={lang}><Login kind={kind} onDone={load} lang={lang} onLang={applyLang} /></div>{identity}</>;
   }
   if (kind === "ops" && me.mustChangePassword) return <div className={rootClass}><InitialPassword onDone={load} /></div>;
-  if (isLogin && typeof window !== "undefined") { window.location.replace(`/${kind === "hotel" ? "partner" : "ops"}/`); return null; }
+  if (isLogin) return <div className={rootClass}><Loading /></div>;
   const hotel = kind === "hotel" ? (me.hotels ?? []).find((h) => h.id === hotelId) ?? null : null;
   const setHotel = (id: string) => { setHotelId(id); try { localStorage.setItem(HOTEL_KEY, id); } catch { /* ignore */ } };
   // A partner's choice is saved on their profile so mails follow it too.
@@ -121,18 +135,17 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
   const T = DICT[lang];
   const access = partnerAccess(hotel, me.memberships);
   const hotelNav = HOTEL_NAV.filter(([, key]) => {
-    if (key === "account") return !!hotel && access.cases && me.memberships?.some(m => m.role === "partner_manager" && m.scopeId === hotel.id && m.scopeType === "hotel");
+    if (key === "chats") return access.cases;
     if (key === "materials") return access.refer || (hotel?.partner_type === "agency" && hotel?.features?.cases);
     if (key === "settlement") return access.settlement;
     return true;
   });
   const menuPath = path.replace(/^\/partner\/brochures\//, "/partner/materials/").replace(/^\/partner\/reservations\//, "/partner/cases/");
   const active = (href: string) => menuPath.replace(/\/$/, "") === href.replace(/\/$/, "") || (href !== `/${kind === "hotel" ? "partner" : "ops"}/` && menuPath.startsWith(href));
-  const pageTitle = titleKey ? titleKey.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined), T) as string | undefined : title;
-  if (kind === "ops") return <Ctx.Provider value={{kind, me, hotel, setHotel, refresh:load, lang, setLang}}><OpsFrame me={me} title={pageTitle}>{children}</OpsFrame></Ctx.Provider>;
+  if (kind === "ops") return <Ctx.Provider value={{kind, me, hotel, setHotel, refresh:load, lang, setLang}}><OpsFrame me={me} title={title}>{children}</OpsFrame></Ctx.Provider>;
   return (
     <Ctx.Provider value={{ kind, me, hotel, setHotel, refresh: load, lang, setLang }}>
-      <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
+      <div className={`${rootClass}${drawerOpen ? " pt-menu-open" : ""}${path.startsWith("/partner/chats") ? " pt-chat-workspace" : ""}${desktop && collapsed ? " pt-sidebar-collapsed" : ""}`} lang={lang}>
         {kind === "hotel" && <>
           <a className="pt-skip" href="#partner-main">{tx("本文へ移動", "Skip to content", "Ir al contenido")}</a>
           {drawerOpen && <button className="pt-menu-backdrop" type="button" tabIndex={-1} aria-label={tx("メニューを閉じる", "Close menu", "Cerrar menú")} onClick={closeMenu} />}
@@ -140,10 +153,10 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
             {desktop
               ? <button className="pt-drawer-close pt-sidebar-collapse" type="button" onClick={toggleCollapsed} aria-label={tx("メニューをたたむ", "Hide menu", "Ocultar menú")} title={tx("メニューをたたむ", "Hide menu", "Ocultar menú")}><PanelLeftClose size={20} /></button>
               : <button className="pt-drawer-close" type="button" onClick={closeMenu} aria-label={tx("メニューを閉じる", "Close menu", "Cerrar menú")}><X size={22} /></button>}
-            <Link className="pt-partner-brand" href="/partner/"><span className="pt-brand-symbol">K<span>+</span></span><span>KAMEHAME<small>JAPAN / PARTNER</small></span></Link>
+            <Link className="pt-partner-brand" onClick={drawerOpen ? closeMenu : undefined} href="/partner/"><span className="pt-brand-symbol">K<span>+</span></span><span>KAMEHAME<small>JAPAN / PARTNER</small></span></Link>
             <p className="pt-nav-label">{tx("パートナーワークスペース", "YOUR WORKSPACE", "SU ESPACIO DE TRABAJO")}</p>
             <nav aria-label={tx("メインメニュー", "Main menu", "Menú principal")}>
-              {hotelNav.map(([href, key]) => { const Icon = NAV_ICONS[key]; return <a key={href} href={href} onClick={drawerOpen ? closeMenu : undefined} className={active(href) ? "on" : ""} aria-current={active(href) ? "page" : undefined}><Icon size={18} aria-hidden="true"/><span>{T.nav[key]}</span></a>; })}
+              {hotelNav.map(([href, key]) => { const Icon = NAV_ICONS[key]; return <Link data-guide={key === "guide" || undefined} aria-label={T.nav[key] + (key === "chats" && unreadChats ? " ("+unreadChats+")" : "")} title={T.nav[key]} key={href} href={href} onClick={drawerOpen ? closeMenu : undefined} className={active(href) ? "on" : ""} aria-current={active(href) ? "page" : undefined}><Icon size={18} aria-hidden="true"/><span>{T.nav[key]}</span>{key === "chats" && unreadChats>0 && <b className="pt-nav-count" aria-label={tx("未読","Unread","Sin leer")}>{unreadChats>99 ? "99+" : unreadChats}</b>}</Link>; })}
             </nav>
             <div className="pt-sidebar-bottom"><span>KAMEHAME JAPAN</span><p>{tx("日本の体験を、お客様へ。", "Bring Japan closer to your guests.", "Acerque Japón a sus huéspedes.")}</p><a href="mailto:hello@kamehame-japan.com">{tx("運営に問い合わせる", "Contact our team", "Contactar con nuestro equipo")}<ArrowUpRight size={15} aria-hidden="true"/></a></div>
           </aside>}
@@ -152,7 +165,8 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
           {kind === "hotel" && (desktop
             ? collapsed && <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={!collapsed} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} title={lang !== "ja" ? (collapsed ? "Show menu" : "Hide menu") : (collapsed ? "メニューを表示" : "メニューをたたむ")} onClick={toggleCollapsed}>{collapsed ? <PanelLeftOpen size={22}/> : <PanelLeftClose size={22}/>}</button>
             : <button id="partner-menu-toggle" type="button" className="pt-menu-toggle" aria-expanded={menuOpen} aria-controls="partner-navigation" aria-label={lang !== "ja" ? (menuOpen ? "Close menu" : "Open menu") : (menuOpen ? "メニューを閉じる" : "メニューを開く")} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={22}/> : <Menu size={22}/>}</button>)}
-          <a className="pt-brand" href={`/${kind === "hotel" ? "partner" : "ops"}/`}>KAMEHAME JAPAN <span>{kind === "hotel" ? T.brand.partner : T.brand.ops}</span></a>
+          <Link className="pt-brand" href={`/${kind === "hotel" ? "partner" : "ops"}/`}>KAMEHAME JAPAN <span>{kind === "hotel" ? T.brand.partner : T.brand.ops}</span></Link>
+          {hotel && <NotificationBell key={hotel.id} site={hotel.id} onCount={setUnreadChats} />}
           <div className="pt-user">
             {kind === "hotel" && (me.hotels?.length ?? 0) > 1 && (
               <select value={hotelId ?? ""} onChange={(e) => setHotel(e.target.value)} aria-label={T.shell.chooseSite}>{me.hotels!.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
@@ -164,13 +178,20 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
         </header>
         <main className="pt-main" id="partner-main" tabIndex={-1} inert={drawerOpen}>
           {me.demo && <Notice tone="info">{tx("デモ画面：実績・予約情報はサンプルです。案件登録はこのタブ内で試せます。", "Demo · Sample bookings and results. You can try creating a case in this tab.", "Demo · Reservas y resultados de muestra. Puede probar a registrar un caso en esta pestaña.")}</Notice>}
-          {pageTitle && (kind === "hotel" ? <div className="pt-page-heading"><div><p className="pt-eyebrow">{hotel?.name ?? "PARTNER PORTAL"}</p><h1 className="pt-h1">{pageTitle}</h1></div><span className="pt-site-id">{hotel?.public_id}</span></div> : <h1 className="pt-h1">{pageTitle}</h1>)}
           {kind === "hotel" && !hotel ? <Notice tone="warn">{T.shell.noSite}</Notice> : <Fragment key={hotel?.id ?? kind}>{children}</Fragment>}
         </main>
         <footer className="pt-foot" inert={drawerOpen}>{T.shell.footer}</footer>
       </div>
     </Ctx.Provider>
   );
+}
+
+export function PartnerPage({ titleKey, children }: { titleKey: string; children: ReactNode }) {
+  const { lang } = usePortal();
+  const [section, key] = titleKey.split(".");
+  const labels = DICT[lang][section as keyof typeof DICT.ja] as Record<string, unknown>;
+  const title = labels[key];
+  return <>{typeof title === "string" && <div className="pt-page-heading"><h1 className="pt-h1">{title}</h1></div>}{children}</>;
 }
 
 function LangSwitch({ lang, onChange }: { lang: PortalLang; onChange: (l: PortalLang) => void }) {

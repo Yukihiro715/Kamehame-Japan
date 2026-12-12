@@ -1,9 +1,11 @@
-import { PortalShell } from "@/components/portal/shell";
+import { PartnerPage } from "@/components/portal/shell";
 import { PartnerAccount } from "@/components/portal/hotel/account";
 export default function Page() {
   return (
-    <PortalShell kind="hotel" titleKey="nav.account">
+    <PartnerPage titleKey="nav.account">
       <PartnerAccount />
-    </PortalShell>
+    </PartnerPage>
   );
 }
+
+export const metadata = { title: "アカウント設定 | KAMEHAME JAPAN" };

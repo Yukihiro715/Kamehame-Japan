@@ -15,7 +15,7 @@ import { type ReferralContext } from "./links";
 export interface CaseReferral { basis: "case"; caseId: string; hotelId: string; chainProfileId: string | null }
 export type Attribution = ReferralContext | CaseReferral;
 const isCase = (ref: Attribution): ref is CaseReferral => (ref as CaseReferral).basis === "case";
-import { allocateProportionally, commissionNet, netFromGross } from "./money";
+import { allocateProportionally, commissionNet, netFromGross, caseCommissionGross, CASE_COMMISSION_BP, taxOnTotal } from "./money";
 
 export type LineKind = "base" | "addon" | "arrangement" | "onsite";
 export interface NewLine { kind: LineKind; description: string; commissionable: boolean; taxRateBp?: number; quantity?: number; grossJpy: number; discountJpy?: number }
@@ -59,7 +59,8 @@ export async function createReservation(db: SqlDb, r: NewReservation, ref: Attri
   const existing = await db.first<{ id: string }>(`SELECT id FROM reservations WHERE request_id = ?`, [r.requestId]);
   if (existing) return { id: existing.id, created: false };
   const id = randomId(), at = new Date(now).toISOString();
-  const policy = ref ? await policyFor(db, r.experienceSlug, now, ref.hotelId, ref.chainProfileId) : null;
+  const partnerCase = ref && isCase(ref);
+  const policy = partnerCase ? { id:null, version:null, rate_bp:CASE_COMMISSION_BP, tax_rate_bp:1000, rate_setting_id:null } : ref ? await policyFor(db, r.experienceSlug, now, ref.hotelId, ref.chainProfileId) : null;
   const statements: SqlStatement[] = [{
     sql: `INSERT INTO reservations (id, request_id, external_ref, flow, experience_slug, experience_date, guests, lang, status, payment_status, amount_status, created_at, updated_at, hotel_ref, marketing_attribution_json)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'provisional', 'unpaid', ?, ?, ?, ?, ?)`,
@@ -72,7 +73,7 @@ export async function createReservation(db: SqlDb, r: NewReservation, ref: Attri
     statements.push({
       sql: `INSERT INTO reservation_lines (id, reservation_id, position, kind, description, commissionable, tax_rate_bp, quantity, gross_jpy, discount_jpy, refunded_gross_jpy, net_jpy, source)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'site')`,
-      params: [randomId(), id, i, l.kind, l.description, l.commissionable ? 1 : 0, tax, l.quantity ?? 1, l.grossJpy, discount, netFromGross(l.grossJpy - discount, tax)],
+      params: [randomId(), id, i, l.kind, l.description, (partnerCase ? l.kind !== "onsite" : l.commissionable) ? 1 : 0, tax, l.quantity ?? 1, l.grossJpy, discount, netFromGross(l.grossJpy - discount, tax)],
     });
   });
   let referral: ReferralStatus | undefined;
@@ -85,12 +86,14 @@ export async function createReservation(db: SqlDb, r: NewReservation, ref: Attri
         ? [id, ref.hotelId, null, null, null, "case", ref.caseId, at, policy?.id ?? null, policy?.version ?? null, policy?.rate_bp ?? null, referral, policy?.rate_setting_id ?? null]
         : [id, ref.hotelId, ref.linkId, ref.sessionId, ref.medium, "cookie", null, at, policy?.id ?? null, policy?.version ?? null, policy?.rate_bp ?? null, referral, policy?.rate_setting_id ?? null],
     });
-    const commissionable = r.lines.filter((l) => l.commissionable).map((l) => ({ netJpy: netFromGross(l.grossJpy - (l.discountJpy ?? 0), l.taxRateBp ?? policy?.tax_rate_bp ?? 1000), rateBp: policy?.rate_bp ?? 0 }));
+    const lines = r.lines.filter(l => partnerCase ? l.kind !== "onsite" : l.commissionable);
+    const gross = partnerCase ? caseCommissionGross(lines.reduce((sum,l) => sum + l.grossJpy - (l.discountJpy ?? 0), 0)) : null;
+    const commissionable = lines.map((l) => ({ netJpy: netFromGross(l.grossJpy - (l.discountJpy ?? 0), l.taxRateBp ?? policy?.tax_rate_bp ?? 1000), rateBp: policy?.rate_bp ?? 0 }));
     statements.push({
-      sql: `INSERT INTO commission_entries (id, reservation_id, hotel_id, settlement_profile_id, rate_bp, base_net_jpy, commission_net_jpy, tax_rate_bp, status, hold_reason, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'estimated', ?, ?, ?)`,
+      sql: `INSERT INTO commission_entries (id, reservation_id, hotel_id, settlement_profile_id, rate_bp, base_net_jpy, commission_net_jpy, commission_gross_jpy, tax_rate_bp, status, hold_reason, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'estimated', ?, ?, ?)`,
       params: [randomId(), id, ref.hotelId, ref.chainProfileId, policy?.rate_bp ?? null,
-        commissionable.reduce((s, l) => s + l.netJpy, 0), policy ? commissionNet(commissionable) : 0, policy?.tax_rate_bp ?? 1000,
+        commissionable.reduce((s, l) => s + l.netJpy, 0), gross !== null ? netFromGross(gross,1000) : policy ? commissionNet(commissionable) : 0, gross, policy?.tax_rate_bp ?? 1000,
         referral === "attributed" ? null : referral, at, at],
     });
   }
@@ -100,7 +103,7 @@ export async function createReservation(db: SqlDb, r: NewReservation, ref: Attri
 
 interface LineRow { id: string; kind: LineKind; commissionable: number; tax_rate_bp: number; gross_jpy: number; discount_jpy: number; refunded_gross_jpy: number; net_jpy: number }
 interface ReservationRow { id: string; status: string; payment_status: string; amount_status: string; experience_date: string | null; stripe_payment_intent: string | null }
-interface EntryRow { id: string; hotel_id: string | null; settlement_profile_id: string | null; rate_bp: number | null; base_net_jpy: number; commission_net_jpy: number; status: string; hold_reason: string | null; performed_on_jst: string | null }
+interface EntryRow { commission_gross_jpy:number|null; id: string; hotel_id: string | null; settlement_profile_id: string | null; rate_bp: number | null; base_net_jpy: number; commission_net_jpy: number; status: string; hold_reason: string | null; performed_on_jst: string | null }
 
 /** Recompute the lines' net amounts and the commission entry from the current
  *  facts: discounts, refunds, payment, disputes, attendance and the settlement
@@ -109,8 +112,8 @@ export async function recomputeCommission(db: SqlDb, reservationId: string, acto
   const [res, lines, ref, entry, attendance, openDispute, pendingRefund] = await Promise.all([
     db.first<ReservationRow>(`SELECT id, status, payment_status, amount_status, experience_date, stripe_payment_intent FROM reservations WHERE id = ?`, [reservationId]),
     db.all<LineRow>(`SELECT id, kind, commissionable, tax_rate_bp, gross_jpy, discount_jpy, refunded_gross_jpy, net_jpy FROM reservation_lines WHERE reservation_id = ? ORDER BY position`, [reservationId]),
-    db.first<{ hotel_id: string | null; rate_bp: number | null; status: string }>(`SELECT hotel_id, rate_bp, status FROM reservation_referrals WHERE reservation_id = ?`, [reservationId]),
-    db.first<EntryRow>(`SELECT id, hotel_id, settlement_profile_id, rate_bp, base_net_jpy, commission_net_jpy, status, hold_reason, performed_on_jst FROM commission_entries WHERE reservation_id = ?`, [reservationId]),
+    db.first<{ hotel_id: string | null; rate_bp: number | null; status: string; basis:string; case_id:string|null }>(`SELECT hotel_id, rate_bp, status,basis,case_id FROM reservation_referrals WHERE reservation_id = ?`, [reservationId]),
+    db.first<EntryRow>(`SELECT id, hotel_id, settlement_profile_id, rate_bp, base_net_jpy, commission_net_jpy, commission_gross_jpy, status, hold_reason, performed_on_jst FROM commission_entries WHERE reservation_id = ?`, [reservationId]),
     db.first<{ performed_on_jst: string; performed_at: string }>(`SELECT performed_on_jst, performed_at FROM attendances WHERE reservation_id = ? AND revoked_at IS NULL`, [reservationId]),
     db.first<{ id: string }>(`SELECT id FROM disputes WHERE reservation_id = ? AND closed_at IS NULL`, [reservationId]),
     db.first<{ id: string }>(`SELECT id FROM refunds WHERE reservation_id = ? AND allocation_status = 'pending'`, [reservationId]),
@@ -124,11 +127,13 @@ export async function recomputeCommission(db: SqlDb, reservationId: string, acto
     if (net !== l.net_jpy) statements.push({ sql: `UPDATE reservation_lines SET net_jpy = ? WHERE id = ?`, params: [net, l.id] });
     return { ...l, net };
   });
-  const rate = ref.rate_bp ?? 0;
-  const commissionable = nets.filter((l) => l.commissionable);
+  const partnerCase = ref.basis === "case" || ref.case_id !== null;
+  const rate = partnerCase ? CASE_COMMISSION_BP : ref.rate_bp ?? 0;
+  const commissionable = nets.filter(l => partnerCase ? l.kind !== "onsite" : l.commissionable);
   const baseNet = commissionable.reduce((s, l) => s + l.net, 0);
   const voided = ref.status === "removed" || res.status === "cancelled" || res.status === "no_show";
-  const commission = voided || ref.rate_bp === null ? 0 : commissionNet(commissionable.map((l) => ({ netJpy: l.net, rateBp: rate })));
+  const gross = partnerCase ? caseCommissionGross(voided ? 0 : commissionable.reduce((sum,l) => sum + Math.max(0,l.gross_jpy-l.discount_jpy-l.refunded_gross_jpy),0)) : null;
+  const commission = gross !== null ? netFromGross(gross,1000) : voided || ref.rate_bp === null ? 0 : commissionNet(commissionable.map((l) => ({ netJpy: l.net, rateBp: rate })));
 
   // The settlement profile in force on the day the experience took place.
   let profileId = entry.settlement_profile_id, profileVersion: number | null = null;
@@ -154,26 +159,28 @@ export async function recomputeCommission(db: SqlDb, reservationId: string, acto
     if (!profileId) reasons.push("payee_missing");
   }
   const locked = entry.status === "confirmed" || entry.status === "adjusted";
+  const previousGross = entry.commission_gross_jpy ?? entry.commission_net_jpy + taxOnTotal(entry.commission_net_jpy,1000);
+  const changed = commission !== entry.commission_net_jpy || (gross !== null && gross !== previousGross);
   let status: string;
   if (voided) status = locked ? "adjusted" : "voided";
-  else if (locked) status = commission !== entry.commission_net_jpy ? "adjusted" : entry.status;
+  else if (locked) status = changed ? "adjusted" : entry.status;
   else if (!attendance) status = "estimated";
   else status = reasons.length ? "pending" : "confirmed";
   const hold = reasons.length ? reasons.join(",") : null;
   // Once confirmed, a change in the amount is an adjustment, never a silent rewrite.
-  if (locked && commission !== entry.commission_net_jpy) {
+  if (locked && changed) {
     statements.push({
-      sql: `INSERT INTO commission_adjustments (id, entry_id, delta_net_jpy, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-      params: [randomId(), entry.id, commission - entry.commission_net_jpy, voided ? "voided" : "recomputed", actor, at],
+      sql: `INSERT INTO commission_adjustments (id, entry_id, delta_net_jpy, delta_gross_jpy, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      params: [randomId(), entry.id, commission - entry.commission_net_jpy, gross === null ? null : gross - previousGross, voided ? "voided" : "recomputed", actor, at],
     });
   }
   statements.push({
-    sql: `UPDATE commission_entries SET base_net_jpy = ?, commission_net_jpy = ?, rate_bp = ?, status = ?, hold_reason = ?, settlement_profile_id = ?, settlement_profile_version = COALESCE(?, settlement_profile_version),
+    sql: `UPDATE commission_entries SET base_net_jpy = ?, commission_net_jpy = ?, commission_gross_jpy=?, rate_bp = ?, status = ?, hold_reason = ?, settlement_profile_id = ?, settlement_profile_version = COALESCE(?, settlement_profile_version),
             performed_on_jst = ?, confirmed_at = CASE WHEN ? = 'confirmed' AND confirmed_at IS NULL THEN ? ELSE confirmed_at END, confirmed_by = CASE WHEN ? = 'confirmed' AND confirmed_by IS NULL THEN ? ELSE confirmed_by END, updated_at = ? WHERE id = ?`,
-    params: [baseNet, commission, ref.rate_bp, status, hold, profileId, profileVersion, attendance?.performed_on_jst ?? null, status, at, status, actor, at, entry.id],
+    params: [baseNet, commission, gross, partnerCase ? CASE_COMMISSION_BP : ref.rate_bp, status, hold, profileId, profileVersion, attendance?.performed_on_jst ?? null, status, at, status, actor, at, entry.id],
   });
   await db.batch(statements);
-  return db.first<EntryRow>(`SELECT id, hotel_id, settlement_profile_id, rate_bp, base_net_jpy, commission_net_jpy, status, hold_reason, performed_on_jst FROM commission_entries WHERE id = ?`, [entry.id]);
+  return db.first<EntryRow>(`SELECT id, hotel_id, settlement_profile_id, rate_bp, base_net_jpy, commission_net_jpy, commission_gross_jpy, status, hold_reason, performed_on_jst FROM commission_entries WHERE id = ?`, [entry.id]);
 }
 
 export interface PaymentFacts { eventId: string; sessionId?: string | null; paymentIntent?: string | null; clientReferenceId?: string | null; amountTotal: number; amountSubtotal?: number | null; amountDiscount?: number; amountTax?: number; paymentStatus: string; livemode?: boolean; occurredAt: string }

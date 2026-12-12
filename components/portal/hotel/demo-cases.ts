@@ -12,6 +12,7 @@ export interface LocalDemoCase {
   /** Everything else the partner typed, kept so the demo detail shows the full registration. */
   altDates?: string;
   lang?: string;
+  guide?: import("@/lib/portal/guide-rules").GuideChoice;
   requirements?: string;
   customerEmail?: string;
   customerCountry?: string;

@@ -42,6 +42,20 @@ test('common -> partner -> inherit; future rates and zero; eligibility stays ind
   await db.run(`UPDATE experience_referral_policies SET referral_enabled = 0`);
   assert.equal(await R.policyFor(db, slug, T, 'site-prosent-demo'), null);
 });
+test('catalog commission estimates include rounded consumption tax and respect eligibility', async () => {
+  const db = await seed();
+  await db.run("UPDATE experience_referral_policies SET unit_price_excl_tax_jpy = 19540 WHERE id = 'p'");
+  const terms = async (at = T) => (await M.experienceTerms(db, at, 'site-prosent-demo')).find(e => e.slug === slug);
+  const estimate = await terms();
+  assert.equal(estimate.commissionExampleNet, 977);
+  assert.equal(estimate.commissionExampleGross, 1075);
+
+  await rate(db, 'zero', 'le-prosent', 0);
+  assert.equal((await terms()).commissionExampleGross, 0);
+  await db.run("UPDATE experience_referral_policies SET referral_enabled = 0 WHERE id = 'p'");
+  assert.equal((await terms()).commissionExampleGross, null);
+});
+
 test('booking snapshots persist through rate changes; reattribution uses destination rate at booking time', async () => {
   const db = await seed(); await rate(db, 'common', null, 600); await rate(db, 'partner', 'le-prosent', 800);
   const r = await R.createReservation(db, { requestId: 'booking', flow: 'experience', experienceSlug: slug, lines: [{ kind: 'base', description: 'Experience', commissionable: true, grossJpy: 11000 }] }, { hotelId: 'site-prosent-demo', chainProfileId: null, linkId: null, sessionId: null, medium: null }, T);

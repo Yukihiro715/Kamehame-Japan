@@ -50,8 +50,8 @@ export const addDays = (jstDay: string, n: number) => new Date(Date.parse(`${jst
 // ---- close ---------------------------------------------------------------------
 
 interface ProfileRow { id: string; legal_entity_id: string; name: string; min_payout_jpy: number; fee_borne_by: string; bank_fee_jpy: number; dispute_days: number }
-interface EntryRow { id: string; reservation_id: string; hotel_id: string | null; settlement_profile_id: string; rate_bp: number | null; base_net_jpy: number; commission_net_jpy: number; performed_on_jst: string | null; experience_slug: string; hotel_ref: string | null }
-interface AdjRow { id: string; entry_id: string; delta_net_jpy: number; reason: string; reservation_id: string; hotel_id: string | null; settlement_profile_id: string; performed_on_jst: string | null; experience_slug: string; hotel_ref: string | null; rate_bp: number | null; base_net_jpy: number }
+interface EntryRow { commission_gross_jpy: number | null; id: string; reservation_id: string; hotel_id: string | null; settlement_profile_id: string; rate_bp: number | null; base_net_jpy: number; commission_net_jpy: number; performed_on_jst: string | null; experience_slug: string; hotel_ref: string | null }
+interface AdjRow { delta_gross_jpy: number | null; id: string; entry_id: string; delta_net_jpy: number; reason: string; reservation_id: string; hotel_id: string | null; settlement_profile_id: string; performed_on_jst: string | null; experience_slug: string; hotel_ref: string | null; rate_bp: number | null; base_net_jpy: number }
 
 export interface CloseResult { period: string; statements: { id: string; profileId: string; netJpy: number; transferJpy: number; carriedOutJpy: number; items: number; rebuilt: boolean }[]; skipped: string[] }
 
@@ -64,14 +64,14 @@ export async function closeQuarter(db: SqlDb, input: { period: unknown; by: stri
   const at = now_(now);
   // Entries that can be stated: confirmed, unheld, performed on or before the quarter's end, not on a statement (or on this quarter's draft, which is rebuilt).
   const entries = await db.all<EntryRow>(
-    `SELECT e.id, e.reservation_id, e.hotel_id, e.settlement_profile_id, e.rate_bp, e.base_net_jpy, e.commission_net_jpy, e.performed_on_jst, r.experience_slug, r.hotel_ref
+    `SELECT e.id, e.reservation_id, e.hotel_id, e.settlement_profile_id, e.rate_bp, e.base_net_jpy, e.commission_net_jpy, e.commission_gross_jpy, e.performed_on_jst, r.experience_slug, r.hotel_ref
        FROM commission_entries e JOIN reservations r ON r.id = e.reservation_id
       WHERE e.status IN ('confirmed','adjusted') AND e.hold_reason IS NULL AND e.settlement_profile_id IS NOT NULL AND e.performed_on_jst IS NOT NULL AND e.performed_on_jst <= ?
         AND (e.statement_id IS NULL OR e.statement_id IN (SELECT id FROM statements WHERE period = ? AND status = 'draft'))
       ORDER BY e.performed_on_jst, r.hotel_ref`, [to, period]);
   // Corrections: adjustments not yet stated whose entry is already on an issued statement.
   const adjustments = await db.all<AdjRow>(
-    `SELECT a.id, a.entry_id, a.delta_net_jpy, a.reason, e.reservation_id, e.hotel_id, e.settlement_profile_id, e.performed_on_jst, e.rate_bp, e.base_net_jpy, r.experience_slug, r.hotel_ref
+    `SELECT a.id, a.entry_id, a.delta_net_jpy, a.delta_gross_jpy, a.reason, e.reservation_id, e.hotel_id, e.settlement_profile_id, e.performed_on_jst, e.rate_bp, e.base_net_jpy, r.experience_slug, r.hotel_ref
        FROM commission_adjustments a JOIN commission_entries e ON e.id = a.entry_id JOIN reservations r ON r.id = e.reservation_id
       WHERE (a.statement_id IS NULL OR a.statement_id IN (SELECT id FROM statements WHERE period = ? AND status = 'draft'))
         AND e.statement_id IS NOT NULL AND e.statement_id NOT IN (SELECT id FROM statements WHERE period = ? AND status = 'draft')
@@ -100,10 +100,11 @@ export async function closeQuarter(db: SqlDb, input: { period: unknown; by: stri
       statements.push({ sql: `INSERT INTO statements (id, profile_id, period, version, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'draft', ?, ?)`, params: [id, profileId, period, (voided?.version ?? 0) + 1, at, at] });
     }
     // Items. An unstated entry's amount already includes its adjustments: those are marked as covered, not listed.
-    let net = 0, count = 0;
+    let net = 0, count = 0, bookingTax = 0, bookingNet = 0;
     const mine = entries.filter((e) => e.settlement_profile_id === profileId);
     for (const e of mine) {
       net += e.commission_net_jpy; count++;
+      if (e.commission_gross_jpy != null) { bookingNet += e.commission_net_jpy; bookingTax += e.commission_gross_jpy - e.commission_net_jpy; }
       statements.push({ sql: `INSERT INTO statement_items (id, statement_id, kind, entry_id, reservation_id, hotel_id, performed_on_jst, experience_slug, hotel_ref, base_net_jpy, rate_bp, amount_net_jpy) VALUES (?, ?, 'entry', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [randomId(), id, e.id, e.reservation_id, e.hotel_id, e.performed_on_jst, e.experience_slug, e.hotel_ref, e.base_net_jpy, e.rate_bp, e.commission_net_jpy] });
       statements.push({ sql: `UPDATE commission_entries SET statement_id = ? WHERE id = ?`, params: [id, e.id] });
@@ -111,13 +112,14 @@ export async function closeQuarter(db: SqlDb, input: { period: unknown; by: stri
     }
     for (const a of adjustments.filter((x) => x.settlement_profile_id === profileId)) {
       net += a.delta_net_jpy; count++;
+      if (a.delta_gross_jpy != null) { bookingNet += a.delta_net_jpy; bookingTax += a.delta_gross_jpy - a.delta_net_jpy; }
       statements.push({ sql: `INSERT INTO statement_items (id, statement_id, kind, entry_id, adjustment_id, reservation_id, hotel_id, performed_on_jst, experience_slug, hotel_ref, base_net_jpy, rate_bp, amount_net_jpy, note) VALUES (?, ?, 'adjustment', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [randomId(), id, a.entry_id, a.id, a.reservation_id, a.hotel_id, a.performed_on_jst, a.experience_slug, a.hotel_ref, a.base_net_jpy, a.rate_bp, a.delta_net_jpy, `前期訂正: ${a.reason}`] });
       statements.push({ sql: `UPDATE commission_adjustments SET statement_id = ? WHERE id = ?`, params: [id, a.id] });
     }
     // Totals: tax once on the total (T09), carry-in from the latest earlier statement that is not void or draft.
     const prev = await db.first<{ carried_out_jpy: number }>(`SELECT carried_out_jpy FROM statements WHERE profile_id = ? AND period < ? AND status IN ('issued','acknowledged','disputed','settled') ORDER BY period DESC, version DESC LIMIT 1`, [profileId, period]);
-    const tax = taxOnTotal(net, 1000), gross = net + tax, carriedIn = prev?.carried_out_jpy ?? 0, payable = gross + carriedIn;
+    const tax = bookingTax + taxOnTotal(net - bookingNet, 1000), gross = net + tax, carriedIn = prev?.carried_out_jpy ?? 0, payable = gross + carriedIn;
     const pays = reachesMinimumPayout(payable, profile.min_payout_jpy);
     const fee = pays && profile.fee_borne_by === "hotel" ? profile.bank_fee_jpy : 0;
     const transfer = pays ? transferAmount(payable, fee) : 0;
@@ -350,16 +352,16 @@ export interface QuarterPayment { period: string; status: "scheduled" | "paid" |
 /** Issued statements are the source of payment amounts. Unissued accruals are explicitly estimates. */
 export async function partnerQuarterPayments(db: SqlDb, hotelId: string, statements: StatementRow[]): Promise<QuarterPayment[]> {
   const rows: QuarterPayment[] = statements.filter(s => !["void", "draft"].includes(s.status)).map(s => ({ period: s.period, status: s.status === "settled" ? "paid" : s.status === "disputed" ? "disputed" : s.transfer_jpy === 0 ? "carried" : "scheduled", gross: s.gross_jpy, transfer: s.transfer_jpy, carried: s.carried_out_jpy, payDate: s.pay_date_jst, paidAt: s.settled_at?.slice(0,10) ?? null, statementId: s.id }));
-  const unstated = await db.all<{day:string;net:number;tax:number}>(`SELECT e.performed_on_jst AS day, e.commission_net_jpy AS net, e.tax_rate_bp AS tax FROM commission_entries e LEFT JOIN statements s ON s.id=e.statement_id WHERE e.hotel_id=? AND e.status IN ('confirmed','adjusted') AND e.hold_reason IS NULL AND e.performed_on_jst IS NOT NULL AND (e.statement_id IS NULL OR s.status='draft')`, [hotelId]);
-  const adjustments = await db.all<{created_at:string;net:number;tax:number}>(`SELECT a.created_at,a.delta_net_jpy AS net,e.tax_rate_bp AS tax FROM commission_adjustments a JOIN commission_entries e ON e.id=a.entry_id JOIN statements original ON original.id=e.statement_id LEFT JOIN statements target ON target.id=a.statement_id WHERE e.hotel_id=? AND original.status NOT IN ('draft','void') AND (a.statement_id IS NULL OR target.status='draft')`,[hotelId]);
-  for (const a of adjustments) unstated.push({day:jstDate(a.created_at),net:a.net,tax:a.tax});
+  const unstated = await db.all<{day:string;net:number;tax:number;gross:number|null}>(`SELECT e.performed_on_jst AS day, e.commission_net_jpy AS net, e.tax_rate_bp AS tax, e.commission_gross_jpy AS gross FROM commission_entries e LEFT JOIN statements s ON s.id=e.statement_id WHERE e.hotel_id=? AND e.status IN ('confirmed','adjusted') AND e.hold_reason IS NULL AND e.performed_on_jst IS NOT NULL AND (e.statement_id IS NULL OR s.status='draft')`, [hotelId]);
+  const adjustments = await db.all<{created_at:string;net:number;tax:number;gross:number|null}>(`SELECT a.created_at,a.delta_net_jpy AS net,e.tax_rate_bp AS tax,a.delta_gross_jpy AS gross FROM commission_adjustments a JOIN commission_entries e ON e.id=a.entry_id JOIN statements original ON original.id=e.statement_id LEFT JOIN statements target ON target.id=a.statement_id WHERE e.hotel_id=? AND original.status NOT IN ('draft','void') AND (a.statement_id IS NULL OR target.status='draft')`,[hotelId]);
+  for (const a of adjustments) unstated.push({day:jstDate(a.created_at),net:a.net,tax:a.tax,gross:a.gross});
   const profileIds = [...new Set(statements.map(s=>s.profile_id))];
   if (profileIds.length) {
     const payments = await db.all<{statement_ids_json:string;paid_at:string|null}>(`SELECT statement_ids_json,paid_at FROM payouts WHERE status='paid' AND profile_id IN (${profileIds.map(()=>"?").join(",")})`,profileIds);
     for (const payment of payments) for (const id of JSON.parse(payment.statement_ids_json) as string[]) {const row=rows.find(r=>r.statementId===id);if(row&&payment.paid_at)row.paidAt=payment.paid_at;}
   }
   const totals = new Map<string,Map<number,number>>();
-  for (const e of unstated) { const period = quarterOf(e.day), taxes = totals.get(period) ?? new Map<number,number>(); taxes.set(e.tax,(taxes.get(e.tax) ?? 0)+e.net); totals.set(period,taxes); }
+  for (const e of unstated) { const period = quarterOf(e.day), taxes = totals.get(period) ?? new Map<number,number>(); const tax = e.gross == null ? e.tax : 0; taxes.set(tax,(taxes.get(tax) ?? 0)+(e.gross ?? e.net)); totals.set(period,taxes); }
   for (const [period,taxes] of totals) rows.push({ period,status:"accruing",gross:[...taxes].reduce((n,[tax,net]) => n+net+taxOnTotal(net,tax),0),transfer:null,carried:0,payDate:payDateFor(period),paidAt:null,statementId:null });
   return rows.sort((a,b) => b.period.localeCompare(a.period));
 }
