@@ -120,3 +120,5 @@ and they are not under a Creative Commons license.
 (https://commons.wikimedia.org/wiki/File:2009-02-12_Shigaraki_ware_statues.jpg), cropped to the city-card size; credited in the footer.
 
 `public/images/partner-listings/shigaraki-pottery/*.webp` (2026-12-07) were supplied by the Shigaraki kiln through its website for its listing, pending the kiln's review of the preview page.
+
+`public/images/partner-listings/tokyo-kintsugi/*.webp` and `public/images/partner-listings/kyoto-kintsugi/*.webp` (2026-12-12) are the nine listing photos supplied by the kintsugi studio through Richard (Tokyo Ebisu/Asakusa and Kyoto studios). Photos taken from the studio's website were removed the same day at the studio's request; none of its website text or design is reproduced.
