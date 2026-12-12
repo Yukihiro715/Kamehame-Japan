@@ -25,6 +25,11 @@ const HOTEL_NAV: [string, keyof typeof DICT.ja.nav][] = [["/partner/", "dashboar
 const NAV_ICONS = { account: FileText, dashboard: LayoutDashboard, experiences: MapPin, cases: ClipboardList, reservations: CalendarDays, materials: QrCode, brochures: FileText, settlement: Wallet, guide: BookOpen };
 const HOTEL_KEY = "kh-portal-hotel";
 const LANG_KEY = "kh-portal-lang";
+/** The password set-up token from the mailed link (`#setup=`; `#password-token=` for links sent before 2026-12-12). */
+function setupTokenFromHash(): string | null {
+  const h = new URLSearchParams(window.location.hash.slice(1));
+  return h.get("setup") ?? h.get("password-token");
+}
 const SIDEBAR_KEY = "kh-portal-sidebar";
 const DESKTOP = "(min-width: 961px)";
 
@@ -72,7 +77,7 @@ export function PortalShell({ kind, children, title, titleKey }: { kind: Kind; c
     }), [kind, applyLang]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize the incoming reset link after hydration
-    if (new URLSearchParams(window.location.hash.slice(1)).has("password-token")) setMe(null);
+    if (setupTokenFromHash()) setMe(null);
     else void load();
   }, [load, kind]);
   const closeMenu = useCallback(() => {
@@ -190,7 +195,7 @@ function Login({ kind, onDone, lang, onLang }: { kind: Kind; onDone: () => void;
   const [resetMode, setResetMode] = useState(false), [resetToken, setResetToken] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   useEffect(() => {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get("password-token");
+    const token = setupTokenFromHash();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the fragment is available only in the browser
     if (token) { setResetToken(token); window.history.replaceState(null, "", window.location.pathname + window.location.search); }
   }, [kind]);

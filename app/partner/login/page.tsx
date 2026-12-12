@@ -1,2 +1,9 @@
 import { PortalShell } from "@/components/portal/shell";
-export default function Page() { return <PortalShell kind="hotel"><p /></PortalShell>; }
+import { LoginIdentity } from "@/components/portal/login-identity";
+
+export default function Page() {
+  return <>
+    <PortalShell kind="hotel"><p /></PortalShell>
+    <LoginIdentity kind="hotel" />
+  </>;
+}

@@ -695,3 +695,9 @@ dialog.pt-share-modal { width: min(46rem, calc(100vw - 24px)); }
 
 /* Native validation focus lands below the sticky header */
 .pt-partner .pt-field :is(input,select,textarea), .pt-date-field button { scroll-margin-top: 96px; }
+
+/* Server-rendered operator identity under the sign-in box (see components/portal/login-identity.tsx) */
+.pt-login-identity { max-width: 420px; margin: 0 auto; padding: 0 20px 40px; text-align: center; font-size: 12px; line-height: 1.7; color: #6b675f; }
+.pt-login-identity p { margin: 0 0 6px; }
+.pt-login-identity a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.pt-root:has(+ .pt-login-identity) .pt-login { min-height: calc(100vh - 140px); }
