@@ -111,12 +111,11 @@ export default async function BabysitterPage({ params }: Props) {
             <table className="xp-pricing sp-fees">
               <tbody>
                 <tr><td><b>{B.fee.english}</b><small>{B.fee.minimum(FEES.minHours)}</small></td><td className="total"><Fx>{feeYen(FEES.hourEn)}</Fx> <span className="sp-unit">{B.fee.perHour}</span></td></tr>
-                <tr><td><b>{B.fee.japanese}</b><small>{B.fee.minimum(FEES.minHours)}</small></td><td className="total"><Fx>{feeYen(FEES.hourJa)}</Fx> <span className="sp-unit">{B.fee.perHour}</span></td></tr>
                 <tr><td>{B.fee.night}</td><td>+<Fx>{feeYen(FEES.night)}</Fx> <span className="sp-unit">{B.fee.perHour}</span></td></tr>
                 <tr><td>{B.fee.weekend}</td><td>+<Fx>{feeYen(FEES.weekend)}</Fx> <span className="sp-unit">{B.fee.perHour}</span></td></tr>
                 <tr><td>{B.fee.peak}</td><td>+<Fx>{feeYen(FEES.peak)}</Fx> <span className="sp-unit">{B.fee.perHour}</span></td></tr>
                 <tr><td>{B.fee.bath}</td><td>+<Fx>{feeYen(FEES.bath)}</Fx> <span className="sp-unit">{B.fee.perTime}</span></td></tr>
-                <tr><td>{B.fee.second(FEES.secondPct, FEES.secondOlderPct)}<small>{B.fee.third}</small></td><td /></tr>
+                <tr><td>{B.fee.second(FEES.secondPct)}<small>{B.fee.third}</small></td><td /></tr>
                 <tr><td>{B.fee.notice2}</td><td>+<Fx>{feeYen(FEES.notice2)}</Fx></td></tr>
                 <tr><td>{B.fee.notice1}</td><td>+<Fx>{feeYen(FEES.notice1)}</Fx></td></tr>
                 <tr><td>{B.fee.transport}</td><td>{B.fee.transportNote}</td></tr>

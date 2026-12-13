@@ -65,7 +65,7 @@ export interface SupportCopy {
     priceH: string;
     priceLead: string;
     /** Labels for the fee table; figures come from lib/support-fees.ts. */
-    fee: { perHour: string; english: string; japanese: string; minimum: (h: number) => string; night: string; weekend: string; peak: string; bath: string; perTime: string; second: (pct: number, older: number) => string; third: string; notice2: string; notice1: string; transport: string; transportNote: string; cancelH: string; cancel: string[]; note: string };
+    fee: { perHour: string; english: string; minimum: (h: number) => string; night: string; weekend: string; peak: string; bath: string; perTime: string; second: (pct: number) => string; third: string; notice2: string; notice1: string; transport: string; transportNote: string; cancelH: string; cancel: string[]; note: string };
     price: string[];
     flowH: string;
     flow: { title: string; body: string }[];
@@ -116,7 +116,7 @@ const en: SupportCopy = {
     about: [
       "Tell us the date, where the children will be, the hours, their ages and the language you would like. We check a sitter's availability with our partner agencies and send you a quote, usually within one business day. Nothing is paid until you confirm.",
       "The sitter comes to you: your hotel room, a serviced apartment, or in some cases the venue of your experience. They bring what they need to play, read and keep the children's routine; meals and bedtimes follow your instructions. You receive a short written note of how the hours went.",
-      "Sitters are screened, trained and insured by the agencies we work with, and they speak English; Japanese is always possible and other languages can sometimes be arranged. KAMEHAME JAPAN stays your single point of contact before, during and after.",
+      "Sitters are screened, trained and insured by the agencies we work with, and they speak English; other languages can sometimes be arranged. KAMEHAME JAPAN stays your single point of contact before, during and after.",
     ],
     scenesH: "When guests use it",
     scenes: [
@@ -131,7 +131,7 @@ const en: SupportCopy = {
     notCare: "Sitters do not drive, give medication other than what you have left clear written instructions for, or care for a child who is unwell with a fever; tell us about allergies and medical needs when you request so we can say in advance what is possible.",
         priceH: "Fees",
     priceLead: "Guide prices, tax included. Your quote confirms the exact amount for your dates before anything is booked.",
-    fee: { perHour: "per hour", english: "English-speaking sitter", japanese: "Japanese-speaking sitter", minimum: (h) => `Minimum ${h} hours per booking, then in 30-minute steps`, night: "Night and early morning (20:00–8:00)", weekend: "Weekends and public holidays", peak: "Golden Week, Obon, New Year", bath: "Bath assistance", perTime: "per time", second: (pct, older) => `Second child: +${pct}% of the hourly fee (+${older}% when either child is four or older)`, third: "Third child at the same time: no extra charge", notice2: "Requests after 18:00 two business days before", notice1: "Requests after 18:00 one business day before", transport: "Sitter's transport", transportNote: "at cost", cancelH: "Cancellation", cancel: ["Free until 18:00 two business days before", "50% of the fee after that", "100% after 18:00 one business day before"], note: "Weekday 8:00–20:00 is the standard rate. Payment by card link once you confirm the quote; nothing is charged before." },
+    fee: { perHour: "per hour", english: "English-speaking sitter", minimum: (h) => `Minimum ${h} hours per booking, then in 30-minute steps`, night: "Night and early morning (20:00–8:00)", weekend: "Weekends and public holidays", peak: "Golden Week, Obon, New Year", bath: "Bath assistance", perTime: "per time", second: (pct) => `Second child: +${pct}% of the hourly fee`, third: "Third child at the same time: no extra charge", notice2: "Requests after 18:00, 2 business days before", notice1: "Requests after 18:00, 1 business day before", transport: "Sitter's transport", transportNote: "at cost", cancelH: "Cancellation", cancel: ["Free until 18:00, 2 business days before", "50% of the fee after that", "100% after 18:00, 1 business day before"], note: "Weekday 8:00–20:00 is the standard rate. Payment by card link once you confirm the quote; nothing is charged before." },
     price: ["An hourly rate for the hours you book, with a minimum booking length", "Early mornings, late evenings, weekends and public holidays carry a surcharge", "A second child usually costs a reduced additional rate", "The sitter's transport to your hotel is added at cost", "Short notice (under a week) may not be available or may carry a surcharge", "Payment by card link once you confirm; cancellation terms come with the quote"],
     flowH: "From request to the day",
     flow: [
@@ -142,7 +142,7 @@ const en: SupportCopy = {
     ],
     faqH: "Questions",
     faq: [
-      { q: "Which languages do sitters speak?", a: "English is standard. Japanese is always available, and Chinese or other languages can sometimes be arranged; tell us when you request." },
+      { q: "Which languages do sitters speak?", a: "English is standard. Chinese or other languages can sometimes be arranged; tell us when you request." },
       { q: "How are sitters screened?", a: "Through the agencies we work with: identity and background checks, interviews, training and insurance. We only work with agencies whose screening we have reviewed ourselves." },
       { q: "Can the sitter come to the golf club or the restaurant?", a: "Usually the sitter cares for the children at your hotel, which is calmer for them. Care at a venue is possible when the venue agrees and has a suitable room; ask us and we check." },
       { q: "How much notice do you need?", a: "A week or more is ideal. We can often arrange shorter notice, sometimes with a surcharge; it is always worth asking." },
@@ -194,7 +194,7 @@ const ja: SupportCopy = {
     about: [
       "日程、お子さまが過ごす場所、時間帯、年齢、希望の言語をお知らせください。提携事業者にシッターの空きを確認し、通常1営業日以内にお見積もりをお送りします。確定までお支払いはありません。",
       "シッターはお客様のもとへ伺います。ホテルの客室、サービスアパートメント、場合によっては体験の会場へ。遊びや読み聞かせの道具を持参し、食事や就寝はご指示どおりに。終了時に簡単な報告をお渡しします。",
-      "シッターは提携事業者が審査・研修・保険加入のうえで派遣し、英語を話します。日本語は常に可能で、他の言語も手配できる場合があります。前後のご連絡はすべてKAMEHAME JAPANが窓口です。",
+      "シッターは提携事業者が審査・研修・保険加入のうえで派遣し、英語を話します。他の言語も手配できる場合があります。前後のご連絡はすべてKAMEHAME JAPANが窓口です。",
     ],
     scenesH: "こんな場面で",
     scenes: [
@@ -209,7 +209,7 @@ const ja: SupportCopy = {
     notCare: "運転、書面の指示がない投薬、発熱など体調の悪いお子さまの保育はお受けできません。アレルギーや医療上の配慮はお申し込み時にお知らせください。事前に可否をお伝えします。",
         priceH: "料金",
     priceLead: "税込の目安料金です。手配前にお見積もりで日程ごとの正確な金額を確認いただきます。",
-    fee: { perHour: "／時間", english: "英語の話せるシッター", japanese: "日本語のシッター", minimum: (h) => `1回あたり最低${h}時間、以降30分単位`, night: "夜間・早朝（20:00〜8:00）", weekend: "土日祝", peak: "GW・お盆・年末年始", bath: "入浴補助", perTime: "／回", second: (pct, older) => `2人目のお子さま：時間料金の+${pct}%（どちらかが4歳以上なら+${older}%）`, third: "3人同時：3人目は無料", notice2: "2営業日前18:00以降のご依頼", notice1: "1営業日前18:00以降のご依頼", transport: "シッターの交通費", transportNote: "実費", cancelH: "取消規定", cancel: ["2営業日前18:00まで無料", "以降は料金の50%", "1営業日前18:00以降は100%"], note: "平日8:00〜20:00が基準料金です。お支払いはお見積もり確定後にカード決済リンクで。それまで請求はありません。" },
+    fee: { perHour: "／時間", english: "英語の話せるシッター", minimum: (h) => `1回あたり最低${h}時間、以降30分単位`, night: "夜間・早朝（20:00〜8:00）", weekend: "土日祝", peak: "GW・お盆・年末年始", bath: "入浴補助", perTime: "／回", second: (pct) => `2人目のお子さま：時間料金の+${pct}%`, third: "3人同時：3人目は無料", notice2: "2営業日前18:00以降のご依頼", notice1: "1営業日前18:00以降のご依頼", transport: "シッターの交通費", transportNote: "実費", cancelH: "取消規定", cancel: ["2営業日前18:00まで無料", "以降は料金の50%", "1営業日前18:00以降は100%"], note: "平日8:00〜20:00が基準料金です。お支払いはお見積もり確定後にカード決済リンクで。それまで請求はありません。" },
     price: ["ご予約時間に対する時間料金。最低利用時間があります", "早朝・夜間・週末・祝日は割増", "2人目のお子さまは通常、割安な追加料金", "シッターの交通費は実費", "1週間を切るご依頼は手配できない、または割増となる場合があります", "確定後にカード決済リンクでお支払い。取消規定はお見積もりに記載"],
     flowH: "お申し込みから当日まで",
     flow: [
@@ -220,7 +220,7 @@ const ja: SupportCopy = {
     ],
     faqH: "よくある質問",
     faq: [
-      { q: "シッターは何語を話しますか？", a: "英語が標準です。日本語は常に可能、中国語などは手配できる場合があります。お申し込み時にお知らせください。" },
+      { q: "シッターは何語を話しますか？", a: "英語が標準です。中国語などは手配できる場合があります。お申し込み時にお知らせください。" },
       { q: "シッターの審査は？", a: "提携事業者が身元確認、面接、研修、保険加入を行います。審査内容を私たち自身で確認した事業者とだけ提携しています。" },
       { q: "ゴルフ場やレストランまで来てもらえますか？", a: "通常はホテルでお預かりします。お子さまにとって落ち着いて過ごせるためです。会場側の了承と適した部屋があれば会場での保育も可能です。ご相談ください。" },
       { q: "どのくらい前に申し込めばいいですか？", a: "1週間以上前が理想です。それより短くても手配できることが多く、割増になる場合があります。まずはお問い合わせください。" },
@@ -272,7 +272,7 @@ const es: SupportCopy = {
     about: [
       "Dinos la fecha, dónde estarán los niños, el horario, sus edades y el idioma que prefieres. Consultamos la disponibilidad de una canguro con nuestras agencias asociadas y te enviamos un presupuesto, normalmente en un día laborable. No se paga nada hasta que confirmes.",
       "La canguro va a donde estés: tu habitación de hotel, un apartamento con servicios o, en algunos casos, el lugar de tu experiencia. Lleva lo necesario para jugar, leer y mantener la rutina de los niños; comidas y hora de dormir según tus instrucciones. Recibes una breve nota escrita de cómo fueron las horas.",
-      "Las canguros están seleccionadas, formadas y aseguradas por las agencias con las que trabajamos, y hablan inglés; el japonés siempre es posible y a veces se pueden organizar otros idiomas. KAMEHAME JAPAN sigue siendo tu único contacto antes, durante y después.",
+      "Las canguros están seleccionadas, formadas y aseguradas por las agencias con las que trabajamos, y hablan inglés; a veces se pueden organizar otros idiomas. KAMEHAME JAPAN sigue siendo tu único contacto antes, durante y después.",
     ],
     scenesH: "Cuándo lo usan nuestros huéspedes",
     scenes: [
@@ -287,7 +287,7 @@ const es: SupportCopy = {
     notCare: "Las canguros no conducen, no administran medicamentos salvo con tus instrucciones claras por escrito, ni cuidan a un niño con fiebre; indícanos alergias y necesidades médicas al solicitar para que podamos decirte de antemano qué es posible.",
         priceH: "Tarifas",
     priceLead: "Precios orientativos, impuestos incluidos. Tu presupuesto confirma el importe exacto para tus fechas antes de reservar nada.",
-    fee: { perHour: "por hora", english: "Canguro que habla inglés", japanese: "Canguro que habla japonés", minimum: (h) => `Mínimo ${h} horas por reserva, luego en tramos de 30 minutos`, night: "Noche y madrugada (20:00–8:00)", weekend: "Fines de semana y festivos", peak: "Golden Week, Obon, Año Nuevo", bath: "Ayuda con el baño", perTime: "por vez", second: (pct, older) => `Segundo niño: +${pct}% de la tarifa por hora (+${older}% si alguno tiene cuatro años o más)`, third: "Tercer niño al mismo tiempo: sin cargo adicional", notice2: "Solicitudes después de las 18:00 dos días laborables antes", notice1: "Solicitudes después de las 18:00 un día laborable antes", transport: "Transporte de la canguro", transportNote: "a su coste", cancelH: "Cancelación", cancel: ["Gratis hasta las 18:00 dos días laborables antes", "50% de la tarifa después", "100% después de las 18:00 un día laborable antes"], note: "La tarifa estándar es de lunes a viernes de 8:00 a 20:00. Pago con enlace de tarjeta al confirmar el presupuesto; no se cobra nada antes." },
+    fee: { perHour: "por hora", english: "Canguro que habla inglés", minimum: (h) => `Mínimo ${h} horas por reserva, luego en tramos de 30 minutos`, night: "Noche y madrugada (20:00–8:00)", weekend: "Fines de semana y festivos", peak: "Golden Week, Obon, Año Nuevo", bath: "Ayuda con el baño", perTime: "por vez", second: (pct) => `Segundo niño: +${pct}% de la tarifa por hora`, third: "Tercer niño al mismo tiempo: sin cargo adicional", notice2: "Solicitudes después de las 18:00 dos días laborables antes", notice1: "Solicitudes después de las 18:00 un día laborable antes", transport: "Transporte de la canguro", transportNote: "a su coste", cancelH: "Cancelación", cancel: ["Gratis hasta las 18:00 dos días laborables antes", "50% de la tarifa después", "100% después de las 18:00 un día laborable antes"], note: "La tarifa estándar es de lunes a viernes de 8:00 a 20:00. Pago con enlace de tarjeta al confirmar el presupuesto; no se cobra nada antes." },
     price: ["Una tarifa por hora para las horas reservadas, con una duración mínima", "Madrugadas, noches, fines de semana y festivos tienen recargo", "Un segundo niño suele tener una tarifa adicional reducida", "El transporte de la canguro a tu hotel se añade a su coste", "Con poca antelación (menos de una semana) puede no haber disponibilidad o haber recargo", "Pago con enlace de tarjeta al confirmar; las condiciones de cancelación llegan con el presupuesto"],
     flowH: "De la solicitud al día",
     flow: [
@@ -298,7 +298,7 @@ const es: SupportCopy = {
     ],
     faqH: "Preguntas",
     faq: [
-      { q: "¿Qué idiomas hablan las canguros?", a: "El inglés es lo habitual. El japonés siempre está disponible, y el chino u otros idiomas a veces pueden organizarse; dínoslo al solicitar." },
+      { q: "¿Qué idiomas hablan las canguros?", a: "El inglés es lo habitual. El chino u otros idiomas a veces pueden organizarse; dínoslo al solicitar." },
       { q: "¿Cómo se seleccionan las canguros?", a: "A través de las agencias con las que trabajamos: verificación de identidad y antecedentes, entrevistas, formación y seguro. Solo trabajamos con agencias cuya selección hemos revisado nosotros mismos." },
       { q: "¿Puede la canguro venir al club de golf o al restaurante?", a: "Normalmente cuida a los niños en tu hotel, que es más tranquilo para ellos. El cuidado en el lugar es posible cuando el lugar lo acepta y tiene una sala adecuada; pregúntanos y lo comprobamos." },
       { q: "¿Con cuánta antelación hay que avisar?", a: "Una semana o más es lo ideal. A menudo podemos organizarlo con menos tiempo, a veces con recargo; siempre vale la pena preguntar." },
@@ -350,7 +350,7 @@ const fr: SupportCopy = {
     about: [
       "Indiquez-nous la date, où seront les enfants, les horaires, leur âge et la langue souhaitée. Nous vérifions la disponibilité d'une garde auprès de nos agences partenaires et vous envoyons un devis, généralement sous un jour ouvré. Rien n'est payé avant votre confirmation.",
       "La garde vient à vous : votre chambre d'hôtel, un appartement avec services ou, dans certains cas, le lieu de votre expérience. Elle apporte de quoi jouer, lire et garder le rythme des enfants ; repas et coucher suivent vos consignes. Vous recevez un court compte rendu écrit des heures passées.",
-      "Les gardes sont sélectionnées, formées et assurées par les agences avec lesquelles nous travaillons, et parlent anglais ; le japonais est toujours possible et d'autres langues peuvent parfois être organisées. KAMEHAME JAPAN reste votre interlocuteur unique avant, pendant et après.",
+      "Les gardes sont sélectionnées, formées et assurées par les agences avec lesquelles nous travaillons, et parlent anglais ; d'autres langues peuvent parfois être organisées. KAMEHAME JAPAN reste votre interlocuteur unique avant, pendant et après.",
     ],
     scenesH: "Quand nos hôtes y font appel",
     scenes: [
@@ -365,7 +365,7 @@ const fr: SupportCopy = {
     notCare: "Les gardes ne conduisent pas, ne donnent pas de médicaments sans vos consignes écrites claires et ne gardent pas un enfant fiévreux ; signalez allergies et besoins médicaux lors de la demande pour que nous puissions dire à l'avance ce qui est possible.",
         priceH: "Tarifs",
     priceLead: "Prix indicatifs, taxes comprises. Votre devis confirme le montant exact pour vos dates avant toute réservation.",
-    fee: { perHour: "de l'heure", english: "Garde anglophone", japanese: "Garde japonophone", minimum: (h) => `Minimum ${h} heures par réservation, puis par tranches de 30 minutes`, night: "Nuit et tôt le matin (20 h–8 h)", weekend: "Week-ends et jours fériés", peak: "Golden Week, Obon, Nouvel An", bath: "Aide au bain", perTime: "par fois", second: (pct, older) => `Deuxième enfant : +${pct} % du tarif horaire (+${older} % si l'un des deux a quatre ans ou plus)`, third: "Troisième enfant en même temps : sans supplément", notice2: "Demandes après 18 h deux jours ouvrés avant", notice1: "Demandes après 18 h un jour ouvré avant", transport: "Transport de la garde", transportNote: "au coût réel", cancelH: "Annulation", cancel: ["Gratuite jusqu'à 18 h deux jours ouvrés avant", "50 % du tarif ensuite", "100 % après 18 h un jour ouvré avant"], note: "Le tarif de base s'applique en semaine de 8 h à 20 h. Paiement par lien carte à la confirmation du devis ; rien n'est débité avant." },
+    fee: { perHour: "de l'heure", english: "Garde anglophone", minimum: (h) => `Minimum ${h} heures par réservation, puis par tranches de 30 minutes`, night: "Nuit et tôt le matin (20 h–8 h)", weekend: "Week-ends et jours fériés", peak: "Golden Week, Obon, Nouvel An", bath: "Aide au bain", perTime: "par fois", second: (pct) => `Deuxième enfant : +${pct} % du tarif horaire`, third: "Troisième enfant en même temps : sans supplément", notice2: "Demandes après 18 h deux jours ouvrés avant", notice1: "Demandes après 18 h un jour ouvré avant", transport: "Transport de la garde", transportNote: "au coût réel", cancelH: "Annulation", cancel: ["Gratuite jusqu'à 18 h deux jours ouvrés avant", "50 % du tarif ensuite", "100 % après 18 h un jour ouvré avant"], note: "Le tarif de base s'applique en semaine de 8 h à 20 h. Paiement par lien carte à la confirmation du devis ; rien n'est débité avant." },
     price: ["Un tarif horaire pour les heures réservées, avec une durée minimale", "Tôt le matin, tard le soir, week-ends et jours fériés : majoration", "Un deuxième enfant coûte généralement un supplément réduit", "Le transport de la garde jusqu'à votre hôtel est ajouté au coût réel", "À moins d'une semaine, la garde peut être indisponible ou majorée", "Paiement par lien carte à la confirmation ; les conditions d'annulation accompagnent le devis"],
     flowH: "De la demande au jour J",
     flow: [
@@ -376,7 +376,7 @@ const fr: SupportCopy = {
     ],
     faqH: "Questions",
     faq: [
-      { q: "Quelles langues parlent les gardes ?", a: "L'anglais est la norme. Le japonais est toujours possible, et le chinois ou d'autres langues peuvent parfois être organisés ; dites-le-nous lors de la demande." },
+      { q: "Quelles langues parlent les gardes ?", a: "L'anglais est la norme. Le chinois ou d'autres langues peuvent parfois être organisés ; dites-le-nous lors de la demande." },
       { q: "Comment les gardes sont-elles sélectionnées ?", a: "Par les agences avec lesquelles nous travaillons : vérification d'identité et d'antécédents, entretiens, formation et assurance. Nous ne travaillons qu'avec des agences dont nous avons nous-mêmes examiné la sélection." },
       { q: "La garde peut-elle venir au golf ou au restaurant ?", a: "En général, la garde s'occupe des enfants à votre hôtel, plus calme pour eux. Une garde sur place est possible si le lieu l'accepte et dispose d'une pièce adaptée ; demandez-nous, nous vérifions." },
       { q: "Quel délai faut-il prévoir ?", a: "Une semaine ou plus, idéalement. Nous pouvons souvent organiser plus court, parfois avec majoration ; cela vaut toujours la peine de demander." },
@@ -428,7 +428,7 @@ const zh: SupportCopy = {
     about: [
       "告訴我們日期、孩子所在地點、時段、年齡與希望的語言。我們向合作機構確認保母檔期，通常在一個工作天內寄出報價。確認前不需付款。",
       "保母會到您身邊：飯店客房、服務式公寓，有時也可到體驗場地。她們會帶來遊戲與閱讀所需的物品，並維持孩子的作息；用餐與就寢依照您的指示。結束時您會收到簡短的書面紀錄。",
-      "保母由我們合作的機構審核、培訓並投保，並且會說英語；日語隨時可以，其他語言有時也可安排。事前、當天與事後，KAMEHAME JAPAN 都是您唯一的聯絡窗口。",
+      "保母由我們合作的機構審核、培訓並投保，並且會說英語；其他語言有時也可安排。事前、當天與事後，KAMEHAME JAPAN 都是您唯一的聯絡窗口。",
     ],
     scenesH: "旅客常用的時機",
     scenes: [
@@ -443,7 +443,7 @@ const zh: SupportCopy = {
     notCare: "保母不開車、不在沒有您明確書面指示下給藥，也不照顧發燒等身體不適的孩子；請在申請時告知過敏與醫療需求，我們會事先說明可行範圍。",
         priceH: "費用",
     priceLead: "含稅參考價。安排前會以報價確認您日期的確切金額。",
-    fee: { perHour: "／小時", english: "英語保母", japanese: "日語保母", minimum: (h) => `每次最少 ${h} 小時，之後以 30 分鐘為單位`, night: "夜間與清晨（20:00–8:00）", weekend: "週末與假日", peak: "黃金週、盂蘭盆節、新年", bath: "洗澡協助", perTime: "／次", second: (pct, older) => `第二位孩子：時薪的 +${pct}%（其中一位滿四歲則為 +${older}%）`, third: "三位同時：第三位免費", notice2: "兩個工作天前 18:00 之後的申請", notice1: "一個工作天前 18:00 之後的申請", transport: "保母交通費", transportNote: "實報實銷", cancelH: "取消規定", cancel: ["兩個工作天前 18:00 之前免費", "之後為費用的 50%", "一個工作天前 18:00 之後為 100%"], note: "平日 8:00–20:00 為標準費率。確認報價後以信用卡連結付款，在此之前不收費。" },
+    fee: { perHour: "／小時", english: "英語保母", minimum: (h) => `每次最少 ${h} 小時，之後以 30 分鐘為單位`, night: "夜間與清晨（20:00–8:00）", weekend: "週末與假日", peak: "黃金週、盂蘭盆節、新年", bath: "洗澡協助", perTime: "／次", second: (pct) => `第二位孩子：時薪的 +${pct}%`, third: "三位同時：第三位免費", notice2: "兩個工作天前 18:00 之後的申請", notice1: "一個工作天前 18:00 之後的申請", transport: "保母交通費", transportNote: "實報實銷", cancelH: "取消規定", cancel: ["兩個工作天前 18:00 之前免費", "之後為費用的 50%", "一個工作天前 18:00 之後為 100%"], note: "平日 8:00–20:00 為標準費率。確認報價後以信用卡連結付款，在此之前不收費。" },
     price: ["依預訂時數計算的時薪，設有最低時數", "清晨、深夜、週末與假日加價", "第二位孩子通常以較低的加收費用計算", "保母前往您飯店的交通費實報實銷", "一週內的臨時申請可能無法安排或需加價", "確認後以信用卡連結付款；取消規定隨報價附上"],
     flowH: "從申請到當天",
     flow: [
@@ -454,7 +454,7 @@ const zh: SupportCopy = {
     ],
     faqH: "常見問題",
     faq: [
-      { q: "保母說哪些語言？", a: "英語為標準。日語隨時可以，中文或其他語言有時可安排；請在申請時告知。" },
+      { q: "保母說哪些語言？", a: "英語為標準。中文或其他語言有時可安排；請在申請時告知。" },
       { q: "保母如何審核？", a: "由我們合作的機構進行：身分與背景查核、面試、培訓與保險。我們只與審核流程經我們親自確認的機構合作。" },
       { q: "保母可以到球場或餐廳嗎？", a: "通常在您的飯店照顧孩子，對孩子較為安穩。若場地同意並有合適的房間，也可在場地托育；請詢問我們確認。" },
       { q: "需要提前多久申請？", a: "最好一週以上。較短的時間多半也能安排，有時需加價；歡迎先詢問。" },
