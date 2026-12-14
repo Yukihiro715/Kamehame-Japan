@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useOverlayHistory } from "./use-overlay-history";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
 
@@ -33,21 +35,20 @@ function GalleryView({ photos, lang }: { photos: GolfPhoto[]; lang: Lang }) {
   const opener = useRef<HTMLElement | null>(null);
   const [index, setIndex] = useState(0);
   const [wide, setWide] = useState(false);
-  const [view, setView] = useState<View | null>(null);
+  const { view, show, close } = useOverlayHistory<View>();
   const n = photos.length;
   const captionOf = (p: GolfPhoto) => p.caption ?? p.alt;
 
   const open = (v: View) => {
     opener.current = document.activeElement as HTMLElement | null;
-    setView(v);
+    show(v);
   };
-  const close = () => {
-    setView(null);
-    // Focus goes back to where the visitor was, as a dialog should.
-    opener.current?.focus?.();
-  };
-  const closeSingle = () => setView((v) => (v?.mode === "single" && v.fromSheet ? { mode: "sheet" } : null));
-  const step = (d: number) => setView((v) => (v?.mode === "single" ? { ...v, index: (v.index + d + n) % n } : v));
+  useEffect(() => {
+    if (!view) opener.current?.focus({ preventScroll: true });
+  }, [view]);
+  const step = useCallback((d: number) => {
+    if (view?.mode === "single") show({ ...view, index: (view.index + d + n) % n }, true);
+  }, [view, show, n]);
   const single = view?.mode === "single" ? view.index : null;
 
   // The grid on wide screens shows five photos at once; the phone track
@@ -82,7 +83,7 @@ function GalleryView({ photos, lang }: { photos: GolfPhoto[]; lang: Lang }) {
   useEffect(() => {
     if (!view) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); if (view.mode === "single" && view.fromSheet) setView({ mode: "sheet" }); else close(); }
+      if (e.key === "Escape") { e.preventDefault(); close(); }
       if (view.mode === "single" && e.key === "ArrowRight") step(1);
       if (view.mode === "single" && e.key === "ArrowLeft") step(-1);
     };
@@ -90,8 +91,7 @@ function GalleryView({ photos, lang }: { photos: GolfPhoto[]; lang: Lang }) {
     document.body.style.overflow = "hidden";
     document.body.dataset.khModal = "1";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; delete document.body.dataset.khModal; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- close/step are stable closures over setView
-  }, [view, n]);
+  }, [view, step, close]);
 
   // The lightbox takes focus when it opens, so Escape and the arrow keys work at once.
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -128,15 +128,15 @@ function GalleryView({ photos, lang }: { photos: GolfPhoto[]; lang: Lang }) {
         </div>
       )}
 
-      {view?.mode === "sheet" && (
-        <div className="photo-sheet" role="dialog" aria-modal="true" aria-label={D.allPhotosH(n)}>
+      {(view?.mode === "sheet" || view?.fromSheet) && (
+        <div className="photo-sheet" style={view.mode === "single" ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={D.allPhotosH(n)}>
           <header className="photo-sheet-bar">
             <button type="button" onClick={close}><ArrowLeft size={18} /> {D.back}</button>
             <b>{D.allPhotosH(n)}</b>
           </header>
           <div className="photo-sheet-grid gg-sheet-grid">
             {photos.map((p, i) => (
-              <button type="button" key={p.img} onClick={() => setView({ mode: "single", index: i, fromSheet: true })} aria-label={captionOf(p)}>
+              <button type="button" key={p.img} onClick={() => show({ mode: "single", index: i, fromSheet: true })} aria-label={captionOf(p)}>
                 <img src={thumb(p.img)} alt={p.alt} loading={i < 9 ? "eager" : "lazy"} />
                 </button>
             ))}
@@ -145,8 +145,8 @@ function GalleryView({ photos, lang }: { photos: GolfPhoto[]; lang: Lang }) {
       )}
 
       {single !== null && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={captionOf(photos[single])} onClick={closeSingle}>
-          <button type="button" ref={closeBtn} className="lightbox-close" aria-label={D.close} onClick={(e) => { e.stopPropagation(); if (view?.mode === "single" && view.fromSheet) setView({ mode: "sheet" }); else close(); }}><X size={22} /></button>
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={captionOf(photos[single])} onClick={close}>
+          <button type="button" ref={closeBtn} className="lightbox-close" aria-label={D.close}><X size={22} /></button>
           <button type="button" className="lightbox-nav prev" aria-label="Previous" onClick={(e) => { e.stopPropagation(); step(-1); }}><ChevronLeft size={26} /></button>
           <figure onClick={(e) => e.stopPropagation()}>
             <img src={photos[single].img} alt={photos[single].alt} />

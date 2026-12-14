@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ArrowDownRight, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Brand } from "@/components/site/brand";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { CurrencySwitcher } from "@/components/site/currency-switcher";
-import { catalogFor, TOURS_PUBLISHED } from "@/lib/catalog";
+import { SiteNavigation } from "./site-navigation";
+import { TOURS_PUBLISHED } from "@/lib/catalog";
 import { t, type Lang } from "@/lib/i18n";
 
 export function SiteHeader({ variant = "overlay", lang = "en", languageLinks }: {
@@ -14,13 +15,13 @@ export function SiteHeader({ variant = "overlay", lang = "en", languageLinks }: 
   languageLinks?: Partial<Record<Lang, string>>;
 }) {
   const T = t(lang);
-  // Cities appear once they have something bookable in them.
-  const { cities } = catalogFor(lang);
   const navigation: [string, string][] = [
-    ...cities.map((c) => [c.title, `/${lang}/${c.slug}/`] as [string, string]),
     [T.navExperiences, `/${lang}/experiences/`],
     [T.navSupport, `/${lang}/support/`],
     ...(TOURS_PUBLISHED ? [[T.navTours, `/${lang}/tours/`] as [string, string]] : []),
+    [T.journalH, `/${lang}/journal/`],
+    [T.navFaq, `/${lang}/faq/`],
+    [T.contactH, `/${lang}/contact/`],
     [T.navApproach, `/${lang}/about/`],
   ];
   return (
@@ -39,10 +40,7 @@ export function SiteHeader({ variant = "overlay", lang = "en", languageLinks }: 
           </SheetTrigger>
           <SheetContent className="mobile-menu">
             <SheetTitle><Brand lang={lang} /></SheetTitle>
-            <nav aria-label="Mobile navigation">
-              {navigation.map(([label, href]) => <Link key={label} href={href}>{label}<ArrowDownRight size={18} /></Link>)}
-            </nav>
-            <p>{T.langNote}</p>
+            <SiteNavigation lang={lang} />
           </SheetContent>
         </Sheet>
       </div>

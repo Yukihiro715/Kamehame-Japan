@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useOverlayHistory } from "./use-overlay-history";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Images, ArrowLeft } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
 
@@ -15,13 +17,12 @@ export function Gallery({ photos, lang, note }: { photos: Photo[]; lang: Lang; n
   const D = t(lang).detail;
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const [view, setView] = useState<View | null>(null);
+  const { view, show, close } = useOverlayHistory<View>();
   const open = view?.mode === "single" ? view.index : null;
-  const setOpen = (i: number | null, fromSheet = false) => setView(i === null ? null : { mode: "single", index: i, fromSheet });
-  const step = (d: number) => setView((v) => (v?.mode === "single" ? { ...v, index: (v.index + d + photos.length) % photos.length } : v));
-  // Closing the single view returns to the sheet it was opened from.
-  // Idempotent: the close button's click also bubbles to the overlay.
-  const closeSingle = () => setView((v) => (v?.mode === "single" ? (v.fromSheet ? { mode: "sheet" } : null) : v));
+  const setOpen = (index: number, fromSheet = false) => show({ mode: "single", index, fromSheet });
+  const step = useCallback((d: number) => {
+    if (view?.mode === "single") show({ ...view, index: (view.index + d + photos.length) % photos.length }, true);
+  }, [view, show, photos.length]);
 
   // Keep the counter in step with whichever photo is snapped into view.
   useEffect(() => {
@@ -37,22 +38,22 @@ export function Gallery({ photos, lang, note }: { photos: Photo[]; lang: Lang; n
 
   // The first-view carousel asks for the all-photos sheet through a window event.
   useEffect(() => {
-    const onOpen = () => setView({ mode: "sheet" });
+    const onOpen = () => show({ mode: "sheet" });
     window.addEventListener("kh:photos", onOpen);
     return () => window.removeEventListener("kh:photos", onOpen);
-  }, []);
+  }, [show]);
 
   useEffect(() => {
     if (!view) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setView((v) => (v?.mode === "single" && v.fromSheet ? { mode: "sheet" } : null));
+      if (e.key === "Escape") { e.preventDefault(); close(); }
       if (view.mode === "single" && e.key === "ArrowRight") step(1);
       if (view.mode === "single" && e.key === "ArrowLeft") step(-1);
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [view, photos.length]);
+  }, [view, step, close]);
 
   return (
     <section className="gallery" id="photos" aria-label={D.gallery}>
@@ -69,13 +70,13 @@ export function Gallery({ photos, lang, note }: { photos: Photo[]; lang: Lang; n
       <div className="gallery-bar">
         <span className="gallery-count"><Images size={14} /> {D.photoOf(index + 1, photos.length)}</span>
         {note && <span className="gallery-note">{note}</span>}
-        <button type="button" className="gallery-all" onClick={() => setView({ mode: "sheet" })}>{D.viewAllPhotos}</button>
+        <button type="button" className="gallery-all" onClick={() => show({ mode: "sheet" })}>{D.viewAllPhotos}</button>
       </div>
 
-      {view?.mode === "sheet" && (
-        <div className="photo-sheet" role="dialog" aria-modal="true" aria-label={D.allPhotosH(photos.length)}>
+      {(view?.mode === "sheet" || view?.fromSheet) && (
+        <div className="photo-sheet" style={view.mode === "single" ? { display: "none" } : undefined} role="dialog" aria-modal="true" aria-label={D.allPhotosH(photos.length)}>
           <header className="photo-sheet-bar">
-            <button type="button" onClick={() => setView(null)}><ArrowLeft size={18} /> {D.back}</button>
+            <button type="button" onClick={close}><ArrowLeft size={18} /> {D.back}</button>
             <b>{D.allPhotosH(photos.length)}</b>
           </header>
           <div className="photo-sheet-grid">
@@ -89,8 +90,8 @@ export function Gallery({ photos, lang, note }: { photos: Photo[]; lang: Lang; n
       )}
 
       {open !== null && (
-        <div className="lightbox" role="dialog" aria-modal="true" onClick={closeSingle}>
-          <button type="button" className="lightbox-close" aria-label={D.close} onClick={closeSingle}><X size={22} /></button>
+        <div className="lightbox" role="dialog" aria-modal="true" onClick={close}>
+          <button type="button" className="lightbox-close" aria-label={D.close}><X size={22} /></button>
           <button type="button" className="lightbox-nav prev" aria-label="Previous" onClick={(e) => { e.stopPropagation(); step(-1); }}><ChevronLeft size={26} /></button>
           <figure onClick={(e) => e.stopPropagation()}>
             <img src={photos[open].img} alt={photos[open].alt} />
