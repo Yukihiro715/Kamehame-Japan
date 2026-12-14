@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { Search, ArrowDown, X } from "lucide-react";
 import type { labels } from "@/lib/journal-discovery";
@@ -14,6 +14,9 @@ export function JournalBrowser({cards,ui}:{cards:Card[];ui:Copy}) {
   const [mode,setMode] = useState("all");
   const [query,setQuery] = useState("");
   const [topic,setTopic] = useState("");
+  const [open,setOpen] = useState(false);
+  const [active,setActive] = useState(-1);
+  const listId = useId();
   const topics = [...new Set(cards.map(c=>c.tags[0]))];
   const words = normalize(query.trim()).split(/\s+/);
   const results = cards.filter((card,index)=>{
@@ -23,20 +26,59 @@ export function JournalBrowser({cards,ui}:{cards:Card[];ui:Copy}) {
     return words.every(w=>haystack.includes(w));
   });
   if(mode==="popular") results.sort((a,b)=>a.rank-b.rank);
+  const matches = (s:string) => words.every(w=>normalize(s).includes(w));
+  const tags = [...new Set(results.flatMap(c=>c.tags))].filter(matches).slice(0,2);
+  const names = [...results].sort((a,b)=>Number(matches(b.name))-Number(matches(a.name))).map(c=>c.name);
+  const options = open && query.trim() ? [...new Set([...tags,...names])].slice(0,5) : [];
+  const expanded = options.length>0;
+  const close = () => {setOpen(false);setActive(-1)};
+  const choose = (value:string) => {
+    setQuery(value);
+    close();
+    document.getElementById(listId+"-input")?.blur();
+  };
   const reset = () => {setMode("all");setQuery("");setTopic("")};
   return <div className={styles.browser}>
     <div className={styles.search}>
       <Search size={19} aria-hidden="true"/>
-      <input aria-label={ui.search} placeholder={ui.placeholder} value={query} onChange={e=>setQuery(e.target.value)} enterKeyHint="search" />
+      <input id={listId+"-input"} role="combobox" autoComplete="off" aria-autocomplete="list"
+        aria-expanded={expanded} aria-controls={expanded?listId:undefined}
+        aria-activedescendant={options[active]?listId+"-"+active:undefined}
+        aria-label={ui.search} placeholder={ui.placeholder} value={query} enterKeyHint="search"
+        onFocus={()=>setOpen(true)} onBlur={close}
+        onChange={e=>{setQuery(e.target.value);setActive(-1);setOpen(true)}}
+        onKeyDown={e=>{
+          if(e.nativeEvent.isComposing || e.keyCode===229) return;
+          if(e.key==="Escape") close();
+          if(e.key==="Enter") {e.preventDefault();choose(options[active]??query)}
+          if(expanded && (e.key==="ArrowDown" || e.key==="ArrowUp")){
+            e.preventDefault();
+            const next=e.key==="ArrowDown"?(active+1)%options.length:active<=0?options.length-1:active-1;
+            setActive(next);
+            document.getElementById(listId+"-"+next)?.scrollIntoView({block:"nearest"});
+          }
+        }}/>
+      {expanded && <div className={styles.suggestions} id={listId} role="listbox" aria-label={ui.search}
+        onMouseDown={e=>e.preventDefault()}>
+        {options.map((value,i)=><div key={value} id={listId+"-"+i} role="option"
+          aria-selected={active===i} onClick={()=>choose(value)}>
+          <Search size={15} aria-hidden="true"/>{value}
+        </div>)}
+      </div>}
       {query && <button type="button" aria-label={ui.reset} onClick={()=>setQuery("")}><X size={18}/></button>}
     </div>
     <div className={styles.tabs} role="group" aria-label={ui.browse}>
-      {(["all","latest","popular"] as const).map(k=><button key={k} type="button" aria-pressed={mode===k} onClick={()=>setMode(k)}>{ui[k]}</button>)}
+      {(["all","latest","popular"] as const).map(k=><button key={k} type="button" aria-pressed={mode===k} onClick={e=>{
+        setMode(k);
+        const button=e.currentTarget;
+        if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+          button.animate([{backgroundColor:"var(--rice)"},{backgroundColor:"transparent"}],{duration:300});
+        }
+      }}>{ui[k]}</button>)}
     </div>
     <div className={styles.filters} role="group" aria-label={ui.topics}>
       {["",...topics].map(k=><button type="button" key={k} aria-pressed={topic===k} onClick={()=>setTopic(k===topic?"":k)}>{k||ui.any}</button>)}
     </div>
-    {mode!=="all" && <div className={styles.note}>{mode==="popular"?ui.period:ui.recent}</div>}
     <div className={styles.count} role="status">
       <span>{results.length ? results.length+" "+(results.length===1 && ui.count==="articles"?"article":results.length===1 && ui.count==="artículos"?"artículo":ui.count) : ui.empty}</span>
       {(topic||query||mode!=="all") && <button type="button" onClick={reset}>{ui.reset}</button>}
