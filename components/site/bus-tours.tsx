@@ -1,4 +1,6 @@
 "use client";
+
+import { useOverlayHistory } from "./use-overlay-history";
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 
 import { WhatsAppInput } from "./whatsapp-input";
@@ -40,7 +42,8 @@ function Lunch({ t, C }: { t: PublicTour; C: BusCopy }) {
 export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: PublicTour[]; updatedAt: string | null; lang: Lang; C: BusCopy; mobileFare?: string | null }) {
   const [day, setDay] = useState(""), [people, setPeople] = useState(1), [area, setArea] = useState("");
   const [chosen, setChosen] = useState<PublicTour | null>(null);
-  const [open, setOpen] = useState<PublicTour | null>(null);
+  const { view: tourId, show: showTour, close: closeTour } = useOverlayHistory<PublicTour["id"]>();
+  const open = tours.find((tour) => tour.id === tourId);
   const [visibleDays, setVisibleDays] = useState(7);
   const [flash, setFlash] = useState(0);
   const [fromFuji, setFromFuji] = useState(false);
@@ -142,7 +145,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                           <p className="gb-incl">{C.includesLine}</p>
                           {t.soldOut ? <button type="button" className="gb-btn gb-btn-sold" disabled aria-disabled="true">{C.soldOut}</button> : <button type="button" className="gb-btn" onClick={() => selectTour(t)}>{C.enquireBtn}</button>}
                           <p className="gb-nopay">{t.soldOut ? " " : C.noPayment}</p>
-                          <button type="button" className="gb-btn gb-btn-ghost gb-btn-small" onClick={() => setOpen(t)}>{C.details}</button>
+                          <button type="button" className="gb-btn gb-btn-ghost gb-btn-small" onClick={() => showTour(t.id)}>{C.details}</button>
                         </div>
                       </li>
                     ))}
@@ -168,7 +171,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           <a className="gb-btn" href="#bus-dates" aria-label={lang === "zh-tw" ? "查看日期及剩餘名額" : "Check dates and availability"}>{lang === "zh-tw" ? "查看日期" : "Check dates"}</a>
         </div>
       )}
-      {open && <TourSheet tour={open} lang={lang} C={C} onClose={() => setOpen(null)} onEnquire={(t) => { setOpen(null); selectTour(t); }} />}
+      {open && <TourSheet tour={open} lang={lang} C={C} onClose={closeTour} onEnquire={(t) => { closeTour(); selectTour(t); }} />}
     </section>
   );
 }

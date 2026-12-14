@@ -1,5 +1,7 @@
 "use client";
 
+import { useOverlayHistory } from "./use-overlay-history";
+
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
@@ -27,23 +29,29 @@ export function ReviewPhotoGallery({ photos, alts, label, lang }: { photos: stri
   const opener = useRef<HTMLButtonElement | null>(null);
   const current = useRef(0);
   const [index, setIndex] = useState(0);
-  const [open, setOpen] = useState(false);
+  const { view, show: showPhoto, close } = useOverlayHistory<number>();
+  const open = view !== null && available.length > 0;
   const D = t(lang).detail;
   const c = labels[lang];
 
   const show = (i: number, button: HTMLButtonElement) => {
     opener.current = button;
-    current.current = i;
-    setIndex(i);
-    dialog.current?.showModal();
-    track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: "instant" });
-    setOpen(true);
+    showPhoto(i);
   };
+  useEffect(() => {
+    if (!open || view === null) {
+      dialog.current?.close();
+      return;
+    }
+    current.current = Math.min(view, available.length - 1);
+    dialog.current?.showModal();
+    track.current?.scrollTo({ left: current.current * track.current.clientWidth, behavior: "instant" });
+  }, [open, view, available.length]);
   const go = (i: number) => {
     const next = (i + available.length) % available.length;
     track.current?.scrollTo({ left: next * track.current.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
-  const close = () => dialog.current?.close();
+
 
   useEffect(() => {
     if (!open) return;
@@ -81,7 +89,7 @@ export function ReviewPhotoGallery({ photos, alts, label, lang }: { photos: stri
     </div>
     <dialog ref={dialog} className={styles.viewer} aria-label={label}
       onCancel={(e) => { e.preventDefault(); close(); }}
-      onClose={() => { setOpen(false); opener.current?.focus({ preventScroll: true }); }}
+      onClose={() => { opener.current?.focus({ preventScroll: true }); }}
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); go(current.current + (e.key === "ArrowLeft" ? -1 : 1)); }
@@ -93,6 +101,7 @@ export function ReviewPhotoGallery({ photos, alts, label, lang }: { photos: stri
         </header>
         <div ref={track} className={styles.track} onScroll={(e) => {
           const el = e.currentTarget;
+          if (!el.clientWidth) return;
           const i = Math.min(available.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
           current.current = i;
           setIndex(i);
