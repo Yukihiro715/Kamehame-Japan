@@ -27,3 +27,27 @@
   max-width: 100%;
 }
 .email-recovery button:disabled { opacity: .6; cursor: wait; }
+
+.email-field .email-suggest button { min-height: 44px; touch-action: manipulation; }
+.gb-fields > label, .gb-fields .email-field, .gb-phone { min-width: 0; }
+.gb-fields > label, .gb-phone { align-content: start; }
+.gb-fields .email-field input, .gb-phone input, .gb-phone select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+}
+.gb-fields .email-suggest {
+  border: 1px solid #d9d3c7;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(23,26,33,.12);
+}
+.gb-phone { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+.gb-phone .wa-field { font-weight: 400; }
+@media (max-width: 700px) {
+  .gb-form, .gb-form .gb-party-rows, .gb-form .gb-fields { grid-template-columns: minmax(0, 1fr); }
+  .gb-form > *, .gb-golfer, .gb-golfer-fields label, .gb-golfer-fields input:not([type=checkbox]) { min-width: 0; }
+  .gb-golfer-fields input:not([type=checkbox]), .gb-golfer-fields select { max-width: 100%; }
+  .gb-golfer-head { flex-wrap: wrap; }
+  .gb-form { overflow-wrap: anywhere; }
+  .gb-fields .email-field input, .gb-phone select, .gb-phone input { font-size: 16px; }
+}
