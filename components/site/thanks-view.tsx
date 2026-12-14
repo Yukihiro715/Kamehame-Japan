@@ -1,4 +1,5 @@
 "use client";
+import { EmailRecovery } from "./email-recovery";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { Fx } from "@/components/site/money";
 export interface SentEnquiry {
   kind: "guest" | "trade";
   email?: string;
+  recovery?: string;
   experienceTitle?: string;
   experienceUrl?: string;
   dates?: string;
@@ -63,7 +65,8 @@ export function ThanksView({ lang }: { lang: Lang }) {
       <div className="thanks-head">
         <span className="thanks-check" aria-hidden="true"><Check size={34} strokeWidth={3} /></span>
         <h1>{K.h}</h1>
-        <p data-clarity-mask="True">{sent?.email ? K.leadEmail(sent.email) : K.lead}</p>
+        {sent?.email && !trade ? <EmailRecovery lang={lang} info={{ email: sent.email, token: sent.recovery }} /> :
+          <p data-clarity-mask="True">{sent?.email ? K.leadEmail(sent.email) : K.lead}</p>}
         {sent?.note && <p className="thanks-note">{sent.note}</p>}
       </div>
 

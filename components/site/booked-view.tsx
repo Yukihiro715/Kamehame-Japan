@@ -1,4 +1,5 @@
 "use client";
+import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -18,6 +19,7 @@ interface Lookup { ok: boolean; paid?: boolean; provisional?: boolean; processin
  *  Without a confirmed lookup the page still thanks the guest but reports nothing.
  *  The "booking_paid" conversion fires once per checkout session. */
 export function BookedView({ lang }: { lang: Lang }) {
+  const [receipt, setReceipt] = useState<RecoveryInfo>();
   const K = t(lang).booked;
   const [amount, setAmount] = useState<string>();
   // Announce receipt only after Stripe confirms that this session is paid.
@@ -62,6 +64,14 @@ export function BookedView({ lang }: { lang: Lang }) {
       // session_id must never become a conversion.
       if (!data.ok || !data.paid) return;
       setConfirmed(true);
+      if (data.provisional && data.reference) {
+        try {
+          const key = "kh-receipt-" + data.reference;
+          const raw = sessionStorage.getItem(key);
+          if (raw) setReceipt({ ...JSON.parse(raw) as RecoveryInfo, session: id });
+          sessionStorage.removeItem(key);
+        } catch { /* Storage is optional. */ }
+      }
       const isGolf = (data.items ?? []).some((it) => /golf|ゴルフ|高爾夫/i.test(it.name));
       setGolf(isGolf);
       if (!id.startsWith("cs_live_") || !crypto.subtle) return;
@@ -112,6 +122,7 @@ export function BookedView({ lang }: { lang: Lang }) {
         <p>{provisional ? P.pending : golf ? golfProcessCopy(lang).paid : amount ? K.leadAmount(amount) : K.lead}</p>
         {(golf || provisional) && amount && <p>{amount}</p>}
         {provisional && reference && <p>{reference}</p>}
+        {receipt && <EmailRecovery info={receipt} lang={lang} />}
       </div>
       <section className="thanks-card">
         <h2>{K.nextH}</h2>

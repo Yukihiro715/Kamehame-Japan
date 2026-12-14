@@ -1,3 +1,4 @@
+import { alertDeliveryFailure } from "./email-recovery";
 import { handlePartnerStripeEvent, type PartnerPaymentEnv } from "@/lib/portal/partner-payments";
 import type { GolfAutomationEnv } from "@/lib/golf-automation";
 import type { MailQueueEnv } from "@/lib/mail-queue";
@@ -9,7 +10,7 @@ import { notifyCase, type NotifyEnv } from "@/lib/portal/case-notify";
 import { resolvePublicOrigin } from "@/lib/portal/util";
 
 type Provider = "resend" | "stripe";
-type Env = PartnerPaymentEnv & GolfAutomationEnv & MailQueueEnv & ExperienceCheckoutEnv & NotifyEnv & { RESEND_WEBHOOK_SECRET?: string; STRIPE_WEBHOOK_SECRET?: string; DB?: unknown };
+type Env = { SLACK_WEBHOOK_URL?: string } & PartnerPaymentEnv & GolfAutomationEnv & MailQueueEnv & ExperienceCheckoutEnv & NotifyEnv & { RESEND_WEBHOOK_SECRET?: string; STRIPE_WEBHOOK_SECRET?: string; DB?: unknown };
 const RESEND_EVENTS = ["email.sent", "email.delivered", "email.delivery_delayed", "email.bounced", "email.failed", "email.suppressed", "email.complained", "email.opened", "email.clicked"];
 const gasUrl = (url: string | undefined) => !!url?.startsWith("https://script.google.com/macros/s/");
 
@@ -118,6 +119,7 @@ export async function receiveWebhook(provider: Provider, request: Request, env: 
     }
     let url = env.GOLF_AUTOMATION_URL!, token = env.GOLF_AUTOMATION_TOKEN!, action: "event" | "mail_event" = "event";
     if (provider === "resend") {
+      await alertDeliveryFailure(env, event);
       const tags = (event.data.tags && typeof event.data.tags === "object" ? event.data.tags : {}) as Record<string, unknown>;
       // Existing/operations emails do not belong to either queue.
       const target = resendTarget(env, tags);

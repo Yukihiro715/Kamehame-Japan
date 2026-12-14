@@ -1,5 +1,7 @@
 "use client";
+import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 
+import { EmailInput } from "./email-input";
 import { collectAttribution } from "@/lib/attribution-client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -279,6 +281,7 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
   const [people, setPeople] = useState(Math.min(Math.max(initialPeople, 1), maxPeople));
   const [golfers, setGolfers] = useState<GolferRow[]>(() => Array.from({ length: MAX_PEOPLE }, emptyGolfer));
   const [name, setName] = useState(""), [email, setEmail] = useState(""), [phone, setPhone] = useState(""), [hotel, setHotel] = useState(""), [note, setNote] = useState(""), [consent, setConsent] = useState(false), [website, setWebsite] = useState("");
+  const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle"), [error, setError] = useState<string | null>(null), [reference, setReference] = useState("");
   const [requestId] = useState(() => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : ""));
   // The party is the first `people` rows; the lead golfer's name is the contact name.
@@ -301,8 +304,9 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
         golfers: party.map((g) => ({ name: g.name.trim(), clubs: g.clubs, hand: g.hand, shoes: g.shoes, shoeSize: g.shoes ? g.shoeSize.trim() : "" })),
       };
       const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution().catch(() => undefined)}) });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; error?: string };
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; recovery?: string; error?: string };
       if (!r.ok || !j.ok) { setError(C.errors[j.error ?? ""] ?? C.errors.default); setStatus("idle"); return; }
+      setReceipt({ email, token: j.recovery });
       setReference(j.reference ?? ""); setStatus("done");
       const event = {
         enquiry_id: requestId, experience: "golf-bus", enquiry_kind: "guest", language: lang,
@@ -320,6 +324,7 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
       <div className="gb-form gb-done" role="status" ref={doneRef}>
         <h3>{C.doneH}</h3>
         {C.doneLines.map((l) => <p key={l}>{l}</p>)}
+        {receipt && <EmailRecovery info={receipt} lang={lang} />}
         <p className="gb-ref">{C.doneRef}: <code>{reference}</code></p>
         <p className="gb-small">{courseName(tour, lang)} · {dateLabel(tour.date, lang)} · {people} {C.golfers.toLowerCase()}{renters ? ` · ${C.summaryRental} ×${renters}` : ""}{shoeRenters ? ` · ${C.summaryShoes} ×${shoeRenters}` : ""} · {C.summaryTotal} <b>{yen(money.total)}</b></p>
         <button type="button" className="gb-btn gb-btn-outline gb-btn-small gb-done-again" onClick={onBack}>{C.doneAgain}</button>
@@ -365,7 +370,7 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
       </dl>
       <p className="gb-small">{C.includesLine}. {C.howAvailability}</p>
       <div className="gb-fields">
-        <label><span>{C.email}</span><input required type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} autoComplete="email" /></label>
+        <label><span>{C.email}</span><EmailInput required lang={lang} onValue={setEmail} /></label>
         <label><span>{C.phone}</span><input name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} autoComplete="tel" /></label>
         <label className="gb-full"><span>{C.hotel}</span><input name="hotel" value={hotel} onChange={(e) => setHotel(e.target.value)} maxLength={120} placeholder={C.hotelHint} /></label>
         <label className="gb-full"><span>{C.notes}</span><textarea name="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} placeholder={C.notesHint} /></label>
