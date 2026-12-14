@@ -50,6 +50,9 @@ export default async function ArticlePage({ params }: Props) {
   const T = t(lang);
   const J = JOURNAL_COPY[lang];
   const relatedReading = (article.relatedArticles ?? []).map((s) => articleBySlug(s, lang)).filter((a): a is NonNullable<typeof a> => Boolean(a));
+  const isGolf = article.experiences.includes("mt-fuji-golf-day");
+  const author = article.editorial?.author ?? "KAMEHAME JAPAN";
+  const updatedLabel = { ja: "更新", en: "Updated", es: "Actualizado", fr: "Mise à jour", "zh-tw": "更新" }[lang];
   const teaGuide = article.slug === TEA_COMPARISON_SLUG;
   const rest = teaGuide && lang === "en"
     ? c.body.slice(c.body.findIndex((item) => item === "## Decide what the visit should include"))
@@ -79,8 +82,8 @@ export default async function ArticlePage({ params }: Props) {
     description: c.standfirst,
     image: absolute(article.img),
     datePublished: article.date,
-    ...(article.editorial ? { author: { "@type": "Organization", name: article.editorial.author, url: absolute(`/${lang}/about/`) } } : {}),
-    dateModified: teaGuide ? "2026-11-25" : article.date,
+    author: { "@type": "Organization", name: author, url: absolute(`/${lang}/about/`) },
+    dateModified: article.updated ?? article.date,
     inLanguage: lang,
     publisher: { "@id": `${SITE_ORIGIN}/#organization` },
     about: related.map(e => ({ "@id": `${absolute(`/${lang}/${e.city}/${e.slug}/`)}#experience` })),
@@ -103,19 +106,19 @@ export default async function ArticlePage({ params }: Props) {
 
       <div className="prose-layout">
         <article className="detail-main">
-          <p className="journal-meta">{articleDate(article.date, lang)} · {T.readMinutes(article.minutes)}</p>
-          {article.editorial && <p className="journal-byline">{J.by} <Link href={`/${lang}/about/`}>{article.editorial.author}</Link> · {J.planningNotes}</p>}
+          <p className="journal-meta">{articleDate(article.date, lang)} · {T.readMinutes(article.minutes)}{article.updated && <> · {updatedLabel} <time dateTime={article.updated}>{articleDate(article.updated, lang)}</time></>}</p>
+          <p className="journal-byline">{J.by} <Link href={`/${lang}/about/`}>{author}</Link>{isGolf && <> · {J.planningNotes}</>}</p>
           <h1>{c.title}</h1>
           <p className="detail-tagline">{c.standfirst}</p>
           {article.editorial && <p className="journal-image-note">{article.editorial.imageCaption}</p>}
-          {article.editorial && <nav className="article-toc" aria-label={J.contents}><b>{J.contents}</b><ul>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ul></nav>}
+          {headings.length > 1 && <nav className="article-toc" aria-label={J.contents}><b>{J.contents}</b><ul>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ul></nav>}
 
           <div className="article-body">
             {body.map((block, i) => {
               if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
                 ? <h2 id={sectionId[i]} key={i}>{block.slice(3)}</h2>
-                : <p key={i}>{block}</p>;
+                : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`}>{paragraph}</p>);
               if (block.type === "figure") return (
                 <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
                   <img src={block.src} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", height: "auto" }} />
@@ -150,7 +153,7 @@ export default async function ArticlePage({ params }: Props) {
             <tbody>{compared.map(e => <tr key={e.slug}><th scope="row"><Link href={`/${e.contentLang}/${e.city}/${e.slug}/`} hrefLang={e.contentLang}>{e.title}{e.contentLang !== lang ? " (English)" : ""}</Link></th><td>{e.area}</td><td>{e.duration}</td><td>{e.langTag ?? (e.interpreter === false ? "—" : T.interpreterGuide)}</td><td>{e.ages}</td><td>{experienceFacts(e, e.contentLang).find(f => f.name === FACT_COPY[e.contentLang].price)?.value}</td></tr>)}</tbody></table>
           </div>}
 
-          {article.cta && <section className="article-booking">{article.cta.text && <><h2>{J.plan}</h2><p>{article.cta.text}</p></>}<Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
+          {article.cta && <section className="article-booking">{article.cta.text && <><h2>{isGolf ? J.plan : T.articleRelatedH}</h2><p>{article.cta.text}</p></>}<Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
 
           {relatedReading.length > 0 && <section className="article-reading"><h2>{J.related}</h2><ul>{relatedReading.map((a) => <li key={a.slug}><Link href={`/${lang}/journal/${a.slug}/`}>{a.copy[lang]!.title}</Link></li>)}</ul></section>}
 
