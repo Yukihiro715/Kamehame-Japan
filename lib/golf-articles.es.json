@@ -26,7 +26,7 @@
             "¿Puedes adaptarte a una fecha publicada y llegar al punto de salida fijo?"
           ],
           [
-            "Reserva a medida con traslado privado",
+            "Reserva a medida con traslado contratado aparte",
             "La recogida en el hotel y un itinerario acordado son importantes para el grupo",
             "¿Cuál es el presupuesto total una vez incluido el vehículo?"
           ],
@@ -83,13 +83,13 @@
             "Autobús compartido",
             "La tarifa de cada fecha incluye el autobús de ida y vuelta, 18 hoyos y el carrito. Añada el alquiler y las comidas que se cobren aparte.",
             "Shinjuku u Oimachi, según la salida",
-            "Solicite palos y calzado al enviar la consulta."
+            "Palos por 5.500 yenes y calzado por 2.200 yenes por persona. Solicítalos al consultar."
           ],
           [
             "Reserva individual de un horario de salida",
             "Sume la tarifa de reserva del grupo, el green fee y el carrito, el transporte y el alquiler.",
             "En el campo. Llegue en tren, coche o traslado contratado por separado.",
-            "Consulte la disponibilidad de material para cada jugador."
+            "Juego estándar del campo por unos 5.000 yenes o modelo elegido por 15.000 yenes el juego. Confirma la disponibilidad para cada persona."
           ]
         ]
       },
@@ -145,10 +145,10 @@
       "En el momento de redactar este artículo, la tarifa publicada de nuestro servicio de reserva a medida es de ¥15,000 por el primer jugador y ¥5,000 por cada jugador adicional, impuestos incluidos. Esto equivale a ¥20,000 por grupo de dos y ¥30,000 por grupo de cuatro. No es el precio total de una jornada de golf. Las reservas existentes con condiciones acordadas individualmente conservan esas condiciones.\n\nPara tres personas son 25.000 yenes en total. A partir de cinco se prepara un presupuesto.",
       "## Por qué el traslado al Fuji puede resultar caro para dos jugadores",
       "Un traslado privado se presupuesta según el vehículo y el itinerario; su precio no se duplica simplemente porque se añada una segunda persona. Nuestra referencia para planificar traslados Tokio–Fuji ha sido de aproximadamente ¥100,000–¥120,000 por vehículo, ida y vuelta. El punto de recogida, el destino, la fecha y las necesidades del vehículo pueden cambiar el presupuesto. El golf, los alquileres y la tarifa de reserva se pagan aparte.",
-      "La tabla siguiente utiliza ¥110,000 para el vehículo, ¥25,000 por persona para golf y carrito, y ¥5,500 por persona para los palos de alquiler. Son cifras expresamente ilustrativas, no una oferta vigente ni una promesa de que un mismo campo acepte los tres tamaños de grupo. El servicio de reserva se calcula con la tarifa indicada arriba. Se excluyen el almuerzo, los zapatos, los caddies y otros gastos opcionales.\n\nLos 5.500 yenes de la tabla son un supuesto. El juego estándar del campo ronda los 5.000 yenes y el modelo elegido cuesta 15.000. Para dos juegos elegidos, suma 19.000 al subtotal de dos personas. El resultado es 210.000 yenes.",
+      "El ejemplo suma 110.000 yenes por vehículo de ida y vuelta, contratado y pagado directamente al transportista, 25.000 yenes por persona por el campo y el carrito, unos 5.000 yenes por persona por los palos estándar del campo y la gestión del grupo indicada arriba. El transporte y el campo son estimaciones. Consulta si el campo acepta el tamaño de tu grupo y si aplica suplementos. Se excluyen el almuerzo, el calzado, los caddies y otros extras.\n\nPara dos personas con juegos estándar, el subtotal es de 190.000 yenes. Si ambas eligen modelo a 15.000 yenes por juego, se suman 20.000 yenes y el subtotal llega a 210.000 yenes. La tarifa de 5.500 yenes del autobús compartido no se aplica aquí.",
       {
         "type": "table",
-        "caption": "Ejemplos de presupuesto con traslado privado: JPY, solo con los conceptos indicados",
+        "caption": "Subtotales estimados con traslado privado contratado aparte y palos estándar del campo (JPY)",
         "headings": [
           "Jugadores",
           "Vehículo / grupo",
@@ -161,26 +161,34 @@
           [
             "1",
             "¥110,000",
-            "¥30,500",
+            "¥30,000",
             "¥15,000",
-            "¥155,500",
-            "¥155,500"
+            "¥155,000",
+            "¥155,000"
           ],
           [
             "2",
             "¥110,000",
-            "¥61,000",
+            "¥60,000",
             "¥20,000",
-            "¥191,000",
-            "¥95,500"
+            "¥190,000",
+            "¥95,000"
+          ],
+          [
+            "3",
+            "¥110,000",
+            "¥90,000",
+            "¥25,000",
+            "¥225,000",
+            "¥75,000"
           ],
           [
             "4",
             "¥110,000",
-            "¥122,000",
+            "¥120,000",
             "¥30,000",
-            "¥262,000",
-            "¥65,500"
+            "¥260,000",
+            "¥65,000"
           ]
         ]
       },
@@ -198,7 +206,7 @@
         "href": "/es/golf-bus/"
       },
       "## ¿Qué cambia si organizas tú el trayecto?",
-      "Con las mismas cifras ilustrativas para cuatro jugadores, al quitar los ¥110,000 del vehículo quedan ¥152,000 para el grupo, o ¥38,000 por persona, antes de añadir vuestro transporte y los gastos excluidos. Es un subtotal para comparar, no el precio completo de una jornada con transporte propio. Añade los billetes de tren, los taxis desde la estación o el coste real del coche antes de decidir qué opción es más barata.",
+      "Con las mismas cifras ilustrativas para cuatro jugadores, al quitar los ¥110,000 del vehículo quedan ¥150,000 para el grupo, o ¥37,500 por persona, antes de añadir vuestro transporte y los gastos excluidos. Es un subtotal para comparar, no el precio completo de una jornada con transporte propio. Añade los billetes de tren, los taxis desde la estación o el coste real del coche antes de decidir qué opción es más barata.",
       "El trayecto más económico también tiene que permitir llegar al campo antes de la recepción. Si una conexión ferroviaria solo sirve para una salida más tardía, quizá no puedas aprovechar ese green fee atractivo en tu fecha. El precio y la logística deben comprobarse juntos.",
       "## Compara lo que incluye la propuesta antes de pedir un descuento",
       "Si una propuesta supera tu presupuesto, dinos qué aspecto te importa menos: la zona, el transporte privado, jugar solo con tu grupo, las especificaciones del alquiler o la fecha exacta. Hemos estudiado alquileres estándar en lugar de equipos más específicos y otras regiones cuando el Fuji no encajaba. Esos cambios pueden conservar una buena jornada sin fingir que el itinerario original cuesta menos de lo que cuesta.",
