@@ -1,4 +1,5 @@
 "use client";
+import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 import "./provisional-consent.css";
 import { collectAttribution } from "@/lib/attribution-client";
 import { QuoteRequestSwitch, quoteCopy } from "./quote-request-switch";
@@ -41,6 +42,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
   const T = t(lang);
   const F = T.form;
   const D = T.detail;
+  const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<Status>("idle");
   const trade = kind === "trade";
   const b = useBooking();
@@ -108,11 +110,16 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           attempt.current = { signature, id };
         }
         const res = await fetch("/api/experience-checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, request_id: attempt.current.id, attribution: await collectAttribution() }) });
-        const json = await res.json() as { ok?: boolean; url?: string };
+        const json = await res.json() as { ok?: boolean; url?: string; recovery?: string; reference?: string };
         if (!res.ok || !json.ok || !json.url) { setStatus("failed"); return; }
         const target = new URL(json.url);
         if (target.protocol !== "https:" || !["checkout.stripe.com", "book.stripe.com"].includes(target.hostname)) { setStatus("failed"); return; }
         track("begin_checkout", { enquiry_id: attempt.current.id, experience: x.slug, value: b.estimate?.total, currency: "JPY", language: lang });
+        if (json.recovery && json.reference) {
+          try {
+            sessionStorage.setItem("kh-receipt-" + json.reference, JSON.stringify({ email: data.email, token: json.recovery }));
+          } catch { /* Storage is optional. */ }
+        }
         window.location.assign(target.href);
         return;
       }
@@ -121,7 +128,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...data, kind, lang, experience: experience?.slug, attribution: await collectAttribution() }),
       });
-      const json = (await res.json()) as { ok: boolean; request_id?: string };
+      const json = (await res.json()) as { ok: boolean; recovery?: string; request_id?: string };
       if (!json.ok) { setStatus("failed"); return; }
       {
         // GTM turns this into the GA4 / Ads conversion; no tag IDs live here.
@@ -146,6 +153,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         // has loaded (so leaving this page cannot cut the tag off) and shows a
         // clear "received". If storage is blocked, confirm here instead.
         const sent: SentEnquiry = {
+          recovery: json.recovery,
           kind: kind === "trade" ? "trade" : "guest",
           email: data.email?.trim() || undefined,
           experienceTitle: experience?.title,
@@ -162,6 +170,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           return;
         } catch {
           track("enquiry_sent", event);
+          if (sent.kind === "guest" && sent.email) setReceipt({ email: sent.email, token: json.recovery });
           setStatus("sent");
           form.reset();
         }
@@ -178,6 +187,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         <div>
           <b>{F.sentTitle}</b>
           <p>{F.sentBody}</p>
+          {receipt && <EmailRecovery info={receipt} lang={lang} />}
         </div>
       </div>
     );

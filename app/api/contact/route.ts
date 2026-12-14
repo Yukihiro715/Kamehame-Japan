@@ -1,3 +1,4 @@
+import { issueReceipt } from "@/lib/email-recovery";
 import { sanitizeAttribution } from "@/lib/attribution";
 import { terraceName, terraceSlug } from "@/lib/bamboo-sky-terrace";
 import { GOLF_ARRANGEMENT_POLICY_VERSION } from "@/lib/golf-arrangement-policy";
@@ -141,7 +142,7 @@ async function sendViaResend(key: string, to: string[], e: Enquiry, ja: Translat
         subject: ack.subject,
         text: ack.text,
         ...(ack.html ? { html: ack.html } : {}),
-        tags: [{ name: "kind", value: "ack" }],
+        tags: [{ name: "kind", value: "ack" }, { name: "receipt", value: e.requestId! }],
       },
     ]),
   });
@@ -323,6 +324,13 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ ok: false, error: "unconfigured", fallback }, { status: 503 });
   }
 
+  const accepted = async (sent: boolean, reference?: string) => {
+    const recovery = enquiry.kind === "trade" ? undefined : await issueReceipt(cf.env,
+      reference || enquiry.requestId!, enquiry.email, enquiry.lang, enquiry.whatsapp, sent);
+    return Response.json({ ok: true, request_id: enquiry.requestId, reference, recovery },
+      { headers: { "cache-control": "no-store" } });
+  };
+
   // What the visitor typed, in Japanese for the team (best effort, see lib/translate.ts).
   const ja = await translateForTeam(cf.env.AI, enquiry);
 
@@ -341,7 +349,7 @@ export async function POST(request: Request): Promise<Response> {
       const result = await submitGolfAutomation(cf.env, enquiry, titleFor(enquiry), record,
         ledgerRecord(enquiry, ja, { ackSent: false, followUpScheduled: false }));
       await alert(!!result.ackSent);
-      return Response.json({ ok: true, request_id: enquiry.requestId, reference: result.id });
+      return accepted(!!result.ackSent, result.id);
     } catch {
       // The queue may have accepted the request before a network timeout. The
       // same request ID safely retries; NEVER fall back to a second sender.
@@ -355,7 +363,7 @@ export async function POST(request: Request): Promise<Response> {
     try {
       const { followUpScheduled } = await sendViaResend(resendKey, recipients, enquiry, ja);
       await Promise.all([alert(true), ledger(true, followUpScheduled)]);
-      return Response.json({ ok: true, request_id: enquiry.requestId });
+      return accepted(true);
     } catch (err) {
       console.error("contact: resend failed, trying send_email", err);
     }
@@ -364,7 +372,7 @@ export async function POST(request: Request): Promise<Response> {
     try {
       await cf.env.EMAIL.send(new cf.EmailMessage(FROM, to, raw(enquiry, to, ja)));
       await Promise.all([alert(true), ledger(false, false)]);
-      return Response.json({ ok: true, request_id: enquiry.requestId });
+      return accepted(false);
     } catch (err) {
       console.error("contact: send_email failed", err);
     }
