@@ -76,7 +76,7 @@ async function check(browser, width, lang) {
     await email.fill("sample@");
     const option = page.getByRole("button", { name: "sample@gmail.com", exact: true });
     await option.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `test-results/booking/${width}-options.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/booking/${browser.browserType().name()}-${width}-options.png`, fullPage: true });
     if (mobile) await option.tap();
     else await option.click();
     assert.equal(await email.inputValue(), "sample@gmail.com");
@@ -102,7 +102,16 @@ async function check(browser, width, lang) {
     await page.locator("article button:visible").click();
     await page.locator("dialog[open] header button").click();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.screenshot({ path: `test-results/booking/${width}-form.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/booking/${browser.browserType().name()}-${width}-form.png`, fullPage: true });
+    const outside = await page.locator(".gb-form").evaluate(form => {
+      const box = form.getBoundingClientRect();
+      return [...form.querySelectorAll("input, select, textarea, button")].filter(el => {
+        if (el.closest('[aria-hidden="true"]')) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width && (rect.left < box.left || rect.right > box.right);
+      }).map(el => el.name || el.className);
+    });
+    assert.deepEqual(outside, []);
     await page.locator("[name=consent]").check();
     await page.locator("button[type=submit]").click();
     await page.locator(".gb-done").waitFor();

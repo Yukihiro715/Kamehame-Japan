@@ -44,6 +44,10 @@
 .gb-phone { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
 .gb-phone .wa-field { font-weight: 400; }
 @media (max-width: 700px) {
-  .gb-form .gb-fields { grid-template-columns: minmax(0, 1fr); }
+  .gb-form, .gb-form .gb-party-rows, .gb-form .gb-fields { grid-template-columns: minmax(0, 1fr); }
+  .gb-form > *, .gb-golfer, .gb-golfer-fields label, .gb-golfer-fields input:not([type=checkbox]) { min-width: 0; }
+  .gb-golfer-fields input:not([type=checkbox]), .gb-golfer-fields select { max-width: 100%; }
+  .gb-golfer-head { flex-wrap: wrap; }
+  .gb-form { overflow-wrap: anywhere; }
   .gb-fields .email-field input, .gb-phone select, .gb-phone input { font-size: 16px; }
 }
