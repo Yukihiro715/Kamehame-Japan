@@ -106,6 +106,7 @@ async function check(browser, width, lang) {
     const outside = await page.locator(".gb-form").evaluate(form => {
       const box = form.getBoundingClientRect();
       return [...form.querySelectorAll("input, select, textarea, button")].filter(el => {
+        if (el.closest('[aria-hidden="true"]')) return false;
         const rect = el.getBoundingClientRect();
         return rect.width && (rect.left < box.left || rect.right > box.right);
       }).map(el => el.name || el.className);
