@@ -55,7 +55,13 @@ export default async function ArticlePage({ params }: Props) {
     ? c.body.slice(c.body.findIndex((item) => item === "## Decide what the visit should include"))
     : c.body;
   const body = teaGuide ? [...higashiyamaTeaComparison(lang), ...rest] : rest;
-  const headings = body.flatMap((block, index) => typeof block === "string" && block.startsWith("## ") ? [{ title: block.slice(3), id: headingId(index) }] : []);
+  // Preserve existing deep links when inserting illustrations.
+  let figures = 0;
+  const sectionId = body.map((item, i) => {
+    if (typeof item !== "string" && item.type === "figure") figures++;
+    return headingId(i - figures);
+  });
+  const headings = body.flatMap((block, index) => typeof block === "string" && block.startsWith("## ") ? [{ title: block.slice(3), id: sectionId[index] }] : []);
 
   const { experiences } = catalogFor(lang);
   const related = article.experiences
@@ -108,8 +114,20 @@ export default async function ArticlePage({ params }: Props) {
             {body.map((block, i) => {
               if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
-                ? <h2 id={headingId(i)} key={i}>{block.slice(3)}</h2>
+                ? <h2 id={sectionId[i]} key={i}>{block.slice(3)}</h2>
                 : <p key={i}>{block}</p>;
+              if (block.type === "figure") return (
+                <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
+                  <img src={block.src} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", height: "auto" }} />
+                  <figcaption style={{ fontSize: "0.9rem", lineHeight: 1.65, marginTop: 10 }}>
+                    {block.caption}
+                    <small style={{ display: "block", marginTop: 4, overflowWrap: "anywhere" }}>
+                      <a style={{ textDecoration: "underline" }} href={block.source}>{block.credit} · Wikimedia Commons</a>
+                      {" · "}{block.license ? <a style={{ textDecoration: "underline" }} href={`https://creativecommons.org/licenses/by-sa/${block.license}/`}>CC BY-SA {block.license}</a> : "Public domain"}
+                    </small>
+                  </figcaption>
+                </figure>
+              );
               if (block.type === "list") return <ul key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ul>;
               if (block.type === "photos") return (
                 <div key={i} style={{ display: "grid", gap: 20, marginBlock: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
