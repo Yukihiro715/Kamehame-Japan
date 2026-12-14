@@ -106,9 +106,11 @@ export default async function ArticlePage({ params }: Props) {
 
           <div className="article-body">
             {body.map((block, i) => {
+              if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
                 ? <h2 id={headingId(i)} key={i}>{block.slice(3)}</h2>
                 : <p key={i}>{block}</p>;
+              if (block.type === "list") return <ul key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ul>;
               if (block.type === "photos") return (
                 <div key={i} style={{ display: "grid", gap: 20, marginBlock: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
                   {block.photos.map(photo => (
@@ -130,7 +132,7 @@ export default async function ArticlePage({ params }: Props) {
             <tbody>{compared.map(e => <tr key={e.slug}><th scope="row"><Link href={`/${e.contentLang}/${e.city}/${e.slug}/`} hrefLang={e.contentLang}>{e.title}{e.contentLang !== lang ? " (English)" : ""}</Link></th><td>{e.area}</td><td>{e.duration}</td><td>{e.langTag ?? (e.interpreter === false ? "—" : T.interpreterGuide)}</td><td>{e.ages}</td><td>{experienceFacts(e, e.contentLang).find(f => f.name === FACT_COPY[e.contentLang].price)?.value}</td></tr>)}</tbody></table>
           </div>}
 
-          {article.cta && <section className="article-booking"><h2>{J.plan}</h2><p>{article.cta.text}</p><Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
+          {article.cta && <section className="article-booking">{article.cta.text && <><h2>{J.plan}</h2><p>{article.cta.text}</p></>}<Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
 
           {relatedReading.length > 0 && <section className="article-reading"><h2>{J.related}</h2><ul>{relatedReading.map((a) => <li key={a.slug}><Link href={`/${lang}/journal/${a.slug}/`}>{a.copy[lang]!.title}</Link></li>)}</ul></section>}
 
