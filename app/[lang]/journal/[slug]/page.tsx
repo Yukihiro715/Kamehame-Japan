@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { golfStories } from "@/components/site/journal-golf-stories";
 import { experienceFacts, FACT_COPY } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
 import Link from "next/link";
@@ -66,6 +68,8 @@ export default async function ArticlePage({ params }: Props) {
   });
   const headings = body.flatMap((block, index) => typeof block === "string" && block.startsWith("## ") ? [{ title: block.slice(3), id: sectionId[index] }] : []);
 
+  const stories = await golfStories(slug, lang);
+  const beforeHeading = new Map(headings.map((h, index) => [h.id, stories.get(index)] as const));
   const { experiences } = catalogFor(lang);
   const related = article.experiences
     .map((s) => experiences.find((e) => e.slug === s))
@@ -117,7 +121,7 @@ export default async function ArticlePage({ params }: Props) {
             {body.map((block, i) => {
               if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
-                ? <h2 id={sectionId[i]} key={i}>{block.slice(3)}</h2>
+                ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}<h2 id={sectionId[i]}>{block.slice(3)}</h2></Fragment>
                 : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`}>{paragraph}</p>);
               if (block.type === "figure") return (
                 <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
