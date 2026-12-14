@@ -1,3 +1,6 @@
+import { Contents } from "@/components/site/journal-ui";
+import styles from "@/components/site/journal-ui.module.css";
+import { journalInfo, labels, suggestions } from "@/lib/journal-discovery";
 import { Fragment } from "react";
 import { golfStories } from "@/components/site/journal-golf-stories";
 import { experienceFacts, FACT_COPY } from "@/lib/experience-seo";
@@ -51,7 +54,9 @@ export default async function ArticlePage({ params }: Props) {
   const c = article.copy[lang]!;
   const T = t(lang);
   const J = JOURNAL_COPY[lang];
-  const relatedReading = (article.relatedArticles ?? []).map((s) => articleBySlug(s, lang)).filter((a): a is NonNullable<typeof a> => Boolean(a));
+  const ui = labels[lang];
+  const info = journalInfo(article, lang);
+  const relatedReading = suggestions(article, articlesFor(lang), lang);
   const isGolf = article.experiences.includes("mt-fuji-golf-day");
   const author = article.editorial?.author ?? "KAMEHAME JAPAN";
   const updatedLabel = { ja: "更新", en: "Updated", es: "Actualizado", fr: "Mise à jour", "zh-tw": "更新" }[lang];
@@ -68,6 +73,7 @@ export default async function ArticlePage({ params }: Props) {
   });
   const headings = body.flatMap((block, index) => typeof block === "string" && block.startsWith("## ") ? [{ title: block.slice(3), id: sectionId[index] }] : []);
 
+  const numbers = new Map(headings.map((h,index)=>[h.id,index+1] as const));
   const stories = await golfStories(slug, lang);
   const beforeHeading = new Map(headings.map((h, index) => [h.id, stories.get(index)] as const));
   const { experiences } = catalogFor(lang);
@@ -113,15 +119,16 @@ export default async function ArticlePage({ params }: Props) {
           <p className="journal-meta">{articleDate(article.date, lang)} · {T.readMinutes(article.minutes)}{article.updated && <> · {updatedLabel} <time dateTime={article.updated}>{articleDate(article.updated, lang)}</time></>}</p>
           <p className="journal-byline">{J.by} <Link href={`/${lang}/about/`}>{author}</Link>{isGolf && <> · {J.planningNotes}</>}</p>
           <h1>{c.title}</h1>
-          <p className="detail-tagline">{c.standfirst}</p>
+          <aside className={styles.brief}><small>{ui.brief} · {info.tags.join(" / ")}</small>{info.tip}</aside>
+          {info.tip !== c.standfirst && <p className="detail-tagline">{c.standfirst}</p>}
           {article.editorial && <p className="journal-image-note">{article.editorial.imageCaption}</p>}
-          {headings.length > 1 && <nav className="article-toc" aria-label={J.contents}><b>{J.contents}</b><ul>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ul></nav>}
+          {headings.length > 0 && <Contents items={headings} label={J.contents} hint={ui.jump} />}
 
           <div className="article-body">
             {body.map((block, i) => {
               if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
-                ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}<h2 id={sectionId[i]}>{block.slice(3)}</h2></Fragment>
+                ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}{(numbers.get(sectionId[i]) ?? 0)>1 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}<h2 className={styles.anchor} id={sectionId[i]} tabIndex={-1}><span className={styles.number} aria-hidden="true">{String(numbers.get(sectionId[i])).padStart(2,"0")}</span>{block.slice(3)}</h2></Fragment>
                 : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`}>{paragraph}</p>);
               if (block.type === "figure") return (
                 <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
@@ -159,7 +166,7 @@ export default async function ArticlePage({ params }: Props) {
 
           {article.cta && <section className="article-booking">{article.cta.text && <><h2>{isGolf ? J.plan : T.articleRelatedH}</h2><p>{article.cta.text}</p></>}<Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
 
-          {relatedReading.length > 0 && <section className="article-reading"><h2>{J.related}</h2><ul>{relatedReading.map((a) => <li key={a.slug}><Link href={`/${lang}/journal/${a.slug}/`}>{a.copy[lang]!.title}</Link></li>)}</ul></section>}
+
 
           {article.editorial && <aside className="article-editorial-note" aria-label={J.editorial}><b>{J.about}</b><p>{article.editorial.note}</p></aside>}
 
@@ -182,6 +189,15 @@ export default async function ArticlePage({ params }: Props) {
             </section>
           )}
 
+          {headings.length>0 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}
+          {relatedReading.length>0 && <section className={styles.more}>
+            <h2>{ui.related}</h2>
+            {relatedReading.map(a=><Link key={a.slug} href={`/${lang}/journal/${a.slug}/`}>
+              <img src={a.img} alt="" loading="lazy" />
+              <span>{journalInfo(a,lang).name}<small>{journalInfo(a,lang).tags.join(" · ")} · {T.readMinutes(a.minutes)}</small></span>
+              <ArrowRight size={18} aria-hidden="true"/>
+            </Link>)}
+          </section>}
           <p className="journal-back">
             <Link className="underlined-link" href={`/${lang}/journal/`}>{T.journalAll} <ArrowRight /></Link>
           </p>

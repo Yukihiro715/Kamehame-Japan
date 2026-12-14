@@ -1,3 +1,5 @@
+import { JournalBrowser } from "@/components/site/journal-ui";
+import { journalInfo, labels } from "@/lib/journal-discovery";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -56,21 +58,25 @@ export default async function JournalIndex({ params }: Props) {
               </div>
             </div>
           ) : (
-            <div className="journal-grid">
-              {articles.map((a) => {
-                const c = a.copy[lang]!;
-                return (
-                  <Link className="journal-card" key={a.slug} href={`/${lang}/journal/${a.slug}/`}>
-                    <img src={a.img} alt={a.alt} loading="lazy" />
-                    <div>
-                      <p className="journal-meta">{articleDate(a.date, lang)} · {T.readMinutes(a.minutes)}</p>
-                      <h2>{c.title}</h2>
-                      <p>{c.standfirst}</p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+            <JournalBrowser ui={labels[lang]} cards={articles.map(a=>{
+              const c=a.copy[lang]!;
+              const info=journalInfo(a,lang);
+              const aliases: Record<string,string> = {
+                "tokyo-cooking-classes":"sushi soba ramen 寿司 すし 蕎麦 そば ラーメン 拉麵 壽司",
+                "nihonbashi-tokyo-half-day-itinerary":"shamisen 三味線 日本橋 貨幣博物館 Tokyo",
+                "your-name-in-japanese-kanji-tokyo":"calligraphy 書道 筆文字 新宿 shinjuku",
+                "tobe-pottery-matsuyama-shipping":"ehime shikoku dogo 愛媛 砥部焼 砥部燒 四国 四國 道後温泉",
+                "choosing-tea-ceremony-kyoto":"matcha 抹茶 茶道 京都",
+                "booking-a-maiko-evening":"geisha geiko maiko 舞妓 芸妓 京都",
+                "choosing-kendo-experience-japan":"kendo kendō 剣道 劍道",
+                "golf-near-mount-fuji-from-tokyo":"富士山 東京 Mt Fuji",
+              };
+              const keywords=[aliases[a.slug] ?? "", a.slug.replaceAll("-"," "), c.standfirst, info.tip,
+                ...c.body.filter((x): x is string=>typeof x==="string" && x.startsWith("## ")),
+              ].join(" ");
+              return {slug:a.slug, name:info.name, title:c.title, image:a.img, href:`/${lang}/journal/${a.slug}/`,
+                date:articleDate(a.date,lang), time:T.readMinutes(a.minutes), tags:info.tags,rank:info.rank, keywords};
+            })} />
           )}
         </article>
       </div>
