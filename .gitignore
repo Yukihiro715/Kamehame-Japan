@@ -43,3 +43,5 @@ next-env.d.ts
 *.tsbuildinfo
 .dev.vars
 /scratchpad/
+
+/public/og/share/
