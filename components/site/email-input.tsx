@@ -41,6 +41,7 @@ export function EmailInput({ lang, name = "email", required, maxLength = 200, in
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
 
+  const tapping = useRef<number | null>(null);
   const items = open && !suggestion ? suggestionsFor(value, lang) : [];
   const apply = (v: string) => { update(v); setOpen(false); setActive(-1); input.current?.focus(); };
 
@@ -52,7 +53,7 @@ export function EmailInput({ lang, name = "email", required, maxLength = 200, in
         value={value}
         aria-controls={items.length ? listId : undefined} aria-expanded={items.length > 0}
         onChange={(e) => { update(e.target.value); setOpen(true); setActive(-1); }}
-        onBlur={() => setOpen(false)}
+        onBlur={() => { if (tapping.current === null) setOpen(false); }}
         onKeyDown={(e) => {
           if (!items.length) return;
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => (i + 1) % items.length); }
@@ -68,12 +69,31 @@ export function EmailInput({ lang, name = "email", required, maxLength = 200, in
         </button>
       )}
       {items.length > 0 && (
-        // pointerdown is prevented so choosing an entry does not blur the input
-        // first (which would close the list before the click lands).
-        <ul className="email-suggest" id={listId} role="listbox" onPointerDown={(e) => e.preventDefault()}>
+        <ul className="email-suggest" id={listId} role="listbox">
           {items.map((v, i) => (
             <li key={v} role="option" aria-selected={i === active}>
-              <button type="button" className={i === active ? "active" : ""} onClick={(e) => { e.preventDefault(); apply(v); }}>{v}</button>
+              <button
+                type="button"
+                className={i === active ? "active" : ""}
+                onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0) return;
+                  e.preventDefault();
+                  // iOS may blur the input before dispatching a synthetic click.
+                  if (e.pointerType === "touch") tapping.current = e.pointerId;
+                }}
+                onPointerCancel={() => {
+                  tapping.current = null;
+                  if (document.activeElement !== input.current) setOpen(false);
+                }}
+                onPointerUp={(e) => {
+                  if (tapping.current !== e.pointerId) return;
+                  tapping.current = null;
+                  const target = document.elementFromPoint(e.clientX, e.clientY);
+                  if (e.currentTarget.contains(target)) apply(v);
+                  else setOpen(false);
+                }}
+                onClick={(e) => { e.preventDefault(); apply(v); }}
+              >{v}</button>
             </li>
           ))}
         </ul>
