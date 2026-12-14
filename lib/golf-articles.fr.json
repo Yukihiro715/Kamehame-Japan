@@ -31,7 +31,7 @@
             "Une date publiée vous convient-elle et pouvez-vous rejoindre le point de départ imposé ?"
           ],
           [
-            "Réservation sur mesure avec transfert privé",
+            "Réservation sur mesure avec transfert réservé séparément",
             "La prise en charge à l’hôtel et un itinéraire convenu comptent pour votre groupe",
             "Quel est votre budget total une fois le véhicule inclus ?"
           ],
@@ -88,13 +88,13 @@
             "Excursion en bus partagé",
             "Le tarif de la date couvre le bus aller-retour, 18 trous et la voiturette. Ajoutez la location et les repas facturés séparément.",
             "Shinjuku ou Oimachi, selon le départ",
-            "Demandez les clubs et les chaussures lors de votre demande."
+            "Clubs à 5 500 yens et chaussures à 2 200 yens par personne. Précisez vos besoins dès la demande."
           ],
           [
             "Réservation d’un départ sur mesure",
             "Additionnez les frais de réservation du groupe, le green fee et la voiturette, vos transports et les locations.",
             "Au golf, accessible en train, en voiture ou par un transfert réservé séparément.",
-            "Vérifiez la disponibilité du matériel pour chaque joueur."
+            "Série standard du golf autour de 5 000 yens ou modèle choisi à 15 000 yens la série. Vérifiez les disponibilités pour chaque personne."
           ]
         ]
       },
@@ -150,10 +150,10 @@
       "Pour notre service de réservation sur mesure, les frais publiés au moment de la rédaction sont de ¥15,000 pour le premier golfeur, puis ¥5,000 par golfeur supplémentaire, taxes comprises. Cela représente ¥20,000 par groupe de deux et ¥30,000 par groupe de quatre. Ce n’est pas le prix total d’une journée de golf. Les réservations existantes assorties de conditions convenues individuellement conservent ces conditions.\n\nComptez 25 000 yens au total pour trois. À partir de cinq, demandez un devis.",
       "## Pourquoi un transfert vers le Fuji peut sembler cher à deux",
       "Un véhicule privé est facturé selon le véhicule et l’itinéraire ; son prix ne double pas simplement lorsqu’une deuxième personne se joint au voyage. Notre fourchette de préparation pour un aller-retour Tokyo–Fuji a été d’environ ¥100,000–¥120,000 par véhicule. Le lieu de prise en charge, la destination, la date et les besoins en véhicule peuvent modifier le devis. Le golf, les locations et les frais de réservation s’y ajoutent.",
-      "Le tableau ci-dessous retient ¥110,000 pour le véhicule, ¥25,000 par personne pour le golf et la voiturette, et ¥5,500 par personne pour la location des clubs. Ces hypothèses sont purement illustratives : elles ne constituent ni une offre actuelle ni la promesse qu’un même parcours accepte ces trois tailles de groupe. Les frais de réservation sont calculés selon le tarif indiqué plus haut. Le déjeuner, les chaussures, les caddies et les autres dépenses facultatives sont exclus.\n\nLes 5 500 yens du tableau sont une hypothèse. La série standard du golf coûte environ 5 000 yens et le modèle choisi 15 000. Pour deux séries choisies, ajoutez 19 000 au sous-total pour deux, soit 210 000 yens en tout.",
+      "Cet exemple comprend 110 000 yens par véhicule pour le trajet aller-retour réservé et réglé directement au transporteur, 25 000 yens par personne pour le parcours et la voiturette, environ 5 000 yens par personne pour les clubs standard du golf et les frais de réservation du groupe indiqués plus haut. Les coûts du transport et du golf sont estimatifs. Vérifiez si le golf accepte votre effectif et applique un supplément. Déjeuner, chaussures, cadets et autres options sont exclus.\n\nPour deux personnes avec des séries standard, le sous-total est de 190 000 yens. Si chacune choisit son modèle à 15 000 yens la série, ajoutez 20 000 yens au total, soit 210 000 yens. Le tarif de location de 5 500 yens du bus partagé ne s’applique pas ici.",
       {
         "type": "table",
-        "caption": "Budgets illustratifs avec transfert privé — en JPY, uniquement pour les postes indiqués",
+        "caption": "Sous-totaux indicatifs avec transfert privé réservé séparément et clubs standard du golf (JPY)",
         "headings": [
           "Golfeurs",
           "Véhicule / groupe",
@@ -166,26 +166,34 @@
           [
             "1",
             "¥110,000",
-            "¥30,500",
+            "¥30,000",
             "¥15,000",
-            "¥155,500",
-            "¥155,500"
+            "¥155,000",
+            "¥155,000"
           ],
           [
             "2",
             "¥110,000",
-            "¥61,000",
+            "¥60,000",
             "¥20,000",
-            "¥191,000",
-            "¥95,500"
+            "¥190,000",
+            "¥95,000"
+          ],
+          [
+            "3",
+            "¥110,000",
+            "¥90,000",
+            "¥25,000",
+            "¥225,000",
+            "¥75,000"
           ],
           [
             "4",
             "¥110,000",
-            "¥122,000",
+            "¥120,000",
             "¥30,000",
-            "¥262,000",
-            "¥65,500"
+            "¥260,000",
+            "¥65,000"
           ]
         ]
       },
@@ -203,7 +211,7 @@
         "href": "/fr/golf-bus/"
       },
       "## Qu’est-ce qui change si vous organisez le trajet ?",
-      "En conservant les mêmes hypothèses pour quatre joueurs, retirer le véhicule à ¥110,000 laisse ¥152,000 pour le groupe, soit ¥38,000 par personne, avant vos frais de transport et les dépenses exclues. C’est un sous-total de comparaison, pas un prix complet avec transport autonome. Ajoutez les billets de train, les taxis depuis la gare ou les frais réels de voiture avant de conclure qu’une option est moins chère.",
+      "En conservant les mêmes hypothèses pour quatre joueurs, retirer le véhicule à ¥110,000 laisse ¥150,000 pour le groupe, soit ¥37,500 par personne, avant vos frais de transport et les dépenses exclues. C’est un sous-total de comparaison, pas un prix complet avec transport autonome. Ajoutez les billets de train, les taxis depuis la gare ou les frais réels de voiture avant de conclure qu’une option est moins chère.",
       "Le trajet le moins cher doit aussi permettre d’arriver au parcours avant l’accueil. Si une correspondance ferroviaire ne convient qu’à un départ plus tardif, le green fee attractif ne sera peut-être pas utilisable à votre date. Prix et logistique doivent être vérifiés ensemble.",
       "## Comparez les prestations avant de demander une réduction",
       "Si une proposition dépasse votre budget, dites-nous quel élément compte le moins : la région, le transport privé, le fait de jouer uniquement entre vous, les caractéristiques du matériel ou la date exacte. Nous avons envisagé des clubs standards plutôt qu’un matériel plus spécialisé, et d’autres régions lorsque le Fuji ne convenait pas. Ces ajustements peuvent préserver une belle journée sans prétendre que l’itinéraire initial coûte moins cher qu’en réalité.",
