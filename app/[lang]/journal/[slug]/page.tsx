@@ -109,6 +109,16 @@ export default async function ArticlePage({ params }: Props) {
               if (typeof block === "string") return block.startsWith("## ")
                 ? <h2 id={headingId(i)} key={i}>{block.slice(3)}</h2>
                 : <p key={i}>{block}</p>;
+              if (block.type === "photos") return (
+                <div key={i} style={{ display: "grid", gap: 20, marginBlock: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
+                  {block.photos.map(photo => (
+                    <Link key={photo.href} href={photo.href} style={{ display: "block" }}>
+                      <img src={photo.src} alt={photo.alt} width={2400} height={1600} loading="lazy" style={{ width: "100%", height: "auto", display: "block", marginBottom: 8 }} />
+                      <span className="underlined-link">{photo.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              );
               if (block.type === "link") return <p key={i} className="article-inline-link">{block.text} <a href={block.href}>{block.label}</a></p>;
               const rowLinks = "rowLinks" in block && Array.isArray(block.rowLinks) ? block.rowLinks : undefined;
               return <div key={i} className="article-table-scroll" role="region" aria-label={block.caption} tabIndex={0}><table className="article-table"><caption>{block.caption}</caption><thead><tr>{block.headings.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, col) => col === 0 ? <th scope="row" key={col}>{rowLinks?.[rowIndex] ? <Link href={rowLinks[rowIndex]}>{cell}</Link> : cell}</th> : <td key={col}>{cell}</td>)}</tr>)}</tbody></table></div>;
