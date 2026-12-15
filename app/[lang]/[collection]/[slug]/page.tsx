@@ -221,6 +221,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   const eg = pricing.extraGuest;
   const supplementPlans = pricing.planMode === "supplement";
   const ticketPlans = pricing.planMode === "perPerson";
+  const namedPlans = ticketPlans && pricing.planNoun === "plan";
 
   const highlights = (exp.highlights ?? D.defaultHighlights.map((h, i) => ({ ...h, icon: (["group", "spark", "interpreter"] as const)[i] })));
   const schedule: { time: string; title: string; body?: string; img?: string }[] =
@@ -326,8 +327,8 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
             {/* ④ Plans (plan-priced products) */}
             {plans.length > 0 && (eg || supplementPlans || ticketPlans) && (
               <section className="xp-section" id="pricing">
-                <h2>{ticketPlans ? D.ticketsH : D.plansH}</h2>
-                <p className="plan-compare-lead">{supplementPlans ? D.plansLeadSupplement : ticketPlans ? D.plansLeadPerPerson : D.plansLead}</p>
+                <h2>{ticketPlans && !namedPlans ? D.ticketsH : D.plansH}</h2>
+                {namedPlans ? exp.plansLead && <p className="plan-compare-lead">{exp.plansLead}</p> : <p className="plan-compare-lead">{supplementPlans ? D.plansLeadSupplement : ticketPlans ? D.plansLeadPerPerson : D.plansLead}</p>}
                 {/* Supplement plans: the party-size table is the price; plans add a flat amount. */}
                 {supplementPlans && <PriceTable pricing={pricing} D={D} perGroup={perGroup} lang={lang} />}
                 <ul className="plan-compare">

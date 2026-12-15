@@ -275,6 +275,8 @@ export interface Experience {
        *  `highSeason`) whatever the party size, e.g. a live musician. 0 for the base plan. */
       supplement?: number;
     }[];
+    /** Per-person plans that are plans rather than ticket types (labels read "Plan", not "Ticket"). */
+    planNoun?: "plan";
     extraGuest?: { regular: number; peak: number; included: number; upTo: number };
     peakWindows?: { from: string; to: string }[];
     /** Per-person products: a smaller party pays as this many guests (e.g. a solo guest pays for two). */
@@ -282,6 +284,8 @@ export interface Experience {
     /** Per-person products: additional charge when exactly one guest attends. */
     soloSupplement?: number;
   };
+  /** Localised lead above the plan comparison for per-person plans with `planNoun: "plan"`. */
+  plansLead?: string;
   /** Localised text for `pricing.plans`, keyed by plan id. */
   planText?: Record<string, { label: string; name: string; performers: string; blurb: string }>;
   /** Optional extras chosen in the request form. No `price` means "on request". */
@@ -4888,6 +4892,117 @@ export const experiences: Experience[] = [
     itinerary: ["0:00 — Meet at the shop", "0:05 — How the class works", "0:15 — Batter, filling and the pick", "0:25 — Your turn at the griddle", "0:45 — Eat them hot", "1:00 — End of the class"],
     goodToKnow: ["About 1 hour; 1–8 guests.", "Every day from 9:30; weekdays also from 14:00.", "The batter contains wheat flour and egg and cannot be adapted.", "In Japanese and English; add our interpreter if you would like everything interpreted."],
     story: { heading: "Nothing on top", body: "Most takoyaki you meet in Osaka comes under a flood of sauce, mayonnaise and dancing bonito flakes. The shop where it all began never did that: the dashi is in the batter, the octopus is from Akashi, and the balls are eaten as they are, which is how you will cook and eat yours. It is a small lesson in what the dish was before it became a souvenir." },
+  },
+  {
+    // Taiko session with a professional Osaka troupe at its studio beside
+    // Nagai Park (Sumiyoshi-ku). Built 2026-12-15 as a draft from Richard's
+    // brief, the troupe's public experience page and the photos its member
+    // sent. Wholesale: plan A 60 min ¥8,000 + tax per person from 5; plan B
+    // 90 min ¥10,000 (tax treatment and minimum to confirm; priced here as
+    // tax-exclusive, from 5); plan C 75 min + 15-minute live by three players
+    // from 10 (price to come: offered on request). Group discounts from 15
+    // and 20 guests (scope to confirm): quoted, not printed. Selling prices
+    // by the standard rule, provisional until Richard sets them. Cancellation
+    // terms are the troupe's published ones, to confirm. The troupe's name,
+    // address, phone and people stay off the page.
+    slug: "osaka-nagai-taiko-session", city: "osaka", category: "performing-arts", bookingType: "request", status: "preview",
+    title: "Taiko Drumming with a Professional Troupe by Nagai Park, Osaka",
+    tagline: "An hour or ninety minutes in a dedicated taiko studio beside Nagai Park, with players from a professional Osaka troupe. A formal Japanese greeting, a short performance at arm's length, then the sticks are in your hands: your group learns one piece and plays it through together. For groups of five or more; one of the two instructors teaches in English.",
+    overview: [
+      "Taiko is the sound of Japanese festivals: barrel drums carved from a single trunk, played with the whole body rather than the wrists. You feel it in your chest before you hear it. This studio, five minutes' walk from Nagai station in the south of Osaka, belongs to a professional troupe founded in 1998 that tours in Japan and abroad, and it is full of drums: rows of the mid-sized nagado-daiko you will play, and the big odaiko on their stands along the walls.",
+      "The session is built for groups. It opens the Japanese way, with everyone seated and a bow, and with a short piece by the troupe's players so you know what the instrument can do. Then you stand at a drum each, learn the stance, the grip and the strokes, and put a piece together section by section until the whole room plays it as one. It works as a team activity because it cannot be done alone: the piece only lands when everyone arrives on the beat together. No experience is needed, and the sticks are provided.",
+    ],
+    duration: "60 or 90 minutes", price: "¥17,500", priceUnit: "person", group: "5–40 guests at the studio (private for your group; larger groups on request)", ages: "Adults and children; tell us children's ages when you request", area: "Nagai, Sumiyoshi-ku, Osaka (5 minutes on foot from Nagai station, beside Nagai Park)",
+    img: "/images/partner-listings/osaka-taiko/sticks-raised.webp", alt: "A group of visitors at their drums with sticks raised above their heads, mid-piece",
+    gallery: [
+      { img: "/images/partner-listings/osaka-taiko/studio-greeting.webp", alt: "Guests seated among the drums as two players in black bow to open the session" },
+      { img: "/images/partner-listings/osaka-taiko/playing-together.webp", alt: "Guests striking their drums together, laughing" },
+      { img: "/images/partner-listings/osaka-taiko/big-drum.webp", alt: "A guest with sticks raised in front of one of the studio's big drums" },
+      { img: "/images/partner-listings/osaka-taiko/group-finale.webp", alt: "The group and the two players holding their sticks up for a photo at the end" },
+    ],
+    galleryNote: "Photos from the troupe, taken at sessions in its studio.",
+    partySize: { min: 5, max: 40, default: 5 },
+    pricing: { plans: [{ id: "a", regular: 17500 }, { id: "b", regular: 20000 }], planNoun: "plan" },
+    planText: {
+      a: { label: "Plan A · 60 minutes", name: "60-minute taiko session", performers: "60 minutes · two instructors", blurb: "The greeting, the troupe's short performance, the basics, and one piece learned and played through together." },
+      b: { label: "Plan B · 90 minutes", name: "90-minute taiko session", performers: "90 minutes · two instructors", blurb: "The same programme with half an hour more: longer on the basics and on the piece, so it sits in your hands before you play it through." },
+    },
+    plansLead: "Choose your plan in the booking box. Prices are per person, tax included, for groups of five or more; everyone in your group takes the same plan. A third plan with a mini live is quoted on request.",
+    availability: { daily: false, startTimes: ["10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], defaultTime: "14:00", cutoffDays: 7, cutoffTime: "18:00" },
+    timeLabel: "Preferred start time",
+    availabilityNote: "By reservation all year, with start times between 10:00 and 19:00. The studio also holds the troupe's weekly classes and rehearsals, so we confirm your date and time with them before the booking is final. Requests close seven days before the date.",
+    scheduleNote: "Plan A, 60 minutes. Plan B follows the same order with more time on the basics and the piece.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "Taught in Japanese and English",
+    skipSiteFaq: true,
+    map: { lat: 34.609, lng: 135.5137, zoom: 15 },
+    mapNote: "The pin marks Nagai station on the Osaka Metro Midosuji line; the studio is about five minutes on foot from exit 4. The exact address and meeting point come with your confirmation.",
+    cancellation: "Days are counted to the date of your session, Japan time. Free cancellation until 15 days before; from 14 to 8 days before, 50% of the price; from 7 days before to the day, including no-shows, the full price. If the troupe has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 15, rate: 0 }, { until: 8, rate: 50 }, { until: 0, rate: 100 }],
+    includedShort: "Private session for your group · Two instructors, one English-speaking · Drums and sticks",
+    highlights: [
+      { icon: "dance", title: "A professional troupe, at arm's length", body: "Every session opens with a short piece by the troupe's own players, in the room where they rehearse. Then they teach you." },
+      { icon: "group", title: "One piece, played together", body: "Your group learns a piece section by section and plays it through as one. It only works when everyone lands on the beat, which is why teams remember it." },
+      { icon: "chat", title: "In English as well as Japanese", body: "Two instructors lead the session and one of them teaches in English, so nothing needs interpreting." },
+    ],
+    included: [
+      "A private session for your group in the troupe's taiko studio (60 or 90 minutes)",
+      "Two instructors from the troupe, one of whom teaches in English",
+      "A short performance by the troupe's players at the start",
+      "A drum for each guest and sticks for the session",
+      "Tax included",
+    ],
+    notIncluded: [
+      "Plan C: a 75-minute session with a 15-minute mini live by three players (groups of 10 or more; quoted on request)",
+      "Happi coat and sash rental, and a certificate of completion (optional; quoted with your request)",
+      "Transport to Nagai (one minibus can park at the studio; coaches use the Nagai Park car park, booked by your group)",
+    ],
+    addOns: [
+      { id: "mini-live", name: "Plan C: 75-minute session and a 15-minute mini live", description: "For groups of 10 or more: a 75-minute session followed by a 15-minute live performance by three of the troupe's players. Quoted with your request." },
+      { id: "happi-rental", name: "Happi coat and sash rental", description: "Play in a happi coat tied with a sash, as the players do. Priced per person; quoted with your request." },
+      { id: "certificate", name: "Certificate of completion", description: "A certificate for each guest, presented at the end. Priced per person; quoted with your request." },
+    ],
+    schedule: [
+      { time: "0:00", title: "Arrive at the studio", body: "Shoes off at the door, then find a place among the drums." },
+      { time: "0:05", title: "The greeting and a short performance", body: "The session opens the Japanese way, seated, with a bow. The troupe's players then perform a short piece a few metres from you.", img: "/images/partner-listings/osaka-taiko/studio-greeting.webp" },
+      { time: "0:15", title: "Stance, grip and the first strokes", body: "A drum each. The instructors show how to stand, how to hold the sticks and how to strike with the whole body." },
+      { time: "0:25", title: "Learn the piece", body: "The piece is taught in sections from the chart on the wall, rhythm by rhythm, in Japanese and English.", img: "/images/partner-listings/osaka-taiko/learning-the-piece.webp" },
+      { time: "0:45", title: "Play it through together", body: "The whole group plays the finished piece from start to end, shouts included." },
+      { time: "0:55", title: "Group photo", body: "Sticks up, with the players, among the drums.", img: "/images/partner-listings/osaka-taiko/group-finale.webp" },
+      { time: "1:00", title: "End of the session", body: "Plan B ends at 1:30." },
+    ],
+    venue: {
+      known: ["A dedicated taiko studio in Nagai, Sumiyoshi-ku, Osaka, beside Nagai Park: about five minutes on foot from exit 4 of Nagai station on the Osaka Metro Midosuji line, about 15 minutes from Namba", "Private for your group; up to 40 guests in the studio", "Shoes come off at the door; wear clothes you can move in", "One minibus can park at the studio; coaches use the car park at Nagai Park, which your group books directly"],
+      afterBooking: ["The studio's address and the meeting point", "Directions from Namba, Tennoji and Umeda", "A contact number for the day"],
+      img: "/images/partner-listings/osaka-taiko/studio-greeting.webp", alt: "The studio, with drums of every size around a red-and-grey floor", caption: "none",
+    },
+    replyNote: "We reply after the troupe confirms your date and time; usually within 48 hours",
+    notesLabel: "Your group (company, school, family), children's ages, options and anything else (optional)",
+    notesHint: "e.g. a company group of 18 on an incentive trip; we would like the mini live; two colleagues will watch only",
+    flow: [
+      { title: "Choose a plan, date and time and send your request", body: "Pick a date at least seven days ahead and a preferred start time, and tell us how many of you there are and which plan you would like." },
+      { title: "We check with the troupe", body: "The studio is also the troupe's rehearsal room, so we confirm the slot with them and reply, usually within 48 hours, with the price for your group." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address and meeting point come with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "Plan A (60 minutes) is ¥17,500 per person and Plan B (90 minutes) is ¥20,000 per person, tax included, for groups of five or more. Groups of 13 or more are quoted individually, with group rates from 15 guests. Plan C, with a mini live, is quoted on request." },
+      { q: "What is the difference between the plans?", a: "Plan A is 60 minutes: the greeting, the troupe's short performance, the basics and one piece played through together. Plan B is the same programme over 90 minutes, with more time on the basics and the piece. Plan C, for groups of 10 or more, is a 75-minute session followed by a 15-minute live performance by three players." },
+      { q: "Which language is it in?", a: "Japanese and English. Two instructors lead the session and one of them teaches in English." },
+      { q: "We have never played an instrument. Is that a problem?", a: "No. The piece is taught from nothing, section by section, and the instructors set it to the group in front of them. Most guests are holding taiko sticks for the first time." },
+      { q: "How big a group can you take?", a: "From 5 to 40 guests in the studio. For larger groups the troupe can come to you: it has run this session for as many as 330 people at once. Tell us your numbers and venue and we plan it with them." },
+      { q: "Can we have a performance only, for an event?", a: "Yes. For conferences, incentives and receptions the troupe also performs without the hands-on session. Send us the date, the venue and the length you have in mind and we reply with a proposal." },
+      { q: "Can some of us just watch?", a: "Yes. Companions who watch without playing are welcome for a small per-person charge; tell us how many when you request." },
+      { q: "What should we wear?", a: "Clothes you can move in. Shoes come off at the studio door, and sticks are provided. A happi coat and sash can be rented if you would like to play in one." },
+      { q: "How do we get there?", a: "Take the Osaka Metro Midosuji line to Nagai, about 15 minutes from Namba; the studio is about five minutes on foot from exit 4. One minibus can park at the studio, and coaches use the car park at Nagai Park." },
+      { q: "What is the cancellation policy?", a: "Free until 15 days before the date; from 14 to 8 days before, 50%; from 7 days before to the day, including no-shows, the full price. Days are counted in Japan time." },
+      { q: "How does booking work?", a: "Choose a plan, a date and a time and send a request; it costs nothing. We confirm with the troupe and reply, usually within 48 hours, with the price and the conditions. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Open the session the Japanese way, seated, with a bow", "Watch the troupe's players perform a few metres away", "Learn the stance, the grip and the strokes at a drum of your own", "Build one piece with your group and play it through together"],
+    master: { title: "Your teachers", bio: "Players from a professional taiko troupe founded in Osaka in 1998, known for fast, dynamic playing that draws on the formal beauty of Japan's stage arts. The troupe performs across Japan and abroad, plays for schools and events, teaches weekly classes in this studio, and has led this session for groups of up to 330 people.", quote: "" },
+    itinerary: ["0:00 — Arrive at the studio", "0:05 — The greeting and a short performance", "0:15 — Stance, grip and the first strokes", "0:25 — Learn the piece", "0:45 — Play it through together", "0:55 — Group photo", "1:00 — End of the session (Plan B: 1:30)"],
+    goodToKnow: ["Groups of 5 or more; up to 40 in the studio, larger groups at your venue on request.", "60 minutes (Plan A) or 90 minutes (Plan B); a plan with a mini live is quoted on request.", "Taught in Japanese and English. Sticks are provided; shoes come off at the door.", "Cancellation charges start 14 days before the date."],
+    story: { heading: "Why a drum works for a team", body: "A taiko piece is simple enough to learn in an hour and impossible to fake. Nobody can carry it for the others; the room either lands on the beat together or it does not. That is why companies bring their teams here, and why a group that walked in as colleagues, or as three generations of one family, tends to walk out a little louder than it arrived." },
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute

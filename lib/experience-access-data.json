@@ -1868,6 +1868,57 @@
         "en": "Tamade",
         "ja": "玉出"
       }
+    },
+    "nagai": {
+      "destination": {
+        "en": "Nagai Station (Osaka Metro Midosuji Line), Sumiyoshi-ku, Osaka",
+        "ja": "長居駅"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Tennoji Station, Osaka",
+            "ja": "天王寺駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Namba Station, Osaka",
+            "ja": "なんば駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Osaka Station, Osaka",
+            "ja": "大阪駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Shin-Osaka Station, Osaka",
+            "ja": "新大阪駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Swissôtel Nankai Osaka",
+            "ja": "スイスホテル南海大阪"
+          },
+          "mode": "transit",
+          "source": "https://swissotelnankaiosaka.jp/access/en/"
+        }
+      ],
+      "nearby": {
+        "en": "Nagai Park",
+        "ja": "長居公園"
+      }
     }
   },
   "experiences": {
@@ -1926,6 +1977,7 @@
     "kyoto-traditional-kintsugi-workshop": "kiyomizuGojo",
     "hakuba-winter-snowshoe-walk": "hakubaGoryu",
     "shigaraki-pottery-one-day-course": "shigaraki",
-    "osaka-original-takoyaki-class": "tamade"
+    "osaka-original-takoyaki-class": "tamade",
+    "osaka-nagai-taiko-session": "nagai"
   }
 }

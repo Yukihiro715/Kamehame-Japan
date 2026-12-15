@@ -124,3 +124,5 @@ and they are not under a Creative Commons license.
 `public/images/partner-listings/tokyo-kintsugi/*.webp` and `public/images/partner-listings/kyoto-kintsugi/*.webp` (2026-12-12) are the nine listing photos supplied by the kintsugi studio through Richard (Tokyo Ebisu/Asakusa and Kyoto studios). Photos taken from the studio's website were removed the same day at the studio's request; none of its website text or design is reproduced.
 
 `public/images/partner-listings/osaka-takoyaki/*.webp` (2026-12-15) are photos from the Tamade takoyaki shop's own website, used for its listing after the shop agreed to be listed (via Richard), pending the shop's review of the preview page.
+
+`public/images/partner-listings/osaka-taiko/*.webp` (2026-12-15) are six of the sixteen session photos supplied by the Osaka taiko troupe through its member for its listing. Guests are identifiable in them: confirm with the troupe that the people shown agreed to publication before the page goes live.
