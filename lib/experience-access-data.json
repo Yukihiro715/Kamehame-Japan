@@ -1824,6 +1824,50 @@
         "en": "Shigaraki",
         "ja": "信楽"
       }
+    },
+    "tamade": {
+      "destination": {
+        "en": "Tamade Station, Nishinari-ku, Osaka",
+        "ja": "玉出駅"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Namba Station, Osaka",
+            "ja": "なんば駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Osaka Station, Osaka",
+            "ja": "大阪駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Shin-Osaka Station, Osaka",
+            "ja": "新大阪駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Swissôtel Nankai Osaka",
+            "ja": "スイスホテル南海大阪"
+          },
+          "mode": "transit",
+          "source": "https://swissotelnankaiosaka.jp/access/en/"
+        }
+      ],
+      "nearby": {
+        "en": "Tamade",
+        "ja": "玉出"
+      }
     }
   },
   "experiences": {
@@ -1881,6 +1925,7 @@
     "hiroshima-yuki-salamander-konnyaku-making": "yuki",
     "kyoto-traditional-kintsugi-workshop": "kiyomizuGojo",
     "hakuba-winter-snowshoe-walk": "hakubaGoryu",
-    "shigaraki-pottery-one-day-course": "shigaraki"
+    "shigaraki-pottery-one-day-course": "shigaraki",
+    "osaka-original-takoyaki-class": "tamade"
   }
 }
