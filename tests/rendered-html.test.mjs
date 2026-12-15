@@ -484,10 +484,13 @@ test("partner handover: approved tea pages and unapproved previews preserve term
   for (const s of ["¥17,500", "¥35,000", "¥52,500", "¥64,000", "¥80,000", "¥160,000", "¥16,000", "four to ten guests"]) assert.ok(teaText.includes(s), `tea table: ${s}`);
   for (const s of ["¥8,800", "¥7,700", "¥6,600", "quoted with your request"]) assert.ok(!teaText.includes(s), `host's public rate not shown: ${s}`);
   assert.ok(tea.includes("/images/tea-yotsuya-class.jpg") && tea.includes("/images/tea-yotsuya-tatami.jpg"), "host photos on the tea page");
-  assert.ok(!tea.includes("craft-hands.jpg") && !tea.includes("Placeholder photos"), "no placeholder photos left on the tea page");
+  // The "Further reading" links carry their articles' own thumbnails (one article uses craft-hands.jpg); the check is on the page's own photos.
+  const ownPhotos = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<section class="xp-section xp-reading">[\s\S]*?<\/section>/g, "");
+  assert.ok(tea.includes('class="xp-section xp-reading"'), "the tea page links to further reading");
+  assert.ok(!ownPhotos(tea).includes("craft-hands.jpg") && !tea.includes("Placeholder photos"), "no placeholder photos left on the tea page");
   for (const lang of ["ja", "es", "fr", "zh-tw"]) {
     const alt = await (await render(`/${lang}/tokyo/yotsuya-tea-ceremony/`)).text();
-    assert.ok(alt.includes("/images/tea-yotsuya-class.jpg") && !alt.includes("craft-hands.jpg"), `${lang} tea photos`);
+    assert.ok(alt.includes("/images/tea-yotsuya-class.jpg") && !ownPhotos(alt).includes("craft-hands.jpg"), `${lang} tea photos`);
     assert.ok(alt.replace(/<[^>]+>/g, " ").includes("¥160,000"), `${lang} tea table`);
   }
   const pages = [

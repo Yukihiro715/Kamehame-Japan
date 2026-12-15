@@ -14,6 +14,12 @@ const langs = ["en", "ja", "es", "fr", "zh-tw"];
 const read = (f) => existsSync(root + f) ? readFileSync(root + f, "utf8") : null;
 const { entries } = buildEntries(read);
 
+function localGrouping(text) {
+  let prev;
+  do { prev = text; text = text.replace(/(\d)[.\u00a0\u202f ](\d{3})(?!\d)/g, "$1,$2"); } while (text !== prev);
+  return text;
+}
+
 test("all golf translations preserve complete structure, figures, and localized destinations", () => {
   assert.equal(GOLF_ARTICLES.length, 8);
   for (const article of GOLF_ARTICLES) {
@@ -42,7 +48,9 @@ test("all golf translations preserve complete structure, figures, and localized 
         // Numbers in source paragraphs and tables must survive translation;
         // extra numeric spelling ("two" -> "2") is allowed.
         const amounts = JSON.stringify(source).match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? [];
-        const translated = JSON.stringify(block).match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? [];
+        // Spanish and French prose groups thousands as "15.000" and "15 000": read those as the same figure.
+        const text = JSON.stringify(block);
+        const translated = `${text} ${localGrouping(text)}`.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? [];
         for (const amount of amounts) assert.ok(translated.includes(amount), `${lang}/${article.slug} block ${i}: missing ${amount}`);
       });
       const localized = articlesFor(lang).find((a) => a.slug === article.slug);
