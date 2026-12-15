@@ -62,6 +62,8 @@ export default async function JournalIndex({ params }: Props) {
               const c=a.copy[lang]!;
               const info=journalInfo(a,lang);
               const aliases: Record<string,string> = {
+                "shinkansen-luggage-rules":"shinkansen luggage baggage suitcase smart ex smartex oversized 160cm 161cm equipaje maleta bagages valise 特大荷物 特大行李 スーツケース 新幹線",
+                "yuki-onsen-day-trip-from-hiroshima":"yuki yuuki onsen hot springs hiroshima konnyaku konjac salamander bus aguas termales bains 湯来 湯來 温泉 溫泉 こんにゃく 蒟蒻 広島 廣島",
                 "tokyo-cooking-classes":"sushi soba ramen 寿司 すし 蕎麦 そば ラーメン 拉麵 壽司",
                 "nihonbashi-tokyo-half-day-itinerary":"shamisen 三味線 日本橋 貨幣博物館 Tokyo",
                 "your-name-in-japanese-kanji-tokyo":"calligraphy 書道 筆文字 新宿 shinjuku",

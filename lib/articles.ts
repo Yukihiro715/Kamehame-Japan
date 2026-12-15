@@ -1,3 +1,4 @@
+import { DECEMBER_GUIDES } from "./december-guides";
 // Editorial articles (the Journal).
 //
 // Articles live here as data rather than in a CMS: there is no editor to log
@@ -55,6 +56,7 @@ export type ArticleBlock = string
   | { type: "link"; text: string; label: string; href: string };
 
 const ARTICLES: Article[] = [
+  ...DECEMBER_GUIDES,
   {
     slug: "your-name-in-japanese-kanji-tokyo",
     date: "2026-12-14",
@@ -1957,8 +1959,8 @@ const ARTICLES: Article[] = [
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && a.experiences.some((slug) => listed.has(slug)))
-    .map((a) => ({ ...a, alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
+    .filter((a) => a.copy[lang] && (a.slug === "shinkansen-luggage-rules" || a.experiences.some((slug) => listed.has(slug))))
+    .map((a) => ({ ...a, img: DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img, alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
 
