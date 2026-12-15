@@ -29,6 +29,8 @@ export const labels = {
     "tokyo": "Tokyo",
     "kyoto": "Kyoto",
     "matsuyama": "Matsuyama",
+    "hiroshima": "Hiroshima",
+    "rail": "Shinkansen",
     "fuji": "Mt. Fuji"
   },
   "ja": {
@@ -58,6 +60,8 @@ export const labels = {
     "tokyo": "東京",
     "kyoto": "京都",
     "matsuyama": "松山",
+    "hiroshima": "広島",
+    "rail": "新幹線",
     "fuji": "富士山"
   },
   "es": {
@@ -87,6 +91,8 @@ export const labels = {
     "tokyo": "Tokio",
     "kyoto": "Kioto",
     "matsuyama": "Matsuyama",
+    "hiroshima": "Hiroshima",
+    "rail": "Shinkansen",
     "fuji": "Monte Fuji"
   },
   "fr": {
@@ -116,6 +122,8 @@ export const labels = {
     "tokyo": "Tokyo",
     "kyoto": "Kyoto",
     "matsuyama": "Matsuyama",
+    "hiroshima": "Hiroshima",
+    "rail": "Shinkansen",
     "fuji": "Mont Fuji"
   },
   "zh-tw": {
@@ -145,14 +153,68 @@ export const labels = {
     "tokyo": "東京",
     "kyoto": "京都",
     "matsuyama": "松山",
+    "hiroshima": "廣島",
+    "rail": "新幹線",
     "fuji": "富士山"
   }
 };
 type Topic = "crafts"|"food"|"culture"|"sports"|"travel"|"golf";
-type Tag = Topic|"tokyo"|"kyoto"|"matsuyama"|"fuji";
+type Tag = Topic|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail";
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "yuki-onsen-day-trip-from-hiroshima": {
+    "tags": [
+      "food",
+      "hiroshima"
+    ],
+    "ja": [
+      "車なしで行く広島・湯来温泉",
+      "広島駅からJRと路線バスを乗り継ぐと、車を借りなくても湯来温泉へ行くことができます。温泉だけでなく、地元の名人に教わるこんにゃく作りを組み合わせるなら、土日祝日は13時開始の体験と17時30分発の帰りのバスがおすすめです。"
+    ],
+    "en": [
+      "Yuki Onsen by bus",
+      "Take a JR train and a local bus from Hiroshima Station to Yuki Onsen. On weekends and public holidays, pair a 13:00 konnyaku class with a local expert and a dip in the hot springs before the 17:30 bus back."
+    ],
+    "es": [
+      "A Yuki Onsen en autobús",
+      "Desde la estación de Hiroshima se llega a Yuki Onsen en tren JR y autobús local. Los fines de semana y festivos recomendamos el taller de konnyaku con un experto local a las 13:00, un baño y el autobús de vuelta de las 17:30."
+    ],
+    "fr": [
+      "Yuki Onsen en bus",
+      "De la gare de Hiroshima, prenez un train JR puis un bus local pour Yuki Onsen. Le week-end et les jours fériés, choisissez l’atelier de konnyaku avec un spécialiste local à 13 h, puis profitez des bains avant le bus de 17 h 30."
+    ],
+    "zh-tw": [
+      "搭公車遊廣島湯來溫泉",
+      "從廣島站搭JR轉公車即可到湯來溫泉，無需租車。週末及日本國定假日，建議預約13:00的在地名人蒟蒻手作課，泡完湯再搭17:30的回程公車。"
+    ]
+  },
+  "shinkansen-luggage-rules": {
+    "tags": [
+      "travel",
+      "rail"
+    ],
+    "ja": [
+      "新幹線の荷物は160cmまで？",
+      "東京から京都・大阪・広島・博多方面へ新幹線で移動する場合、一般的なスーツケースは3辺の合計が160cm以下であれば、荷物のための事前予約は不要です。160cmを超え250cm以内の場合は、原則として「特大荷物スペースつき座席」を予約する必要があります。"
+    ],
+    "en": [
+      "Shinkansen luggage over 160 cm",
+      "On the Shinkansen from Tokyo towards Kyoto, Osaka, Hiroshima or Hakata, a standard suitcase measuring up to 160 cm in total needs no luggage reservation. Over 160 cm and up to 250 cm, generally book a seat with an oversized baggage area."
+    ],
+    "es": [
+      "Maletas y Shinkansen: 160 cm",
+      "En el Shinkansen de Tokio hacia Kioto, Osaka, Hiroshima o Hakata, una maleta normal cuyos tres lados sumen hasta 160 cm no requiere reserva de equipaje. Si supera 160 cm y no excede 250 cm, en general hay que reservar asiento con espacio para equipaje grande."
+    ],
+    "fr": [
+      "Shinkansen et valises de 160 cm",
+      "De Tokyo vers Kyoto, Osaka, Hiroshima ou Hakata en Shinkansen, une valise ordinaire dont les trois dimensions totalisent au plus 160 cm ne nécessite pas de réservation pour le bagage. Au-delà de 160 cm et jusqu’à 250 cm inclus, réservez en principe une place avec espace pour bagages volumineux."
+    ],
+    "zh-tw": [
+      "新幹線行李160公分規定",
+      "搭新幹線從東京前往京都、大阪、廣島或博多，一般行李箱三邊合計160公分以下免預約行李空間。超過160至250公分（含）原則上須預訂特大行李放置處附帶席。"
+    ]
+  },
   "your-name-in-japanese-kanji-tokyo": {"tags":["crafts","tokyo"],"en":["Your name in kanji: a Tokyo workshop","Choose one of three kanji by meaning. The private Shinjuku class takes about two hours and you leave with your work."],"ja":["名前を漢字にする新宿の書道体験","新宿では意味から選んだ漢字一字を約2時間で作品に仕上げ、当日に持ち帰れます。"],"es":["Tu nombre en kanji en Tokio","Elige uno de tres kanji por su significado y llévate la obra tras unas dos horas en Shinjuku."],"fr":["Votre prénom en kanji à Tokyo","Choisissez un kanji parmi trois selon son sens et repartez avec votre œuvre après environ deux heures à Shinjuku."],"zh-tw":["在新宿用名字創作漢字書法","新宿私人課約兩小時，從三個漢字中按寓意選一個，當天帶走作品。"]},
   "tobe-pottery-matsuyama-shipping": {"tags":["crafts","matsuyama"],"en":["Tobe pottery and shipping from Matsuyama","Neither workshop offers same-day collection. Ask about shipping to your country before booking."],"ja":["松山の砥部焼体験と海外発送","紹介する2施設とも当日持ち帰りはできません。帰国前に受け取れない場合は、予約前に配送先と送料を確認しましょう。"],"es":["Cerámica de Tobe y envíos","Ningún taller entrega la obra ese día. Consulta si hacen envíos a tu país antes de reservar."],"fr":["Céramique de Tobe et livraison","Aucun des deux ateliers ne remet la pièce le jour même. Vérifiez la livraison dans votre pays avant de réserver."],"zh-tw":["松山砥部燒體驗與海外寄送","兩個課程都無法當天取件。預約前先確認是否能寄到居住地及運費。"]},
   "nihonbashi-tokyo-half-day-itinerary": {"tags":["culture","tokyo"],"en":["Half a day in Nihonbashi with live shamisen","Visit the museum before a 4 pm performance. Last admission is at 4 pm and the museum closes at 4:30."],"ja":["日本橋で三味線を楽しむ半日旅","16時の三味線を選ぶなら、先に貨幣博物館へ。最終入館は16時、閉館は16時30分です。"],"es":["Medio día en Nihonbashi con shamisen","Visita el museo antes del concierto de las 16:00. La última entrada es a las 16:00 y cierra a las 16:30."],"fr":["Une demi-journée à Nihonbashi en musique","Visitez le musée avant le concert de 16 h. Dernière entrée à 16 h et fermeture à 16 h 30."],"zh-tw":["日本橋三味線半日遊","選擇下午四點的演出，請先參觀貨幣博物館。最後入館時間為 16:00，16:30 閉館。"]},
@@ -193,7 +255,8 @@ export function journalInfo(a: Article, lang: Lang) {
     tags: tags.map(k => labels[lang][k]), topic: tags[0], rank: pos <= 3 ? pos : 0 };
 }
 export function suggestions(article: Article, list: Article[], lang: Lang) {
-  const preferred = article.relatedArticles ?? [];
+  const preferred = [...(article.relatedArticles ?? [])];
+  if (article.slug === "when-to-visit-seasons") preferred.unshift("shinkansen-luggage-rules", "yuki-onsen-day-trip-from-hiroshima");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);
