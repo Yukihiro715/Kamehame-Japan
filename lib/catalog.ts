@@ -4795,6 +4795,101 @@ export const experiences: Experience[] = [
     story: { heading: "A whole day, not a lesson", body: "Most pottery experiences for visitors last an hour or two: you throw a cup, say thank you and leave. A bowl takes longer than that to understand. With the studio for a day you can change your mind, start again, trim what you made in the morning and choose its glaze in the afternoon, in a town where the clay underfoot has been fired for eight hundred years." },
   },
   {
+    // Takoyaki class at the shop where takoyaki was first made (Tamade,
+    // Nishinari-ku, Osaka). Built 2026-12-15 from the shop's public class
+    // notice and Richard's brief: wholesale ¥3,000 per person (same as the
+    // shop's own price); selling price by the standard rule, provisional until
+    // Richard sets it; English interpreter arranged by us at ¥20,000 per
+    // group, passed through at cost. Photos from the shop's website. The
+    // shop's booking e-mail and phone stay off the page.
+    slug: "osaka-original-takoyaki-class", city: "osaka", category: "cooking", bookingType: "request", status: "preview",
+    title: "Learn Takoyaki from the Cooks at the Shop Where It Was Born, Osaka",
+    tagline: "About an hour at the Osaka shop that first made takoyaki in 1935 and still runs it the same way three generations on. The shop's cooks show you their method from the batter to the turn of the pick; you fill a griddle, cook around sixteen takoyaki yourself and eat them hot, and take home an original goods set. Mornings every day, afternoons on weekdays.",
+    overview: [
+      "Takoyaki is Osaka's street food, but it has a birthplace: a shop in Tamade, in the south of the city, where the founder first put Akashi octopus into a seasoned batter in 1935 after two years of selling its ancestor, the radio-yaki, filled with beef and konnyaku. The shop is still there, on a corner a minute from the station, with a red noren and a griddle in the window, and still serves its takoyaki the original way: the dashi is in the batter, so nothing is poured on top and they are eaten as they come, hot or cold.",
+      "The class is the shop's own, taught by the cooks who work the griddles every day, and most of its guests are visitors from abroad. You start with the batter and the ingredients, watch the shop's way of filling the griddle and turning the balls with a pick, then take a griddle yourself: around sixteen takoyaki per person, cooked by you and eaten there and then. It takes about an hour, which fits between a morning in Namba and an afternoon elsewhere, and you leave with the shop's original goods.",
+    ],
+    duration: "About 1 hour", price: "¥10,000", priceUnit: "person", group: "1–8 guests", ages: "All ages with an adult (the griddle is very hot: keep small children close)", area: "Tamade, Nishinari-ku, Osaka (a minute from Tamade station on the Yotsubashi line)",
+    img: "/images/partner-listings/osaka-takoyaki/griddle-lesson.webp", alt: "A cook in white turning rows of takoyaki on the shop's griddle",
+    gallery: [
+      { img: "/images/partner-listings/osaka-takoyaki/on-the-griddle.webp", alt: "Takoyaki browning in the griddle, a piece of octopus showing in one" },
+      { img: "/images/partner-listings/osaka-takoyaki/takoyaki-plate.webp", alt: "A plate of the shop's takoyaki, one broken open to show the octopus" },
+      { img: "/images/partner-listings/osaka-takoyaki/shopfront.webp", alt: "The shop's red-and-white corner front with its takoyaki sign" },
+    ],
+    galleryNote: "Photos from the shop.",
+    partySize: { min: 1, max: 8, default: 2 },
+    availability: { daily: true, startTimes: ["09:30", "14:00"], defaultTime: "09:30", cutoffDays: 2, cutoffTime: "18:00" },
+    timeLabel: "Start time",
+    availabilityNote: "Every day from 9:30; on weekdays also from 14:00 (no afternoon class on Saturdays, Sundays or public holidays). Places are limited and go in order of request, so ask early for weekends. Requests close two days before the date.",
+    scheduleNote: "A guide to the hour; the shop sets the pace around the griddles.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "In Japanese and English; an interpreter arranged by us can be added",
+    skipSiteFaq: true,
+    map: { lat: 34.6238, lng: 135.4904, zoom: 16 },
+    mapNote: "The pin marks Tamade station on the Osaka Metro Yotsubashi line; the shop is a minute from exit 1. The exact meeting instructions come with your confirmation.",
+    cancellation: "Free cancellation until the day before your class, Japan time. On the day, and for no-shows, the full price is charged. If the shop has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 1, rate: 0 }, { until: 0, rate: 100 }],
+    includedShort: "About 16 takoyaki per person, cooked and eaten by you · Ingredients and griddle · Original goods",
+    highlights: [
+      { icon: "spark", title: "At the birthplace", body: "The shop where Osaka's takoyaki was first made in 1935, still run by the founder's family and still cooking it the original way: dashi in the batter, nothing poured on top." },
+      { icon: "brush", title: "Taught by the cooks", body: "The people who work the shop's griddles show you the batter, the filling and the turn of the pick, then stand beside you while you cook your own." },
+      { icon: "group", title: "An hour, and a plate of your own", body: "Around sixteen takoyaki per person, eaten hot at the shop, plus an original goods set to take home. Fits between other plans in Osaka." },
+    ],
+    included: [
+      "About an hour's class with the shop's cooks",
+      "Ingredients and the use of a griddle and tools",
+      "Around 16 takoyaki per person, eaten at the shop",
+      "An original goods set to take home",
+      "Tax included",
+    ],
+    notIncluded: [
+      "An English interpreter arranged by KAMEHAME JAPAN (¥20,000 per group; optional — the cooks already teach in Japanese and English)",
+      "Extra toppings (a small charge per piece, paid at the shop)",
+      "Transport to Tamade",
+    ],
+    addOns: [
+      { id: "english-interpreter", name: "English interpreter for your group", description: "An interpreter arranged by us who meets you at the shop and interprets the whole class. ¥20,000 per group. The cooks teach in Japanese and English, so this is for groups who want everything, including the conversation, in English.", price: 20000 },
+    ],
+    schedule: [
+      { time: "0:00", title: "Meet at the shop", body: "Come to the shop's waiting room and give the name on your booking at the counter." },
+      { time: "0:05", title: "How the class works", body: "The cooks explain the hour, the ingredients and how the griddle is used, in Japanese and English." },
+      { time: "0:15", title: "Batter, filling and the pick", body: "Watch the shop's way: the dashi-rich batter, the octopus and the quick turn of the pick that makes the balls round.", img: "/images/partner-listings/osaka-takoyaki/griddle-lesson.webp" },
+      { time: "0:25", title: "Your turn at the griddle", body: "Fill your griddle, turn your takoyaki and brown them: around sixteen per person.", img: "/images/partner-listings/osaka-takoyaki/on-the-griddle.webp" },
+      { time: "0:45", title: "Eat them hot", body: "Your takoyaki, eaten the shop's way with nothing on top, at the shop." },
+      { time: "1:00", title: "End of the class", body: "Collect your original goods set and go on with your day in Osaka." },
+    ],
+    venue: {
+      known: ["The shop's main store in Tamade, Nishinari-ku, Osaka: about a minute from exit 1 of Tamade station on the Osaka Metro Yotsubashi line, about 10 minutes from Namba", "Meet in the shop's waiting room and give the name on your booking", "The griddles are very hot; keep small children close and wear clothes you do not mind a splash on", "No lockers; bring only what you need"],
+      afterBooking: ["The shop's address and how to find the waiting room", "Directions from Namba and Umeda by metro", "A contact number for the day"],
+      img: "/images/partner-listings/osaka-takoyaki/shopfront.webp", alt: "The corner front of the shop in Tamade",
+    },
+    replyNote: "We reply after the shop confirms your date and time; usually within 48 hours",
+    notesLabel: "Children's ages, allergies and anything else (optional)",
+    notesHint: "e.g. two children aged 6 and 9; we would like the English interpreter; one of us does not eat pork",
+    flow: [
+      { title: "Choose a date and time and send your request", body: "Pick a date at least two days ahead, a 9:30 or (weekdays) 14:00 start, and tell us how many of you there are." },
+      { title: "We check with the shop", body: "Places are limited, so we confirm your slot with the shop and reply, usually within 48 hours, with the price for your group." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The meeting details come with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "¥10,000 per person, tax included: the hour's class, ingredients, around sixteen takoyaki eaten at the shop and an original goods set. An English interpreter arranged by us is ¥20,000 per group and is optional." },
+      { q: "Which language is the class in?", a: "The cooks teach in Japanese and English and most of the class's guests come from abroad. If you would like everything interpreted, including the conversation, add the interpreter when you request." },
+      { q: "I have never cooked takoyaki. Is that a problem?", a: "No. The cooks show every step and stay beside you at the griddle. Most guests are cooking takoyaki for the first time." },
+      { q: "Can we come with an allergy?", a: "The batter contains wheat flour and egg and the shop cannot adapt it. Other allergies and preferences: tell us when you request and we check with the shop." },
+      { q: "Can children join?", a: "Yes, with an adult. The griddles are very hot, so small children need a grown-up beside them the whole time." },
+      { q: "When does it run?", a: "Every day from 9:30, and on weekdays also from 14:00. There is no afternoon class on Saturdays, Sundays or public holidays. Places are limited and go in order of request." },
+      { q: "How do I get to the shop?", a: "Take the Osaka Metro Yotsubashi line to Tamade, about 10 minutes from Namba; the shop is a minute from exit 1. Directions and the meeting point come with your confirmation." },
+      { q: "What is the cancellation policy?", a: "Free until the day before your class, Japan time. On the day, and for no-shows, the full price." },
+      { q: "How does booking work?", a: "Choose a date and time and send a request; it costs nothing. We confirm with the shop and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["See the shop's batter and filling made the original way", "Cook around sixteen takoyaki yourself on the shop's griddle", "Eat them hot, with nothing on top, at the birthplace of takoyaki", "Take home the shop's original goods"],
+    master: { title: "Your teachers", bio: "The cooks of a takoyaki shop founded in 1933 in Osaka, where takoyaki as we know it was first made in 1935. The shop is still run by the founder's family, has fed world leaders at a summit in the city and been listed in the Michelin Guide, and has taught its class to guests from around the world.", quote: "" },
+    itinerary: ["0:00 — Meet at the shop", "0:05 — How the class works", "0:15 — Batter, filling and the pick", "0:25 — Your turn at the griddle", "0:45 — Eat them hot", "1:00 — End of the class"],
+    goodToKnow: ["About 1 hour; 1–8 guests.", "Every day from 9:30; weekdays also from 14:00.", "The batter contains wheat flour and egg and cannot be adapted.", "In Japanese and English; add our interpreter if you would like everything interpreted."],
+    story: { heading: "Nothing on top", body: "Most takoyaki you meet in Osaka comes under a flood of sauce, mayonnaise and dancing bonito flakes. The shop where it all began never did that: the dashi is in the batter, the octopus is from Akashi, and the balls are eaten as they are, which is how you will cook and eat yours. It is a small lesson in what the dish was before it became a souvenir." },
+  },
+  {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute
     // soba-making class (30 min making, 30 min eating) on Kappabashi
     // kitchenware street near Asakusa. Built 2026-10-22 from the partner's

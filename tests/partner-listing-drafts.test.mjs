@@ -295,3 +295,20 @@ test('the Shigaraki pottery day is a product page in preview with the provisiona
   const home = await (await render('/en/')).text();
   assert.ok(!home.includes('href="/en/shiga/"'), 'Shiga is hidden until the pottery day is live');
 });
+
+test('the Tamade takoyaki class is a product page in preview with the provisional prices and no booking contacts', async () => {
+  const contacts = /order@aiduya|aiduya\.com|06-\d{4}-\d{4}/i;
+  for (const lang of ['en', 'ja', 'es']) {
+    const path = `/${lang}/osaka/osaka-original-takoyaki-class/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the shop confirms`);
+    for (const price of ['¥10,000', '¥20,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, contacts, `${path} booking contacts stay private`);
+  }
+});

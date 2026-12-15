@@ -122,3 +122,5 @@ and they are not under a Creative Commons license.
 `public/images/partner-listings/shigaraki-pottery/*.webp` (2026-12-07) were supplied by the Shigaraki kiln through its website for its listing, pending the kiln's review of the preview page.
 
 `public/images/partner-listings/tokyo-kintsugi/*.webp` and `public/images/partner-listings/kyoto-kintsugi/*.webp` (2026-12-12) are the nine listing photos supplied by the kintsugi studio through Richard (Tokyo Ebisu/Asakusa and Kyoto studios). Photos taken from the studio's website were removed the same day at the studio's request; none of its website text or design is reproduced.
+
+`public/images/partner-listings/osaka-takoyaki/*.webp` (2026-12-15) are photos from the Tamade takoyaki shop's own website, used for its listing after the shop agreed to be listed (via Richard), pending the shop's review of the preview page.
