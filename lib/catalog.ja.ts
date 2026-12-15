@@ -1854,7 +1854,7 @@ export const experiencesJa: Experience[] = [
     venue: {
       known: ["大阪市西成区玉出の本店。大阪メトロ四つ橋線・玉出駅1番出口から徒歩約1分、難波から約10分", "店の待合室に集合し、予約のお名前をお伝えください", "鉄板は非常に熱くなります。小さなお子さまから目を離さず、油がはねてもよい服装で", "ロッカーはありません。荷物は最小限で"],
       afterBooking: ["店の住所と待合室への行き方", "難波・梅田からの地下鉄での道順", "当日の連絡先"],
-      img: "/images/partner-listings/osaka-takoyaki/shopfront.webp", alt: "玉出の角地にある店構え",
+      img: "/images/partner-listings/osaka-takoyaki/shopfront.webp", alt: "玉出の角地にある店構え", caption: "none",
     },
     replyNote: "店が日時を確認したのちご返信します。通常48時間以内",
     notesLabel: "お子さまの年齢、アレルギー、その他(任意)",
