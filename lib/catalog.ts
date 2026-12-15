@@ -4862,7 +4862,7 @@ export const experiences: Experience[] = [
     venue: {
       known: ["The shop's main store in Tamade, Nishinari-ku, Osaka: about a minute from exit 1 of Tamade station on the Osaka Metro Yotsubashi line, about 10 minutes from Namba", "Meet in the shop's waiting room and give the name on your booking", "The griddles are very hot; keep small children close and wear clothes you do not mind a splash on", "No lockers; bring only what you need"],
       afterBooking: ["The shop's address and how to find the waiting room", "Directions from Namba and Umeda by metro", "A contact number for the day"],
-      img: "/images/partner-listings/osaka-takoyaki/shopfront.webp", alt: "The corner front of the shop in Tamade",
+      img: "/images/partner-listings/osaka-takoyaki/shopfront.webp", alt: "The corner front of the shop in Tamade", caption: "none",
     },
     replyNote: "We reply after the shop confirms your date and time; usually within 48 hours",
     notesLabel: "Children's ages, allergies and anything else (optional)",
