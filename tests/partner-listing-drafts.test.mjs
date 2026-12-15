@@ -312,3 +312,24 @@ test('the Tamade takoyaki class is a product page in preview with the provisiona
     assert.doesNotMatch(text, contacts, `${path} booking contacts stay private`);
   }
 });
+
+test('the Nagai taiko session is a draft product page with two per-person plans and no troupe identity', async () => {
+  const troupe = /hiryu|飛龍|wadaiko-|06-6691|長居東3|Nagaihigashi|森池|飛鳥|moriike/i;
+  for (const lang of ['en', 'ja', 'es']) {
+    const path = `/${lang}/osaka/osaka-nagai-taiko-session/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the troupe confirms`);
+    for (const price of ['¥17,500', '¥20,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.doesNotMatch(text, /¥8,000|¥8,800|¥10,000|¥11,000/, `${path} wholesale prices stay internal`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /name="bk-plan" value="b"/, `${path} plan choice`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, troupe, `${path} troupe identity stays private`);
+  }
+  const ja = (await (await render('/ja/osaka/osaka-nagai-taiko-session/')).text()).replace(/<[^>]+>/g, ' ');
+  assert.ok(!ja.includes('チケットの種類'), 'plans are called plans, not tickets');
+});

@@ -93,7 +93,7 @@ export function BookingCard({ lang, headline }: { lang: Lang; headline: string }
 
       {plans.length > 0 && (
         <fieldset className="bk-plans">
-          <legend>{pricing?.planMode === "perPerson" ? D.ticketLabel : D.planLabel}</legend>
+          <legend>{pricing?.planMode === "perPerson" && pricing.planNoun !== "plan" ? D.ticketLabel : D.planLabel}</legend>
           {plans.map((p) => (
             <label key={p.id} className={`bk-plan ${b.plan === p.id ? "on" : ""}`}>
               <input type="radio" name="bk-plan" value={p.id} checked={b.plan === p.id} onChange={() => b.set({ plan: p.id })} />

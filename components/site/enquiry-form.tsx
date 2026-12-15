@@ -208,7 +208,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         <>
           {plans.length > 0 && !card && (
             <label className="form-row">
-              <span>{b?.pricing?.planMode === "perPerson" ? D.ticketLabel : F.plan}</span>
+              <span>{b?.pricing?.planMode === "perPerson" && b.pricing.planNoun !== "plan" ? D.ticketLabel : F.plan}</span>
               <select name="plan-id" value={b.plan} onChange={(e) => b.set({ plan: e.target.value })}>
                 {plans.map((p) => <option key={p.id} value={p.id}>{p.label} — {p.name} · {b?.pricing?.planMode === "supplement" ? (p.supplement ? `+${yen(p.supplement)}` : D.planBaseShort) : yen(p.regular)}</option>)}
               </select>

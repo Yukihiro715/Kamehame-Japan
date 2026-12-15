@@ -29,6 +29,8 @@ export interface PricingView {
   /** "supplement": plans are flat amounts on top of `rows` / `highSeason` (see Experience.pricing.plans). */
   /** "perPerson": each plan is a per-person price (e.g. ticket types); the table shows the cheapest. */
   planMode?: "supplement" | "perPerson";
+  /** Per-person plans labelled "Plan" instead of "Ticket". */
+  planNoun?: "plan";
   extraGuest?: { regular: number; peak: number; included: number; upTo: number };
   peakWindows?: { from: string; to: string }[];
   addOns?: { id: string; name: string; description: string; price?: number; priceFrom?: boolean; /** Priced per guest (multiplied by the party size). */ perGuest?: boolean }[];
@@ -166,12 +168,14 @@ export function pricingFor(exp: Experience, lang: Lang): PricingView {
       performers: text[p.id]?.performers ?? "", blurb: text[p.id]?.blurb ?? "",
     }));
     const cheapest = Math.min(...plans.map((p) => p.regular));
-    const parties = [...new Set([size.min, 2, 4, size.max].filter((n) => n >= size.min && n <= size.max))].sort((a, b) => a - b);
+    // Parties above twelve are quoted individually (the booking box's listed maximum), so the table stops there.
+    const listed = Math.min(size.max, 12);
+    const parties = [...new Set([size.min, 2, 4, listed].filter((n) => n >= size.min && n <= listed))].sort((a, b) => a - b);
     return {
       unit: "person",
       rows: parties.map((party) => ({ party, total: cheapest * party, perPerson: cheapest })),
-      minCharge: 1, moreOnRequest: false,
-      plans, planMode: "perPerson", addOns: exp.addOns,
+      minCharge: 1, moreOnRequest: size.max > listed,
+      plans, planMode: "perPerson", planNoun: pr.planNoun, addOns: exp.addOns,
       perPerson: cheapest, maxGuests: size.max,
     };
   }
