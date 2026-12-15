@@ -1,3 +1,8 @@
+import { Contents } from "@/components/site/journal-ui";
+import styles from "@/components/site/journal-ui.module.css";
+import { journalInfo, labels, suggestions } from "@/lib/journal-discovery";
+import { Fragment } from "react";
+import { golfStories } from "@/components/site/journal-golf-stories";
 import { experienceFacts, FACT_COPY } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
 import Link from "next/link";
@@ -49,14 +54,28 @@ export default async function ArticlePage({ params }: Props) {
   const c = article.copy[lang]!;
   const T = t(lang);
   const J = JOURNAL_COPY[lang];
-  const relatedReading = (article.relatedArticles ?? []).map((s) => articleBySlug(s, lang)).filter((a): a is NonNullable<typeof a> => Boolean(a));
+  const ui = labels[lang];
+  const info = journalInfo(article, lang);
+  const relatedReading = suggestions(article, articlesFor(lang), lang);
+  const isGolf = article.experiences.includes("mt-fuji-golf-day");
+  const author = article.editorial?.author ?? "KAMEHAME JAPAN";
+  const updatedLabel = { ja: "更新", en: "Updated", es: "Actualizado", fr: "Mise à jour", "zh-tw": "更新" }[lang];
   const teaGuide = article.slug === TEA_COMPARISON_SLUG;
   const rest = teaGuide && lang === "en"
     ? c.body.slice(c.body.findIndex((item) => item === "## Decide what the visit should include"))
     : c.body;
   const body = teaGuide ? [...higashiyamaTeaComparison(lang), ...rest] : rest;
-  const headings = body.flatMap((block, index) => typeof block === "string" && block.startsWith("## ") ? [{ title: block.slice(3), id: headingId(index) }] : []);
+  // Preserve existing deep links when inserting illustrations.
+  let figures = 0;
+  const sectionId = body.map((item, i) => {
+    if (typeof item !== "string" && item.type === "figure") figures++;
+    return headingId(i - figures);
+  });
+  const headings = body.flatMap((block, index) => typeof block === "string" && block.startsWith("## ") ? [{ title: block.slice(3), id: sectionId[index] }] : []);
 
+  const numbers = new Map(headings.map((h,index)=>[h.id,index+1] as const));
+  const stories = await golfStories(slug, lang);
+  const beforeHeading = new Map(headings.map((h, index) => [h.id, stories.get(index)] as const));
   const { experiences } = catalogFor(lang);
   const related = article.experiences
     .map((s) => experiences.find((e) => e.slug === s))
@@ -73,8 +92,8 @@ export default async function ArticlePage({ params }: Props) {
     description: c.standfirst,
     image: absolute(article.img),
     datePublished: article.date,
-    ...(article.editorial ? { author: { "@type": "Organization", name: article.editorial.author, url: absolute(`/${lang}/about/`) } } : {}),
-    dateModified: teaGuide ? "2026-11-25" : article.date,
+    author: { "@type": "Organization", name: author, url: absolute(`/${lang}/about/`) },
+    dateModified: article.updated ?? article.date,
     inLanguage: lang,
     publisher: { "@id": `${SITE_ORIGIN}/#organization` },
     about: related.map(e => ({ "@id": `${absolute(`/${lang}/${e.city}/${e.slug}/`)}#experience` })),
@@ -97,18 +116,43 @@ export default async function ArticlePage({ params }: Props) {
 
       <div className="prose-layout">
         <article className="detail-main">
-          <p className="journal-meta">{articleDate(article.date, lang)} · {T.readMinutes(article.minutes)}</p>
-          {article.editorial && <p className="journal-byline">{J.by} <Link href={`/${lang}/about/`}>{article.editorial.author}</Link> · {J.planningNotes}</p>}
+          <p className="journal-meta">{articleDate(article.date, lang)} · {T.readMinutes(article.minutes)}{article.updated && <> · {updatedLabel} <time dateTime={article.updated}>{articleDate(article.updated, lang)}</time></>}</p>
+          <p className="journal-byline">{J.by} <Link href={`/${lang}/about/`}>{author}</Link>{isGolf && <> · {J.planningNotes}</>}</p>
           <h1>{c.title}</h1>
-          <p className="detail-tagline">{c.standfirst}</p>
+          <aside className={styles.brief}><small>{ui.brief} · {info.tags.join(" / ")}</small>{info.tip}</aside>
+          {info.tip !== c.standfirst && <p className="detail-tagline">{c.standfirst}</p>}
           {article.editorial && <p className="journal-image-note">{article.editorial.imageCaption}</p>}
-          {article.editorial && <nav className="article-toc" aria-label={J.contents}><b>{J.contents}</b><ul>{headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ul></nav>}
+          {headings.length > 0 && <Contents items={headings} label={J.contents} hint={ui.jump} />}
 
           <div className="article-body">
             {body.map((block, i) => {
+              if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
-                ? <h2 id={headingId(i)} key={i}>{block.slice(3)}</h2>
-                : <p key={i}>{block}</p>;
+                ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}{(numbers.get(sectionId[i]) ?? 0)>1 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}<h2 className={styles.anchor} id={sectionId[i]} tabIndex={-1}><span className={styles.number} aria-hidden="true">{String(numbers.get(sectionId[i])).padStart(2,"0")}</span>{block.slice(3)}</h2></Fragment>
+                : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`}>{paragraph}</p>);
+              if (block.type === "figure") return (
+                <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
+                  <img src={block.src} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", height: "auto" }} />
+                  <figcaption style={{ fontSize: "0.9rem", lineHeight: 1.65, marginTop: 10 }}>
+                    {block.caption}
+                    <small style={{ display: "block", marginTop: 4, overflowWrap: "anywhere" }}>
+                      <a style={{ textDecoration: "underline" }} href={block.source}>{block.credit} · Wikimedia Commons</a>
+                      {" · "}{block.license ? <a style={{ textDecoration: "underline" }} href={`https://creativecommons.org/licenses/by-sa/${block.license}/`}>CC BY-SA {block.license}</a> : "Public domain"}
+                    </small>
+                  </figcaption>
+                </figure>
+              );
+              if (block.type === "list") return <ul key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ul>;
+              if (block.type === "photos") return (
+                <div key={i} style={{ display: "grid", gap: 20, marginBlock: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
+                  {block.photos.map(photo => (
+                    <Link key={photo.href} href={photo.href} style={{ display: "block" }}>
+                      <img src={photo.src} alt={photo.alt} width={2400} height={1600} loading="lazy" style={{ width: "100%", height: "auto", display: "block", marginBottom: 8 }} />
+                      <span className="underlined-link">{photo.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              );
               if (block.type === "link") return <p key={i} className="article-inline-link">{block.text} <a href={block.href}>{block.label}</a></p>;
               const rowLinks = "rowLinks" in block && Array.isArray(block.rowLinks) ? block.rowLinks : undefined;
               return <div key={i} className="article-table-scroll" role="region" aria-label={block.caption} tabIndex={0}><table className="article-table"><caption>{block.caption}</caption><thead><tr>{block.headings.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, col) => col === 0 ? <th scope="row" key={col}>{rowLinks?.[rowIndex] ? <Link href={rowLinks[rowIndex]}>{cell}</Link> : cell}</th> : <td key={col}>{cell}</td>)}</tr>)}</tbody></table></div>;
@@ -120,9 +164,9 @@ export default async function ArticlePage({ params }: Props) {
             <tbody>{compared.map(e => <tr key={e.slug}><th scope="row"><Link href={`/${e.contentLang}/${e.city}/${e.slug}/`} hrefLang={e.contentLang}>{e.title}{e.contentLang !== lang ? " (English)" : ""}</Link></th><td>{e.area}</td><td>{e.duration}</td><td>{e.langTag ?? (e.interpreter === false ? "—" : T.interpreterGuide)}</td><td>{e.ages}</td><td>{experienceFacts(e, e.contentLang).find(f => f.name === FACT_COPY[e.contentLang].price)?.value}</td></tr>)}</tbody></table>
           </div>}
 
-          {article.cta && <section className="article-booking"><h2>{J.plan}</h2><p>{article.cta.text}</p><Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
+          {article.cta && <section className="article-booking">{article.cta.text && <><h2>{isGolf ? J.plan : T.articleRelatedH}</h2><p>{article.cta.text}</p></>}<Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
 
-          {relatedReading.length > 0 && <section className="article-reading"><h2>{J.related}</h2><ul>{relatedReading.map((a) => <li key={a.slug}><Link href={`/${lang}/journal/${a.slug}/`}>{a.copy[lang]!.title}</Link></li>)}</ul></section>}
+
 
           {article.editorial && <aside className="article-editorial-note" aria-label={J.editorial}><b>{J.about}</b><p>{article.editorial.note}</p></aside>}
 
@@ -145,6 +189,15 @@ export default async function ArticlePage({ params }: Props) {
             </section>
           )}
 
+          {headings.length>0 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}
+          {relatedReading.length>0 && <section className={styles.more}>
+            <h2>{ui.related}</h2>
+            {relatedReading.map(a=><Link key={a.slug} href={`/${lang}/journal/${a.slug}/`}>
+              <img src={a.img} alt="" loading="lazy" />
+              <span>{journalInfo(a,lang).name}<small>{journalInfo(a,lang).tags.join(" · ")} · {T.readMinutes(a.minutes)}</small></span>
+              <ArrowRight size={18} aria-hidden="true"/>
+            </Link>)}
+          </section>}
           <p className="journal-back">
             <Link className="underlined-link" href={`/${lang}/journal/`}>{T.journalAll} <ArrowRight /></Link>
           </p>

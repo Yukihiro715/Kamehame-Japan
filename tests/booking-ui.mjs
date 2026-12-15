@@ -1,0 +1,199 @@
+// Isolated components. No real availability, booking or analytics requests.
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import { build } from "esbuild";
+import { chromium, webkit } from "playwright";
+
+const bundle = await build({
+  stdin: {
+    resolveDir: process.cwd(),
+    loader: "jsx",
+    contents: `
+      import { createRoot } from "react-dom/client";
+      import { Gallery } from "./components/site/gallery";
+      import { GolfGallery } from "./components/site/golf-gallery";
+      import { HeroCarousel } from "./components/site/hero-carousel";
+      import { SiteNavigation } from "./components/site/site-navigation";
+      import { Brand } from "./components/site/brand";
+      import { Enquiry } from "./components/site/bus-tours";
+      import { busCopy } from "./lib/golfpaq-copy";
+      import { ReviewPhotoGallery } from "./components/site/review-photo-gallery";
+      import styles from "./components/site/golf-guest-review.module.css";
+      const lang = document.documentElement.lang;
+      const tour = { id: "test", course: "Example", date: "2030-01-23", seats: 3,
+        perPersonYen: 33700, departure: { area: "Shinjuku" } };
+      const photos = Array.from({ length: 15 }, (_, i) => ({ img: "/photo-" + i, alt: "Image " + i }));
+      const root = createRoot(document.getElementById("root"));
+      if (location.pathname === "/detail") root.render(<>
+        <HeroCarousel lang={lang} photos={photos} />
+        <Gallery lang={lang} photos={photos} />
+        <GolfGallery lang={lang} photos={photos} />
+        <div className="mobile-menu" style={{height:"100dvh"}}><Brand lang={lang} /><SiteNavigation lang={lang} /></div>
+        <footer className="site-footer-block"><Brand lang={lang} /><SiteNavigation lang={lang} footer /></footer>
+      </>);
+      else root.render(<>
+        <Enquiry lang={lang} C={busCopy(lang)} tour={tour} initialPeople={1} onBack={() => {}} />
+        <article className={styles.story}>
+          <blockquote><p>Photo test</p></blockquote>
+          <ReviewPhotoGallery lang={lang} label="Test" photos={["/1.webp","/2.webp"]} alts={["A","B"]} />
+        </article>
+      </>);
+    `,
+  },
+  jsx: "automatic",
+  bundle: true,
+  write: false,
+  outdir: "test-results/booking",
+  loader: { ".module.css": "local-css" },
+  define: { "process.env.NODE_ENV": '"production"' },
+  plugins: [{
+    name: "isolated-booking",
+    setup(builder) {
+      builder.onResolve({ filter: /^(next\/link|@\/lib\/(analytics|attribution-client|golf-travel))$/ },
+        args => ({ path: args.path, namespace: "mock" }));
+      builder.onLoad({ filter: /.*/, namespace: "mock" }, () => ({
+        contents: "export default 'a'; export const collectAttribution = async () => ({}), track = () => {}, GOLF_TRAVEL_COPY = {}, golfReturnHref = () => '', readGolfTravelQuery = () => ({});",
+      }));
+    },
+  }],
+});
+const globalCSS = (await readFile("app/globals.css", "utf8")).replace(/^@import.*$/gm, "");
+const asset = ext => bundle.outputFiles.find(file => file.path.endsWith(ext)).text;
+await mkdir("test-results/booking", { recursive: true });
+
+async function check(browser, width, lang) {
+  const mobile = width < 700;
+  const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: mobile, isMobile: mobile });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.setDefaultTimeout(6000);
+  let sent;
+  await page.route("**/*", route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === "/" || path === "/detail") return route.fulfill({ contentType: "text/html", body:
+      `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:16px}#root{max-width:960px;margin:auto}</style><div id="root"></div></html>` });
+    if (path === "/api/golfpaq/enquiry") {
+      sent = request.postDataJSON();
+      return route.fulfill({ json: { ok: true, reference: "mock" } });
+    }
+    if (path === "/1.webp" || path.startsWith("/photo-")) return route.fulfill({ contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="250"><rect width="200" height="250" fill="green"/></svg>' });
+    return route.fulfill({ status: 404 });
+  });
+  try {
+    await page.goto("https://booking.invalid/");
+    await page.addStyleTag({ content: globalCSS + asset(".css") });
+    await page.addScriptTag({ content: asset(".js") });
+    const email = page.locator("input[type=email]");
+    await page.locator("input[name=name]").fill("Test Guest");
+    await email.fill("sample@");
+    const option = page.getByRole("button", { name: "sample@gmail.com", exact: true });
+    await option.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `test-results/booking/${browser.browserType().name()}-${width}-options.png`, fullPage: true });
+    if (mobile) await option.tap();
+    else await option.click();
+    assert.equal(await email.inputValue(), "sample@gmail.com");
+    await email.fill("sample@");
+    await email.press("ArrowDown");
+    await email.press("Enter");
+    assert.equal(await email.inputValue(), "sample@gmail.com");
+
+    const tel = page.locator("input[type=tel]");
+    const phone = page.locator("input[name=phone]");
+    await page.locator(".wa-field select").selectOption("JP");
+    assert.equal(await phone.inputValue(), "");
+    await tel.fill("+14155550123");
+    assert.equal(await phone.inputValue(), "+14155550123");
+    await tel.fill("09012345678");
+    assert.equal(await phone.inputValue(), "+819012345678");
+    await page.locator("article").scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const images = document.querySelectorAll("article button img[loading=lazy]");
+      const visible = Array.from(images).filter(img => img.getClientRects().length);
+      return visible.length === 1 && visible[0].naturalWidth > 0;
+    });
+    await page.locator("article button:visible").click();
+    await page.locator("dialog[open] header button").click();
+    await page.locator("dialog[open]").waitFor({ state: "hidden" });
+    await page.locator("article button:visible").click();
+    await page.locator("dialog[open]").waitFor();
+    await page.goBack();
+    await page.locator("dialog[open]").waitFor({ state: "hidden" });
+    assert.equal(await email.inputValue(), "sample@gmail.com");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: `test-results/booking/${browser.browserType().name()}-${width}-form.png`, fullPage: true });
+    const outside = await page.locator(".gb-form").evaluate(form => {
+      const box = form.getBoundingClientRect();
+      return [...form.querySelectorAll("input, select, textarea, button")].filter(el => {
+        if (el.closest('[aria-hidden="true"]')) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width && (rect.left < box.left || rect.right > box.right);
+      }).map(el => el.name || el.className);
+    });
+    assert.deepEqual(outside, []);
+    await page.locator("[name=consent]").check();
+    await page.locator("button[type=submit]").click();
+    await page.locator(".gb-done").waitFor();
+    assert.equal(sent.phone, "+819012345678");
+    assert.equal(sent.email, "sample@gmail.com");
+    await page.goto("https://booking.invalid/detail");
+    await page.addStyleTag({ content: globalCSS + asset(".css") });
+    await page.addScriptTag({ content: asset(".js") });
+    const press = locator => mobile ? locator.tap() : locator.click();
+    const sheet = page.locator(".photo-sheet:visible");
+    const image = page.locator(".lightbox img");
+    const capture = (locator, name) => locator.screenshot({ path: `test-results/booking/${browser.browserType().name()}-${width}-${name}.png` });
+    for (const button of [".photo-count", ".gg-all"]) {
+      await press(page.locator(button));
+      await sheet.waitFor();
+      if (button === ".photo-count") await capture(sheet, "grid");
+      await press(sheet.locator(".photo-sheet-grid button").first());
+      await press(page.locator(".lightbox-nav.next"));
+      assert.equal(await image.getAttribute("alt"), "Image 1");
+      await page.goBack();
+      await sheet.waitFor();
+      await page.goBack();
+      await page.locator(".photo-sheet").waitFor({ state: "hidden" });
+      assert.ok(page.url().endsWith("/detail"));
+      await page.goForward();
+      await sheet.waitFor();
+      await page.goForward();
+      assert.equal(await image.getAttribute("alt"), "Image 1");
+      await press(page.locator(".lightbox-close"));
+      await press(sheet.locator("header button"));
+      await page.locator(".photo-sheet").waitFor({ state: "hidden" });
+    }
+    await press(page.locator(".gallery-item button").first());
+    await image.waitFor();
+    await page.keyboard.press("Escape");
+    await image.waitFor({ state: "hidden" });
+    for (const selector of [".mobile-menu", "footer"]) {
+      const menu = page.locator(selector);
+      await capture(menu, selector === "footer" ? "footer" : "menu");
+      assert.ok(await menu.evaluate(el => el.scrollWidth <= el.clientWidth));
+      assert.equal(await menu.locator("nav a").first().getAttribute("href"), `/${lang}/experiences/`);
+      await press(menu.locator("summary"));
+      await menu.locator("details a").first().waitFor();
+      await menu.locator("a[href='/partners/']").scrollIntoViewIfNeeded();
+      assert.ok(await menu.evaluate(el => el.scrollWidth <= el.clientWidth));
+    }
+    await page.goBack();
+    assert.equal(page.url(), "https://booking.invalid/");
+    assert.deepEqual(errors, []);
+    console.log(browser.browserType().name(), width, lang, "passed");
+  } finally {
+    if (errors.length) console.error(errors);
+    await page.close();
+  }
+}
+for (const engine of [webkit, chromium]) {
+  const browser = await engine.launch();
+  try {
+    for (const [width, lang] of [[390,"en"], [320,"ja"], [375,"zh-tw"], [430,"es"], [1380,"fr"]]) {
+      await check(browser, width, lang);
+    }
+  } finally {
+    await browser.close();
+  }
+}

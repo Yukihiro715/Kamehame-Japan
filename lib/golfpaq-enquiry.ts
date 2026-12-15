@@ -1,3 +1,4 @@
+import { issueReceipt } from "./email-recovery";
 /** Receiving a shared-bus golf tour enquiry: validate against the fresh
  *  feed, price it on the server, keep it (D1), mail the customer (total
  *  only), staff and the travel partner (with the breakdown), alert Slack.
@@ -23,13 +24,13 @@ const REF_ALPHABET = "23456789BCDFGHJKMNPQRSTVWXZ";
 export const newReference = () => "GP-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join("");
 export const MAX_PEOPLE = 8;
 
-export async function sendGolfpaqMail(env: GolfpaqEnquiryEnv, mail: { from: string; to: string; replyTo?: string; subject: string; text: string }): Promise<"sent" | "blocked" | "failed" | "unconfigured"> {
+export async function sendGolfpaqMail(env: GolfpaqEnquiryEnv, mail: { receipt?: string; from: string; to: string; replyTo?: string; subject: string; text: string }): Promise<"sent" | "blocked" | "failed" | "unconfigured"> {
   if (!env.RESEND_API_KEY) return "unconfigured";
   if (!recipientAllowed(env, mail.to)) return "blocked";
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" }, signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({ from: mail.from, to: [mail.to], ...(mail.replyTo ? { reply_to: mail.replyTo } : {}), subject: mail.subject, text: mail.text, tags: [{ name: "kind", value: "bus_tour" }] }),
+      body: JSON.stringify({ from: mail.from, to: [mail.to], ...(mail.replyTo ? { reply_to: mail.replyTo } : {}), subject: mail.subject, text: mail.text, tags: mail.receipt ? [{ name: "kind", value: "bus_guest" }, { name: "receipt", value: mail.receipt }] : [{ name: "kind", value: "bus_tour" }] }),
     });
     return res.ok ? "sent" : "failed";
   } catch { return "failed"; }
@@ -85,7 +86,7 @@ export async function handleGolfpaqEnquiry(request: Request, env: GolfpaqEnquiry
   // shared-bus requests too. Customer/partner correspondence stays on hello.
   const staffFrom = "KAMEHAME JAPAN Site <enquiries@kamehame-japan.com>";
   const [customerMail, staffMail, partnerMail] = await Promise.all([
-    sendGolfpaqMail(env, { from, to: email, replyTo: "hello@kamehame-japan.com", ...customerConfirmation(facts) }),
+    sendGolfpaqMail(env, { receipt: reference, from, to: email, replyTo: "hello@kamehame-japan.com", ...customerConfirmation(facts) }),
     env.CONTACT_TO ? sendGolfpaqMail(env, { from: staffFrom, to: env.CONTACT_TO, replyTo: email, ...staffNotification(facts) }) : Promise.resolve("unconfigured" as const),
     env.GOLFPAQ_PARTNER_TO ? sendGolfpaqMail(env, { from, to: env.GOLFPAQ_PARTNER_TO, replyTo: "hello@kamehame-japan.com", ...partnerHandover(facts) }) : Promise.resolve("unconfigured" as const),
   ]);
@@ -107,5 +108,6 @@ export async function handleGolfpaqEnquiry(request: Request, env: GolfpaqEnquiry
     `顧客メール: ${mailJa[customerMail] ?? customerMail} / 社内: ${mailJa[staffMail] ?? staffMail} / 提携先（GOLFPAQ）: ${mailJa[partnerMail] ?? partnerMail}`,
   ];
   try { await notifySlack(env.SLACK_WEBHOOK_URL, { text: slackLines.join("\n") }); } catch { /* best effort */ }
-  return json({ ok: true, reference, total: money.total, customerMail });
+  const recovery = await issueReceipt(env, reference, email, lang, phone, customerMail === "sent");
+  return json({ ok: true, reference, total: money.total, customerMail, recovery });
 }

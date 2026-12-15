@@ -2,24 +2,17 @@ import Link from "next/link";
 import { Brand } from "@/components/site/brand";
 import { FooterLanguages } from "@/components/site/language-switcher";
 import { ConsentBanner, ConsentSettingsLink } from "@/components/site/consent-banner";
-import { catalogFor } from "@/lib/catalog";
+import { SiteNavigation } from "./site-navigation";
 import { t, type Lang } from "@/lib/i18n";
 
 export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
   const T = t(lang);
-  const { cities } = catalogFor(lang);
   const [operatedBefore, operatedAfter] = T.footerOperated.split("{operator}");
   return (
     <footer className="site-footer-block">
       <Brand lang={lang} />
+      <SiteNavigation lang={lang} footer />
       <div className="footer-links">
-        {cities.map((c) => <Link key={c.slug} href={`/${lang}/${c.slug}/`}>{c.title}</Link>)}
-        <Link href={`/${lang}/experiences/`}>{T.navExperiences}</Link>
-        <Link href={`/${lang}/about/`}>{T.footerAbout}</Link>
-        <Link href={`/${lang}/faq/`}>{T.navFaq}</Link>
-        <Link href={`/${lang}/journal/`}>{T.journalH}</Link>
-        <Link href={`/${lang}/contact/`}>{T.contactH}</Link>
-        <Link href={`/${lang}/trade/`}>{T.contactTradeCta}</Link>
         <Link href={`/${lang}/privacy/`}>{T.footerPrivacy}</Link>
         <Link href={`/${lang}/legal/`}>{T.footerLegal}</Link>
         <Link href={`/${lang}/terms/`}>{T.footerTerms}</Link>
@@ -30,7 +23,6 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         <p>© 2026 KAMEHAME JAPAN</p>
       </div>
       <FooterLanguages lang={lang} />
-      <Link className="partner-link" href="/partners/">体験パートナー募集 →</Link>
       <details className="photo-credits">
         <summary>Photo credits</summary>
         <p>

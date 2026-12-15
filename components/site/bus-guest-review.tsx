@@ -56,7 +56,7 @@ export function BusGuestReview({ lang, tourFare }: { lang: Lang; tourFare: numbe
           </article>
         );
       })}
-      {tourFare !== null && <p>{rentalExample[lang](yen(tourFare), yen(enquiryTotal(tourFare, 1, 1, 1).total))}</p>}
+      {tourFare !== null && <p className={styles.fareExample}>{rentalExample[lang](yen(tourFare), yen(enquiryTotal(tourFare, 1, 1, 1).total))}</p>}
     </section>
   );
 }

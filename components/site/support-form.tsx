@@ -1,4 +1,5 @@
 "use client";
+import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Mail } from "lucide-react";
@@ -32,6 +33,7 @@ export function SupportForm({ lang, fallbackEmail }: { lang: Lang; fallbackEmail
   const S = supportCopy(lang);
   const F = S.form;
   const T = t(lang);
+  const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<Status>("idle");
   const [date, setDate] = useState("");
   const [children, setChildren] = useState("1");
@@ -61,7 +63,7 @@ export function SupportForm({ lang, fallbackEmail }: { lang: Lang; fallbackEmail
           attribution: readAttribution(),
         }),
       });
-      const json = (await res.json()) as { ok: boolean; request_id?: string };
+      const json = (await res.json()) as { ok: boolean; recovery?: string; request_id?: string };
       if (!json.ok) { setStatus("failed"); return; }
       const event = {
         enquiry_id: json.request_id || eventId("enq"),
@@ -69,19 +71,22 @@ export function SupportForm({ lang, fallbackEmail }: { lang: Lang; fallbackEmail
         enquiry_kind: "support", experience: "support-babysitter", experience_title: S.baby.h1, language: lang,
         party_size: Number(children) || undefined,
       };
-      const sent: SentEnquiry = { kind: "guest", email: data.email?.trim() || undefined, experienceTitle: S.baby.h1, experienceUrl: window.location.pathname, dates: `${date} ${start}–${end}`, guests: `${children}`, note: F.thanksNote, event };
+      const sent: SentEnquiry = { recovery: json.recovery, kind: "guest", email: data.email?.trim() || undefined, experienceTitle: S.baby.h1, experienceUrl: window.location.pathname, dates: `${date} ${start}–${end}`, guests: `${children}`, note: F.thanksNote, event };
       try {
         sessionStorage.setItem(SENT_KEY, JSON.stringify(sent));
         window.location.assign(`/${lang}/thanks/`);
       } catch {
         track("enquiry_sent", event);
         form.reset();
+        setReceipt({ email: data.email, token: json.recovery });
         setStatus("idle");
       }
     } catch {
       setStatus("failed");
     }
   }
+
+  if (receipt) return <div className="form-done"><div><p>{F.thanksNote}</p><EmailRecovery info={receipt} lang={lang} /></div></div>;
 
   return (
     <form className="enquiry-form sp-form" method="post" action="/api/contact" onSubmit={submit} data-clarity-mask="True">

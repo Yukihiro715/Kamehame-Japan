@@ -1,5 +1,7 @@
 "use client";
 
+import { useOverlayHistory } from "./use-overlay-history";
+
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
@@ -15,28 +17,41 @@ const labels = {
 const thumb = (src: string) => src.replace(/\.webp$/, "-600.webp");
 
 export function ReviewPhotoGallery({ photos, alts, label, lang }: { photos: string[]; alts: string[]; label: string; lang: Lang }) {
+  // Keep the review readable even when a media variant is missing.
+  const [failed, setFailed] = useState<string[]>([]);
+  const available = photos.filter((src) => !failed.includes(src));
+  const thumbnail = (src: string) => failed.includes(thumb(src)) ? src : thumb(src);
+  const unavailable = (src: string) => {
+    setFailed((prev) => prev.includes(src) ? prev : [...prev, src]);
+  };
   const dialog = useRef<HTMLDialogElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const current = useRef(0);
   const [index, setIndex] = useState(0);
-  const [open, setOpen] = useState(false);
+  const { view, show: showPhoto, close } = useOverlayHistory<number>();
+  const open = view !== null && available.length > 0;
   const D = t(lang).detail;
   const c = labels[lang];
 
   const show = (i: number, button: HTMLButtonElement) => {
     opener.current = button;
-    current.current = i;
-    setIndex(i);
-    dialog.current?.showModal();
-    track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: "instant" });
-    setOpen(true);
+    showPhoto(i);
   };
+  useEffect(() => {
+    if (!open || view === null) {
+      dialog.current?.close();
+      return;
+    }
+    current.current = Math.min(view, available.length - 1);
+    dialog.current?.showModal();
+    track.current?.scrollTo({ left: current.current * track.current.clientWidth, behavior: "instant" });
+  }, [open, view, available.length]);
   const go = (i: number) => {
-    const next = (i + photos.length) % photos.length;
+    const next = (i + available.length) % available.length;
     track.current?.scrollTo({ left: next * track.current.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
-  const close = () => dialog.current?.close();
+
 
   useEffect(() => {
     if (!open) return;
@@ -65,41 +80,46 @@ export function ReviewPhotoGallery({ photos, alts, label, lang }: { photos: stri
     };
   }, [open]);
 
-  if (!photos.length) return null;
+  if (!available.length) return null;
   return <>
     <div className={styles.photos} role="group" aria-label={label}>
-      {photos.map((src, i) => <button key={src} type="button" className={styles.photo} aria-haspopup="dialog" onClick={(e) => show(i, e.currentTarget)}>
-        <img src={thumb(src)} width={84} height={112} alt={alts[i]} loading="lazy" decoding="async" />
+      {available.map((src, i) => <button key={src} type="button" className={styles.photo} aria-haspopup="dialog" onClick={(e) => show(i, e.currentTarget)}>
+        <img src={thumbnail(src)} onError={() => unavailable(thumbnail(src))} width={84} height={112} alt={alts[photos.indexOf(src)]} loading="lazy" decoding="async" />
       </button>)}
     </div>
     <dialog ref={dialog} className={styles.viewer} aria-label={label}
       onCancel={(e) => { e.preventDefault(); close(); }}
-      onClose={() => { setOpen(false); opener.current?.focus({ preventScroll: true }); }}
+      onClose={() => { opener.current?.focus({ preventScroll: true }); }}
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); go(current.current + (e.key === "ArrowLeft" ? -1 : 1)); }
       }}>
       <div className={styles.panel}>
         <header className={styles.header}>
-          <span aria-live="polite" aria-atomic="true">{D.photoOf(index + 1, photos.length)}</span>
+          <span aria-live="polite" aria-atomic="true">{D.photoOf(index + 1, available.length)}</span>
           <button type="button" autoFocus onClick={close} aria-label={D.close}><X size={24} /></button>
         </header>
         <div ref={track} className={styles.track} onScroll={(e) => {
           const el = e.currentTarget;
-          const i = Math.min(photos.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
+          if (!el.clientWidth) return;
+          const i = Math.min(available.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
           current.current = i;
           setIndex(i);
         }}>
-          {photos.map((src, i) => <figure key={src} className={styles.slide}>
-            <img src={open ? src : undefined} alt={alts[i]} width={1200} height={1600} draggable={false} />
+          {available.map((src, i) => <figure key={src} className={styles.slide}>
+            <img src={open ? src : undefined} onError={() => {
+              if (!open) return;
+              close();
+              unavailable(src);
+            }} alt={alts[photos.indexOf(src)]} width={1200} height={1600} draggable={false} />
           </figure>)}
         </div>
         <footer className={styles.footer}>
           <div className={styles.controls}>
             <button type="button" aria-label={c.previous} onClick={() => go(current.current - 1)}><ChevronLeft size={26} /></button>
             <div className={styles.thumbs} role="group" aria-label={D.gallery}>
-              {photos.map((src, i) => <button key={src} type="button" aria-label={D.photoOf(i + 1, photos.length)} aria-pressed={index === i} onClick={() => go(i)}>
-                <img src={thumb(src)} alt="" width={36} height={48} loading="lazy" />
+              {available.map((src, i) => <button key={src} type="button" aria-label={D.photoOf(i + 1, available.length)} aria-pressed={index === i} onClick={() => go(i)}>
+                <img src={thumbnail(src)} onError={() => unavailable(thumbnail(src))} alt="" width={36} height={48} loading="lazy" />
               </button>)}
             </div>
             <button type="button" aria-label={c.next} onClick={() => go(current.current + 1)}><ChevronRight size={26} /></button>

@@ -1,4 +1,5 @@
 "use client";
+import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 import { golfPlanningCopy, golfPlanningNotes } from "@/lib/golf-planning-copy";
 
 import { collectAttribution } from "@/lib/attribution-client";
@@ -58,6 +59,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
   const G = copy.form;
   const O = copy.options;
   const b = useBooking();
+  const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<Status>("idle");
   const [hotelUndecided, setHotelUndecided] = useState(false);
   // Booking service: a named course is a preference at the same fee, never a custom quote.
@@ -155,7 +157,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, request_id: requestId.current.id, attribution: await collectAttribution().catch(() => undefined) }) });
-      const json = (await res.json()) as { ok: boolean };
+      const json = (await res.json()) as { ok: boolean; recovery?: string };
       if (!json.ok) { setStatus("failed"); return; }
       // GTM turns this into the GA4 / Ads conversion once the confirmation page
       // has loaded. The choice, the size and the package amount — no names,
@@ -176,6 +178,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
         currency: total ? "JPY" : undefined,
       };
       const sent: SentEnquiry = {
+        recovery: json.recovery,
         kind: "guest",
         email: data.email?.trim() || undefined,
         experienceTitle: `${experience.title} — ${v.title}`,
@@ -193,6 +196,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
       } catch {
         track("enquiry_sent", event);
         track("generate_lead", event);
+        if (sent.kind === "guest" && sent.email) setReceipt({ email: sent.email, token: json.recovery });
         setStatus("sent");
         form.reset();
       }
@@ -205,7 +209,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
     return (
       <div className="form-done" role="status">
         <Check size={20} />
-        <div><b>{F.sentTitle}</b><p>{G.sentNote}</p></div>
+        <div><b>{F.sentTitle}</b><p>{G.sentNote}</p>{receipt && <EmailRecovery info={receipt} lang={lang} />}</div>
       </div>
     );
   }

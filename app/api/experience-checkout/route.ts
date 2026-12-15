@@ -1,3 +1,4 @@
+import { issueReceipt } from "@/lib/email-recovery";
 import { checkoutReady, openExperienceCheckout, parseExperienceOrder, publishCheckoutReady } from "@/lib/experience-checkout";
 import { attachExperienceOrder } from "@/lib/referral/attach";
 const headers = { "cache-control": "no-store" };
@@ -23,7 +24,9 @@ export async function POST(request: Request) {
     const referral = await attachExperienceOrder(env, request, order);
     if (referral) order.referral = { reservationId: referral.reservationId, hotelPublicId: referral.hotelPublicId };
     const result = await openExperienceCheckout(env, order);
-    return Response.json(result, { status: result.ok ? 200 : 409, headers });
+    const recovery = result.ok && "reference" in result && result.reference
+      ? await issueReceipt(env, result.reference, order.email, order.lang) : undefined;
+    return Response.json({ ...result, recovery }, { status: result.ok ? 200 : 409, headers });
   } catch {
     // Never return upstream errors, request bodies or credentials.
     return Response.json({ ok: false, error: "unavailable" }, { status: 503, headers });

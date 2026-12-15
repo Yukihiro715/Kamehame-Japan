@@ -32,3 +32,6 @@
 }
 
 .story + .story { margin-top:20px; }
+
+.story > [role="group"] { margin-top:16px; }
+.feature .fareExample { margin:20px 0 0; font-size:14px; line-height:1.65; color:#635d52; }

@@ -1,4 +1,5 @@
 "use client";
+import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Mail } from "lucide-react";
@@ -36,6 +37,7 @@ export function OfukuroForm({ fallbackEmail, offer, live = false }: { fallbackEm
   const [children, setChildren] = useState("0");
   const [summary, setSummary] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const min = useMemo(() => { const d = new Date(); d.setDate(d.getDate() + 5); return d.toISOString().slice(0, 10); }, []);
   const kids = Number(children) || 0;
@@ -93,9 +95,10 @@ export function OfukuroForm({ fallbackEmail, offer, live = false }: { fallbackEm
           message: rows.map((r) => `${r.label}: ${r.value}`).join("\n"),
         }),
       });
-      const json = (await res.json()) as { ok?: boolean };
+      const json = (await res.json()) as { ok?: boolean; recovery?: string };
       if (!res.ok || !json.ok) { setStatus("failed"); return; }
       setSummary(rows);
+      setReceipt({ email: one("email"), token: json.recovery });
       setStatus("sent");
       document.getElementById("ofk-summary")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch {
@@ -254,7 +257,8 @@ export function OfukuroForm({ fallbackEmail, offer, live = false }: { fallbackEm
           <div>
             <b>{OFUKURO.states[0]}</b>
             <p>{OFUKURO.received}</p>
-            <ul className="know-list">{summary.map((r) => <li key={r.label}><b>{r.label}:</b> {r.value}</li>)}</ul>
+            {receipt && <EmailRecovery info={receipt} lang="en" />}
+            <ul className="know-list">{summary.filter(r => r.label !== "E-mail").map((r) => <li key={r.label}><b>{r.label}:</b> {r.value}</li>)}</ul>
             <p className="xp-note" style={{ marginTop: 12 }}>What happens next: {OFUKURO.states.join(" → ")}. If we cannot arrange it, we tell you and nothing is charged.</p>
           </div>
         </div>

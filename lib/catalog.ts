@@ -5174,9 +5174,9 @@ export const experiences: Experience[] = [
     pricing: {
       // Repriced 2026-10-06 to test demand: the house's party-size list price
       // less 10% (wholesale) plus ¥35k / 40k / 45k / 55k for 2 / 3 / 4 / 5
-      // guests, rounded up to the thousand. Live shamisen and a second
-      // performer are flat supplements (house: ¥60,500 each, same in both
-      // seasons, also less 10%, plus ¥15k / 25k). Six or more are quoted.
+      // guests, rounded up to the thousand. Six or more are quoted.
+      // Each additional artist costs ¥60,500 in either season.
+      // Round ¥60,500 / 0.79 up to the next ¥500 per artist.
       tiers: [{ party: 2, total: 161000 }, { party: 3, total: 182000 }, { party: 4, total: 195000 }, { party: 5, total: 226000 }],
       highSeason: {
         tiers: [{ party: 2, total: 179000 }, { party: 3, total: 209000 }, { party: 4, total: 231000 }, { party: 5, total: 271000 }],
@@ -5184,8 +5184,8 @@ export const experiences: Experience[] = [
       },
       plans: [
         { id: "select", supplement: 0 },
-        { id: "signature", supplement: 70000 },
-        { id: "reserve", supplement: 135000 },
+        { id: "signature", supplement: 77000 },
+        { id: "reserve", supplement: 154000 },
       ],
     },
     taxIncluded: true,

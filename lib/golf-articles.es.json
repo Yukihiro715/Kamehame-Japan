@@ -26,7 +26,7 @@
             "¿Puedes adaptarte a una fecha publicada y llegar al punto de salida fijo?"
           ],
           [
-            "Reserva a medida con traslado privado",
+            "Reserva a medida con traslado contratado aparte",
             "La recogida en el hotel y un itinerario acordado son importantes para el grupo",
             "¿Cuál es el presupuesto total una vez incluido el vehículo?"
           ],
@@ -37,7 +37,7 @@
           ]
         ]
       },
-      "Un autobús compartido no es simplemente una excursión privada más barata. Tiene su propia salida, campo, hora de inicio y organización de las partidas. Las opciones de autobús que publicamos visitan campos de zonas como Chiba, Ibaraki y Tochigi; no las elijas esperando una excursión al monte Fuji. Una reserva a medida permite atender más requisitos individuales, siempre según lo que el campo y el proveedor de transporte puedan confirmar.",
+      "Un autobús compartido no es simplemente una excursión privada más barata. Tiene su propia salida, campo, hora de inicio y organización de las partidas. Las opciones de autobús que publicamos visitan campos de zonas como Chiba, Ibaraki y Tochigi; no las elijas esperando una excursión al monte Fuji. Una reserva a medida permite atender más requisitos individuales, siempre según lo que el campo y el proveedor de transporte puedan confirmar.\n\nLa gestión de una reserva a medida cuesta en total 15.000 yenes para una persona, 20.000 para dos, 25.000 para tres y 30.000 para cuatro, impuestos incluidos. Desde cinco personas se prepara un presupuesto. El campo, el transporte y el alquiler se pagan aparte.",
       {
         "type": "link",
         "text": "Si todavía no lo tienes claro, empieza por esta comparación práctica:",
@@ -83,13 +83,13 @@
             "Autobús compartido",
             "La tarifa de cada fecha incluye el autobús de ida y vuelta, 18 hoyos y el carrito. Añada el alquiler y las comidas que se cobren aparte.",
             "Shinjuku u Oimachi, según la salida",
-            "Solicite palos y calzado al enviar la consulta."
+            "Palos por 5.500 yenes y calzado por 2.200 yenes por persona. Solicítalos al consultar."
           ],
           [
             "Reserva individual de un horario de salida",
             "Sume la tarifa de reserva del grupo, el green fee y el carrito, el transporte y el alquiler.",
             "En el campo. Llegue en tren, coche o traslado contratado por separado.",
-            "Consulte la disponibilidad de material para cada jugador."
+            "Juego estándar del campo por unos 5.000 yenes o modelo elegido por 15.000 yenes el juego. Confirma la disponibilidad para cada persona."
           ]
         ]
       },
@@ -142,13 +142,13 @@
           ]
         ]
       },
-      "En el momento de redactar este artículo, la tarifa publicada de nuestro servicio de reserva a medida es de ¥15,000 por el primer jugador y ¥5,000 por cada jugador adicional, impuestos incluidos. Esto equivale a ¥20,000 por grupo de dos y ¥30,000 por grupo de cuatro. No es el precio total de una jornada de golf. Las reservas existentes con condiciones acordadas individualmente conservan esas condiciones.",
+      "En el momento de redactar este artículo, la tarifa publicada de nuestro servicio de reserva a medida es de ¥15,000 por el primer jugador y ¥5,000 por cada jugador adicional, impuestos incluidos. Esto equivale a ¥20,000 por grupo de dos y ¥30,000 por grupo de cuatro. No es el precio total de una jornada de golf. Las reservas existentes con condiciones acordadas individualmente conservan esas condiciones.\n\nPara tres personas son 25.000 yenes en total. A partir de cinco se prepara un presupuesto.",
       "## Por qué el traslado al Fuji puede resultar caro para dos jugadores",
       "Un traslado privado se presupuesta según el vehículo y el itinerario; su precio no se duplica simplemente porque se añada una segunda persona. Nuestra referencia para planificar traslados Tokio–Fuji ha sido de aproximadamente ¥100,000–¥120,000 por vehículo, ida y vuelta. El punto de recogida, el destino, la fecha y las necesidades del vehículo pueden cambiar el presupuesto. El golf, los alquileres y la tarifa de reserva se pagan aparte.",
-      "La tabla siguiente utiliza ¥110,000 para el vehículo, ¥25,000 por persona para golf y carrito, y ¥5,500 por persona para los palos de alquiler. Son cifras expresamente ilustrativas, no una oferta vigente ni una promesa de que un mismo campo acepte los tres tamaños de grupo. El servicio de reserva se calcula con la tarifa indicada arriba. Se excluyen el almuerzo, los zapatos, los caddies y otros gastos opcionales.",
+      "El ejemplo suma 110.000 yenes por vehículo de ida y vuelta, contratado y pagado directamente al transportista, 25.000 yenes por persona por el campo y el carrito, unos 5.000 yenes por persona por los palos estándar del campo y la gestión del grupo indicada arriba. El transporte y el campo son estimaciones. Consulta si el campo acepta el tamaño de tu grupo y si aplica suplementos. Se excluyen el almuerzo, el calzado, los caddies y otros extras.\n\nPara dos personas con juegos estándar, el subtotal es de 190.000 yenes. Si ambas eligen modelo a 15.000 yenes por juego, se suman 20.000 yenes y el subtotal llega a 210.000 yenes. La tarifa de 5.500 yenes del autobús compartido no se aplica aquí.",
       {
         "type": "table",
-        "caption": "Ejemplos de presupuesto con traslado privado: JPY, solo con los conceptos indicados",
+        "caption": "Subtotales estimados con traslado privado contratado aparte y palos estándar del campo (JPY)",
         "headings": [
           "Jugadores",
           "Vehículo / grupo",
@@ -161,26 +161,34 @@
           [
             "1",
             "¥110,000",
-            "¥30,500",
+            "¥30,000",
             "¥15,000",
-            "¥155,500",
-            "¥155,500"
+            "¥155,000",
+            "¥155,000"
           ],
           [
             "2",
             "¥110,000",
-            "¥61,000",
+            "¥60,000",
             "¥20,000",
-            "¥191,000",
-            "¥95,500"
+            "¥190,000",
+            "¥95,000"
+          ],
+          [
+            "3",
+            "¥110,000",
+            "¥90,000",
+            "¥25,000",
+            "¥225,000",
+            "¥75,000"
           ],
           [
             "4",
             "¥110,000",
-            "¥122,000",
+            "¥120,000",
             "¥30,000",
-            "¥262,000",
-            "¥65,500"
+            "¥260,000",
+            "¥65,000"
           ]
         ]
       },
@@ -190,7 +198,7 @@
       "Si el presupuesto es fijo, puede valer la pena considerar una salida compartida en otra zona. Si el Fuji es imprescindible, quizá sea necesario organizar el transporte por cuenta propia o aumentar el presupuesto del día completo. Este ejemplo describe una solicitud y la decisión de planificación; no implica que se completara una reserva a ese precio.",
       "## Cómo comparar una salida compartida de forma justa",
       "Otra propuesta de nuestra correspondencia, para dos personas en autobús compartido, sumaba ¥78,400, es decir, ¥39,200 por persona, incluidos dos juegos de palos de alquiler. Era una propuesta para una fecha concreta, no un precio permanente. Resulta útil porque muestra la comparación que necesita un viajero: una cifra conjunta para los conceptos indicados, comprobando aparte la comida y los demás extras.",
-      "Para las salidas actuales, toma como referencia la fecha y el precio publicados y añade el equipo elegido y todo lo que se excluya. No des por hecho que el precio anunciado más bajo incluye palos de alquiler ni que todas las salidas incluyen almuerzo. Llegar al punto de encuentro del autobús también forma parte del presupuesto de transporte.",
+      "Para las salidas actuales, toma como referencia la fecha y el precio publicados y añade el equipo elegido y todo lo que se excluya. No des por hecho que el precio anunciado más bajo incluye palos de alquiler ni que todas las salidas incluyen almuerzo. Llegar al punto de encuentro del autobús también forma parte del presupuesto de transporte.\n\nEl precio del autobús compartido incluye ida y vuelta, 18 hoyos, carrito e impuestos. Los palos cuestan 5.500 yenes y el calzado 2.200 por persona. Si dos personas alquilan ambos, añade 15.400 yenes al precio de las dos plazas. El almuerzo solo se incluye si la salida lo indica.",
       {
         "type": "link",
         "text": "Consulta las salidas actuales y las condiciones de cada una:",
@@ -198,7 +206,7 @@
         "href": "/es/golf-bus/"
       },
       "## ¿Qué cambia si organizas tú el trayecto?",
-      "Con las mismas cifras ilustrativas para cuatro jugadores, al quitar los ¥110,000 del vehículo quedan ¥152,000 para el grupo, o ¥38,000 por persona, antes de añadir vuestro transporte y los gastos excluidos. Es un subtotal para comparar, no el precio completo de una jornada con transporte propio. Añade los billetes de tren, los taxis desde la estación o el coste real del coche antes de decidir qué opción es más barata.",
+      "Con las mismas cifras ilustrativas para cuatro jugadores, al quitar los ¥110,000 del vehículo quedan ¥150,000 para el grupo, o ¥37,500 por persona, antes de añadir vuestro transporte y los gastos excluidos. Es un subtotal para comparar, no el precio completo de una jornada con transporte propio. Añade los billetes de tren, los taxis desde la estación o el coste real del coche antes de decidir qué opción es más barata.",
       "El trayecto más económico también tiene que permitir llegar al campo antes de la recepción. Si una conexión ferroviaria solo sirve para una salida más tardía, quizá no puedas aprovechar ese green fee atractivo en tu fecha. El precio y la logística deben comprobarse juntos.",
       "## Compara lo que incluye la propuesta antes de pedir un descuento",
       "Si una propuesta supera tu presupuesto, dinos qué aspecto te importa menos: la zona, el transporte privado, jugar solo con tu grupo, las especificaciones del alquiler o la fecha exacta. Hemos estudiado alquileres estándar en lugar de equipos más específicos y otras regiones cuando el Fuji no encajaba. Esos cambios pueden conservar una buena jornada sin fingir que el itinerario original cuesta menos de lo que cuesta.",
@@ -222,7 +230,7 @@
       "Incluso en un campo con una vista despejada hacia la montaña, el tiempo puede ocultarla. Una fotografía demuestra una vista posible; no pronostica lo que verás a tu hora de salida. Preferimos ayudarte a elegir un campo en el que disfrutes aunque lleguen las nubes, en vez de hacer depender todo el valor del día de una fotografía que quizá no puedas conseguir.",
       "Esto también importa para los acompañantes que no juegan. Una reserva de golf no es automáticamente una excursión turística, y una bonita foto de la casa club no confirma que tu acompañante pueda recorrer el campo contigo. Consulta esa posibilidad por separado antes de organizar un día en pareja alrededor de ella.",
       "## Decide cómo llegar antes de elegir la hora de salida",
-      "Un traslado privado de ida y vuelta desde Tokio simplifica la jornada: una recogida, espacio para el equipo acordado y un trayecto planificado en función de la reserva. También añade un coste fijo importante. Nuestra referencia para traslados Tokio–Fuji de ida y vuelta ha sido de unos ¥100,000–¥120,000 por vehículo, con el recorrido y el presupuesto definitivos confirmados aparte. Para dos jugadores, son aproximadamente ¥50,000–¥60,000 por persona solo en transporte.",
+      "Un traslado privado de ida y vuelta desde Tokio simplifica la jornada: una recogida, espacio para el equipo acordado y un trayecto planificado en función de la reserva. También añade un coste fijo importante. Nuestra referencia para traslados Tokio–Fuji de ida y vuelta ha sido de unos ¥100,000–¥120,000 por vehículo, con el recorrido y el presupuesto definitivos confirmados aparte. Para dos jugadores, son aproximadamente ¥50,000–¥60,000 por persona solo en transporte.\n\nEl traslado se contrata y se paga directamente a la empresa de transporte que te presentamos. Se cobra aparte de la gestión de la reserva. Indica cuántos pasajeros y bolsas de golf viajarán al solicitar presupuesto.",
       "Puede valer la pena estudiar el viaje por cuenta propia si te manejas bien con las conexiones o ya te alojarás más cerca de la zona. Pero «accesible en tren» no basta. El último trayecto desde la estación, la llegada antes de la recepción y el regreso después del golf deben encajar. No reserves una hora de salida suponiendo que existe un servicio de transporte del club que te viene bien.",
       {
         "type": "link",
@@ -294,7 +302,7 @@
       },
       "## Una salida compartida funciona mejor cuando su horario te encaja",
       "Su atractivo es práctico: un campo y una salida publicados, transporte compartido con otros pasajeros y un presupuesto inicial más claro. A cambio, te adaptas al horario de la excursión. La hora de inicio es fija para la salida; no es una solicitud de horario a medida para cada pasajero.",
-      "Comprueba el punto de salida exacto, no solo la palabra «Tokio». En nuestra correspondencia hemos tratado salidas tanto desde Shinjuku como desde Oimachi. Una puede resultar más cómoda desde tu alojamiento, pero debes elegir entre las opciones reales de tu fecha. El desplazamiento del hotel al punto de encuentro corre por tu cuenta salvo que la propuesta indique lo contrario.",
+      "Comprueba el punto de salida exacto, no solo la palabra «Tokio». En nuestra correspondencia hemos tratado salidas tanto desde Shinjuku como desde Oimachi. Una puede resultar más cómoda desde tu alojamiento, pero debes elegir entre las opciones reales de tu fecha. El desplazamiento del hotel al punto de encuentro corre por tu cuenta salvo que la propuesta indique lo contrario.\n\nLa gestión cuesta 15.000 yenes para una persona o 20.000 en total para dos. Consulta el suplemento por jugar en pareja sin otros jugadores. Dos plazas en el autobús no garantizan una partida privada.",
       "La disponibilidad también debe cubrir a todo el grupo. En una consulta para tres personas pudimos valorar una salida concreta porque en ese momento quedaban tres plazas. Era una comprobación para ese instante, no una razón para anunciar escasez permanente. Para una pareja, hay que comprobar ambas plazas y el equipo de alquiler solicitado.",
       "## Por qué los grupos pequeños deberían comparar primero el transporte",
       "Un vehículo privado de ida y vuelta a la zona del Fuji puede costar aproximadamente ¥100,000–¥120,000 antes de añadir el golf. Una pareja asume aproximadamente la mitad cada uno; un viajero solo asume todo el importe. Eso no convierte una jornada privada en una mala opción, pero explica por qué una excursión compartida en otra región puede ser muy diferente en términos de coste.",
@@ -367,7 +375,7 @@
       "Una de nuestras conversaciones prácticas trataba de un cliente que buscaba una salida más cercana a Shinjuku, mientras que otra opción disponible salía de Oimachi. La comparación útil no se limitaba al campo. Incluía el esfuerzo para llegar al autobús, las plazas disponibles y si el plan de ese día funcionaba.",
       "Anota por separado la hora de salida del autobús y la de inicio de la partida. El autobús sale con tiempo para el trayecto por carretera y los preparativos en el club. No puedes interpretar la hora de golf como la hora de encuentro con el autobús ni suponer que el grupo esperará a un pasajero que cambie de planes. Respeta la hora límite de llegada indicada en la confirmación.",
       "## Coche privado: especifica personas, bolsas y paradas",
-      "Un traslado privado puede simplificar la jornada de un grupo alojado en el mismo lugar, especialmente si el equipo haría incómodos varios transbordos. También es un coste independiente. Para un itinerario Tokio–Fuji de ida y vuelta, nuestra referencia de planificación ha sido de aproximadamente ¥100,000–¥120,000 por vehículo, con combustible y peajes incluidos en ese intervalo. La oferta concreta debe confirmar lo que cubre.",
+      "Un traslado privado puede simplificar la jornada de un grupo alojado en el mismo lugar, especialmente si el equipo haría incómodos varios transbordos. También es un coste independiente. Para un itinerario Tokio–Fuji de ida y vuelta, nuestra referencia de planificación ha sido de aproximadamente ¥100,000–¥120,000 por vehículo, con combustible y peajes incluidos en ese intervalo. La oferta concreta debe confirmar lo que cubre.\n\nEl traslado se contrata y se paga directamente a la empresa de transporte que te presentamos. Se cobra aparte de la gestión de la reserva. Indica cuántos pasajeros y bolsas de golf viajarán al solicitar presupuesto.",
       "Indica el lugar de recogida, el número de pasajeros, las bolsas de golf y el resto del equipaje. Cuatro pasajeros con cuatro bolsas de golf y maletas no necesitan lo mismo que cuatro pasajeros con mochilas de día que utilizarán palos de alquiler. Incluye a los acompañantes que no juegan en el número de pasajeros, aunque no formen parte del número de golfistas.",
       "Las recogidas en varios hoteles requieren comprobar la ruta. Un desvío por Tokio puede afectar a la hora de salida de todos, por lo que a veces conviene acordar un único punto de encuentro cómodo. En nuestra propia planificación de recogidas, el orden de las paradas fue suficientemente importante como para comparar alternativas en vez de añadir sin más otra dirección.",
       "Si quieres hacer una parada turística o terminar en otro lugar, indícalo antes de aceptar el presupuesto. No supongas que contratar un vehículo para el día permite cambios ilimitados, horas extra o cualquier destino. Confirma quién realiza el traslado y a quién debes pagar.",
@@ -393,8 +401,8 @@
       "La solicitud parece sencilla: «Dos jugadores, ambos necesitan alquiler». Basta para empezar a hablar de precios, pero no para reservar el equipo adecuado. Decir que un juego de palos es para diestros no define todas sus características, y escribir una talla de zapatos en un formulario no confirma que el club la tenga.",
       "Dos asuntos de nuestra correspondencia reciente lo dejaron especialmente claro: una solicitud de zapatos de 31cm que el campo no tenía y una petición de palos de flexibilidad Regular cuando el juego estándar masculino del colaborador de la excursión compartida era Stiff. Ambos requerían hablar con el cliente antes de su viaje.",
       "## Reserva un juego para cada golfista",
-      "Detalla las necesidades persona por persona. Indica si juega como diestro o zurdo, si necesita un juego de adulto o juvenil, la altura cuando sea relevante y la flexibilidad de varilla preferida, si la sabe. Si tienes en mente una longitud de palo, un modelo o una composición del juego concretos, pregunta si pueden suministrarlos en lugar de asumir que forman parte del alquiler estándar.",
-      "En un grupo con necesidades distintas, no lo reduzcas todo a «cuatro juegos». Un jugador puede ser zurdo, otro preferir una flexibilidad diferente y un menor necesitar otro tamaño por completo. Hay que comprobar la disponibilidad para cada solicitud.",
+      "Detalla las necesidades persona por persona. Indica si juega como diestro o zurdo, si necesita un juego de adulto o juvenil, la altura cuando sea relevante y la flexibilidad de varilla preferida, si la sabe. Si tienes en mente una longitud de palo, un modelo o una composición del juego concretos, pregunta si pueden suministrarlos en lugar de asumir que forman parte del alquiler estándar.\n\nEn una reserva a medida, el juego estándar cuesta unos 5.000 yenes y se paga al campo, que elige la marca y el modelo. El modelo elegido cuesta 15.000 yenes por juego y se paga a KAMEHAME JAPAN. Se gestiona tras confirmar la reserva y al menos siete días antes de jugar, según disponibilidad.",
+      "En un grupo con necesidades distintas, no lo reduzcas todo a «cuatro juegos». Un jugador puede ser zurdo, otro preferir una flexibilidad diferente y un menor necesitar otro tamaño por completo. Hay que comprobar la disponibilidad para cada solicitud.\n\nLos cambios y cancelaciones del juego elegido son gratuitos hasta cinco días antes. Después, el alquiler no se reembolsa aunque el campo cierre por mal tiempo. La gestión de la reserva tiene sus propias condiciones.",
       {
         "type": "table",
         "caption": "Datos que conviene enviar al solicitar equipo",
@@ -441,7 +449,8 @@
       "## Qué puede quedar fuera de un paquete de alquiler",
       "Pregunta qué acompaña a los palos y qué debes llevar. No des por incluidos guantes, bolas, tees, un marcador, ropa de lluvia ni objetos personales. Comprueba el calzado y la vestimenta permitidos por el campo antes de preparar el equipaje.",
       "El almuerzo, un caddie y un guía acompañante no son conceptos de equipo. Una propuesta puede incluir una línea de alquiler sin ser un paquete de golf con todo incluido. El presupuesto completo debe seguir indicando qué está incluido, qué es opcional y qué se paga en el club.",
-      "En las propuestas actuales de excursiones compartidas, el alquiler de palos suele figurar a ¥5,500 por persona. La referencia válida es el anuncio para la fecha concreta y su confirmación; las tarifas y existencias de zapatos requieren su propia comprobación. Los alquileres del campo en una reserva a medida pueden tener otros precios y características.",
+      "El precio del autobús compartido incluye ida y vuelta, 18 hoyos, carrito e impuestos. Los palos cuestan 5.500 yenes y el calzado 2.200 por persona. Si dos personas alquilan ambos, añade 15.400 yenes al precio de las dos plazas. El almuerzo solo se incluye si la salida lo indica.",
+      {"type":"link","text":"","label":"Tarifas de gestión y condiciones de alquiler","href":"/es/tokyo/mt-fuji-golf-day/"},
       "## Revisa el equipo antes de salir de la casa club",
       "Deja tiempo antes de la ronda para identificar tu juego, confirmar que coincide con la reserva y plantear cualquier problema al personal. Si los zapatos no te sirven, es mejor descubrirlo en el mostrador que cuando el grupo ya ha empezado. Pregunta cómo se devuelve el material y cómo se liquidan los cargos que se paguen aparte.",
       "Viajar ligero debería hacer tus vacaciones más fáciles. Para conseguirlo, conviene enviar una solicitud de equipo breve y concreta al principio de la reserva y recibir después una confirmación clara. Es mucho menos trabajo que intentar resolver una talla que falta o un juego inadecuado el mismo día."
@@ -513,7 +522,7 @@
       "Comprueba las normas de vestimenta tanto para llegar al club como para jugar. Varían según el establecimiento, por lo que la ropa de golf habitual es un punto de partida, no un permiso universal. Si tienes dudas sobre pantalones cortos, zapatos o la obligación de llevar chaqueta, pregunta por el campo concreto.",
       "## El almuerzo puede formar parte del horario de juego",
       "La guía de golf de JNTO describe como habitual una pausa para almorzar entre los primeros y los segundos nueve hoyos, aunque señala que algunos clubes permiten jugar de forma continua. Tu reserva determina el formato. No supongas que puedes saltarte una pausa asignada y pasar directamente a los siguientes nueve hoyos.",
-      "La comida en sí plantea otra cuestión de precio. Una reserva puede incluir el almuerzo, asignar un importe con suplementos para ciertos platos o dejar la comida como pago aparte. Comprueba también las bebidas. En nuestras consultas, indicar «nos parece bien pagar el almuerzo por separado» ha sido útil para comparar opciones sin confundir la comida con el precio del golf.",
+      "La comida en sí plantea otra cuestión de precio. Una reserva puede incluir el almuerzo, asignar un importe con suplementos para ciertos platos o dejar la comida como pago aparte. Comprueba también las bebidas. En nuestras consultas, indicar «nos parece bien pagar el almuerzo por separado» ha sido útil para comparar opciones sin confundir la comida con el precio del golf.\n\nLleva guante y bolas en el autobús compartido. Antes de salir, comprueba si el almuerzo está incluido y qué medios de pago acepta el campo.",
       {
         "type": "link",
         "text": "Para información general sobre reservas y costumbres de la casa club, consulta la guía de la oficina nacional de turismo:",
@@ -591,17 +600,18 @@
         ]
       },
       "## Comprende qué servicio cubre cada pago",
-      "En el momento de la publicación, la tarifa de nuestro servicio de reserva a medida es de ¥15,000 por el primer golfista y ¥5,000 por cada jugador adicional, impuestos incluidos. Para dos personas son ¥20,000 por grupo, o ¥10,000 por persona. El juego, el transporte y los alquileres se pagan aparte salvo que tu propuesta individual los combine expresamente.",
+      "En el momento de la publicación, la tarifa de nuestro servicio de reserva a medida es de ¥15,000 por el primer golfista y ¥5,000 por cada jugador adicional, impuestos incluidos. Para dos personas son ¥20,000 por grupo, o ¥10,000 por persona. El juego, el transporte y los alquileres se pagan aparte salvo que tu propuesta individual los combine expresamente.\n\nPara tres personas son 25.000 yenes en total. A partir de cinco se prepara un presupuesto.",
       "Pide el importe que debes pagarnos, cualquier cantidad que se abone en el campo y los pagos que correspondan al proveedor de transporte. Una estimación del día completo ayuda a comparar la opción; un desglose de pagos te dice qué hacer después. Necesitas ambos.",
-      "El equipo que no esté confirmado debe seguir figurando claramente como pendiente. En nuestra gestión de excursiones compartidas, los zapatos sin confirmar se excluyen de la solicitud de pago básica hasta comprobar las existencias, el precio y la forma de pago. Así evitamos tratar una petición de talla como una promesa de que ese artículo está disponible.",
+      "Al pedir una talla, confirma disponibilidad, precio y a quién pagas. Espera la confirmación de la reserva del calzado.",
       "## Las excursiones compartidas se rigen por su oferta para la fecha concreta",
-      "Para una salida en autobús compartido, empieza por el campo, la fecha y el punto de encuentro publicados. Comprobamos las plazas disponibles y los extras solicitados, y después facilitamos las instrucciones de pago y las condiciones de confirmación que correspondan. Las fases de búsqueda a medida anteriores no sustituyen las condiciones de una excursión compartida.",
+      "El autobús compartido no se paga en esta web. Revisa el correo de la agencia de viajes colaboradora y compra directamente con ella. Espera la confirmación del lugar y la hora de encuentro. Cambiar de fecha cuenta como cancelación. Solo se cancela por teléfono en horario de atención del operador.",
       "La hora de inicio de la excursión es fija. Si no puedes llegar a la salida, busca otra fecha o formato en lugar de suponer que el grupo puede cambiar su hora de golf. Un anuncio publicado y un acuse de recibo de tu consulta no significan, por sí solos, que tengas plazas aseguradas.",
       "Para salidas más lejanas en el tiempo, quizá aún no se hayan publicado los horarios o los precios. Hemos gestionado solicitudes anticipadas en las que la respuesta útil era recoger fechas preferidas y alternativas, no inventar un presupuesto para una excursión todavía no disponible. Consulta con antelación, pero distingue la planificación de una oferta confirmada.",
+      {"type":"link","text":"","label":"Fechas del autobús y condiciones de compra","href":"/es/golf-bus/"},
       "## La cancelación depende de la etapa y del proveedor",
       "Si el cliente solicita cancelar nuestro servicio a medida, la política actual devuelve la tarifa completa antes de que se haya entregado una propuesta concreta que cumpla los requisitos imprescindibles acordados. Después de presentar esa propuesta adecuada, se retienen ¥5,000 por grupo por la búsqueda y la propuesta, y se devuelve el resto. Tras tu aprobación, la confirmación del club y nuestra confirmación escrita, la tarifa del servicio de reserva no es reembolsable si cancelas por decisión propia, con sujeción a la política completa y a los derechos aplicables.",
       "Si no podemos organizar una reserva que cumpla los requisitos imprescindibles acordados, o un error nuestro impide prestar el servicio, devolvemos nuestra tarifa íntegramente. Cualquier alternativa requiere tu acuerdo. Los cargos de cancelación del club son independientes y deben comunicarse antes de que apruebes la reserva, incluso cuando el importe del juego se pague el mismo día. Las condiciones existentes acordadas individualmente conservan su validez.",
-      "Si el campo cierra por causas meteorológicas, nuestra política del servicio a medida contempla una alternativa acordada o el reembolso completo de la tarifa de nuestro servicio de reserva. Que llueva no significa por sí solo que el campo esté cerrado. Las condiciones del transporte, del club y de las excursiones compartidas deben comprobarse por separado; no supongas que lo que sucede con un pago determina todos los demás.",
+      "Si el campo cierra por causas meteorológicas, nuestra política del servicio a medida contempla una alternativa acordada o el reembolso completo de la tarifa de nuestro servicio de reserva. Que llueva no significa por sí solo que el campo esté cerrado. Las condiciones del transporte, del club y de las excursiones compartidas deben comprobarse por separado; no supongas que lo que sucede con un pago determina todos los demás.\n\nEn una reserva a medida, el juego estándar cuesta unos 5.000 yenes y se paga al campo, que elige la marca y el modelo. El modelo elegido cuesta 15.000 yenes por juego y se paga a KAMEHAME JAPAN. Se gestiona tras confirmar la reserva y al menos siete días antes de jugar, según disponibilidad. Los cambios y cancelaciones del juego elegido son gratuitos hasta cinco días antes. Después, el alquiler no se reembolsa aunque el campo cierre por mal tiempo. La gestión de la reserva tiene sus propias condiciones.",
       {
         "type": "link",
         "text": "Lee las condiciones actuales completas antes de continuar:",

@@ -1,6 +1,8 @@
 "use client";
+import "./email-recovery.css";
 
 import { useId, useRef, useState } from "react";
+import { suggestedEmail } from "@/lib/email-typo";
 import type { Lang } from "@/lib/i18n";
 
 /** Email field with two kinds of completion: the browser's own contact
@@ -30,15 +32,18 @@ function suggestionsFor(value: string, lang: Lang): string[] {
     .map((d) => `${local}@${d}`);
 }
 
-export function EmailInput({ lang, name = "email", required, maxLength = 200 }: { lang: Lang; name?: string; required?: boolean; maxLength?: number }) {
-  const [value, setValue] = useState("");
+export function EmailInput({ lang, name = "email", required, maxLength = 200, initial = "", onValue }: { lang: Lang; name?: string; required?: boolean; maxLength?: number; initial?: string; onValue?: (email: string) => void }) {
+  const [value, setValue] = useState(initial);
+  const suggestion = suggestedEmail(value);
+  const update = (v: string) => { setValue(v); onValue?.(v); };
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
 
-  const items = open ? suggestionsFor(value, lang) : [];
-  const apply = (v: string) => { setValue(v); setOpen(false); setActive(-1); input.current?.focus(); };
+  const tapping = useRef<number | null>(null);
+  const items = open && !suggestion ? suggestionsFor(value, lang) : [];
+  const apply = (v: string) => { update(v); setOpen(false); setActive(-1); input.current?.focus(); };
 
   return (
     <div className="email-field">
@@ -47,8 +52,8 @@ export function EmailInput({ lang, name = "email", required, maxLength = 200 }: 
         autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next"
         value={value}
         aria-controls={items.length ? listId : undefined} aria-expanded={items.length > 0}
-        onChange={(e) => { setValue(e.target.value); setOpen(true); setActive(-1); }}
-        onBlur={() => setOpen(false)}
+        onChange={(e) => { update(e.target.value); setOpen(true); setActive(-1); }}
+        onBlur={() => { if (tapping.current === null) setOpen(false); }}
         onKeyDown={(e) => {
           if (!items.length) return;
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => (i + 1) % items.length); }
@@ -58,13 +63,37 @@ export function EmailInput({ lang, name = "email", required, maxLength = 200 }: 
           else if (e.key === "Tab") setOpen(false);
         }}
       />
+      {suggestion && suggestion.length <= maxLength && (
+        <button type="button" className="email-fix" onClick={() => apply(suggestion)}>
+          {{ en: "Did you mean", ja: "こちらに修正しますか", es: "¿Quisiste decir", fr: "Vouliez-vous dire", "zh-tw": "您是指" }[lang]} {suggestion}?
+        </button>
+      )}
       {items.length > 0 && (
-        // pointerdown is prevented so choosing an entry does not blur the input
-        // first (which would close the list before the click lands).
-        <ul className="email-suggest" id={listId} role="listbox" onPointerDown={(e) => e.preventDefault()}>
+        <ul className="email-suggest" id={listId} role="listbox">
           {items.map((v, i) => (
             <li key={v} role="option" aria-selected={i === active}>
-              <button type="button" className={i === active ? "active" : ""} onClick={(e) => { e.preventDefault(); apply(v); }}>{v}</button>
+              <button
+                type="button"
+                className={i === active ? "active" : ""}
+                onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0) return;
+                  e.preventDefault();
+                  // iOS may blur the input before dispatching a synthetic click.
+                  if (e.pointerType === "touch") tapping.current = e.pointerId;
+                }}
+                onPointerCancel={() => {
+                  tapping.current = null;
+                  if (document.activeElement !== input.current) setOpen(false);
+                }}
+                onPointerUp={(e) => {
+                  if (tapping.current !== e.pointerId) return;
+                  tapping.current = null;
+                  const target = document.elementFromPoint(e.clientX, e.clientY);
+                  if (e.currentTarget.contains(target)) apply(v);
+                  else setOpen(false);
+                }}
+                onClick={(e) => { e.preventDefault(); apply(v); }}
+              >{v}</button>
             </li>
           ))}
         </ul>

@@ -1,5 +1,10 @@
 "use client";
 
+import { useOverlayHistory } from "./use-overlay-history";
+import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
+
+import { WhatsAppInput } from "./whatsapp-input";
+import { EmailInput } from "./email-input";
 import { collectAttribution } from "@/lib/attribution-client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -37,7 +42,8 @@ function Lunch({ t, C }: { t: PublicTour; C: BusCopy }) {
 export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: PublicTour[]; updatedAt: string | null; lang: Lang; C: BusCopy; mobileFare?: string | null }) {
   const [day, setDay] = useState(""), [people, setPeople] = useState(1), [area, setArea] = useState("");
   const [chosen, setChosen] = useState<PublicTour | null>(null);
-  const [open, setOpen] = useState<PublicTour | null>(null);
+  const { view: tourId, show: showTour, close: closeTour } = useOverlayHistory<PublicTour["id"]>();
+  const open = tours.find((tour) => tour.id === tourId);
   const [visibleDays, setVisibleDays] = useState(7);
   const [flash, setFlash] = useState(0);
   const [fromFuji, setFromFuji] = useState(false);
@@ -139,7 +145,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                           <p className="gb-incl">{C.includesLine}</p>
                           {t.soldOut ? <button type="button" className="gb-btn gb-btn-sold" disabled aria-disabled="true">{C.soldOut}</button> : <button type="button" className="gb-btn" onClick={() => selectTour(t)}>{C.enquireBtn}</button>}
                           <p className="gb-nopay">{t.soldOut ? " " : C.noPayment}</p>
-                          <button type="button" className="gb-btn gb-btn-ghost gb-btn-small" onClick={() => setOpen(t)}>{C.details}</button>
+                          <button type="button" className="gb-btn gb-btn-ghost gb-btn-small" onClick={() => showTour(t.id)}>{C.details}</button>
                         </div>
                       </li>
                     ))}
@@ -165,7 +171,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           <a className="gb-btn" href="#bus-dates" aria-label={lang === "zh-tw" ? "查看日期及剩餘名額" : "Check dates and availability"}>{lang === "zh-tw" ? "查看日期" : "Check dates"}</a>
         </div>
       )}
-      {open && <TourSheet tour={open} lang={lang} C={C} onClose={() => setOpen(null)} onEnquire={(t) => { setOpen(null); selectTour(t); }} />}
+      {open && <TourSheet tour={open} lang={lang} C={C} onClose={closeTour} onEnquire={(t) => { closeTour(); selectTour(t); }} />}
     </section>
   );
 }
@@ -274,11 +280,12 @@ function TourSheet({ tour, lang, C, onClose, onEnquire }: { tour: PublicTour; la
 interface GolferRow { name: string; clubs: boolean; hand: "right" | "left"; shoes: boolean; shoeSize: string }
 const emptyGolfer = (): GolferRow => ({ name: "", clubs: false, hand: "right", shoes: false, shoeSize: "" });
 
-function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; initialPeople: number; lang: Lang; C: BusCopy; onBack: () => void }) {
+export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; initialPeople: number; lang: Lang; C: BusCopy; onBack: () => void }) {
   const maxPeople = Math.max(1, Math.min(MAX_PEOPLE, tour.seats));
   const [people, setPeople] = useState(Math.min(Math.max(initialPeople, 1), maxPeople));
   const [golfers, setGolfers] = useState<GolferRow[]>(() => Array.from({ length: MAX_PEOPLE }, emptyGolfer));
-  const [name, setName] = useState(""), [email, setEmail] = useState(""), [phone, setPhone] = useState(""), [hotel, setHotel] = useState(""), [note, setNote] = useState(""), [consent, setConsent] = useState(false), [website, setWebsite] = useState("");
+  const [name, setName] = useState(""), [email, setEmail] = useState(""), [hotel, setHotel] = useState(""), [note, setNote] = useState(""), [consent, setConsent] = useState(false), [website, setWebsite] = useState("");
+  const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle"), [error, setError] = useState<string | null>(null), [reference, setReference] = useState("");
   const [requestId] = useState(() => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : ""));
   // The party is the first `people` rows; the lead golfer's name is the contact name.
@@ -291,18 +298,20 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
   useEffect(() => { if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [error]);
   const setGolfer = (i: number, patch: Partial<GolferRow>) => setGolfers((rows) => rows.map((g, k) => (k === i ? { ...g, ...patch } : g)));
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!consent || status === "sending") return;
     setStatus("sending"); setError(null);
     try {
+      const phone = String(new FormData(e.currentTarget).get("phone") ?? "");
       const payload = {
         id: tour.id, date: tour.date, people, rental: renters > 0, renters, name, email, phone, hotel, note, lang, consent, request_id: requestId, website,
         golfers: party.map((g) => ({ name: g.name.trim(), clubs: g.clubs, hand: g.hand, shoes: g.shoes, shoeSize: g.shoes ? g.shoeSize.trim() : "" })),
       };
       const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution().catch(() => undefined)}) });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; error?: string };
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; recovery?: string; error?: string };
       if (!r.ok || !j.ok) { setError(C.errors[j.error ?? ""] ?? C.errors.default); setStatus("idle"); return; }
+      setReceipt({ email, token: j.recovery });
       setReference(j.reference ?? ""); setStatus("done");
       const event = {
         enquiry_id: requestId, experience: "golf-bus", enquiry_kind: "guest", language: lang,
@@ -320,6 +329,7 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
       <div className="gb-form gb-done" role="status" ref={doneRef}>
         <h3>{C.doneH}</h3>
         {C.doneLines.map((l) => <p key={l}>{l}</p>)}
+        {receipt && <EmailRecovery info={receipt} lang={lang} />}
         <p className="gb-ref">{C.doneRef}: <code>{reference}</code></p>
         <p className="gb-small">{courseName(tour, lang)} · {dateLabel(tour.date, lang)} · {people} {C.golfers.toLowerCase()}{renters ? ` · ${C.summaryRental} ×${renters}` : ""}{shoeRenters ? ` · ${C.summaryShoes} ×${shoeRenters}` : ""} · {C.summaryTotal} <b>{yen(money.total)}</b></p>
         <button type="button" className="gb-btn gb-btn-outline gb-btn-small gb-done-again" onClick={onBack}>{C.doneAgain}</button>
@@ -365,8 +375,11 @@ function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: PublicTour; i
       </dl>
       <p className="gb-small">{C.includesLine}. {C.howAvailability}</p>
       <div className="gb-fields">
-        <label><span>{C.email}</span><input required type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} autoComplete="email" /></label>
-        <label><span>{C.phone}</span><input name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} autoComplete="tel" /></label>
+        <label><span>{C.email}</span><EmailInput required lang={lang} onValue={setEmail} /></label>
+        <div className="gb-phone" role="group" aria-label={C.phone}>
+          <span>{C.phone}</span>
+          <WhatsAppInput lang={lang} name="phone" ariaLabel={C.phone} />
+        </div>
         <label className="gb-full"><span>{C.hotel}</span><input name="hotel" value={hotel} onChange={(e) => setHotel(e.target.value)} maxLength={120} placeholder={C.hotelHint} /></label>
         <label className="gb-full"><span>{C.notes}</span><textarea name="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} placeholder={C.notesHint} /></label>
         <label className="gb-hp" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>

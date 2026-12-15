@@ -4,6 +4,7 @@
 // image URLs, so every helper here returns fully-qualified URLs built from
 // SITE_ORIGIN rather than relying on metadataBase resolution.
 
+import shareManifest from "./share-cards.generated.json";
 import type { Metadata } from "next";
 import { SITE_ORIGIN } from "@/lib/catalog";
 import type { Lang } from "@/lib/i18n";
@@ -14,11 +15,13 @@ export const SITE_NAME = "KAMEHAME JAPAN";
 /** Locale codes as Open Graph expects them. */
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_ES", ja: "ja_JP", fr: "fr_FR", "zh-tw": "zh_TW" };
 
-/** Falls back to the branded share card when a page has no image of its own. */
-const OG_DEFAULT: Record<Lang, string> = {
-  en: "/og-default.jpg", es: "/og-default-es.jpg", ja: "/og-default-ja.jpg", fr: "/og-default-fr.jpg", "zh-tw": "/og-default-zh-tw.jpg",
-};
-const defaultImage = (lang: Lang) => OG_DEFAULT[lang];
+// The prebuild manifest only includes successfully rendered public pages.
+const cards: Record<string,string> = shareManifest;
+function sharePhoto(path: string, image?: string) {
+  const [, section, slug] = path.split("/").filter(Boolean);
+  const key = slug ? (section === "journal" ? "journal/" : "experience/") + slug : section;
+  return cards[key] ?? image ?? cards.home ?? "/images/golf-gallery-07-fuji-fairway.webp";
+}
 
 export const absolute = (path: string) => `${SITE_ORIGIN}${path}`;
 
@@ -35,12 +38,10 @@ export function socialMeta({
   type?: "website" | "article";
 }): Metadata {
   const url = absolute(path);
-  const src = image ?? defaultImage(lang);
+  const src = sharePhoto(path, image);
   const img = absolute(src);
 
-  // Only the cards under /og (and the og-default pair) are rendered at exactly
-  // 1200x630. Declaring those dimensions for a catalog photo would be a lie —
-  // several are portrait — so for anything else we let the scraper measure.
+  // Generated share cards are 1200 by 630, original photographs vary.
   const sized = src.startsWith("/og");
 
   return {
