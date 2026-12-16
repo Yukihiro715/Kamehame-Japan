@@ -160,9 +160,10 @@ export const labels = {
 };
 type Topic = "crafts"|"food"|"culture"|"sports"|"travel"|"golf";
 type Tag = Topic|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail";
-type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string]>>;
+type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "english-rakugo-tokyo-comparison": {"tags":["culture","tokyo"],"ja":["東京の英語落語3体験"],"en":["English rakugo in Tokyo: 3 shows"],"es":["Rakugo en inglés en Tokio: 3 opciones"],"fr":["Rakugo en anglais à Tokyo : 3 sorties"],"zh-tw":["東京英語落語體驗三選"]},
   "lost-and-found-tokyo": {
     tags: ["travel","tokyo"],
     "ja": ["東京で忘れ物をしたら","東京で荷物をなくしたら、心当たりのある駅や施設に連絡しましょう。複数の場所が候補にある場合は「find chat」を使って、対応する鉄道会社や商業施設へまとめて問い合わせることができます。街中で落とした場合や場所が分からない場合は、警察署や交番にも届け出てください。"],
@@ -264,6 +265,7 @@ export function journalInfo(a: Article, lang: Lang) {
 }
 export function suggestions(article: Article, list: Article[], lang: Lang) {
   const preferred = [...(article.relatedArticles ?? [])];
+  if (article.slug === "nihonbashi-tokyo-half-day-itinerary") preferred.unshift("english-rakugo-tokyo-comparison");
   if (article.slug === "shinkansen-luggage-rules") preferred.unshift("lost-and-found-tokyo");
   if (article.slug === "when-to-visit-seasons") preferred.unshift("shinkansen-luggage-rules", "yuki-onsen-day-trip-from-hiroshima");
   const origin = journalInfo(article,lang);
