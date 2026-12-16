@@ -13,6 +13,9 @@ function simpleHtml(text: string, lang: string) {
 export function golfCustomerEmail(kind: "ack" | "follow-up", e: Enquiry, title?: string): { subject: string; text: string; html?: string } {
   const message = kind === "ack" ? acknowledgement(e, title) : followUp(e, title);
   if (!isArrangement() || e.kind !== "guest" || e.experience !== "mt-fuji-golf-day") return message;
-  return { ...message, html: kind === "follow-up" && e.lang === "en" && isGolfArea(e.areaId)
-    ? golfEmailHtml(message.text, e.areaId) : simpleHtml(message.text, e.lang) };
+  // Only the public terms link uses the alternate host. Leave payment links and customer input alone.
+  const text = message.text.replace(/https:\/\/kamehame-japan\.com\/(en|es|fr|ja|zh-tw)\/tokyo\/mt-fuji-golf-day\/#terms/g,
+    "https://www.kamehame-japan.com/$1/tokyo/mt-fuji-golf-day/#terms");
+  return { ...message, text, html: kind === "follow-up" && e.lang === "en" && isGolfArea(e.areaId)
+    ? golfEmailHtml(text, e.areaId) : simpleHtml(text, e.lang) };
 }

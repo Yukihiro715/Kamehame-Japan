@@ -12,7 +12,7 @@ export function escapeEmailHtml(value: string): string {
 const heading = (s: string) => `<h2 style="font-size:19px;line-height:1.45;color:#234b41;margin:30px 0 16px">${s}</h2>`;
 const button = (label: string) => `<p style="margin:24px 0"><a href="{{PAYMENT_URL}}" style="display:inline-block;background:#234b41;color:#ffffff;text-decoration:none;padding:16px 24px;border-radius:4px;font-size:17px;font-weight:bold">${escapeEmailHtml(label)} — ¥{{TOTAL}}</a></p>`;
 export function golfEmailHtml(text: string, area: string | undefined, payment = false, paymentLabel = "Proceed to payment"): string {
-  const cards = (area === "fuji" ? photos.fuji : photos.tokyo).map(([file, name]) => `<p style="margin:24px 0 10px"><strong>${name}</strong></p><img src="https://kamehame-japan.com/images/golf-email/${file}.jpg" width="592" alt="${name}" style="display:block;width:100%;max-width:592px;height:auto;border:0">`).join("");
+  const cards = (area === "fuji" ? photos.fuji : photos.tokyo).map(([file, name]) => `<p style="margin:24px 0 10px"><strong>${name}</strong></p><img src="https://www.kamehame-japan.com/images/golf-email/${file}.jpg" width="592" alt="${name}" style="display:block;width:100%;max-width:592px;height:auto;border:0">`).join("");
   const gallery = heading("A glimpse of your golf day") + cards + '<p style="font-size:14px;color:#56635b">Photos show example courses, not a confirmed reservation. The course depends on availability. Views and snow on Mt. Fuji vary with weather and season.</p>';
   const sections = text.split("\n\n");
   // Keep payment near the top, before the course photographs, as approved.
