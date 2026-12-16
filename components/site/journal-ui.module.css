@@ -116,3 +116,8 @@ p.reference a{display:inline-flex;align-items:center;padding:5px 0;min-height:32
 .video figcaption,.photoset figcaption{margin-top:10px;font-size:.9rem;line-height:1.65;overflow-wrap:anywhere}
 .photoset>div{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:center}
 .photoset img{display:block;width:100%;height:auto}
+
+.steps {list-style:decimal;padding-inline-start:1.5em;line-height:1.8}
+.steps li+li {margin-top:.55em}
+.steps li::marker {font-weight:700}
+:global(.detail-gallery.single) img[src*="/journal/kix-cover-"] {object-fit:contain;background:var(--ink)}

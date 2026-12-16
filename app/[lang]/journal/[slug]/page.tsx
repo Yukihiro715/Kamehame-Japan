@@ -29,11 +29,20 @@ const faqTitle = /^(?:よくある質問|予約前によくある質問|常見�
 const sourceTitle = /^(?:出典|参考資料|資料來源|Sources\b|Fuentes\b|References\b|Références\b)/i;
 const titleKey = (title: string) => title.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
 
+// Authored article copy only. Retain inline citations in paragraphs, tables and FAQ answers.
+function inlineLinks(text: string) {
+  return text.split(/(\[[^\]\n]+\]\((?:https:\/\/|\/(?!\/))[^)\s]+\))/g).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const end = part.indexOf("](");
+    return <a key={i} className="underlined-link" href={part.slice(end+2,-1)}>{part.slice(1,end)}</a>;
+  });
+}
+
 function Question({question, answers}: {question: string; answers: string[]}) {
   return (
     <details className={styles.faq}>
       <summary><h3>{question}</h3></summary>
-      {answers.flatMap(answer => answer.split("\n\n")).map((text, i) => <p key={i}>{text}</p>)}
+      {answers.flatMap(answer => answer.split("\n\n")).map((text, i) => <p key={i}>{inlineLinks(text)}</p>)}
     </details>
   );
 }
@@ -176,7 +185,7 @@ export default async function ArticlePage({ params }: Props) {
               if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i} className={styles.subhead}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
                 ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}{(numbers.get(sectionId[i]) ?? 0)>1 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}<h2 className={styles.anchor} id={sectionId[i]} tabIndex={-1}><span className={styles.number} aria-hidden="true">{String(numbers.get(sectionId[i])).padStart(2,"0")}</span>{block.slice(3)}</h2></Fragment>
-                : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`}>{paragraph}</p>);
+                : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`} className={sourceTitle.test(section) ? styles.reference : undefined}>{inlineLinks(paragraph)}</p>);
               if (block.type === "youtube") return (
                 <figure key={i} className={styles.video}>
                   <iframe
@@ -212,6 +221,7 @@ export default async function ArticlePage({ params }: Props) {
                   </figcaption>
                 </figure>
               );
+              if (block.type === "list" && block.ordered) return <ol className={styles.steps} key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ol>;
               if (block.type === "list") return <ul key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ul>;
               if (block.type === "photos") return (
                 <div key={i} style={{ display: "grid", gap: 20, marginBlock: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
@@ -242,7 +252,7 @@ export default async function ArticlePage({ params }: Props) {
                       <tbody>{block.rows.map((row, rowIndex) => (
                         <tr key={rowIndex}>{row.map((cell, col) => {
                           const href = col === 0 ? rowLinks?.[rowIndex] : undefined;
-                          const value = href ? <a className="underlined-link" href={href}>{cell}</a> : cell;
+                          const value = href ? <a className="underlined-link" href={href}>{cell}</a> : inlineLinks(cell);
                           return col === 0 && !peers ? <th scope="row" key={col}>{value}</th>
                             : <td className={peers ? styles.peer : undefined} key={col}>{value}</td>;
                         })}</tr>
@@ -263,7 +273,7 @@ export default async function ArticlePage({ params }: Props) {
 
 
 
-          {article.editorial && <aside className="article-editorial-note" aria-label={J.editorial}><b>{J.about}</b><p>{article.editorial.note}</p></aside>}
+          {article.editorial?.note && <aside className="article-editorial-note" aria-label={J.editorial}><b>{J.about}</b><p>{article.editorial.note}</p></aside>}
 
           {!article.cta && related.length > 0 && (
             <section className="prose-closing">

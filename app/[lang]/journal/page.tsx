@@ -62,6 +62,8 @@ export default async function JournalIndex({ params }: Props) {
               const c=a.copy[lang]!;
               const info=journalInfo(a,lang);
               const aliases: Record<string,string> = {
+                "kansai-airport-to-namba-icoca":"KIX ICOCA Rapi:t Rapit Nankai Osaka Namba Kansai airport express 関空 ラピート 南海 難波 なんば 大阪 關西機場 空港急行 aeropuerto aeropuerto de Kansai aéroport du Kansai",
+                "shiratani-unsuikyo-hike-yakushima":"Yakushima Shiratani Unsuikyo Unsuikyō Taikoiwa Taiko Iwa Moss Forest 鹿児島 白谷雲水峡 白谷雲水峽 太鼓岩 苔むす森 苔蘚森林 hike randonnée senderismo",
                 "english-rakugo-tokyo-comparison":"rakugo rakugo show English storytelling Japanese comedy Tokyo Tokio Nihonbashi Asakusa Ryogoku Ryōgoku Edo-Tokyo Museum conte japonais humour comedia japonesa cuentacuentos 時そば 落語 らくご 英語落語 浅草 淺草 日本橋 江戸東京博物館 江戶東京博物館 両国 兩國",
                 "lost-and-found-tokyo":"lost found lost property missing luggage wallet phone passport Tokyo Tokio JR East metro haneda taxi findchat find chat koban iidabashi objetos perdidos objets trouvés objet perdu bagages equipaje cartera portefeuille 忘れ物 落とし物 落し物 遺失物 紛失 東京 交番 失物招領 掉東西 錢包 護照 手機",
                 "shinkansen-luggage-rules":"shinkansen luggage baggage suitcase smart ex smartex oversized 160cm 161cm equipaje maleta bagages valise 特大荷物 特大行李 スーツケース 新幹線",

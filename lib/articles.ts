@@ -1,3 +1,4 @@
+import { ISLAND_AND_AIRPORT_GUIDES } from "./island-airport-guides";
 import { DECEMBER_GUIDES } from "./december-guides";
 // Editorial articles (the Journal).
 //
@@ -37,6 +38,7 @@ export interface Article {
 }
 
 export interface ArticleCopy {
+  img?: string;
   /** Optional localized image and booking copy. */
   alt?: string;
   cta?: Article["cta"];
@@ -54,7 +56,7 @@ export type ArticleBlock = string
   | { type: "gallery"; images: { src: string; alt: string; width: number; height: number }[]; caption: string }
   | { type: "table"; caption: string; headings: string[]; rows: string[][]; rowHeader?: boolean; rowLinks?: string[] }
   | { type: "figure"; src: string; alt: string; caption: string; width: number; height: number; credit: string; source: string; license?: string }
-  | { type: "list"; items: string[] }
+  | { type: "list"; ordered?: boolean; items: string[] }
   | { type: "photos"; photos: { src: string; alt: string; href: string; label: string }[] }
   | { type: "link"; text: string; label: string; href: string };
 
@@ -741,6 +743,7 @@ const ARTICLES: Article[] = [
       },
     },
   },
+  ...ISLAND_AND_AIRPORT_GUIDES,
   ...DECEMBER_GUIDES,
   {
     slug: "your-name-in-japanese-kanji-tokyo",
@@ -2644,8 +2647,8 @@ const ARTICLES: Article[] = [
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.experiences.some((slug) => listed.has(slug))))
-    .map((a) => ({ ...a, img: DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img, alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
+    .filter((a) => a.copy[lang] && (a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
+    .map((a) => ({ ...a, img: a.copy[lang]!.img ?? (DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img), alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
 
