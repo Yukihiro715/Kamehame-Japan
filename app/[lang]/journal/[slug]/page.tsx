@@ -177,6 +177,29 @@ export default async function ArticlePage({ params }: Props) {
               if (typeof block === "string") return block.startsWith("## ")
                 ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}{(numbers.get(sectionId[i]) ?? 0)>1 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}<h2 className={styles.anchor} id={sectionId[i]} tabIndex={-1}><span className={styles.number} aria-hidden="true">{String(numbers.get(sectionId[i])).padStart(2,"0")}</span>{block.slice(3)}</h2></Fragment>
                 : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`}>{paragraph}</p>);
+              if (block.type === "youtube") return (
+                <figure key={i} className={styles.video}>
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(block.videoId)}?playsinline=1`}
+                    title={block.title}
+                    loading="lazy"
+                    allow="encrypted-media; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                  <figcaption>
+                    <a className="underlined-link" href={`https://www.youtube.com/watch?v=${encodeURIComponent(block.videoId)}`}>{block.label}</a>
+                  </figcaption>
+                </figure>
+              );
+              if (block.type === "gallery") return (
+                <figure className={styles.photoset} key={i}>
+                  <div>{block.images.map(image => (
+                    <img key={image.src} src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+                  ))}</div>
+                  <figcaption>{block.caption}</figcaption>
+                </figure>
+              );
               if (block.type === "figure") return (
                 <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
                   <img src={block.src} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", height: "auto" }} />

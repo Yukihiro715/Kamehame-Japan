@@ -109,3 +109,10 @@ p.reference a{display:inline-flex;align-items:center;padding:5px 0;min-height:32
 .viewport img{display:block;width:100%;height:auto;max-height:calc(96vh - 60px);max-height:calc(96dvh - 60px);object-fit:contain}
 .viewport[data-zoom=true] img{width:200%;max-width:none;max-height:none}
 :global(html):has(.diagramDialog[open]){overflow:hidden}
+
+
+.video,.photoset{margin:1.7rem 0}
+.video iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:200px;border:0}
+.video figcaption,.photoset figcaption{margin-top:10px;font-size:.9rem;line-height:1.65;overflow-wrap:anywhere}
+.photoset>div{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:center}
+.photoset img{display:block;width:100%;height:auto}
