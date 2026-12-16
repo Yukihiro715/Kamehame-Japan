@@ -213,7 +213,10 @@ const worker = {
       }));
     }
 
-    const siteGolfEnabled = url.hostname === "kamehame-japan.com" && env.KH_ENV !== "staging";
+    // The public www alias shares published reviews, but keeps its own request
+    // origin for booking validation, cookies and redirects. Never alias staging.
+    const reviewHost = url.hostname === "www.kamehame-japan.com" ? "kamehame-japan.com" : url.hostname;
+    const siteGolfEnabled = reviewHost === "kamehame-japan.com" && env.KH_ENV !== "staging";
     if (isSiteGolfReviewPhoto(url.pathname)) {
       if (!siteGolfEnabled) return withSecurityHeaders(new Response("Not found", { status: 404 }));
       return withSecurityHeaders(await serveSiteGolfReviewPhoto(request, env.MEDIA, env.IMAGES));
@@ -235,7 +238,7 @@ const worker = {
     // segment of the URL, so it reads it from this header (app/layout.tsx).
     const lang = /^\/partners-lp(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw)(?:\/|$)/)?.[1];
     const portalArea = url.pathname.match(/^\/(partner|ops)(?:\/|\.rsc$|$)/)?.[1];
-    const siteGolfPage = isSiteGolfReviewPage(url.hostname, url.pathname, env.KH_ENV);
+    const siteGolfPage = isSiteGolfReviewPage(reviewHost, url.pathname, env.KH_ENV);
     let req = request;
     if (portalArea || request.headers.has("x-kh-portal-area") || lang || siteGolfPage || request.headers.has(SITE_GOLF_REVIEW_HEADER)) {
       const headers = new Headers(request.headers);
