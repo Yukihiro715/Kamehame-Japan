@@ -163,6 +163,14 @@ type Tag = Topic|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail";
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "lost-and-found-tokyo": {
+    tags: ["travel","tokyo"],
+    "ja": ["東京で忘れ物をしたら","東京で荷物をなくしたら、心当たりのある駅や施設に連絡しましょう。複数の場所が候補にある場合は「find chat」を使って、対応する鉄道会社や商業施設へまとめて問い合わせることができます。街中で落とした場合や場所が分からない場合は、警察署や交番にも届け出てください。"],
+    "en": ["Lost and found in Tokyo","If you lose something in Tokyo, contact the station or venue where you may have left it. Use find chat to ask several participating railways and shopping centres at once. If you dropped it in the street or are unsure where, also report it to a police station or koban."],
+    "es": ["Objetos perdidos en Tokio","Si pierdes algo en Tokio, contacta con la estación o el establecimiento donde pudo quedarse. Con find chat puedes consultar a varias compañías ferroviarias y centros comerciales adheridos a la vez. Si lo perdiste en la calle o no sabes dónde, avisa también en una comisaría o koban."],
+    "fr": ["Objets perdus à Tokyo","À Tokyo, contactez la gare ou l’établissement où vous pensez avoir laissé l’objet. Avec find chat, interrogez en une fois plusieurs compagnies ferroviaires et centres commerciaux partenaires. En cas de perte dans la rue ou dans un lieu inconnu, faites aussi une déclaration au commissariat ou au koban."],
+    "zh-tw": ["東京失物招領指南","在東京遺失行李，先聯絡可能遺落的車站或設施。若有幾個可能的地點，可用 find chat 同時查詢多家合作鐵路公司及商場。若掉在街頭或不確定地點，也請向警察署或派出所報失。"],
+  },
   "yuki-onsen-day-trip-from-hiroshima": {
     "tags": [
       "food",
@@ -256,6 +264,7 @@ export function journalInfo(a: Article, lang: Lang) {
 }
 export function suggestions(article: Article, list: Article[], lang: Lang) {
   const preferred = [...(article.relatedArticles ?? [])];
+  if (article.slug === "shinkansen-luggage-rules") preferred.unshift("lost-and-found-tokyo");
   if (article.slug === "when-to-visit-seasons") preferred.unshift("shinkansen-luggage-rules", "yuki-onsen-day-trip-from-hiroshima");
   const origin = journalInfo(article,lang);
   function score(a: Article) {

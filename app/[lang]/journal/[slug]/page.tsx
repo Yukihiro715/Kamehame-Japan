@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     socialMeta({
       lang,
       title: `${c.title} | KAMEHAME JAPAN`,
-      description: c.standfirst,
+      description: c.description ?? c.standfirst,
       path: `/${lang}/journal/${slug}/`,
       image: article.img,
       type: "article",
@@ -89,7 +89,7 @@ export default async function ArticlePage({ params }: Props) {
     "@type": "Article",
     "@id": `${absolute(`/${lang}/journal/${slug}/`)}#article`,
     headline: c.title,
-    description: c.standfirst,
+    description: c.description ?? c.standfirst,
     image: absolute(article.img),
     datePublished: article.date,
     author: { "@type": "Organization", name: author, url: absolute(`/${lang}/about/`) },
