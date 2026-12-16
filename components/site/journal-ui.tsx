@@ -1,7 +1,7 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowDown, X } from "lucide-react";
+import { Search, ArrowDown, X, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import type { labels } from "@/lib/journal-discovery";
 import styles from "./journal-ui.module.css";
 
@@ -115,4 +115,45 @@ export function Contents({items,label,hint}:{items:{id:string;title:string}[];la
         el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
       }}><span>{String(i+1).padStart(2,"0")}</span>{h.title}<ArrowDown size={17} aria-hidden="true"/></a></li>)}</ol>
   </nav>
+}
+
+const diagramText = {
+  ja: ["図を拡大", "拡大", "全体表示", "閉じる"],
+  en: ["View diagram", "Zoom in", "Fit to screen", "Close"],
+  es: ["Ver gráfico", "Ampliar", "Ajustar a la pantalla", "Cerrar"],
+  fr: ["Voir le schéma", "Agrandir", "Ajuster à l’écran", "Fermer"],
+  "zh-tw": ["放大圖表", "放大", "符合螢幕", "關閉"],
+};
+
+// Static diagrams must never be routed through the app's page navigation.
+export function ArticleDiagram({src, alt, label, lang}: {
+  src: string; alt: string; label: string; lang: keyof typeof diagramText;
+}) {
+  const [view, expand, fit, close] = diagramText[lang];
+  const modal = useRef<HTMLDialogElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(false);
+  return (
+    <>
+      <button type="button" className={styles.diagram} aria-haspopup="dialog"
+        aria-label={view + " — " + label} onClick={() => modal.current?.showModal()}>
+        <img src={src} alt={alt} loading="lazy" />
+        <span><Maximize2 size={16} aria-hidden="true" />{label}</span>
+      </button>
+      <dialog ref={modal} className={styles.diagramDialog} aria-label={label}
+        onClose={() => { setZoom(false); viewport.current?.scrollTo(0, 0); }}
+        onClick={e => { if (e.target === e.currentTarget) modal.current?.close(); }}>
+        <div className={styles.tools}>
+          <button type="button" onClick={() => { viewport.current?.scrollTo(0, 0); setZoom(!zoom); }}>
+            {zoom ? <ZoomOut size={20} aria-hidden="true" /> : <ZoomIn size={20} aria-hidden="true" />}
+            {zoom ? fit : expand}
+          </button>
+          <button type="button" onClick={() => modal.current?.close()}><X size={20} aria-hidden="true" />{close}</button>
+        </div>
+        <div className={styles.viewport} ref={viewport} data-zoom={zoom} tabIndex={0}>
+          <img src={src} alt={alt} loading="lazy" />
+        </div>
+      </dialog>
+    </>
+  );
 }

@@ -70,3 +70,42 @@ h2.anchor:target,h2.anchor:focus{outline:none;box-shadow:inset 3px 0 #99422c;bac
 .tabs button:active,.filters button:active,.card:active{transform:scale(.975)}
 }
 @media(prefers-reduced-motion:reduce){.tabs button,.filters button,.card{transition:none}}
+
+
+/* Article tables share the section heading whenever it already labels the data. */
+h3.subhead{margin:28px 0 10px;line-height:1.55;font-size:1.05rem;font-weight:700}
+.tableGroup{margin:20px 0 28px}
+.tableTitle{border-inline-start:3px solid #99422c;padding-inline-start:10px;margin:0 0 12px;font-size:1rem;line-height:1.5;font-weight:700;color:var(--ink)}
+.tableGroup .tableFrame{margin:0}
+.tableFrame thead th{border-top:0}
+.tableFrame td.peer{font-weight:600;width:50%}
+.tableFrame a{color:#853823;text-underline-offset:3px}
+
+.faq{border-bottom:1px solid var(--border)}
+.faq summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 4px;min-height:52px;list-style:none;touch-action:manipulation}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary h3{margin:0;color:var(--ink);font-size:1rem;line-height:1.55;font-weight:600;text-transform:none;letter-spacing:0}
+.faq summary::after{content:"";flex:0 0 18px;height:18px;color:#99422c;background:linear-gradient(currentColor,currentColor) center / 16px 2px no-repeat,linear-gradient(currentColor,currentColor) center / 2px 16px no-repeat}
+.faq[open] summary::after{background-size:16px 2px,0 0}
+.faq[open] summary h3{color:#853823}
+.faq[open] summary{padding-bottom:10px}
+.faq[open] p{margin:0 4px 16px;line-height:1.75}
+.faq summary:focus-visible,.diagram:focus-visible,.tools button:focus-visible{outline:2px solid #99422c;outline-offset:2px}
+
+p.reference:not(:empty){margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+p.reference a{display:inline-flex;align-items:center;padding:5px 0;min-height:32px;text-decoration:underline;text-underline-offset:3px;color:#3f3b34}
+
+
+.diagram{display:block;width:100%;min-width:0;border:0;background:none;color:inherit;padding:0;font:inherit;text-align:start;cursor:zoom-in}
+.diagram img{display:block;width:100%;height:auto;aspect-ratio:auto 12/7}
+.diagram span{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.6;margin-top:9px}
+.diagram svg{flex:none;color:#99422c;align-self:flex-start;margin-top:3px}
+.diagramDialog{padding:0;margin:auto;border:none;background:var(--paper);color:var(--ink);width:min(96vw,1200px);max-width:100vw;max-height:96vh;max-height:96dvh;overscroll-behavior:contain}
+.diagramDialog:not([open]){display:none}
+.diagramDialog::backdrop{background:rgb(23 26 33 / .84)}
+.tools{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;gap:4px}
+.tools button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;gap:6px;background:transparent;border:0;color:inherit;cursor:pointer;padding:6px;font-size:14px;line-height:1.3}
+.viewport{overflow:auto;max-height:calc(96vh - 60px);max-height:calc(96dvh - 60px);overscroll-behavior:contain}
+.viewport img{display:block;width:100%;height:auto;max-height:calc(96vh - 60px);max-height:calc(96dvh - 60px);object-fit:contain}
+.viewport[data-zoom=true] img{width:200%;max-width:none;max-height:none}
+:global(html):has(.diagramDialog[open]){overflow:hidden}
