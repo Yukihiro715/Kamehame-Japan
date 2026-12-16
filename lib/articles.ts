@@ -50,7 +50,7 @@ export interface ArticleCopy {
 }
 
 export type ArticleBlock = string
-  | { type: "table"; caption: string; headings: string[]; rows: string[][]; rowLinks?: string[] }
+  | { type: "table"; caption: string; headings: string[]; rows: string[][]; rowHeader?: boolean; rowLinks?: string[] }
   | { type: "figure"; src: string; alt: string; caption: string; width: number; height: number; credit: string; source: string; license?: string }
   | { type: "list"; items: string[] }
   | { type: "photos"; photos: { src: string; alt: string; href: string; label: string }[] }
