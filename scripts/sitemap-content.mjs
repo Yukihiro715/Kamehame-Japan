@@ -173,7 +173,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     const slug = m[1];
     const block = entryBlock(articles, slug) ?? "";
     const tags = [...(block.match(/experiences:\s*\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([a-z0-9-]+)"/g)].map((t) => t[1]);
-    if (slug !== "shinkansen-luggage-rules" && !tags.some((t) => listed.has(t))) continue;
+    if (slug !== "shinkansen-luggage-rules" && slug !== "lost-and-found-tokyo" && !tags.some((t) => listed.has(t))) continue;
     const head = block.slice(0, block.indexOf("copy:"));
     const copyFor = (lang) => golfSlugs.has(slug) && golfTranslations[lang]?.[slug]
       ? JSON.stringify(golfTranslations[lang][slug])

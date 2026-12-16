@@ -43,13 +43,14 @@ export interface ArticleCopy {
   editorial?: Article["editorial"];
   title: string;
   /** One sentence: used on cards, in metadata and as the share description. */
+  description?: string;
   standfirst: string;
   /** Body paragraphs. A string starting with "## " becomes a subheading. */
   body: ArticleBlock[];
 }
 
 export type ArticleBlock = string
-  | { type: "table"; caption: string; headings: string[]; rows: string[][] }
+  | { type: "table"; caption: string; headings: string[]; rows: string[][]; rowLinks?: string[] }
   | { type: "figure"; src: string; alt: string; caption: string; width: number; height: number; credit: string; source: string; license?: string }
   | { type: "list"; items: string[] }
   | { type: "photos"; photos: { src: string; alt: string; href: string; label: string }[] }
@@ -1959,7 +1960,7 @@ const ARTICLES: Article[] = [
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (a.slug === "shinkansen-luggage-rules" || a.experiences.some((slug) => listed.has(slug))))
+    .filter((a) => a.copy[lang] && (a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.experiences.some((slug) => listed.has(slug))))
     .map((a) => ({ ...a, img: DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img, alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
