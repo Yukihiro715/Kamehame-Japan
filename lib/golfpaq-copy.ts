@@ -2,7 +2,7 @@
  *  the Shared Bus Golf Tours page (/golf-bus/). English is the reference;
  *  Japanese is translated; other languages read the English page.
  *  Facts about the bus tours come from the partner's published guide pages
- *  (meeting points, how a day runs, what the price covers, cancellation);
+ *  (meeting points, how a day runs, what the price covers);
  *  the partner is never named to the visitor. */
 import type { Lang } from "@/lib/i18n";
 
@@ -50,7 +50,83 @@ export interface BusCopy {
   customLinkH: string; customLinkBtn: string; compareBtn: string;
 }
 
-const en: BusCopy = {
+type CancellationCopy = Pick<BusCopy, "cancelH" | "cancelLede" | "cancel" | "cancelNote">;
+type BusPageCopy = Omit<BusCopy, keyof CancellationCopy>;
+
+const cancellation: Record<Lang, CancellationCopy & { question: string }> = {
+  "en": {
+    cancelH: "Cancellation",
+    cancelLede: "For new KAMEHAME JAPAN shared bus bookings, fees are based on the total paid for the cancelled tour, including rentals. Dates are in Japan time. Existing bookings keep the terms agreed at purchase.",
+    cancel: [
+      "7 or more days before departure – free",
+      "3–6 days before – 20%",
+      "1–2 days before – 50%",
+      "On the day or no-show – 100%",
+      "Changing the date counts as a cancellation.",
+      "Cancellations are accepted by phone only during the operator’s business hours, until 8 pm Japan time.",
+    ],
+    cancelNote: "Tours run in rain. If the course closes, the tour price is refunded. Bank and card fees on refunds are deducted. If a tour cannot be secured after you pay, you are offered another date or a full refund of that purchase.",
+    question: "Can I cancel?",
+  },
+  "ja": {
+    cancelH: "キャンセル",
+    cancelLede: "KAMEHAME JAPANの乗合ゴルフバスの新規予約には、対象ツアーのレンタル代を含むお支払総額に以下の料率を適用します。日付は日本時間で計算します。予約済みの方には購入時の条件が適用されます。",
+    cancel: [
+      "7日前まで　無料",
+      "3〜6日前　20%",
+      "前日・前々日　50%",
+      "当日・不参加　100%",
+      "日程変更はキャンセル扱いです。",
+      "キャンセルは運行会社の営業時間内に電話でのみ承ります（日本時間20時まで）。",
+    ],
+    cancelNote: "雨天決行です。ゴルフ場がクローズした場合はツアー代金が返金されます。返金時の銀行・カード手数料は差し引かれます。お支払い後にツアーを確保できなかった場合は、別日程のご案内または全額返金となります。",
+    question: "キャンセルはできますか？",
+  },
+  "es": {
+    cancelH: "Cancelación",
+    cancelLede: "Para nuevas reservas de golf en autobús compartido con KAMEHAME JAPAN, los gastos se calculan sobre el total pagado por la excursión cancelada, incluidos los alquileres. Se aplica la hora de Japón. Las reservas anteriores conservan las condiciones de compra.",
+    cancel: [
+      "7 días o más antes de la salida – gratis",
+      "De 3 a 6 días antes – 20%",
+      "1 o 2 días antes – 50%",
+      "El mismo día o si no te presentas – 100%",
+      "Cambiar la fecha cuenta como cancelación.",
+      "Solo se aceptan cancelaciones por teléfono en horario de atención del operador, hasta las 20 h de Japón.",
+    ],
+    cancelNote: "La excursión se realiza con lluvia. Si el campo cierra, se devuelve el precio de la excursión, descontando las comisiones bancarias o de tarjeta. Si no conseguimos plaza tras el pago, ofrecemos otra fecha o el reembolso completo.",
+    question: "¿Puedo cancelar?",
+  },
+  "fr": {
+    cancelH: "Annulation",
+    cancelLede: "Pour les nouvelles réservations de golf en bus partagé avec KAMEHAME JAPAN, les frais sont calculés sur le montant total payé pour la sortie annulée, locations comprises. L’heure du Japon fait foi. Les réservations existantes conservent les conditions d’achat.",
+    cancel: [
+      "7 jours ou plus avant le départ – sans frais",
+      "3 à 6 jours avant – 20 %",
+      "1 ou 2 jours avant – 50 %",
+      "Le jour même ou en cas d’absence – 100 %",
+      "Un changement de date compte comme une annulation.",
+      "Les annulations sont acceptées uniquement par téléphone pendant les heures d’ouverture de l’opérateur, jusqu’à 20 h au Japon.",
+    ],
+    cancelNote: "La sortie est maintenue en cas de pluie. Si le parcours ferme, le prix de la sortie est remboursé, déduction faite des frais bancaires ou de carte. Si nous ne pouvons pas confirmer la place après paiement, nous proposons une autre date ou un remboursement intégral.",
+    question: "Puis-je annuler ?",
+  },
+  "zh-tw": {
+    cancelH: "取消規定",
+    cancelLede: "透過 KAMEHAME JAPAN 新預訂的高爾夫共乘巴士行程，取消費按該行程實付總額（含租借費）計算。日期以日本時間為準。已預訂的行程沿用購買時的條款。",
+    cancel: [
+      "出發前 7 天或更早　免費",
+      "出發前 3 至 6 天　20%",
+      "出發前 1 至 2 天　50%",
+      "出發當天或未到場　100%",
+      "更改日期視同取消。",
+      "僅接受電話取消，請於營運商服務時間內來電，每天至日本時間 20 時。",
+    ],
+    cancelNote: "雨天照常出發。若球場關閉，將退還行程費用，並扣除銀行或信用卡退款手續費。若付款後無法安排，將提供其他日期或全額退款。",
+    question: "可以取消嗎？",
+  },
+};
+
+const en: BusPageCopy = {
   landTitle: "Golf in Japan, Made Easy.",
   landLede: "Two ways to play a round near Tokyo: join a shared bus tour on a published date, or let us book a course and tee time just for your group.",
   landFeatures: ["18-Hole Golf Experiences", "Solo Golfers Welcome", "English Booking Support", "No Payment to Enquire"],
@@ -143,17 +219,6 @@ const en: BusCopy = {
     { item: "Travel insurance", note: "Recommended, as for any day out" },
   ],
   costNote: "",
-  cancelH: "Cancellation",
-  cancelLede: "The tour seller's terms apply and are sent to you before you pay. As published by the tour operator, they currently are:",
-  cancel: [
-    "7 or more days before the tour: free",
-    "3 to 6 days before: ¥2,000 per person",
-    "1 to 2 days before: 50% of the tour price",
-    "On the day or no-show: 100%, no refund",
-    "Changing to another date counts as a cancellation",
-    "Cancellations are accepted by telephone only, during the operator's hours",
-  ],
-  cancelNote: "Tours run in rain. If the course closes, the tour price is refunded. Bank and card fees on refunds are deducted. If a tour cannot be secured after you pay, you are offered another date or a full refund of that purchase.",
   glanceH: "The tour at a glance",
   glance: [
     { title: "Meet in Tokyo", body: "Shinjuku (Shinjuku-sanchome) or Oimachi, around 06:30–07:00. Back at the same spot by about 18:00–19:30." },
@@ -195,7 +260,6 @@ const en: BusCopy = {
     { q: "Is my tour booked when I send the enquiry?", a: "No. An enquiry is free and takes no payment. Our travel partner emails you the purchase details; your booking is confirmed only after you complete the purchase with them and receive a confirmation." },
     { q: "Who do I pay?", a: "The travel partner named in the purchase instructions. KAMEHAME JAPAN does not collect payment for shared bus tours." },
     { q: "What does the price include?", a: "The round of golf, the cart and the round-trip bus, tax included. Rental clubs (¥5,500) and rental shoes (¥2,200) are options per person. Lunch is extra unless the tour says it is included." },
-    { q: "Can I cancel?", a: "Cancellation terms are set by the tour seller and sent to you before you purchase. As published today: free 7 or more days before, ¥2,000 per person 3–6 days before, 50% 1–2 days before, and no refund on the day." },
     { q: "What if the tour is full after I pay?", a: "Seats shown on this site can change before your purchase is processed. If a tour cannot be secured after payment, you will be offered an alternative date or a full refund of that purchase." },
     { q: "Can beginners join?", a: "Tours are for golfers who have played a round before. The pace is relaxed, but you should be comfortable playing 18 holes." },
     { q: "Can I bring my own clubs?", a: "Yes. Clubs travel in the bus's luggage hold. If you would rather not carry them, add rental clubs to your enquiry." },
@@ -218,7 +282,7 @@ const en: BusCopy = {
   customLinkH: "Prefer your own course and date?", customLinkBtn: "See Custom Golf Booking", compareBtn: "Compare both options",
 };
 
-const ja: BusCopy = {
+const ja: BusPageCopy = {
   landTitle: "日本でゴルフを、もっと手軽に。",
   landLede: "東京近郊でラウンドする2つの方法。決まった日程の乗合バスツアーに参加するか、グループだけのコース・ティータイムを私たちが手配するか。",
   landFeatures: ["18ホールのラウンド", "おひとり様歓迎", "英語での予約サポート", "お問い合わせは無料"],
@@ -311,17 +375,6 @@ const ja: BusCopy = {
     { item: "旅行保険", note: "任意ですが加入をおすすめします" },
   ],
   costNote: "",
-  cancelH: "キャンセル",
-  cancelLede: "販売会社の規定が適用され、お支払い前にお送りします。運行会社が現在公開している規定は次のとおりです。",
-  cancel: [
-    "7日前まで：無料",
-    "3〜6日前：1人 ¥2,000",
-    "前日・前々日：ツアー代金の50%",
-    "当日・不参加：100%（返金なし）",
-    "日程変更は一度キャンセル扱いになります",
-    "キャンセルは運行会社の受付時間内に電話のみ",
-  ],
-  cancelNote: "雨天決行です。ゴルフ場がクローズした場合はツアー代金が返金されます。返金時の銀行・カード手数料は差し引かれます。お支払い後にツアーを確保できなかった場合は、別日程のご案内または全額返金となります。",
   glanceH: "ツアーの概要",
   glance: [
     { title: "東京集合", body: "新宿（新宿三丁目）または大井町に6:30〜7:00ごろ集合。18:00〜19:30ごろ同じ場所に戻ります。" },
@@ -363,7 +416,6 @@ const ja: BusCopy = {
     { q: "問い合わせを送ると予約になりますか？", a: "いいえ。お問い合わせは無料で、お支払いも発生しません。提携旅行会社から購入案内が届き、購入手続きと確定のご連絡をもって予約成立です。" },
     { q: "支払先はどこですか？", a: "購入案内に記載の提携旅行会社です。乗合バスツアーの代金をKAMEHAME JAPANが受け取ることはありません。" },
     { q: "料金には何が含まれますか？", a: "ラウンド、カート、往復バス（税込）。レンタルクラブ（1人 ¥5,500）とレンタルシューズ（1人 ¥2,200）はオプション。昼食は「昼食つき」のツアーを除き別途です。" },
-    { q: "キャンセルはできますか？", a: "キャンセル規定は販売会社が定め、購入前にお送りします。現在の公開規定では、7日前まで無料、3〜6日前は1人 ¥2,000、前日・前々日は50%、当日は返金なしです。" },
     { q: "支払い後に満席だったら？", a: "表示の残席は購入手続きの前に変わることがあります。お支払い後にツアーを確保できなかった場合は、別日程のご案内またはその購入分の全額返金となります。" },
     { q: "初心者でも参加できますか？", a: "ラウンド経験のある方向けです。のんびりしたペースですが、18ホールを回れることが前提です。" },
     { q: "自分のクラブを持ち込めますか？", a: "はい。クラブはバスの荷物室に積みます。持ち運びを避けたい場合はお問い合わせでレンタルクラブを追加してください。" },
@@ -386,7 +438,7 @@ const ja: BusCopy = {
   customLinkH: "コースや日程を自分で決めたい方は", customLinkBtn: "カスタムゴルフ手配を見る", compareBtn: "2つの方法を比べる",
 };
 
-const zhTW: BusCopy = {
+const zhTW: BusPageCopy = {
   ...en,
   landTitle: "在日本打高爾夫，從這裡開始",
   landLede: "選擇從東京出發的共乘巴士行程，或告訴我們球場、日期和人數，由專人協助預訂開球時段。",
@@ -430,4 +482,11 @@ const zhTW: BusCopy = {
   errors: { availability_changed: "當天剩餘名額不足，請選擇其他日期。", availability_unavailable: "暫時無法查詢名額，請稍後再試。", invalid: "請檢查填寫的資料。", default: "傳送失敗，請重試或來信 hello@kamehame-japan.com。" },
 };
 
-export const busCopy = (lang: Lang): BusCopy => lang === "ja" ? ja : lang === "zh-tw" ? zhTW : en;
+export function busCopy(lang: Lang): BusCopy {
+  const page = lang === "ja" ? ja : lang === "zh-tw" ? zhTW : en;
+  const { question, ...policy } = cancellation[lang];
+  const rates = policy.cancel.slice(0, 4).join(" / ");
+  const answer = `${policy.cancelLede} ${rates}`;
+  return { ...page, ...policy, faq: [...page.faq, { q: question, a: answer }] };
+}
+
