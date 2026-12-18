@@ -1,3 +1,4 @@
+import { TEA_AND_LUGGAGE_GUIDES } from "./tea-luggage-guides";
 import { ISLAND_AND_AIRPORT_GUIDES } from "./island-airport-guides";
 import { DECEMBER_GUIDES } from "./december-guides";
 // Editorial articles (the Journal).
@@ -47,11 +48,13 @@ export interface ArticleCopy {
   /** One sentence: used on cards, in metadata and as the share description. */
   description?: string;
   standfirst: string;
+  keywords?: string;
   /** Body paragraphs. A string starting with "## " becomes a subheading. */
   body: ArticleBlock[];
 }
 
 export type ArticleBlock = string
+  | { type: "example"; quote: boolean; lines: string[] }
   | { type: "youtube"; videoId: string; title: string; label: string }
   | { type: "gallery"; images: { src: string; alt: string; width: number; height: number }[]; caption: string }
   | { type: "table"; caption: string; headings: string[]; rows: string[][]; rowHeader?: boolean; rowLinks?: string[] }
@@ -743,6 +746,7 @@ const ARTICLES: Article[] = [
       },
     },
   },
+  ...TEA_AND_LUGGAGE_GUIDES,
   ...ISLAND_AND_AIRPORT_GUIDES,
   ...DECEMBER_GUIDES,
   {
@@ -2647,7 +2651,7 @@ const ARTICLES: Article[] = [
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
+    .filter((a) => a.copy[lang] && (a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
     .map((a) => ({ ...a, img: a.copy[lang]!.img ?? (DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img), alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
