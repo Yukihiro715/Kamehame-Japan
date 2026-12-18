@@ -92,6 +92,9 @@ h3.subhead{margin:28px 0 10px;line-height:1.55;font-size:1.05rem;font-weight:700
 .faq[open] p{margin:0 4px 16px;line-height:1.75}
 .faq summary:focus-visible,.diagram:focus-visible,.tools button:focus-visible{outline:2px solid #99422c;outline-offset:2px}
 
+ul.reference{padding-inline-start:18px;margin-block:6px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+ul.reference li{margin:0}
+ul.reference a{display:inline-block;padding-block:5px}
 p.reference:not(:empty){margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 p.reference a{display:inline-flex;align-items:center;padding:5px 0;min-height:32px;text-decoration:underline;text-underline-offset:3px;color:#3f3b34}
 

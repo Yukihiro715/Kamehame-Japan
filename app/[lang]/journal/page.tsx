@@ -1,5 +1,5 @@
 import { JournalBrowser } from "@/components/site/journal-ui";
-import { journalInfo, labels } from "@/lib/journal-discovery";
+import { journalInfo, labels } from "@/lib/journal-cards";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -77,7 +77,7 @@ export default async function JournalIndex({ params }: Props) {
                 "choosing-kendo-experience-japan":"kendo kendō 剣道 劍道",
                 "golf-near-mount-fuji-from-tokyo":"富士山 東京 Mt Fuji",
               };
-              const keywords=[aliases[a.slug] ?? "", a.slug.replaceAll("-"," "), c.standfirst, info.tip,
+              const keywords=[c.keywords ?? "", aliases[a.slug] ?? "", a.slug.replaceAll("-"," "), c.standfirst, info.tip,
                 ...c.body.filter((x): x is string=>typeof x==="string" && x.startsWith("## ")),
               ].join(" ");
               return {slug:a.slug, name:info.name, title:c.title, image:a.img, href:`/${lang}/journal/${a.slug}/`,

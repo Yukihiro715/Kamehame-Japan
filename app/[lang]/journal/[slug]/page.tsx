@@ -1,6 +1,6 @@
 import { ArticleDiagram, Contents } from "@/components/site/journal-ui";
 import styles from "@/components/site/journal-ui.module.css";
-import { journalInfo, labels, suggestions } from "@/lib/journal-discovery";
+import { journalInfo, labels, suggestions } from "@/lib/journal-cards";
 import { Fragment } from "react";
 import { golfStories } from "@/components/site/journal-golf-stories";
 import { experienceFacts, FACT_COPY } from "@/lib/experience-seo";
@@ -221,8 +221,12 @@ export default async function ArticlePage({ params }: Props) {
                   </figcaption>
                 </figure>
               );
-              if (block.type === "list" && block.ordered) return <ol className={styles.steps} key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ol>;
-              if (block.type === "list") return <ul key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ul>;
+              if (block.type === "example") {
+                const lines = block.lines.map((line, j) => <Fragment key={j}>{j > 0 && <br />}{!j && !block.quote ? <strong lang="ja">{line}</strong> : line}</Fragment>);
+                return block.quote ? <blockquote key={i}>{lines}</blockquote> : <p key={i}>{lines}</p>;
+              }
+              if (block.type === "list" && block.ordered) return <ol className={styles.steps} key={i}>{block.items.map(item => <li key={item}>{inlineLinks(item)}</li>)}</ol>;
+              if (block.type === "list") return <ul key={i} className={sourceTitle.test(section) ? styles.reference : undefined}>{block.items.map(item => <li key={item}>{inlineLinks(item)}</li>)}</ul>;
               if (block.type === "photos") return (
                 <div key={i} style={{ display: "grid", gap: 20, marginBlock: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
                   {block.photos.map(photo => photo.href === photo.src && photo.src.startsWith("/images/") ? (
