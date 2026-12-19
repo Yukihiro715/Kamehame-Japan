@@ -52,7 +52,10 @@ test('Private-product JSON-LD uses the visible count from verified reviews only'
 test('The golf-tours carousel presents the new private review first; the separate bus review stays last', () => {
   assert.equal(isSiteGolfReviewPage(host, '/en/golf-tours/'), true);
   const slides = golfLandingSlides(locale, [reviewed, ...existing]);
-  assert.equal(slides.length, 5);
+  assert.equal(slides.length, 6);
+  assert.equal(slides[5].author, 'Lisa');
+  assert.equal(slides[5].excerpt, 'Quick response to enquiry, well organized');
+  assert.equal(slides[5].href, '/en/golf-bus/#reviews');
   assert.equal(slides[4].author, 'Mitch');
   assert.equal(slides[0].author, reviewed.author);
   assert.equal(slides[0].photo, '/media/example/1-600.webp');
