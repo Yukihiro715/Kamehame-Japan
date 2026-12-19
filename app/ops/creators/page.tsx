@@ -2,7 +2,7 @@
 import { usePortal } from "@/components/portal/shell";
 import { useState,useEffect } from "react";
 import "./creators.css";
-const labels:Record<string,string>={pending:"審査待ち",approved:"承認済み",suspended:"利用停止",post:"投稿記録"};
+const labels:Record<string,string>={pending:"審査待ち",fix_link:"要修正（SNSリンク）",fix_recent:"要修正（最新投稿）",fix_audience:"要修正（フォロワー数）",resubmit:"再申請",approved:"承認済み",suspended:"利用停止",post:"投稿記録"};
 type Person={seq:number;owner:string;name:string;email:string;platform:string;profile:string;followers:number;residence:string;region:string;language:string;referral:string;campaign:string;experience:string;status:string;note:string;revision:number;created:string;applications:number;posts:number;sent:string|null};
 type Detail={intake?:{answers:string;avatar:string}|null;person:Person;names:Record<string,string>;applications:{listing:string;visit:string;guests:number;message:string;withdrawn:string|null;created:string}[];socials:{provider:string;username:string;followers:number}[];posts:{id:number;listing:string;url:string;posted:string}[];history:{actor:string;created:string;action:string;note:string}[]};
 async function api<T>(action:string,params:object={}):Promise<T>{
@@ -50,8 +50,8 @@ function Directory(){
  {detail.intake&&<ReviewProfile data={detail.intake}/>}
  <section className="panel"><h3>審査</h3><p>メインSNSでフォロワー1,000人以上、申請時点で過去90日以内の投稿があることを確認してください。承認後に応募できます。利用停止にするとログアウトし、再ログインと新規応募を制限します。既存の応募は残ります。</p>
  <form key={p.revision} onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);if(!confirm(String(p.name)+" さんを「"+labels[String(data.get("status"))]+"」に更新しますか？"))return;void run(async()=>{await api("review",{owner:p.owner,revision:p.revision,status:data.get("status"),note:data.get("note")});await open(p.owner)})}}>
- <label>状態<select name="status" defaultValue={p.status}>{["pending","approved","suspended"].map(v=><option value={v} key={v}>{labels[v]}</option>)}</select></label>
- <label>審査メモ（社内用）<input name="note" required maxLength={500} placeholder="判断理由を入力"/></label><button className="primary" disabled={busy}>審査を保存</button></form></section>
+ <label>状態<select name="status" defaultValue={p.status}>{["pending","fix_link","fix_recent","fix_audience","approved","suspended"].map(v=><option value={v} key={v}>{labels[v]}</option>)}</select></label>
+ <p>「要修正」に変更すると、選択した理由と再申請方法を本人にメールで案内します。「承認済み」への変更も通知します。社内メモは通知しません。</p><label>審査メモ（社内用）<input name="note" required maxLength={500} placeholder="判断理由を入力"/></label><button className="primary" disabled={busy}>審査を保存</button></form></section>
  <section className="panel"><h3>応募履歴（{detail.applications.length}件）</h3>{detail.applications.map((a,i)=><article key={i}><b>{detail.names[a.listing]||a.listing}</b>　{a.withdrawn?"取消済み "+date(a.withdrawn):"応募中"}<p>応募 {date(a.created)}　希望日 {a.visit}　{a.guests}名</p>{a.message}</article>)}</section>
  <section className="panel"><h3>投稿実績（{p.posts}件）</h3>{detail.posts.map(a=><article key={a.id}>{a.posted}　{link(a.url,detail.names[a.listing]||a.listing)}</article>)}
  <form key={p.posts} onSubmit={e=>{e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));void run(async()=>{await api("post",{owner:p.owner,...fields});await open(p.owner)})}}>
@@ -63,7 +63,7 @@ function Directory(){
  <label>SNS<select {...input("platform")}><option value="">すべて</option>{Array.from(new Set(rows.map(p=>p.platform))).map(v=><option key={v}>{v}</option>)}</select></label>
  <label>フォロワー下限<input type="number" min="0" {...input("min")}/></label><label>フォロワー上限<input type="number" min="0" {...input("max")}/></label>
  <label>登録経路<input {...input("source")}/></label></div>
- <div className="crbar">{["","pending","approved","suspended"].map(s=><button key={s} aria-pressed={(filter.status||"")===s} onClick={()=>setFilter({...filter,status:s})}>{labels[s]||"全員"} {rows.filter(p=>!s||p.status===s).length}</button>)}<button onClick={()=>setFilter({})}>条件をクリア</button></div></section>
+ <div className="crbar">{["","pending","fix_link","fix_recent","fix_audience","approved","suspended"].map(s=><button key={s} aria-pressed={(filter.status||"")===s} onClick={()=>setFilter({...filter,status:s})}>{labels[s]||"全員"} {rows.filter(p=>!s||p.status===s).length}</button>)}<button onClick={()=>setFilter({})}>条件をクリア</button></div></section>
  <section className="panel"><h3>検索結果 {list.length}人</h3>
  {!busy&&!error&&!list.length&&<p>{rows.length?"条件に一致するクリエイターはいません。":"本登録が完了したクリエイターはまだいません。"}</p>}
  {list.slice(0,limit).map(p=><article key={p.owner} className="crrow"><div><button className="crname" disabled={busy} onClick={()=>void run(()=>open(p.owner))}>{p.name}</button><small>{date(p.created)} 登録</small></div>
