@@ -44,3 +44,17 @@ export async function notifyCreators(db:SqlDb,url:string){
  if(!sent.ok||(await sent.text()).trim()!=="ok")throw Error("delivery");
  if(!(await office(db,{action:"ack",actor:"scheduler",lease})).ok)throw Error("ack");
 }
+/** Only verified creator applications generate these events. Never send internal review notes. */
+export async function deliverCreatorMail(db:SqlDb,env:PortalMailEnv) {
+ if(env.KH_ENV==="staging"||!env.RESEND_API_KEY)return;
+ const job=await office(db,{action:"mailClaim",actor:"scheduler"});
+ if(!job.ok)throw Error("creator mail claim");
+ const {lease,items}=await job.json() as {lease:string;items:Array<{id:number;to:string;subject:string;text:string}>};
+ for(const {id,to,subject,text} of items){
+   const outcome=await sendPortalMail(env,{to,subject,text,idempotencyKey:"kh-creator-review-v1-"+id});
+   if(outcome==="sent"){
+     const ack=await office(db,{action:"mailAck",actor:"scheduler",lease,id});
+     if(!ack.ok)throw Error("creator mail acknowledgment");
+   }else console.error("creator review delivery",id,outcome);
+ }
+}
