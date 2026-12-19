@@ -4,7 +4,7 @@ import { useState,useEffect } from "react";
 import "./creators.css";
 const labels:Record<string,string>={pending:"審査待ち",approved:"承認済み",suspended:"利用停止",post:"投稿記録"};
 type Person={seq:number;owner:string;name:string;email:string;platform:string;profile:string;followers:number;residence:string;region:string;language:string;referral:string;campaign:string;experience:string;status:string;note:string;revision:number;created:string;applications:number;posts:number;sent:string|null};
-type Detail={person:Person;names:Record<string,string>;applications:{listing:string;visit:string;guests:number;message:string;withdrawn:string|null;created:string}[];socials:{provider:string;username:string;followers:number}[];posts:{id:number;listing:string;url:string;posted:string}[];history:{actor:string;created:string;action:string;note:string}[]};
+type Detail={intake?:{answers:string;avatar:string}|null;person:Person;names:Record<string,string>;applications:{listing:string;visit:string;guests:number;message:string;withdrawn:string|null;created:string}[];socials:{provider:string;username:string;followers:number}[];posts:{id:number;listing:string;url:string;posted:string}[];history:{actor:string;created:string;action:string;note:string}[]};
 async function api<T>(action:string,params:object={}):Promise<T>{
  const r=await fetch("/api/creator-office",{method:"POST",headers:{"Content-Type":"application/json","x-kh-portal":"1"},body:JSON.stringify({action,...params})});
  if(!r.ok)throw Error(r.status===403?"管理者アカウントで再ログインしてください。":r.status===409?"登録済みの投稿、または審査内容の競合です。詳細を開き直してください。":r.status===400?"入力した日付やSNSのURLを確認してください。":"データを取得できません。再読み込みしてください。");
@@ -47,7 +47,8 @@ function Directory(){
  {detail.socials.map(s=><p key={s.provider}>連携済み　{s.provider}　{s.username}　{s.followers?.toLocaleString()}人</p>)}
  <p>登録日時 {date(p.created)}（日本時間）　登録経路 {source(p)}　活動経験 {p.experience||"未回答"}</p>
  <p>Slack通知　{p.sent?date(p.sent)+" 送信済み":"送信記録なし"}</p></section>
- <section className="panel"><h3>審査</h3><p>審査待ちでも応募できます。利用停止にするとログアウトし、再ログインと新規応募を制限します。既存の応募は残ります。</p>
+ {detail.intake&&<ReviewProfile data={detail.intake}/>}
+ <section className="panel"><h3>審査</h3><p>メインSNSでフォロワー1,000人以上、申請時点で過去90日以内の投稿があることを確認してください。承認後に応募できます。利用停止にするとログアウトし、再ログインと新規応募を制限します。既存の応募は残ります。</p>
  <form key={p.revision} onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);if(!confirm(String(p.name)+" さんを「"+labels[String(data.get("status"))]+"」に更新しますか？"))return;void run(async()=>{await api("review",{owner:p.owner,revision:p.revision,status:data.get("status"),note:data.get("note")});await open(p.owner)})}}>
  <label>状態<select name="status" defaultValue={p.status}>{["pending","approved","suspended"].map(v=><option value={v} key={v}>{labels[v]}</option>)}</select></label>
  <label>審査メモ（社内用）<input name="note" required maxLength={500} placeholder="判断理由を入力"/></label><button className="primary" disabled={busy}>審査を保存</button></form></section>
@@ -69,4 +70,20 @@ function Directory(){
  <div>{link(p.profile,p.platform)}<small>{p.followers.toLocaleString()}人（申告）</small></div><div>{area(p)}<small>{p.language}</small></div><div>{source(p)}<small>応募中 {p.applications}件　投稿 {p.posts}件</small></div><div><small data-status={p.status}>{labels[p.status]}</small><button disabled={busy} onClick={()=>void run(()=>open(p.owner))}>詳細・審査</button></div></article>)}
  {list.length>limit&&<button onClick={()=>setLimit(limit+50)}>さらに表示</button>}</section></>}
  </div>
+}
+function ReviewProfile({data}:{data:NonNullable<Detail["intake"]>}){
+ const a=JSON.parse(data.answers) as {origin:string;country:string;areas:string[];primary:string;secondary:string[];spoken:string[];genres:string[];formats:string[];reviews:string;reuse:string;bio:string;locale:string;main:string;accounts:{url:string;platform:string;followers:string;posts:string;last:string;type:string}[]}
+ const dn=new Intl.DisplayNames(["ja"],{type:"region"})
+ return <section className="panel">
+ <h3>申請プロフィール</h3>
+ <img style={{borderRadius:"50%",marginTop:16,objectFit:"cover",width:80,height:80}} alt="プロフィール画像" src={data.avatar}/>
+ <p>出身 {dn.of(a.origin)}　居住 {dn.of(a.country)}　表示言語 {a.locale==="ja"?"日本語":"英語"}</p>
+ <p>活動エリア　{a.areas.join("、")}</p><p>投稿言語　{[a.primary,...a.secondary].join("、")}　会話言語　{a.spoken.join("、")||"未回答"}</p>
+ <p>得意ジャンル　{a.genres.join("、")}</p><p>投稿形式　{a.formats.join("、")}</p>
+ <p>二次利用の希望　{a.reuse==="Generally OK"?"原則可能":a.reuse==="Not allowed"?"不可":"案件ごとに相談"}（利用には別途許諾が必要）　レビュー協力　{a.reviews==="Yes"?"可":"不可"}</p>
+ <b>自己紹介</b><p style={{whiteSpace:"pre-wrap"}}>{a.bio}</p>
+ <h3>申告フォロワー合計　{a.accounts.reduce((v,n)=>v+Number(n.followers),0).toLocaleString()}人</h3>
+ {a.accounts.map(n=><article key={n.platform}><b>{a.main===n.platform?"メインSNS　":""}{link(n.url,n.platform)}　{Number(n.followers).toLocaleString()}人</b>
+ <p>最終投稿　{n.last||"未回答"}　投稿数　{n.posts||"未回答"}　種別　{n.type}</p></article>)}
+ </section>
 }
