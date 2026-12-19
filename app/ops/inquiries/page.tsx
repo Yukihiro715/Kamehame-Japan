@@ -23,6 +23,40 @@ function OfferPhoto({id}:{id:number}){
  setPhoto([a.photo,...(a.more||[])])
  }catch{setFailed(true)}finally{setBusy(false)}}}>{busy?"読み込み中…":failed?"写真を再読み込み":"申請写真を表示"}</button>
 }
+const fields:Record<string,string>={facility:"施設名",title:"案件名",area:"エリア",body:"体験内容",gift:"無料提供内容",note:"補足",rights:"利用条件",appeal:"伝えてほしい魅力",avoid:"撮影禁止事項",cancel:"キャンセル条件"};
+type Texts=Record<string,string>;
+function EnglishReview({lead,approve,disabled}:{lead:Lead;approve:(version:number)=>void;disabled:boolean}){
+ const [source,setSource]=useState<Texts>(),[copy,setCopy]=useState<Texts>({}),[version,setVersion]=useState(0),[dirty,mark]=useState(false),[pending,setPending]=useState(""),[notice,say]=useState("");
+ const review=lead.stage==="review", busy=!!pending||disabled;
+ const complete=!!source && Object.keys(source).every(k=>copy[k]?.trim());
+ async function act(action:string){
+  if(busy)return;
+  if(action!=="translationSave" && (dirty||action==="translationGenerate"&&complete)&&!confirm("表示中の英訳を置き換えますか？"))return;
+  if(action==="translationSave"&&!review&&!confirm("掲載済みの英訳を更新しますか？"))return;
+  setPending(action);say("");
+  try{
+   const data=await api(action,{id:lead.id,revision:lead.revision,version,...(action==="translationSave"?{copy}:{})});
+   if(action==="translationRead")setSource(data.source);
+   if(action!=="translationGenerate")setVersion(data.version);
+   setCopy(data.copy||{});mark(!data.copy||action==="translationGenerate");
+   say(action==="translationSave"?"英訳を保存しました。":action==="translationGenerate"?"英訳案を作成しました。内容を確認して保存してください。":data.copy?"金額・人数・禁止事項などを原文と照合してください。":"英訳の準備中です。再読み込みするか、今すぐ生成または手入力できます。")
+  }catch(e){say(action==="translationGenerate"?"生成できませんでした。最新の英訳を読み込むか、手入力してください。":e instanceof Error?e.message:"処理できませんでした。")}
+  finally{setPending("")}
+ }
+ return <section style={{marginBlock:16,border:"1px solid #dedbd6",borderRadius:12,padding:16}}>
+ <div className="kh-filters"><strong>英訳の確認・修正</strong>
+ <button type="button" disabled={busy} onClick={()=>void act("translationRead")}>{source?"英訳を再読み込み":"原文と英訳を表示"}</button>
+ {source&&<button type="button" disabled={busy} onClick={()=>void act("translationGenerate")}>AIで英訳を生成</button>}</div>
+ <p role="status">{pending?"処理中…":notice}</p>
+ {source&&Object.entries(source).map(([key,value])=><div key={key} style={{display:"grid",gap:12,gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))",borderTop:"1px solid #eee",paddingBlock:12}}>
+ <div><strong>{fields[key]}（原文）</strong><div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginTop:8}}>{value}</div></div>
+ <label>{fields[key]}（英語）<textarea lang="en" style={{display:"block",width:"100%",minHeight:64,marginTop:8}} disabled={busy} maxLength={Math.min(6500,Math.max(300,value.length*8))} rows={Math.min(12,Math.max(2,Math.ceil((copy[key]||"").length/44)))} value={copy[key]||""} onChange={e=>{setCopy({...copy,[key]:e.target.value});mark(true);say("未保存の変更があります。")}}/></label></div>)}
+ <div className="kh-filters">{source&&<button type="button" disabled={busy||!dirty||!complete} onClick={()=>void act("translationSave")}>{review?"英訳を保存":"英訳を保存して反映"}</button>}
+ {review&&<button type="button" className="primary" disabled={busy||dirty||!complete} onClick={()=>approve(version)}>承認して掲載</button>}</div>
+ {review&&(!source||dirty)&&<small>掲載には英訳の確認が必要です。修正した場合は先に英訳を保存してください。</small>}
+ </section>
+}
+
 function Inbox(){
  const [rows,R]=useState<Lead[]>([]),[query,Q]=useState(""),[status,S]=useState(""),[busy,B]=useState(true),[err,E]=useState(""),[notice,N]=useState("");
  async function load(){
@@ -32,11 +66,11 @@ function Inbox(){
  }catch(e){E(e instanceof Error?e.message:"読み込みに失敗しました。")}finally{B(false)}
  }
  useEffect(()=>{void load()},[]);
- async function decide(l:Lead,decision:"approve"|"fix",note:string){
+ async function decide(l:Lead,decision:"approve"|"fix",note:string,version?:number){
  if(busy||!confirm(l.facility+(decision==="approve"?" の案件を承認し、クリエイター向けサイトに公開しますか？":" の案件を要修正に戻しますか？社内メモは施設に送信されません。")))return;
  B(true);E("");N("");
  try{
- const res=await api("inquiryUpdate",{id:l.id,revision:l.revision,status:"done",note,decision});
+ const res=await api("inquiryUpdate",{id:l.id,revision:l.revision,status:"done",note,decision,version});
  if(!res.decided)throw Error("公開状態を確認できません。再読み込みしてください。");
  N(l.facility+(decision==="approve"?" の案件を公開しました。":" の案件を要修正にしました。"));
  await load()
@@ -54,7 +88,8 @@ function Inbox(){
  <p><a href={"mailto:"+encodeURIComponent(l.email).replace("%40","@")}>{l.email}</a>　{l.phone}</p>
  <p className="kh-content">{l.message||"ご相談内容の記入なし"}</p>
  {l.topic==="案件掲載申請"&&<><p>{l.stage==="review"?"審査中 · 承認するとすぐに公開されます。":l.stage==="fix"?"要修正":l.stage==="live"?"承認済み":"審査対象外"}</p>{l.stage&&["review","live","paused","full"].includes(l.stage)&&<OfferPhoto id={l.id}/>}</>}
- <form key={l.revision} onSubmit={async e=>{
+ {l.topic==="案件掲載申請"&&l.stage&&["review","live","paused","full"].includes(l.stage)&&<EnglishReview key={l.revision} lead={l} disabled={busy} approve={version=>void decide(l,"approve",String(new FormData(document.getElementById("inquiry-"+l.id) as HTMLFormElement).get("note")),version)}/>}
+ <form id={"inquiry-"+l.id} key={l.revision} onSubmit={async e=>{
  e.preventDefault();if(busy)return;
  const form=new FormData(e.currentTarget),status=form.get("status") as Lead["status"],note=String(form.get("note"));
  B(true);E("");N("");try{
@@ -64,7 +99,7 @@ function Inbox(){
  }}>
  <label>社内メモ<textarea name="note" rows={3} maxLength={1000} defaultValue={l.note}/></label>
  {l.stage==="review"&&<div className="kh-filters">
- <button type="button" className="primary" disabled={busy} onClick={e=>void decide(l,"approve",String(new FormData(e.currentTarget.form!).get("note")))}>承認して掲載</button>
+
  <button type="button" disabled={busy} onClick={e=>void decide(l,"fix",String(new FormData(e.currentTarget.form!).get("note")))}>要修正に戻す</button>
  </div>}
  <div className="kh-filters"><select aria-label="対応状況" defaultValue={l.status} name="status">{Object.entries(statuses).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><button disabled={busy} className="primary">保存する</button>{l.updated&&<small>更新 {jst(l.updated)}</small>}</div></form>

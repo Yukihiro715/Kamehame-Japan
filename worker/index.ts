@@ -1,4 +1,4 @@
-import { creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
+import { translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import { syncLedger } from "../lib/business/ledger-sync";
@@ -268,6 +268,7 @@ const scheduled = {
   /** Every five minutes (vite.config.ts triggers): ask the ledger whether
    *  checkout is ready and publish the answer to KV for the page renders. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext) {
+    if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.AI)ctx.waitUntil(translateOffers(d1Db(env.DB),env.AI).catch(()=>console.error("Offer translation unavailable")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB))ctx.waitUntil(deliverCreatorMail(d1Db(env.DB),env).catch(()=>console.error("Creator review email failed")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.SLACK_WEBHOOK_URL){
       ctx.waitUntil(notifyCreators(d1Db(env.DB),env.SLACK_WEBHOOK_URL).catch(()=>console.error("Creator notification failed")));
