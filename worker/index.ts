@@ -1,3 +1,4 @@
+import { creatorOffice, notifyCreators } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import { syncLedger } from "../lib/business/ledger-sync";
@@ -15,6 +16,7 @@ import { expireQuotes } from "../lib/portal/cases";
 import { isSiteGolfReviewPage, isSiteGolfReviewPhoto, SITE_GOLF_REVIEW_HEADER, serveSiteGolfReviewPhoto } from "../lib/site-reviewed-golf";
 
 interface Env extends AdsEnv {
+  SLACK_WEBHOOK_URL?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** D1 (the commission ledger, lib/referral). Absent until the deploy workflow has created the database. */
   DB?: unknown;
@@ -194,6 +196,10 @@ const worker = {
 
     const gate = await stagingGate(request, env, url);
     if (gate) return withSecurityHeaders(gate);
+    if (url.pathname === "/api/creator-office") {
+      if(env.KH_ENV==="staging" || !isD1Like(env.DB)) return new Response(null,{status:403});
+      return withSecurityHeaders(await creatorOffice(d1Db(env.DB),request));
+    }
 
     // Keep existing bookmarks and mailed links working; query strings survive.
     // No fragment is supplied, so browsers retain password-token fragments.
@@ -262,6 +268,9 @@ const scheduled = {
   /** Every five minutes (vite.config.ts triggers): ask the ledger whether
    *  checkout is ready and publish the answer to KV for the page renders. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext) {
+    if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.SLACK_WEBHOOK_URL){
+      ctx.waitUntil(notifyCreators(d1Db(env.DB),env.SLACK_WEBHOOK_URL).catch(()=>console.error("Creator notification failed")));
+    }
     ctx.waitUntil((async()=>{if(isD1Like(env.DB)){try{await syncLedger(d1Db(env.DB),env);}catch{console.error('business ledger sync: failed; previous records retained');}}})());
     ctx.waitUntil(publishCheckoutReady(env as unknown as Parameters<typeof publishCheckoutReady>[0]));
     ctx.waitUntil((async () => {
