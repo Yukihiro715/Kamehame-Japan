@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const vite = await createServer({ configFile: false, appType: 'custom', root, resolve: { alias: { '@': root } }, server: { middlewareMode: true } });
 after(() => vite.close());
-const { aggregateFor, ownAggregateFor, distributionFor, reviewsFor, ratingReviewsFor } = await vite.ssrLoadModule('/lib/published-reviews.ts');
+const { aggregateFor, ownAggregateFor, ownReviewsFor, distributionFor, reviewsFor, ratingReviewsFor } = await vite.ssrLoadModule('/lib/published-reviews.ts');
 const { productJsonLd } = await vite.ssrLoadModule('/lib/seo.ts');
 const golf = 'mt-fuji-golf-day';
 
@@ -37,8 +37,13 @@ test('unrelated partner-only experiences and unknown experiences retain their be
 
 
 test('shared-bus feedback stays separate from Mt. Fuji golf ratings', () => {
-  assert.deepEqual(ratingReviewsFor('golf-bus').map(r => r.author), ['Neil', 'Mitch']);
-  assert.deepEqual(ownAggregateFor('golf-bus'), { average: 5, count: 2 });
-  assert.ok(!reviewsFor(golf).some(r => r.author === 'Neil'));
+  assert.deepEqual(ratingReviewsFor('golf-bus').map(r => r.author), ['Neil', 'Mitch', 'Lisa']);
+  assert.deepEqual(ownAggregateFor('golf-bus'), { average: 5, count: 3 });
+  assert.ok(!reviewsFor(golf).some(r => ['Neil', 'Mitch', 'Lisa'].includes(r.author)));
+  const lisa = ownReviewsFor('golf-bus').find(r => r.author === 'Lisa');
+  assert.equal(lisa.body, 'Quick response to enquiry, well organized');
+  assert.equal(lisa.date, '2026-12-18');
+  assert.equal(lisa.verified, true);
+  assert.equal(lisa.photos, undefined);
   assert.equal(reviewsFor('golf-bus')[0].date, '2026-11-10');
 });

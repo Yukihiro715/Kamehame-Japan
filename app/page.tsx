@@ -15,6 +15,6 @@ export const metadata: Metadata = withAlternates(
 );
 
 export default async function Home() {
-  const { popular, golfLanding } = await homeData("en");
-  return <HomePage lang="en" popular={popular} golfLanding={golfLanding} />;
+  const { popular, golfLanding, busFromYen } = await homeData("en");
+  return <HomePage lang="en" popular={popular} golfLanding={golfLanding} busFromYen={busFromYen} />;
 }

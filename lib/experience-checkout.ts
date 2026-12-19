@@ -246,13 +246,15 @@ export function parseExperienceOrder(body: Record<string, unknown>, now = Date.n
     date, time: product.timeOnConfirmation ? "To be confirmed" : time, guests, quantity, price, amount, policyVersion: EXPERIENCE_POLICY_VERSION, consent: true };
 }
 
-export function checkoutParameters(order: ExperienceOrder, reference: string, createdAt: number) {
+export function checkoutParameters(order: ExperienceOrder, reference: string, createdAt: number, useWww = false) {
+  // Only these two production hosts can receive the session ID. Never reflect a request URL.
+  const returnOrigin = useWww ? "https://www.kamehame-japan.com" : ORIGIN;
   const c = provisionalCopy(order.lang);
   return new URLSearchParams({
     mode: "payment", "line_items[0][price]": order.price, "line_items[0][quantity]": String(order.quantity),
     customer_email: order.email, client_reference_id: reference,
-    success_url: `${ORIGIN}/${order.lang}/booked/?stay=1&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${ORIGIN}/${order.lang}/${order.city ?? "tokyo"}/${order.slug}/?checkout=cancelled#request-form`,
+    success_url: `${returnOrigin}/${order.lang}/booked/?stay=1&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${returnOrigin}/${order.lang}/${order.city ?? "tokyo"}/${order.slug}/?checkout=cancelled#request-form`,
     expires_at: String(Math.floor(createdAt/1000) + 3600),
     "metadata[request_id]": order.requestId,
     "payment_intent_data[metadata][request_id]": order.requestId,
@@ -269,7 +271,7 @@ export function checkoutParameters(order: ExperienceOrder, reference: string, cr
   });
 }
 
-export async function openExperienceCheckout(env: ExperienceCheckoutEnv, order: ExperienceOrder) {
+export async function openExperienceCheckout(env: ExperienceCheckoutEnv, order: ExperienceOrder, useWww = false) {
   const c = provisionalCopy(order.lang);
   // Marketing context is fixed in D1. Keep it out of the business order's
   // strict idempotency comparison: consent/GA callbacks can change on retry.
@@ -284,7 +286,7 @@ export async function openExperienceCheckout(env: ExperienceCheckoutEnv, order: 
     method: "POST", signal: AbortSignal.timeout(20000),
     headers: { authorization: `Bearer ${env.STRIPE_CHECKOUT_KEY}`, "content-type": "application/x-www-form-urlencoded",
       "Stripe-Version": VERSION, "Idempotency-Key": `experience-${reference}` },
-    body: checkoutParameters(order, reference, row.createdAt),
+    body: checkoutParameters(order, reference, row.createdAt, useWww),
   });
   if (!r.ok) throw Error("checkout_unavailable");
   const s = await r.json() as { id: string; url: string | null; status: string; livemode: boolean; amount_total: number; currency: string };

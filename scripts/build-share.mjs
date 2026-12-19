@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 // Read literal cover fields without running the client or importing translated copy.
 const photos = new Map();
-for (const file of ["lib/catalog.ts","lib/articles.ts","lib/golf-articles.ts"]) {
+for (const file of ["lib/catalog.ts","lib/articles.ts","lib/idol-earthquake-guides.ts","lib/tea-luggage-guides.ts","lib/island-airport-guides.ts","lib/golf-articles.ts"]) {
   const tree = ts.createSourceFile(file,readFileSync(file,"utf8"),ts.ScriptTarget.Latest);
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
@@ -46,18 +46,18 @@ async function render(key, panels) {
   layers.push({input:shade,left:0,top:0},{input:brand,left:43,top:506});
   const jpg = await sharp({create:{width:1200,height:630,channels:3,background:"#fffdf8"}})
     .composite(layers).jpeg({quality:87,progressive:true}).toBuffer();
+  writeCard(key, jpg);
+}
+
+function writeCard(key, jpg) {
   const version = createHash("sha256").update(jpg).digest("hex").slice(0,12);
   const path = "/og/share/"+key.replace("/","-")+"-"+version+".jpg";
   writeFileSync("public"+path,jpg);
   cards[key]=path;
 }
 
-await render("home",[
-  ["geiko-dance.jpg",0,0,574,630,"east"],
-  ["golf-gallery-07-fuji-fairway.webp",578,0,622,332,"north"],
-  ["partner-listings/tokyo-matcha/whisking.webp",578,336,309,294],
-  ["cat-sushi.jpg",891,336,309,294],
-]);
+// The homepage artwork includes a centered logo for square link previews.
+writeCard("home", readFileSync("scripts/share-home.jpg"));
 await render("journal",[
   ["city-tokyo.jpg",0,0,704,630],
   ["ajl-shamisen-partner.jpg",708,0,492,313],

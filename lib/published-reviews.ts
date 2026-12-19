@@ -59,6 +59,17 @@ const DIRECT_REVIEWS: Review[] = [
     body: "Great communication and experience",
     photos: ["/media/guest-reviews/verified-bus-2026-11/1.webp", "/media/guest-reviews/verified-bus-2026-11/2.webp"],
   },
+  {
+    id: "lisa-golf-bus-2026-12", experience: "golf-bus", rating: 5,
+    author: "Lisa", country: "", source: "direct", verified: true, date: "2026-12-18",
+    body: "Quick response to enquiry, well organized",
+    i18n: {
+      ja: { body: "問い合わせへの返信が早く、手配もしっかりしていました。" },
+      es: { body: "Respuesta rápida a la consulta, buena organización." },
+      fr: { body: "Réponse rapide à la demande, bonne organisation." },
+      "zh-tw": { body: "詢問後回覆迅速，安排也很周到。" },
+    },
+  },
 ];
 
 export const reviewsFor = (experience: string): Review[] => REVIEWS_PUBLISHED

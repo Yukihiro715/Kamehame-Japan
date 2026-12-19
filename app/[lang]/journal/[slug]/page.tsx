@@ -1,6 +1,6 @@
-import { Contents } from "@/components/site/journal-ui";
+import { ArticleDiagram, Contents } from "@/components/site/journal-ui";
 import styles from "@/components/site/journal-ui.module.css";
-import { journalInfo, labels, suggestions } from "@/lib/journal-discovery";
+import { journalInfo, labels, suggestions } from "@/lib/journal-cards";
 import { Fragment } from "react";
 import { golfStories } from "@/components/site/journal-golf-stories";
 import { experienceFacts, FACT_COPY } from "@/lib/experience-seo";
@@ -23,6 +23,30 @@ import { absolute, socialMeta, withAlternates } from "@/lib/seo";
 interface Props { params: Promise<{ lang: string; slug: string }> }
 const headingId = (index: number) => `section-${index}`;
 
+
+// Keep the block indexes stable for bookmarks, even when answers are grouped.
+const faqTitle = /^(?:よくある質問|予約前によくある質問|常見問題|預約前常見問題|FAQ|Frequently asked questions|Questions before booking|Questions fréquentes|Questions avant de réserver|Preguntas frecuentes|Preguntas antes de reservar)$/i;
+const sourceTitle = /^(?:出典|参考資料|資料來源|Sources\b|Fuentes\b|References\b|Références\b)/i;
+const titleKey = (title: string) => title.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+
+// Authored article copy only. Retain inline citations in paragraphs, tables and FAQ answers.
+function inlineLinks(text: string) {
+  return text.split(/(\[[^\]\n]+\]\((?:https:\/\/|\/(?!\/))[^)\s]+\))/g).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const end = part.indexOf("](");
+    return <a key={i} className="underlined-link" href={part.slice(end+2,-1)}>{part.slice(1,end)}</a>;
+  });
+}
+
+function Question({question, answers}: {question: string; answers: string[]}) {
+  return (
+    <details className={styles.faq}>
+      <summary><h3>{question}</h3></summary>
+      {answers.flatMap(answer => answer.split("\n\n")).map((text, i) => <p key={i}>{inlineLinks(text)}</p>)}
+    </details>
+  );
+}
+
 export function generateStaticParams() {
   return LANGS.flatMap((lang) => articlesFor(lang).map((a) => ({ lang, slug: a.slug })));
 }
@@ -37,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     socialMeta({
       lang,
       title: `${c.title} | KAMEHAME JAPAN`,
-      description: c.standfirst,
+      description: c.description ?? c.standfirst,
       path: `/${lang}/journal/${slug}/`,
       image: article.img,
       type: "article",
@@ -73,6 +97,34 @@ export default async function ArticlePage({ params }: Props) {
   });
   const headings = body.flatMap((block, index) => typeof block === "string" && block.startsWith("## ") ? [{ title: block.slice(3), id: sectionId[index] }] : []);
 
+  let section = "";
+  let subheading = "";
+  let answerIndex: number | undefined;
+  const questions = new Map<number, {question: string; answers: string[]}>();
+  const context = body.map((item, i) => {
+    let isAnswer = false;
+    if (typeof item !== "string") {
+      answerIndex = undefined;
+    } else if (item.startsWith("## ")) {
+      section = item.slice(3).trim();
+      subheading = "";
+      answerIndex = undefined;
+    } else if (item.startsWith("### ")) {
+      subheading = item.slice(4).trim();
+      answerIndex = faqTitle.test(section) ? i : undefined;
+    } else if (answerIndex !== undefined) {
+      const group: {question: string; answers: string[]} = questions.get(answerIndex) ?? {question: subheading, answers: []};
+      group.answers.push(item);
+      questions.set(answerIndex, group);
+      isAnswer = true;
+    } else if (!subheading && faqTitle.test(section)) {
+      // Older guides keep a question and an answer in one paragraph.
+      const pair = item.match(/^(.+?[?？])\s*([\s\S]+)$/);
+      if (pair) questions.set(i, {question: pair[1], answers: [pair[2]]});
+    }
+    return { section, subheading, isAnswer };
+  });
+
   const numbers = new Map(headings.map((h,index)=>[h.id,index+1] as const));
   const stories = await golfStories(slug, lang);
   const beforeHeading = new Map(headings.map((h, index) => [h.id, stories.get(index)] as const));
@@ -89,7 +141,7 @@ export default async function ArticlePage({ params }: Props) {
     "@type": "Article",
     "@id": `${absolute(`/${lang}/journal/${slug}/`)}#article`,
     headline: c.title,
-    description: c.standfirst,
+    description: c.description ?? c.standfirst,
     image: absolute(article.img),
     datePublished: article.date,
     author: { "@type": "Organization", name: author, url: absolute(`/${lang}/about/`) },
@@ -126,10 +178,37 @@ export default async function ArticlePage({ params }: Props) {
 
           <div className="article-body">
             {body.map((block, i) => {
-              if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i}>{block.slice(4)}</h3>;
+              const { section, subheading, isAnswer } = context[i];
+              if (isAnswer) return null;
+              const question = questions.get(i);
+              if (question) return <Question key={i} {...question} />;
+              if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i} className={styles.subhead}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
                 ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}{(numbers.get(sectionId[i]) ?? 0)>1 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}<h2 className={styles.anchor} id={sectionId[i]} tabIndex={-1}><span className={styles.number} aria-hidden="true">{String(numbers.get(sectionId[i])).padStart(2,"0")}</span>{block.slice(3)}</h2></Fragment>
-                : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`}>{paragraph}</p>);
+                : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`} className={sourceTitle.test(section) ? styles.reference : undefined}>{inlineLinks(paragraph)}</p>);
+              if (block.type === "youtube") return (
+                <figure key={i} className={styles.video}>
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(block.videoId)}?playsinline=1`}
+                    title={block.title}
+                    loading="lazy"
+                    allow="encrypted-media; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                  <figcaption>
+                    <a className="underlined-link" href={`https://www.youtube.com/watch?v=${encodeURIComponent(block.videoId)}`}>{block.label}</a>
+                  </figcaption>
+                </figure>
+              );
+              if (block.type === "gallery") return (
+                <figure className={styles.photoset} key={i}>
+                  <div>{block.images.map(image => (
+                    <img key={image.src} src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+                  ))}</div>
+                  <figcaption>{block.caption}</figcaption>
+                </figure>
+              );
               if (block.type === "figure") return (
                 <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
                   <img src={block.src} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", height: "auto" }} />
@@ -142,10 +221,17 @@ export default async function ArticlePage({ params }: Props) {
                   </figcaption>
                 </figure>
               );
-              if (block.type === "list") return <ul key={i}>{block.items.map(item => <li key={item}>{item}</li>)}</ul>;
+              if (block.type === "example") {
+                const lines = block.lines.map((line, j) => <Fragment key={j}>{j > 0 && <br />}{!j && !block.quote ? <strong lang="ja">{line}</strong> : line}</Fragment>);
+                return block.quote ? <blockquote key={i}>{lines}</blockquote> : <p key={i}>{lines}</p>;
+              }
+              if (block.type === "list" && block.ordered) return <ol className={styles.steps} key={i}>{block.items.map(item => <li key={item}>{inlineLinks(item)}</li>)}</ol>;
+              if (block.type === "list") return <ul key={i} className={sourceTitle.test(section) ? styles.reference : undefined}>{block.items.map(item => <li key={item}>{inlineLinks(item)}</li>)}</ul>;
               if (block.type === "photos") return (
                 <div key={i} style={{ display: "grid", gap: 20, marginBlock: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
-                  {block.photos.map(photo => (
+                  {block.photos.map(photo => photo.href === photo.src && photo.src.startsWith("/images/") ? (
+                    <ArticleDiagram key={photo.src} src={photo.src} alt={photo.alt} label={photo.label} lang={lang} />
+                  ) : (
                     <Link key={photo.href} href={photo.href} style={{ display: "block" }}>
                       <img src={photo.src} alt={photo.alt} width={2400} height={1600} loading="lazy" style={{ width: "100%", height: "auto", display: "block", marginBottom: 8 }} />
                       <span className="underlined-link">{photo.label}</span>
@@ -153,14 +239,37 @@ export default async function ArticlePage({ params }: Props) {
                   ))}
                 </div>
               );
-              if (block.type === "link") return <p key={i} className="article-inline-link">{block.text} <a href={block.href}>{block.label}</a></p>;
+              if (block.type === "link") return (
+                <p key={i} className={sourceTitle.test(section) ? styles.reference : "article-inline-link"}>
+                  {block.text}{block.text && " "}<a href={block.href}>{block.label}</a>
+                </p>
+              );
               const rowLinks = "rowLinks" in block && Array.isArray(block.rowLinks) ? block.rowLinks : undefined;
-              return <div key={i} className="article-table-scroll" role="region" aria-label={block.caption} tabIndex={0}><table className="article-table"><caption>{block.caption}</caption><thead><tr>{block.headings.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, col) => col === 0 ? <th scope="row" key={col}>{rowLinks?.[rowIndex] ? <Link href={rowLinks[rowIndex]}>{cell}</Link> : cell}</th> : <td key={col}>{cell}</td>)}</tr>)}</tbody></table></div>;
+              const peers = "rowHeader" in block && block.rowHeader === false;
+              const hasTitle = block.caption && ![section, subheading].some(h => titleKey(h) === titleKey(block.caption));
+              return (
+                <div key={i} className={styles.tableGroup}>
+                  {hasTitle && <div className={styles.tableTitle}>{block.caption}</div>}
+                  <div className={`article-table-scroll ${styles.tableFrame}`} role="region" aria-label={block.caption} tabIndex={0}>
+                    <table className="article-table" aria-label={block.caption}>
+                      <thead><tr>{block.headings.map((h, col) => <th key={col} scope="col">{h}</th>)}</tr></thead>
+                      <tbody>{block.rows.map((row, rowIndex) => (
+                        <tr key={rowIndex}>{row.map((cell, col) => {
+                          const href = col === 0 ? rowLinks?.[rowIndex] : undefined;
+                          const value = href ? <a className="underlined-link" href={href}>{cell}</a> : inlineLinks(cell);
+                          return col === 0 && !peers ? <th scope="row" key={col}>{value}</th>
+                            : <td className={peers ? styles.peer : undefined} key={col}>{value}</td>;
+                        })}</tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                </div>
+              );
             })}
           </div>
 
           {compared.length > 0 && <div className="article-table-scroll" role="region" aria-label={c.title} tabIndex={0}>
-            <table className="article-table"><caption>{c.title}</caption><thead><tr><th scope="col">{T.articleRelatedH}</th><th scope="col">{FACT_COPY[lang].area}</th><th scope="col">{FACT_COPY[lang].duration}</th><th scope="col">{FACT_COPY[lang].language}</th><th scope="col">{FACT_COPY[lang].ages}</th><th scope="col">{FACT_COPY[lang].price}</th></tr></thead>
+            <table className="article-table" aria-label={c.title}><thead><tr><th scope="col">{T.articleRelatedH}</th><th scope="col">{FACT_COPY[lang].area}</th><th scope="col">{FACT_COPY[lang].duration}</th><th scope="col">{FACT_COPY[lang].language}</th><th scope="col">{FACT_COPY[lang].ages}</th><th scope="col">{FACT_COPY[lang].price}</th></tr></thead>
             <tbody>{compared.map(e => <tr key={e.slug}><th scope="row"><Link href={`/${e.contentLang}/${e.city}/${e.slug}/`} hrefLang={e.contentLang}>{e.title}{e.contentLang !== lang ? " (English)" : ""}</Link></th><td>{e.area}</td><td>{e.duration}</td><td>{e.langTag ?? (e.interpreter === false ? "—" : T.interpreterGuide)}</td><td>{e.ages}</td><td>{experienceFacts(e, e.contentLang).find(f => f.name === FACT_COPY[e.contentLang].price)?.value}</td></tr>)}</tbody></table>
           </div>}
 
@@ -168,7 +277,7 @@ export default async function ArticlePage({ params }: Props) {
 
 
 
-          {article.editorial && <aside className="article-editorial-note" aria-label={J.editorial}><b>{J.about}</b><p>{article.editorial.note}</p></aside>}
+          {article.editorial?.note && <aside className="article-editorial-note" aria-label={J.editorial}><b>{J.about}</b><p>{article.editorial.note}</p></aside>}
 
           {!article.cta && related.length > 0 && (
             <section className="prose-closing">

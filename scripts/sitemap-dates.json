@@ -39,6 +39,14 @@
     "hash": "53fcc3fe8cc9",
     "lastmod": "2026-09-17"
   },
+  "/en/golf-bus/": {
+    "hash": "10a08028bb54",
+    "lastmod": "2026-12-17"
+  },
+  "/en/golf-tours/": {
+    "hash": "ff02542472f3",
+    "lastmod": "2026-12-17"
+  },
   "/en/golf/": {
     "hash": "ec6ec4d057df",
     "lastmod": "2026-11-13"
@@ -52,20 +60,20 @@
     "lastmod": "2026-10-21"
   },
   "/en/himeji/himeji-kendo-experience-tour/": {
-    "hash": "b0cadc5b3d7b",
-    "lastmod": "2026-11-27"
+    "hash": "ff3fb60e7dcc",
+    "lastmod": "2026-12-17"
   },
   "/en/hiroshima/": {
     "hash": "c3823e8f86d4",
     "lastmod": "2026-11-29"
   },
   "/en/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "49090b5c7a0d",
-    "lastmod": "2026-11-29"
+    "hash": "fe91fc1d27cb",
+    "lastmod": "2026-12-17"
   },
   "/en/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "1dd9f87348a7",
-    "lastmod": "2026-11-29"
+    "hash": "2f6bb2af9d43",
+    "lastmod": "2026-12-17"
   },
   "/en/idol/": {
     "hash": "0bf652c38991",
@@ -76,64 +84,124 @@
     "lastmod": "2026-09-17"
   },
   "/en/journal/booking-a-maiko-evening/": {
-    "hash": "d66b44521ce5",
-    "lastmod": "2026-11-25"
+    "hash": "fa4697004412",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/booking-golf-in-japan/": {
-    "hash": "9b3689c8f1e8",
-    "lastmod": "2026-11-17"
+    "hash": "ca1649ec73e7",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/choosing-kendo-experience-japan/": {
-    "hash": "852fc894ea3d",
-    "lastmod": "2026-11-29"
+    "hash": "35a2027baad8",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "4efd9099a123",
-    "lastmod": "2026-11-29"
+    "hash": "e4ee36e6725b",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/earthquake-in-japan-for-travelers/": {
+    "hash": "22b031db0d41",
+    "lastmod": "2026-12-19"
+  },
+  "/en/journal/english-rakugo-tokyo-comparison/": {
+    "hash": "b0d6820e4cd6",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/first-golf-round-in-japan/": {
-    "hash": "4e4064262796",
-    "lastmod": "2026-11-17"
+    "hash": "ef2ec7f8dfdb",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/geiko-vs-maiko-kyoto/": {
+    "hash": "88d01b36dd0b",
+    "lastmod": "2026-12-19"
   },
   "/en/journal/golf-day-trip-tokyo-cost/": {
-    "hash": "e20e39abe111",
-    "lastmod": "2026-11-25"
+    "hash": "6c7f8cc9c88c",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/golf-japan-solo-two-players/": {
-    "hash": "1d8f768b08a2",
-    "lastmod": "2026-11-17"
+    "hash": "2f7debeea47f",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/golf-near-mount-fuji-from-tokyo/": {
-    "hash": "f7bdb54bba9f",
-    "lastmod": "2026-11-17"
+    "hash": "22359bdc4cff",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/golf-transport-from-tokyo/": {
-    "hash": "a6a76ddf3222",
-    "lastmod": "2026-11-17"
+    "hash": "57f5e4c3452e",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/japan-luggage-forwarding-hotel-to-hotel/": {
+    "hash": "610110f3ce45",
+    "lastmod": "2026-12-18"
+  },
+  "/en/journal/kansai-airport-to-namba-icoca/": {
+    "hash": "a64354df1a2c",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/lost-and-found-tokyo/": {
+    "hash": "b71cdfebb365",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/nihonbashi-tokyo-half-day-itinerary/": {
+    "hash": "2c54e8dbdb29",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/play-golf-in-japan-as-a-visitor/": {
-    "hash": "dd0f69c8c84c",
-    "lastmod": "2026-11-17"
+    "hash": "17874b2b4bff",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/renting-golf-clubs-shoes-japan/": {
-    "hash": "07fac8428016",
-    "lastmod": "2026-11-17"
+    "hash": "a8cc7425b68f",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/shinkansen-luggage-rules/": {
+    "hash": "036a5219a9bc",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/shiratani-unsuikyo-hike-yakushima/": {
+    "hash": "3cc271dfb487",
+    "lastmod": "2026-12-17"
   },
   "/en/journal/tatami-rooms-what-to-know/": {
-    "hash": "57c04b1110e5",
-    "lastmod": "2026-11-17"
+    "hash": "538dc59366e5",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/tobe-pottery-matsuyama-shipping/": {
+    "hash": "1d1a00b34b64",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/tokyo-cooking-classes/": {
+    "hash": "0948c1c37658",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/tokyo-idol-live-guide/": {
+    "hash": "da8a488685de",
+    "lastmod": "2026-12-19"
+  },
+  "/en/journal/tokyo-tea-ceremony-comparison/": {
+    "hash": "1df91ff2e687",
+    "lastmod": "2026-12-18"
   },
   "/en/journal/when-to-visit-seasons/": {
-    "hash": "8b213e7197a7",
-    "lastmod": "2026-11-17"
+    "hash": "fca760a81c16",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/your-name-in-japanese-kanji-tokyo/": {
+    "hash": "187500f2bfbe",
+    "lastmod": "2026-12-17"
+  },
+  "/en/journal/yuki-onsen-day-trip-from-hiroshima/": {
+    "hash": "6868c7975a27",
+    "lastmod": "2026-12-17"
   },
   "/en/kanazawa/": {
     "hash": "b63097e8fa9a",
     "lastmod": "2026-10-21"
   },
   "/en/kanazawa/kanazawa-kendo-experience-tour/": {
-    "hash": "16bf254dd2e2",
-    "lastmod": "2026-11-27"
+    "hash": "9b27ee0b4eba",
+    "lastmod": "2026-12-17"
   },
   "/en/kendo/": {
     "hash": "fdd07da7dbb6",
@@ -148,64 +216,64 @@
     "lastmod": "2026-11-26"
   },
   "/en/kyoto/arashiyama-japanese-knife-workshop/": {
-    "hash": "be0d76221351",
-    "lastmod": "2026-11-27"
+    "hash": "d14c9b7b42c2",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/arashiyama-ninja-experience/": {
-    "hash": "6e0e5aaea5f5",
-    "lastmod": "2026-11-27"
+    "hash": "b11ab1daaf08",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/arashiyama-shuriken-casting/": {
-    "hash": "b9b3a4bdd5b6",
-    "lastmod": "2026-11-27"
+    "hash": "ed7c3282bb55",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/bamboo-sky-terrace/": {
     "hash": "989fd926e5bc",
     "lastmod": "2026-11-27"
   },
   "/en/kyoto/evening-with-geiko/": {
-    "hash": "1b79a66d8822",
-    "lastmod": "2026-11-27"
+    "hash": "3a1c5ebce747",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/kyoto-garden-teahouse-tea-ceremony/": {
-    "hash": "1b7571c02e6a",
-    "lastmod": "2026-11-27"
+    "hash": "ffccb13aa9a5",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/kyoto-higashiyama-annex-tea-ceremony/": {
-    "hash": "5c02a52d5526",
-    "lastmod": "2026-11-27"
+    "hash": "8222e626a75c",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "5f6ccb2a6052",
-    "lastmod": "2026-11-27"
+    "hash": "f27cdc1ca0a6",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/kyoto-higashiyama-shared-tea-ceremony/": {
-    "hash": "4bf28f160b98",
-    "lastmod": "2026-11-27"
+    "hash": "06850df2e889",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/kyoto-kendo-experience-tour/": {
-    "hash": "0c6b3d3378f4",
-    "lastmod": "2026-11-27"
+    "hash": "3b692fcf0923",
+    "lastmod": "2026-12-17"
   },
   "/en/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "4172647effa6",
-    "lastmod": "2026-11-27"
+    "hash": "8d4cd60b2051",
+    "lastmod": "2026-12-17"
   },
   "/en/matsuyama/": {
     "hash": "d516f684edfb",
     "lastmod": "2026-11-27"
   },
   "/en/matsuyama/matsuyama-tobe-pottery-full-course/": {
-    "hash": "9b595cf01cc7",
-    "lastmod": "2026-11-27"
+    "hash": "6efa373b4cbb",
+    "lastmod": "2026-12-17"
   },
   "/en/nagoya/": {
     "hash": "767c6f40738c",
     "lastmod": "2026-10-21"
   },
   "/en/nagoya/nagoya-kendo-experience-tour/": {
-    "hash": "ae9cda0ceac6",
-    "lastmod": "2026-11-27"
+    "hash": "8f2b470f982f",
+    "lastmod": "2026-12-17"
   },
   "/en/ninja/": {
     "hash": "82b5fdafc865",
@@ -216,20 +284,20 @@
     "lastmod": "2026-10-21"
   },
   "/en/okinawa/okinawa-kendo-experience-tour/": {
-    "hash": "c04b722c5e5f",
-    "lastmod": "2026-11-27"
+    "hash": "0b97b351c8df",
+    "lastmod": "2026-12-17"
   },
   "/en/osaka/": {
     "hash": "c6d12d18e9aa",
     "lastmod": "2026-10-21"
   },
   "/en/osaka/dotonbori-ramen-class/": {
-    "hash": "054c03b0fc7f",
-    "lastmod": "2026-11-27"
+    "hash": "8b4fdd8afa97",
+    "lastmod": "2026-12-17"
   },
   "/en/osaka/osaka-kendo-experience-tour/": {
-    "hash": "dfbc6b6de9ca",
-    "lastmod": "2026-11-27"
+    "hash": "5be53d6b8c20",
+    "lastmod": "2026-12-17"
   },
   "/en/performing-arts/": {
     "hash": "29d8c7bb6aef",
@@ -260,12 +328,12 @@
     "lastmod": "2026-11-20"
   },
   "/en/support/": {
-    "hash": "621030202578",
-    "lastmod": "2026-11-20"
+    "hash": "3aa697b589bd",
+    "lastmod": "2026-12-17"
   },
   "/en/support/babysitter/": {
-    "hash": "81fd4f14cf5b",
-    "lastmod": "2026-11-20"
+    "hash": "919d455526d7",
+    "lastmod": "2026-12-17"
   },
   "/en/tea-ceremony/": {
     "hash": "40b1aad0b545",
@@ -276,84 +344,84 @@
     "lastmod": "2026-11-29"
   },
   "/en/tokyo/asakusa-english-rakugo-walk/": {
-    "hash": "edc60c2c9af7",
-    "lastmod": "2026-11-29"
+    "hash": "4eeac3e523bd",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/kanji-name-calligraphy/": {
-    "hash": "6d2116848abd",
-    "lastmod": "2026-11-27"
+    "hash": "04ac0653287b",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/kichijoji-japanese-cuisine-class/": {
-    "hash": "92857c0efd30",
-    "lastmod": "2026-11-29"
+    "hash": "f27605249cb7",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/mt-fuji-golf-day/": {
-    "hash": "4ab72d92c97f",
-    "lastmod": "2026-11-27"
+    "hash": "f704ac4572fd",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/nerima-herbal-bath-private-spa/": {
-    "hash": "9f94e3d8da45",
-    "lastmod": "2026-11-27"
+    "hash": "0626b3ed854b",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/nihonbashi-bushido-experience/": {
-    "hash": "a2900eba3900",
-    "lastmod": "2026-11-27"
+    "hash": "985213a6528f",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/nihonbashi-english-rakugo-salon/": {
-    "hash": "68efc48e754f",
-    "lastmod": "2026-11-27"
+    "hash": "32c96615b754",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/nihonbashi-japanese-dance-salon/": {
-    "hash": "daeee22d3f77",
-    "lastmod": "2026-11-27"
+    "hash": "3b183dbf328b",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/nihonbashi-kendo-experience/": {
-    "hash": "26589197b5ea",
-    "lastmod": "2026-11-27"
+    "hash": "1634b503e14c",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/nihonbashi-shamisen-salon/": {
-    "hash": "7451fef7d440",
-    "lastmod": "2026-11-27"
+    "hash": "6a9aedc85f5b",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/samurai-street-walk-kitasenju/": {
-    "hash": "6876dd9c8ad4",
-    "lastmod": "2026-11-29"
+    "hash": "115b30c0e098",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/setagaya-omotesenke-tea-ceremony/": {
-    "hash": "a3710242fbf9",
-    "lastmod": "2026-11-27"
+    "hash": "6e049f53bc46",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/shibuya-ramen-class/": {
-    "hash": "f0b9d99ddea8",
-    "lastmod": "2026-11-27"
+    "hash": "26bf0a35fb1e",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
-    "hash": "538a90a403f4",
-    "lastmod": "2026-11-29"
+    "hash": "ab244dbb2cf6",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/tokyo-idol-live-night/": {
-    "hash": "f05df72a6ce8",
-    "lastmod": "2026-11-27"
+    "hash": "3dfc1447741e",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/tokyo-kendo-experience-tour/": {
-    "hash": "fa10aeee4b9a",
-    "lastmod": "2026-11-27"
+    "hash": "b7a0baf95419",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/tokyo-matcha-cultural-experience/": {
-    "hash": "5e20a39c801a",
-    "lastmod": "2026-11-27"
+    "hash": "3967f625d661",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/tokyo-ninja-zen-night-walk/": {
-    "hash": "18b0cfe41d42",
-    "lastmod": "2026-11-27"
+    "hash": "5a680e80c9d5",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/tokyo-tate-samurai-sword-experience/": {
-    "hash": "cb59fdc85be4",
-    "lastmod": "2026-11-29"
+    "hash": "93a38c255722",
+    "lastmod": "2026-12-17"
   },
   "/en/tokyo/yotsuya-tea-ceremony/": {
-    "hash": "d21a7ec6d4d1",
-    "lastmod": "2026-11-27"
+    "hash": "171a3170825e",
+    "lastmod": "2026-12-17"
   },
   "/en/trade/": {
     "hash": "bca33d71434d",
@@ -376,36 +444,36 @@
     "lastmod": "2026-11-27"
   },
   "/en/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "11c08ea8bd86",
-    "lastmod": "2026-11-27"
+    "hash": "66d860120d0c",
+    "lastmod": "2026-12-17"
   },
   "/en/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "6f6951c5318c",
-    "lastmod": "2026-11-27"
+    "hash": "61db853b69b3",
+    "lastmod": "2026-12-17"
   },
   "/en/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "5d15c472b05d",
-    "lastmod": "2026-11-27"
+    "hash": "913fef15b92c",
+    "lastmod": "2026-12-17"
   },
   "/en/yakushima/yakushima-jomonsugi-trekking/": {
-    "hash": "b5a81addd48f",
-    "lastmod": "2026-11-27"
+    "hash": "20ba142a82eb",
+    "lastmod": "2026-12-17"
   },
   "/en/yakushima/yakushima-sea-turtle-snorkeling/": {
-    "hash": "2addc65aab60",
-    "lastmod": "2026-11-27"
+    "hash": "78a5d5b8918c",
+    "lastmod": "2026-12-17"
   },
   "/en/yakushima/yakushima-shiratani-moss-forest/": {
-    "hash": "4a35a7f5a5e6",
-    "lastmod": "2026-11-27"
+    "hash": "5844fb4f4520",
+    "lastmod": "2026-12-17"
   },
   "/en/yakushima/yakushima-shiratani-taikoiwa-old-growth/": {
-    "hash": "5d26d0bdfafe",
-    "lastmod": "2026-11-27"
+    "hash": "9d6ca5e5330c",
+    "lastmod": "2026-12-17"
   },
   "/en/yakushima/yakushima-shiratani-taikoiwa/": {
-    "hash": "b807899a75d0",
-    "lastmod": "2026-11-27"
+    "hash": "4e955be4b4ef",
+    "lastmod": "2026-12-17"
   },
   "/es/": {
     "hash": "e83249bd3ba7",
@@ -460,20 +528,20 @@
     "lastmod": "2026-10-21"
   },
   "/es/himeji/himeji-kendo-experience-tour/": {
-    "hash": "d39034bfa710",
-    "lastmod": "2026-11-27"
+    "hash": "9ba86cf8d97d",
+    "lastmod": "2026-12-17"
   },
   "/es/hiroshima/": {
     "hash": "5170c14815fe",
     "lastmod": "2026-11-29"
   },
   "/es/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "49090b5c7a0d",
-    "lastmod": "2026-11-29"
+    "hash": "fe91fc1d27cb",
+    "lastmod": "2026-12-17"
   },
   "/es/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "1dd9f87348a7",
-    "lastmod": "2026-11-29"
+    "hash": "2f6bb2af9d43",
+    "lastmod": "2026-12-17"
   },
   "/es/idol/": {
     "hash": "23f07dda7b48",
@@ -484,52 +552,112 @@
     "lastmod": "2026-09-17"
   },
   "/es/journal/booking-golf-in-japan/": {
-    "hash": "a5aceb123dc6",
-    "lastmod": "2026-11-17"
+    "hash": "5b8a45a1cf81",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/choosing-kendo-experience-japan/": {
-    "hash": "401d80ede766",
-    "lastmod": "2026-11-29"
+    "hash": "38e246146cf5",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "e41179f0b1b3",
-    "lastmod": "2026-11-29"
+    "hash": "fe22e69ec0c4",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/earthquake-in-japan-for-travelers/": {
+    "hash": "5c7a8caf164f",
+    "lastmod": "2026-12-19"
+  },
+  "/es/journal/english-rakugo-tokyo-comparison/": {
+    "hash": "943994d50405",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/first-golf-round-in-japan/": {
-    "hash": "b7b6ff55f588",
-    "lastmod": "2026-11-17"
+    "hash": "cb1b6d0c2cac",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/geiko-vs-maiko-kyoto/": {
+    "hash": "3b72cf02af1e",
+    "lastmod": "2026-12-19"
   },
   "/es/journal/golf-day-trip-tokyo-cost/": {
-    "hash": "8152b2b72352",
-    "lastmod": "2026-11-25"
+    "hash": "6dc30bafe6cb",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/golf-japan-solo-two-players/": {
-    "hash": "07ce047f285c",
-    "lastmod": "2026-11-17"
+    "hash": "648bdd25f677",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/golf-near-mount-fuji-from-tokyo/": {
-    "hash": "de21d97aa6b3",
-    "lastmod": "2026-11-17"
+    "hash": "0b22c2c63506",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/golf-transport-from-tokyo/": {
-    "hash": "8d6b4b2c8a96",
-    "lastmod": "2026-11-17"
+    "hash": "823c8ff1dfe3",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/japan-luggage-forwarding-hotel-to-hotel/": {
+    "hash": "b48b45801bb0",
+    "lastmod": "2026-12-18"
+  },
+  "/es/journal/kansai-airport-to-namba-icoca/": {
+    "hash": "6fbec575d4f8",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/lost-and-found-tokyo/": {
+    "hash": "cd5844b23df0",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/nihonbashi-tokyo-half-day-itinerary/": {
+    "hash": "24ee1ccbbc6f",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/play-golf-in-japan-as-a-visitor/": {
-    "hash": "cfddcaff7547",
-    "lastmod": "2026-11-17"
+    "hash": "8b2e6b22ab60",
+    "lastmod": "2026-12-17"
   },
   "/es/journal/renting-golf-clubs-shoes-japan/": {
-    "hash": "fbdd25caedee",
-    "lastmod": "2026-11-17"
+    "hash": "af0826af6e94",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/shinkansen-luggage-rules/": {
+    "hash": "d60ee9f1edc4",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/shiratani-unsuikyo-hike-yakushima/": {
+    "hash": "48179e44482f",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/tobe-pottery-matsuyama-shipping/": {
+    "hash": "5d46ff79fec0",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/tokyo-cooking-classes/": {
+    "hash": "25412635a05f",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/tokyo-idol-live-guide/": {
+    "hash": "7e890d514b53",
+    "lastmod": "2026-12-19"
+  },
+  "/es/journal/tokyo-tea-ceremony-comparison/": {
+    "hash": "f55ab6cd2707",
+    "lastmod": "2026-12-18"
+  },
+  "/es/journal/your-name-in-japanese-kanji-tokyo/": {
+    "hash": "9981f8b7653b",
+    "lastmod": "2026-12-17"
+  },
+  "/es/journal/yuki-onsen-day-trip-from-hiroshima/": {
+    "hash": "01edcb4fc57a",
+    "lastmod": "2026-12-17"
   },
   "/es/kanazawa/": {
     "hash": "e2575e1bf1d7",
     "lastmod": "2026-10-21"
   },
   "/es/kanazawa/kanazawa-kendo-experience-tour/": {
-    "hash": "d0f75eb51aac",
-    "lastmod": "2026-11-27"
+    "hash": "47f00aae61be",
+    "lastmod": "2026-12-17"
   },
   "/es/kendo/": {
     "hash": "c7bd0e6a38e1",
@@ -544,52 +672,52 @@
     "lastmod": "2026-11-26"
   },
   "/es/kyoto/arashiyama-japanese-knife-workshop/": {
-    "hash": "73d8e4c99f2f",
-    "lastmod": "2026-11-27"
+    "hash": "e7ec0c7d9cb4",
+    "lastmod": "2026-12-17"
   },
   "/es/kyoto/arashiyama-ninja-experience/": {
-    "hash": "d0ef1b209589",
-    "lastmod": "2026-11-27"
+    "hash": "426aa24f1abc",
+    "lastmod": "2026-12-17"
   },
   "/es/kyoto/arashiyama-shuriken-casting/": {
-    "hash": "7866a23e7548",
-    "lastmod": "2026-11-27"
+    "hash": "dd4c108ef5dc",
+    "lastmod": "2026-12-17"
   },
   "/es/kyoto/bamboo-sky-terrace/": {
     "hash": "4cde246ac4f9",
     "lastmod": "2026-11-27"
   },
   "/es/kyoto/evening-with-geiko/": {
-    "hash": "5e55276d5ba6",
-    "lastmod": "2026-11-27"
+    "hash": "dd862291adcf",
+    "lastmod": "2026-12-17"
   },
   "/es/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "5f6ccb2a6052",
-    "lastmod": "2026-11-27"
+    "hash": "f27cdc1ca0a6",
+    "lastmod": "2026-12-17"
   },
   "/es/kyoto/kyoto-kendo-experience-tour/": {
-    "hash": "f8da9030801e",
-    "lastmod": "2026-11-27"
+    "hash": "08552c966946",
+    "lastmod": "2026-12-17"
   },
   "/es/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "4172647effa6",
-    "lastmod": "2026-11-27"
+    "hash": "8d4cd60b2051",
+    "lastmod": "2026-12-17"
   },
   "/es/matsuyama/": {
     "hash": "3e6d4ad40973",
     "lastmod": "2026-11-27"
   },
   "/es/matsuyama/matsuyama-tobe-pottery-full-course/": {
-    "hash": "7c308ac4e3e8",
-    "lastmod": "2026-11-27"
+    "hash": "3b740766d023",
+    "lastmod": "2026-12-17"
   },
   "/es/nagoya/": {
     "hash": "1a76c24820d8",
     "lastmod": "2026-10-21"
   },
   "/es/nagoya/nagoya-kendo-experience-tour/": {
-    "hash": "e1d01a7da829",
-    "lastmod": "2026-11-27"
+    "hash": "3f830abb1695",
+    "lastmod": "2026-12-17"
   },
   "/es/ninja/": {
     "hash": "e7c2bad8ed24",
@@ -600,20 +728,20 @@
     "lastmod": "2026-10-21"
   },
   "/es/okinawa/okinawa-kendo-experience-tour/": {
-    "hash": "f63f62c3a410",
-    "lastmod": "2026-11-27"
+    "hash": "2ce8ee0208ca",
+    "lastmod": "2026-12-17"
   },
   "/es/osaka/": {
     "hash": "320ba0df6ff7",
     "lastmod": "2026-10-21"
   },
   "/es/osaka/dotonbori-ramen-class/": {
-    "hash": "d757be9a33a5",
-    "lastmod": "2026-11-27"
+    "hash": "5dd6226e59fb",
+    "lastmod": "2026-12-17"
   },
   "/es/osaka/osaka-kendo-experience-tour/": {
-    "hash": "5921a4af11d6",
-    "lastmod": "2026-11-27"
+    "hash": "2d367ca5b0ee",
+    "lastmod": "2026-12-17"
   },
   "/es/performing-arts/": {
     "hash": "ed29e332e724",
@@ -644,12 +772,12 @@
     "lastmod": "2026-11-20"
   },
   "/es/support/": {
-    "hash": "621030202578",
-    "lastmod": "2026-11-20"
+    "hash": "3aa697b589bd",
+    "lastmod": "2026-12-17"
   },
   "/es/support/babysitter/": {
-    "hash": "81fd4f14cf5b",
-    "lastmod": "2026-11-20"
+    "hash": "919d455526d7",
+    "lastmod": "2026-12-17"
   },
   "/es/tea-ceremony/": {
     "hash": "c864d9af5d49",
@@ -660,84 +788,84 @@
     "lastmod": "2026-11-29"
   },
   "/es/tokyo/asakusa-english-rakugo-walk/": {
-    "hash": "edc60c2c9af7",
-    "lastmod": "2026-11-29"
+    "hash": "4eeac3e523bd",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/kanji-name-calligraphy/": {
-    "hash": "849fd62d918b",
-    "lastmod": "2026-11-27"
+    "hash": "ad9cb73a7f59",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/kichijoji-japanese-cuisine-class/": {
-    "hash": "92857c0efd30",
-    "lastmod": "2026-11-29"
+    "hash": "f27605249cb7",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/mt-fuji-golf-day/": {
-    "hash": "81068ef17492",
-    "lastmod": "2026-11-27"
+    "hash": "1419e70bed1d",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/nerima-herbal-bath-private-spa/": {
-    "hash": "9f94e3d8da45",
-    "lastmod": "2026-11-27"
+    "hash": "0626b3ed854b",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/nihonbashi-bushido-experience/": {
-    "hash": "698619291473",
-    "lastmod": "2026-11-27"
+    "hash": "7b1690d8710a",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/nihonbashi-english-rakugo-salon/": {
-    "hash": "68efc48e754f",
-    "lastmod": "2026-11-27"
+    "hash": "32c96615b754",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/nihonbashi-japanese-dance-salon/": {
-    "hash": "daeee22d3f77",
-    "lastmod": "2026-11-27"
+    "hash": "3b183dbf328b",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/nihonbashi-kendo-experience/": {
-    "hash": "aa78ffab1ff4",
-    "lastmod": "2026-11-27"
+    "hash": "1905f9293e92",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/nihonbashi-shamisen-salon/": {
-    "hash": "7451fef7d440",
-    "lastmod": "2026-11-27"
+    "hash": "6a9aedc85f5b",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/samurai-street-walk-kitasenju/": {
-    "hash": "6876dd9c8ad4",
-    "lastmod": "2026-11-29"
+    "hash": "115b30c0e098",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/setagaya-omotesenke-tea-ceremony/": {
-    "hash": "56eaa43c1199",
-    "lastmod": "2026-11-27"
+    "hash": "de77e2ccb5f5",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/shibuya-ramen-class/": {
-    "hash": "2a8e661e7900",
-    "lastmod": "2026-11-27"
+    "hash": "daabef9ecaeb",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
-    "hash": "538a90a403f4",
-    "lastmod": "2026-11-29"
+    "hash": "ab244dbb2cf6",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/tokyo-idol-live-night/": {
-    "hash": "fa046e66a465",
-    "lastmod": "2026-11-27"
+    "hash": "2e1394c2ed38",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/tokyo-kendo-experience-tour/": {
-    "hash": "b6583d73f592",
-    "lastmod": "2026-11-27"
+    "hash": "b9af032bc7c4",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/tokyo-matcha-cultural-experience/": {
-    "hash": "5e20a39c801a",
-    "lastmod": "2026-11-27"
+    "hash": "3967f625d661",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/tokyo-ninja-zen-night-walk/": {
-    "hash": "18b0cfe41d42",
-    "lastmod": "2026-11-27"
+    "hash": "5a680e80c9d5",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/tokyo-tate-samurai-sword-experience/": {
-    "hash": "cb59fdc85be4",
-    "lastmod": "2026-11-29"
+    "hash": "93a38c255722",
+    "lastmod": "2026-12-17"
   },
   "/es/tokyo/yotsuya-tea-ceremony/": {
-    "hash": "5aae56115c47",
-    "lastmod": "2026-11-27"
+    "hash": "321f6328925b",
+    "lastmod": "2026-12-17"
   },
   "/es/trade/": {
     "hash": "59ca02ce7072",
@@ -760,36 +888,36 @@
     "lastmod": "2026-11-27"
   },
   "/es/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "11c08ea8bd86",
-    "lastmod": "2026-11-27"
+    "hash": "66d860120d0c",
+    "lastmod": "2026-12-17"
   },
   "/es/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "6f6951c5318c",
-    "lastmod": "2026-11-27"
+    "hash": "61db853b69b3",
+    "lastmod": "2026-12-17"
   },
   "/es/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "5d15c472b05d",
-    "lastmod": "2026-11-27"
+    "hash": "913fef15b92c",
+    "lastmod": "2026-12-17"
   },
   "/es/yakushima/yakushima-jomonsugi-trekking/": {
-    "hash": "b5a81addd48f",
-    "lastmod": "2026-11-27"
+    "hash": "20ba142a82eb",
+    "lastmod": "2026-12-17"
   },
   "/es/yakushima/yakushima-sea-turtle-snorkeling/": {
-    "hash": "2addc65aab60",
-    "lastmod": "2026-11-27"
+    "hash": "78a5d5b8918c",
+    "lastmod": "2026-12-17"
   },
   "/es/yakushima/yakushima-shiratani-moss-forest/": {
-    "hash": "4a35a7f5a5e6",
-    "lastmod": "2026-11-27"
+    "hash": "5844fb4f4520",
+    "lastmod": "2026-12-17"
   },
   "/es/yakushima/yakushima-shiratani-taikoiwa-old-growth/": {
-    "hash": "5d26d0bdfafe",
-    "lastmod": "2026-11-27"
+    "hash": "9d6ca5e5330c",
+    "lastmod": "2026-12-17"
   },
   "/es/yakushima/yakushima-shiratani-taikoiwa/": {
-    "hash": "b807899a75d0",
-    "lastmod": "2026-11-27"
+    "hash": "4e955be4b4ef",
+    "lastmod": "2026-12-17"
   },
   "/fr/": {
     "hash": "e83249bd3ba7",
@@ -844,20 +972,20 @@
     "lastmod": "2026-10-21"
   },
   "/fr/himeji/himeji-kendo-experience-tour/": {
-    "hash": "61698bcb572d",
-    "lastmod": "2026-11-27"
+    "hash": "60add4feaf7f",
+    "lastmod": "2026-12-17"
   },
   "/fr/hiroshima/": {
     "hash": "496f6f6e3b1a",
     "lastmod": "2026-11-29"
   },
   "/fr/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "49090b5c7a0d",
-    "lastmod": "2026-11-29"
+    "hash": "fe91fc1d27cb",
+    "lastmod": "2026-12-17"
   },
   "/fr/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "1dd9f87348a7",
-    "lastmod": "2026-11-29"
+    "hash": "2f6bb2af9d43",
+    "lastmod": "2026-12-17"
   },
   "/fr/idol/": {
     "hash": "fcf2f010bc6d",
@@ -868,52 +996,112 @@
     "lastmod": "2026-09-17"
   },
   "/fr/journal/booking-golf-in-japan/": {
-    "hash": "09a7ea06b7d4",
-    "lastmod": "2026-11-17"
+    "hash": "6bd62bd09bcc",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/choosing-kendo-experience-japan/": {
-    "hash": "15e52a07b938",
-    "lastmod": "2026-11-29"
+    "hash": "192356985515",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "169073af10cc",
-    "lastmod": "2026-11-29"
+    "hash": "ea402cd65c23",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/earthquake-in-japan-for-travelers/": {
+    "hash": "26f8e3bfc2ce",
+    "lastmod": "2026-12-19"
+  },
+  "/fr/journal/english-rakugo-tokyo-comparison/": {
+    "hash": "34ce4edb9845",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/first-golf-round-in-japan/": {
-    "hash": "4be0b99d82b7",
-    "lastmod": "2026-11-17"
+    "hash": "46156a90643a",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/geiko-vs-maiko-kyoto/": {
+    "hash": "86d432d56864",
+    "lastmod": "2026-12-19"
   },
   "/fr/journal/golf-day-trip-tokyo-cost/": {
-    "hash": "a653de81b670",
-    "lastmod": "2026-11-25"
+    "hash": "9477af4a2088",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/golf-japan-solo-two-players/": {
-    "hash": "6df4ce1109aa",
-    "lastmod": "2026-11-17"
+    "hash": "82066d9e1988",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/golf-near-mount-fuji-from-tokyo/": {
-    "hash": "966322568e7c",
-    "lastmod": "2026-11-17"
+    "hash": "93c18c0fc6ee",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/golf-transport-from-tokyo/": {
-    "hash": "10248fd8506c",
-    "lastmod": "2026-11-17"
+    "hash": "642d2bf30564",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/japan-luggage-forwarding-hotel-to-hotel/": {
+    "hash": "c37a03dacae2",
+    "lastmod": "2026-12-18"
+  },
+  "/fr/journal/kansai-airport-to-namba-icoca/": {
+    "hash": "c95547bc11a7",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/lost-and-found-tokyo/": {
+    "hash": "83e17a2035f0",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/nihonbashi-tokyo-half-day-itinerary/": {
+    "hash": "305e3c4b0e8e",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/play-golf-in-japan-as-a-visitor/": {
-    "hash": "d77b5999019b",
-    "lastmod": "2026-11-17"
+    "hash": "1c1da355b6ae",
+    "lastmod": "2026-12-17"
   },
   "/fr/journal/renting-golf-clubs-shoes-japan/": {
-    "hash": "5f7a5a2aabca",
-    "lastmod": "2026-11-17"
+    "hash": "8ce38c157152",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/shinkansen-luggage-rules/": {
+    "hash": "5612dfdd9f4b",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/shiratani-unsuikyo-hike-yakushima/": {
+    "hash": "da3e569cad19",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/tobe-pottery-matsuyama-shipping/": {
+    "hash": "2bc37cd65fee",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/tokyo-cooking-classes/": {
+    "hash": "0f2e3db4914e",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/tokyo-idol-live-guide/": {
+    "hash": "3fdc8e422834",
+    "lastmod": "2026-12-19"
+  },
+  "/fr/journal/tokyo-tea-ceremony-comparison/": {
+    "hash": "e167429d3213",
+    "lastmod": "2026-12-18"
+  },
+  "/fr/journal/your-name-in-japanese-kanji-tokyo/": {
+    "hash": "0484266667f2",
+    "lastmod": "2026-12-17"
+  },
+  "/fr/journal/yuki-onsen-day-trip-from-hiroshima/": {
+    "hash": "06d0b80a941d",
+    "lastmod": "2026-12-17"
   },
   "/fr/kanazawa/": {
     "hash": "97ad63c91ede",
     "lastmod": "2026-10-21"
   },
   "/fr/kanazawa/kanazawa-kendo-experience-tour/": {
-    "hash": "10863c702b83",
-    "lastmod": "2026-11-27"
+    "hash": "751c77f9b44e",
+    "lastmod": "2026-12-17"
   },
   "/fr/kendo/": {
     "hash": "61cf5324f031",
@@ -928,52 +1116,52 @@
     "lastmod": "2026-11-26"
   },
   "/fr/kyoto/arashiyama-japanese-knife-workshop/": {
-    "hash": "944e53d85021",
-    "lastmod": "2026-11-27"
+    "hash": "0e535013aad8",
+    "lastmod": "2026-12-17"
   },
   "/fr/kyoto/arashiyama-ninja-experience/": {
-    "hash": "ae074bb38d04",
-    "lastmod": "2026-11-27"
+    "hash": "c14a94a804ca",
+    "lastmod": "2026-12-17"
   },
   "/fr/kyoto/arashiyama-shuriken-casting/": {
-    "hash": "38642b1cef4c",
-    "lastmod": "2026-11-27"
+    "hash": "576adc724c88",
+    "lastmod": "2026-12-17"
   },
   "/fr/kyoto/bamboo-sky-terrace/": {
     "hash": "b71788881ced",
     "lastmod": "2026-11-27"
   },
   "/fr/kyoto/evening-with-geiko/": {
-    "hash": "541581cfebd6",
-    "lastmod": "2026-11-27"
+    "hash": "f426210d2f11",
+    "lastmod": "2026-12-17"
   },
   "/fr/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "5f6ccb2a6052",
-    "lastmod": "2026-11-27"
+    "hash": "f27cdc1ca0a6",
+    "lastmod": "2026-12-17"
   },
   "/fr/kyoto/kyoto-kendo-experience-tour/": {
-    "hash": "c0332f31aaa0",
-    "lastmod": "2026-11-27"
+    "hash": "703389024dae",
+    "lastmod": "2026-12-17"
   },
   "/fr/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "4172647effa6",
-    "lastmod": "2026-11-27"
+    "hash": "8d4cd60b2051",
+    "lastmod": "2026-12-17"
   },
   "/fr/matsuyama/": {
     "hash": "9cf6b112f517",
     "lastmod": "2026-11-27"
   },
   "/fr/matsuyama/matsuyama-tobe-pottery-full-course/": {
-    "hash": "c6b6a86acdad",
-    "lastmod": "2026-11-27"
+    "hash": "fb3aa62be1ad",
+    "lastmod": "2026-12-17"
   },
   "/fr/nagoya/": {
     "hash": "34084dd6fc9f",
     "lastmod": "2026-10-21"
   },
   "/fr/nagoya/nagoya-kendo-experience-tour/": {
-    "hash": "1da3126d94bf",
-    "lastmod": "2026-11-27"
+    "hash": "5da71550de50",
+    "lastmod": "2026-12-17"
   },
   "/fr/ninja/": {
     "hash": "593aeadc930b",
@@ -984,20 +1172,20 @@
     "lastmod": "2026-10-21"
   },
   "/fr/okinawa/okinawa-kendo-experience-tour/": {
-    "hash": "7a468b3c397c",
-    "lastmod": "2026-11-27"
+    "hash": "d31a2e1909b2",
+    "lastmod": "2026-12-17"
   },
   "/fr/osaka/": {
     "hash": "deaa6bdd7f16",
     "lastmod": "2026-10-21"
   },
   "/fr/osaka/dotonbori-ramen-class/": {
-    "hash": "9bda6ac8765e",
-    "lastmod": "2026-11-27"
+    "hash": "b16b7862e5b5",
+    "lastmod": "2026-12-17"
   },
   "/fr/osaka/osaka-kendo-experience-tour/": {
-    "hash": "c2c6f220901c",
-    "lastmod": "2026-11-27"
+    "hash": "b64b2448c576",
+    "lastmod": "2026-12-17"
   },
   "/fr/performing-arts/": {
     "hash": "49e8b97122f4",
@@ -1028,12 +1216,12 @@
     "lastmod": "2026-11-20"
   },
   "/fr/support/": {
-    "hash": "621030202578",
-    "lastmod": "2026-11-20"
+    "hash": "3aa697b589bd",
+    "lastmod": "2026-12-17"
   },
   "/fr/support/babysitter/": {
-    "hash": "81fd4f14cf5b",
-    "lastmod": "2026-11-20"
+    "hash": "919d455526d7",
+    "lastmod": "2026-12-17"
   },
   "/fr/tea-ceremony/": {
     "hash": "a728fcba5211",
@@ -1044,84 +1232,84 @@
     "lastmod": "2026-11-29"
   },
   "/fr/tokyo/asakusa-english-rakugo-walk/": {
-    "hash": "edc60c2c9af7",
-    "lastmod": "2026-11-29"
+    "hash": "4eeac3e523bd",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/kanji-name-calligraphy/": {
-    "hash": "bc39d90563af",
-    "lastmod": "2026-11-27"
+    "hash": "a344842a8aa6",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/kichijoji-japanese-cuisine-class/": {
-    "hash": "92857c0efd30",
-    "lastmod": "2026-11-29"
+    "hash": "f27605249cb7",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/mt-fuji-golf-day/": {
-    "hash": "b1d52272f2d9",
-    "lastmod": "2026-11-27"
+    "hash": "b473693b0aa2",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/nerima-herbal-bath-private-spa/": {
-    "hash": "9f94e3d8da45",
-    "lastmod": "2026-11-27"
+    "hash": "0626b3ed854b",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/nihonbashi-bushido-experience/": {
-    "hash": "bb47e556842d",
-    "lastmod": "2026-11-27"
+    "hash": "d06001b58e30",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/nihonbashi-english-rakugo-salon/": {
-    "hash": "68efc48e754f",
-    "lastmod": "2026-11-27"
+    "hash": "32c96615b754",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/nihonbashi-japanese-dance-salon/": {
-    "hash": "daeee22d3f77",
-    "lastmod": "2026-11-27"
+    "hash": "3b183dbf328b",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/nihonbashi-kendo-experience/": {
-    "hash": "f0ef91d1f006",
-    "lastmod": "2026-11-27"
+    "hash": "d0ec87ca2e36",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/nihonbashi-shamisen-salon/": {
-    "hash": "7451fef7d440",
-    "lastmod": "2026-11-27"
+    "hash": "6a9aedc85f5b",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/samurai-street-walk-kitasenju/": {
-    "hash": "6876dd9c8ad4",
-    "lastmod": "2026-11-29"
+    "hash": "115b30c0e098",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/setagaya-omotesenke-tea-ceremony/": {
-    "hash": "b3bd29adb59c",
-    "lastmod": "2026-11-27"
+    "hash": "4d4bdf3e1277",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/shibuya-ramen-class/": {
-    "hash": "d5741ea811c2",
-    "lastmod": "2026-11-27"
+    "hash": "65e42842e6a2",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
-    "hash": "538a90a403f4",
-    "lastmod": "2026-11-29"
+    "hash": "ab244dbb2cf6",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/tokyo-idol-live-night/": {
-    "hash": "c53257f737bc",
-    "lastmod": "2026-11-27"
+    "hash": "74e4859da46d",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/tokyo-kendo-experience-tour/": {
-    "hash": "7c8e5de7c4e7",
-    "lastmod": "2026-11-27"
+    "hash": "c7ef91495c2c",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/tokyo-matcha-cultural-experience/": {
-    "hash": "5e20a39c801a",
-    "lastmod": "2026-11-27"
+    "hash": "3967f625d661",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/tokyo-ninja-zen-night-walk/": {
-    "hash": "18b0cfe41d42",
-    "lastmod": "2026-11-27"
+    "hash": "5a680e80c9d5",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/tokyo-tate-samurai-sword-experience/": {
-    "hash": "cb59fdc85be4",
-    "lastmod": "2026-11-29"
+    "hash": "93a38c255722",
+    "lastmod": "2026-12-17"
   },
   "/fr/tokyo/yotsuya-tea-ceremony/": {
-    "hash": "1353a59a8718",
-    "lastmod": "2026-11-27"
+    "hash": "8c58804cae8c",
+    "lastmod": "2026-12-17"
   },
   "/fr/trade/": {
     "hash": "49a39b3d05ef",
@@ -1144,36 +1332,36 @@
     "lastmod": "2026-11-27"
   },
   "/fr/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "11c08ea8bd86",
-    "lastmod": "2026-11-27"
+    "hash": "66d860120d0c",
+    "lastmod": "2026-12-17"
   },
   "/fr/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "6f6951c5318c",
-    "lastmod": "2026-11-27"
+    "hash": "61db853b69b3",
+    "lastmod": "2026-12-17"
   },
   "/fr/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "5d15c472b05d",
-    "lastmod": "2026-11-27"
+    "hash": "913fef15b92c",
+    "lastmod": "2026-12-17"
   },
   "/fr/yakushima/yakushima-jomonsugi-trekking/": {
-    "hash": "b5a81addd48f",
-    "lastmod": "2026-11-27"
+    "hash": "20ba142a82eb",
+    "lastmod": "2026-12-17"
   },
   "/fr/yakushima/yakushima-sea-turtle-snorkeling/": {
-    "hash": "2addc65aab60",
-    "lastmod": "2026-11-27"
+    "hash": "78a5d5b8918c",
+    "lastmod": "2026-12-17"
   },
   "/fr/yakushima/yakushima-shiratani-moss-forest/": {
-    "hash": "4a35a7f5a5e6",
-    "lastmod": "2026-11-27"
+    "hash": "5844fb4f4520",
+    "lastmod": "2026-12-17"
   },
   "/fr/yakushima/yakushima-shiratani-taikoiwa-old-growth/": {
-    "hash": "5d26d0bdfafe",
-    "lastmod": "2026-11-27"
+    "hash": "9d6ca5e5330c",
+    "lastmod": "2026-12-17"
   },
   "/fr/yakushima/yakushima-shiratani-taikoiwa/": {
-    "hash": "b807899a75d0",
-    "lastmod": "2026-11-27"
+    "hash": "4e955be4b4ef",
+    "lastmod": "2026-12-17"
   },
   "/ja/": {
     "hash": "e83249bd3ba7",
@@ -1215,6 +1403,14 @@
     "hash": "badfebe577fa",
     "lastmod": "2026-09-17"
   },
+  "/ja/golf-bus/": {
+    "hash": "10a08028bb54",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/golf-tours/": {
+    "hash": "ff02542472f3",
+    "lastmod": "2026-12-17"
+  },
   "/ja/golf/": {
     "hash": "254ae4cf5edd",
     "lastmod": "2026-11-13"
@@ -1228,20 +1424,20 @@
     "lastmod": "2026-10-21"
   },
   "/ja/himeji/himeji-kendo-experience-tour/": {
-    "hash": "71a7fbe4879b",
-    "lastmod": "2026-11-27"
+    "hash": "fcb0e18f89c3",
+    "lastmod": "2026-12-17"
   },
   "/ja/hiroshima/": {
     "hash": "9109ad845461",
     "lastmod": "2026-11-29"
   },
   "/ja/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "0fce0e1f6a4f",
-    "lastmod": "2026-11-29"
+    "hash": "94deccafa274",
+    "lastmod": "2026-12-17"
   },
   "/ja/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "f7b34a43a8df",
-    "lastmod": "2026-11-29"
+    "hash": "e0e020b9ba9f",
+    "lastmod": "2026-12-17"
   },
   "/ja/idol/": {
     "hash": "c884b318f457",
@@ -1252,64 +1448,124 @@
     "lastmod": "2026-09-17"
   },
   "/ja/journal/booking-a-maiko-evening/": {
-    "hash": "6e00a37c2c2d",
-    "lastmod": "2026-11-17"
+    "hash": "920581effeb6",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/booking-golf-in-japan/": {
-    "hash": "664cd6e2c9b3",
-    "lastmod": "2026-11-17"
+    "hash": "8b063ca90077",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/choosing-kendo-experience-japan/": {
-    "hash": "ffaefc248292",
-    "lastmod": "2026-11-29"
+    "hash": "96078217ee7d",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "4c1b68764aac",
-    "lastmod": "2026-11-29"
+    "hash": "6972a83c10a9",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/earthquake-in-japan-for-travelers/": {
+    "hash": "2e760879b9a0",
+    "lastmod": "2026-12-19"
+  },
+  "/ja/journal/english-rakugo-tokyo-comparison/": {
+    "hash": "3f7490acb3c6",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/first-golf-round-in-japan/": {
-    "hash": "a6b71f2b7e1b",
-    "lastmod": "2026-11-17"
+    "hash": "4f76e7d54dc3",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/geiko-vs-maiko-kyoto/": {
+    "hash": "8885c92395f0",
+    "lastmod": "2026-12-19"
   },
   "/ja/journal/golf-day-trip-tokyo-cost/": {
-    "hash": "2fa1a6eb33ea",
-    "lastmod": "2026-11-25"
+    "hash": "423b29609484",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/golf-japan-solo-two-players/": {
-    "hash": "70ce6ed4593c",
-    "lastmod": "2026-11-17"
+    "hash": "59c6ba512a13",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/golf-near-mount-fuji-from-tokyo/": {
-    "hash": "a7a2f4ec953a",
-    "lastmod": "2026-11-17"
+    "hash": "59a7f2e0e11c",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/golf-transport-from-tokyo/": {
-    "hash": "7ac707afa493",
-    "lastmod": "2026-11-17"
+    "hash": "47eef62be58c",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/japan-luggage-forwarding-hotel-to-hotel/": {
+    "hash": "8586a1e6afe5",
+    "lastmod": "2026-12-18"
+  },
+  "/ja/journal/kansai-airport-to-namba-icoca/": {
+    "hash": "ddd9f991227b",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/lost-and-found-tokyo/": {
+    "hash": "813485362aa3",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/nihonbashi-tokyo-half-day-itinerary/": {
+    "hash": "733e878a3678",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/play-golf-in-japan-as-a-visitor/": {
-    "hash": "765cf8e6e6ea",
-    "lastmod": "2026-11-17"
+    "hash": "fb7c2c4843b0",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/renting-golf-clubs-shoes-japan/": {
-    "hash": "bcf404b76abc",
-    "lastmod": "2026-11-17"
+    "hash": "743611ac63cd",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/shinkansen-luggage-rules/": {
+    "hash": "8d0f27c4315b",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/shiratani-unsuikyo-hike-yakushima/": {
+    "hash": "da83da9d70f3",
+    "lastmod": "2026-12-17"
   },
   "/ja/journal/tatami-rooms-what-to-know/": {
-    "hash": "4354442a833f",
-    "lastmod": "2026-11-17"
+    "hash": "84f57f90c4d6",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/tobe-pottery-matsuyama-shipping/": {
+    "hash": "ea98fc9ffdc4",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/tokyo-cooking-classes/": {
+    "hash": "ceab64c2d306",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/tokyo-idol-live-guide/": {
+    "hash": "5a28b128ae05",
+    "lastmod": "2026-12-19"
+  },
+  "/ja/journal/tokyo-tea-ceremony-comparison/": {
+    "hash": "c7ed039c2087",
+    "lastmod": "2026-12-18"
   },
   "/ja/journal/when-to-visit-seasons/": {
-    "hash": "7f47a431fda6",
-    "lastmod": "2026-11-17"
+    "hash": "635e055449b4",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/your-name-in-japanese-kanji-tokyo/": {
+    "hash": "7e44357e2e1f",
+    "lastmod": "2026-12-17"
+  },
+  "/ja/journal/yuki-onsen-day-trip-from-hiroshima/": {
+    "hash": "06dac635a8f1",
+    "lastmod": "2026-12-17"
   },
   "/ja/kanazawa/": {
     "hash": "c16dacf824f2",
     "lastmod": "2026-10-21"
   },
   "/ja/kanazawa/kanazawa-kendo-experience-tour/": {
-    "hash": "f890e22aa9b0",
-    "lastmod": "2026-11-27"
+    "hash": "b73db53ce24d",
+    "lastmod": "2026-12-17"
   },
   "/ja/kendo/": {
     "hash": "7147c52605e4",
@@ -1324,52 +1580,52 @@
     "lastmod": "2026-11-26"
   },
   "/ja/kyoto/arashiyama-japanese-knife-workshop/": {
-    "hash": "77b5d49f2bf4",
-    "lastmod": "2026-11-27"
+    "hash": "ab9f9b90c4e3",
+    "lastmod": "2026-12-17"
   },
   "/ja/kyoto/arashiyama-ninja-experience/": {
-    "hash": "3bafb6eb12b4",
-    "lastmod": "2026-11-27"
+    "hash": "ba714132ae73",
+    "lastmod": "2026-12-17"
   },
   "/ja/kyoto/arashiyama-shuriken-casting/": {
-    "hash": "e503e654d278",
-    "lastmod": "2026-11-27"
+    "hash": "4a8063c1ca56",
+    "lastmod": "2026-12-17"
   },
   "/ja/kyoto/bamboo-sky-terrace/": {
     "hash": "c59279d24232",
     "lastmod": "2026-11-27"
   },
   "/ja/kyoto/evening-with-geiko/": {
-    "hash": "5e8e77d475a3",
-    "lastmod": "2026-11-27"
+    "hash": "7022110cb446",
+    "lastmod": "2026-12-17"
   },
   "/ja/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "5f6ccb2a6052",
-    "lastmod": "2026-11-27"
+    "hash": "f27cdc1ca0a6",
+    "lastmod": "2026-12-17"
   },
   "/ja/kyoto/kyoto-kendo-experience-tour/": {
-    "hash": "c75e7db07771",
-    "lastmod": "2026-11-27"
+    "hash": "9eff37ca7da1",
+    "lastmod": "2026-12-17"
   },
   "/ja/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "73620e5bc2f5",
-    "lastmod": "2026-11-27"
+    "hash": "fb72de474fcf",
+    "lastmod": "2026-12-17"
   },
   "/ja/matsuyama/": {
     "hash": "bb39b1e9e2c7",
     "lastmod": "2026-11-27"
   },
   "/ja/matsuyama/matsuyama-tobe-pottery-full-course/": {
-    "hash": "627bd8ef31c0",
-    "lastmod": "2026-11-27"
+    "hash": "677735c12fbc",
+    "lastmod": "2026-12-17"
   },
   "/ja/nagoya/": {
     "hash": "c89050aabda0",
     "lastmod": "2026-10-21"
   },
   "/ja/nagoya/nagoya-kendo-experience-tour/": {
-    "hash": "6ff4d1d2b180",
-    "lastmod": "2026-11-27"
+    "hash": "c6ffb235435b",
+    "lastmod": "2026-12-17"
   },
   "/ja/ninja/": {
     "hash": "991219ca71fa",
@@ -1380,20 +1636,20 @@
     "lastmod": "2026-10-21"
   },
   "/ja/okinawa/okinawa-kendo-experience-tour/": {
-    "hash": "5ccb2e2fb70c",
-    "lastmod": "2026-11-27"
+    "hash": "dd4dad623aa0",
+    "lastmod": "2026-12-17"
   },
   "/ja/osaka/": {
     "hash": "7c5c6c623485",
     "lastmod": "2026-10-21"
   },
   "/ja/osaka/dotonbori-ramen-class/": {
-    "hash": "56bbdac49391",
-    "lastmod": "2026-11-27"
+    "hash": "4d829154f38d",
+    "lastmod": "2026-12-17"
   },
   "/ja/osaka/osaka-kendo-experience-tour/": {
-    "hash": "b5f9fd1a6a39",
-    "lastmod": "2026-11-27"
+    "hash": "db25e0baffc2",
+    "lastmod": "2026-12-17"
   },
   "/ja/performing-arts/": {
     "hash": "37071c15ee56",
@@ -1424,12 +1680,12 @@
     "lastmod": "2026-11-20"
   },
   "/ja/support/": {
-    "hash": "621030202578",
-    "lastmod": "2026-11-20"
+    "hash": "3aa697b589bd",
+    "lastmod": "2026-12-17"
   },
   "/ja/support/babysitter/": {
-    "hash": "81fd4f14cf5b",
-    "lastmod": "2026-11-20"
+    "hash": "919d455526d7",
+    "lastmod": "2026-12-17"
   },
   "/ja/tea-ceremony/": {
     "hash": "c83fd1d4cfaa",
@@ -1440,84 +1696,84 @@
     "lastmod": "2026-11-29"
   },
   "/ja/tokyo/asakusa-english-rakugo-walk/": {
-    "hash": "361122f3674b",
-    "lastmod": "2026-11-29"
+    "hash": "f7e7f5dc1c1f",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/kanji-name-calligraphy/": {
-    "hash": "7523c7ca1dba",
-    "lastmod": "2026-11-27"
+    "hash": "7ac47cc4e38b",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/kichijoji-japanese-cuisine-class/": {
-    "hash": "02d9078b644c",
-    "lastmod": "2026-11-29"
+    "hash": "122687db6d22",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/mt-fuji-golf-day/": {
-    "hash": "8de50b03685e",
-    "lastmod": "2026-11-27"
+    "hash": "121da1106749",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/nerima-herbal-bath-private-spa/": {
-    "hash": "fd49e283cc72",
-    "lastmod": "2026-11-27"
+    "hash": "cc0b84d48ef5",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/nihonbashi-bushido-experience/": {
-    "hash": "fd570790a24a",
-    "lastmod": "2026-11-27"
+    "hash": "fb8340876266",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/nihonbashi-english-rakugo-salon/": {
-    "hash": "2748c964faa0",
-    "lastmod": "2026-11-27"
+    "hash": "3a89cf73052e",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/nihonbashi-japanese-dance-salon/": {
-    "hash": "a08accd1a032",
-    "lastmod": "2026-11-27"
+    "hash": "d3f55b0a8034",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/nihonbashi-kendo-experience/": {
-    "hash": "c555f3bcdf8a",
-    "lastmod": "2026-11-27"
+    "hash": "ee59a0de20a6",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/nihonbashi-shamisen-salon/": {
-    "hash": "a8bef7f33478",
-    "lastmod": "2026-11-27"
+    "hash": "4f1397fe5a94",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/samurai-street-walk-kitasenju/": {
-    "hash": "5ec003ef3198",
-    "lastmod": "2026-11-29"
+    "hash": "aedaf60f6ce8",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/setagaya-omotesenke-tea-ceremony/": {
-    "hash": "39ba4ef2faa3",
-    "lastmod": "2026-11-27"
+    "hash": "416477ff60a5",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/shibuya-ramen-class/": {
-    "hash": "9422879ba704",
-    "lastmod": "2026-11-27"
+    "hash": "d2b86b1eb7b3",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
-    "hash": "8feefcf19403",
-    "lastmod": "2026-11-29"
+    "hash": "1853a5ecaae9",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/tokyo-idol-live-night/": {
-    "hash": "2787f52e6752",
-    "lastmod": "2026-11-27"
+    "hash": "d7d890ec5a9d",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/tokyo-kendo-experience-tour/": {
-    "hash": "87b526ec1f68",
-    "lastmod": "2026-11-27"
+    "hash": "8e1832da707b",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/tokyo-matcha-cultural-experience/": {
-    "hash": "e5f018599866",
-    "lastmod": "2026-11-27"
+    "hash": "3dca2475ccdb",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/tokyo-ninja-zen-night-walk/": {
-    "hash": "53173a793d31",
-    "lastmod": "2026-11-27"
+    "hash": "65bb03eb6ca5",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/tokyo-tate-samurai-sword-experience/": {
-    "hash": "570008307248",
-    "lastmod": "2026-11-29"
+    "hash": "2e15a2fe2a79",
+    "lastmod": "2026-12-17"
   },
   "/ja/tokyo/yotsuya-tea-ceremony/": {
-    "hash": "4df43343fb70",
-    "lastmod": "2026-11-27"
+    "hash": "1fe8c8f75de3",
+    "lastmod": "2026-12-17"
   },
   "/ja/trade/": {
     "hash": "201367b89425",
@@ -1540,36 +1796,36 @@
     "lastmod": "2026-11-27"
   },
   "/ja/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "2349e0eab407",
-    "lastmod": "2026-11-27"
+    "hash": "9fe0eaefc127",
+    "lastmod": "2026-12-17"
   },
   "/ja/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "6b0f407f17f7",
-    "lastmod": "2026-11-27"
+    "hash": "f5650906c99f",
+    "lastmod": "2026-12-17"
   },
   "/ja/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "3d4da2a914ae",
-    "lastmod": "2026-11-27"
+    "hash": "91c722512e71",
+    "lastmod": "2026-12-17"
   },
   "/ja/yakushima/yakushima-jomonsugi-trekking/": {
-    "hash": "7010703923e5",
-    "lastmod": "2026-11-27"
+    "hash": "6a7f4e4e1c42",
+    "lastmod": "2026-12-17"
   },
   "/ja/yakushima/yakushima-sea-turtle-snorkeling/": {
-    "hash": "9f8ad29c312b",
-    "lastmod": "2026-11-27"
+    "hash": "481917d2ca8a",
+    "lastmod": "2026-12-17"
   },
   "/ja/yakushima/yakushima-shiratani-moss-forest/": {
-    "hash": "c9c3f8811531",
-    "lastmod": "2026-11-27"
+    "hash": "508a99729540",
+    "lastmod": "2026-12-17"
   },
   "/ja/yakushima/yakushima-shiratani-taikoiwa-old-growth/": {
-    "hash": "7d86e25db7dc",
-    "lastmod": "2026-11-27"
+    "hash": "f89779c52a0a",
+    "lastmod": "2026-12-17"
   },
   "/ja/yakushima/yakushima-shiratani-taikoiwa/": {
-    "hash": "3b1ec5340cc7",
-    "lastmod": "2026-11-27"
+    "hash": "ffa12dd67d60",
+    "lastmod": "2026-12-17"
   },
   "/ofukuro-dinner/": {
     "hash": "85943877e2e7",
@@ -1636,20 +1892,20 @@
     "lastmod": "2026-10-21"
   },
   "/zh-tw/himeji/himeji-kendo-experience-tour/": {
-    "hash": "d0ba45fbaaa8",
-    "lastmod": "2026-11-27"
+    "hash": "257b90b39809",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/hiroshima/": {
     "hash": "0d590a35b1f3",
     "lastmod": "2026-11-29"
   },
   "/zh-tw/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "49090b5c7a0d",
-    "lastmod": "2026-11-29"
+    "hash": "fe91fc1d27cb",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "1dd9f87348a7",
-    "lastmod": "2026-11-29"
+    "hash": "2f6bb2af9d43",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/idol/": {
     "hash": "99dc0de1c677",
@@ -1660,52 +1916,112 @@
     "lastmod": "2026-09-17"
   },
   "/zh-tw/journal/booking-golf-in-japan/": {
-    "hash": "7b3c0ca40a9d",
-    "lastmod": "2026-11-17"
+    "hash": "b281a7ce4d9e",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/choosing-kendo-experience-japan/": {
-    "hash": "e988e2c56218",
-    "lastmod": "2026-11-29"
+    "hash": "ad3c05e4c9c1",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/choosing-tea-ceremony-kyoto/": {
-    "hash": "25f004aae1e7",
-    "lastmod": "2026-11-29"
+    "hash": "394ff62fd861",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/earthquake-in-japan-for-travelers/": {
+    "hash": "6dc3dc157add",
+    "lastmod": "2026-12-19"
+  },
+  "/zh-tw/journal/english-rakugo-tokyo-comparison/": {
+    "hash": "a1296a422b4b",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/first-golf-round-in-japan/": {
-    "hash": "a96bdb4db06f",
-    "lastmod": "2026-11-17"
+    "hash": "0ddba6f9d2fb",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/geiko-vs-maiko-kyoto/": {
+    "hash": "450cd9761de6",
+    "lastmod": "2026-12-19"
   },
   "/zh-tw/journal/golf-day-trip-tokyo-cost/": {
-    "hash": "20a4e748ed34",
-    "lastmod": "2026-11-25"
+    "hash": "54656c01be25",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/golf-japan-solo-two-players/": {
-    "hash": "468a438be7cb",
-    "lastmod": "2026-11-17"
+    "hash": "7f82d585c51b",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/golf-near-mount-fuji-from-tokyo/": {
-    "hash": "419b5eb23c93",
-    "lastmod": "2026-11-17"
+    "hash": "990458686917",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/golf-transport-from-tokyo/": {
-    "hash": "a90c48819e85",
-    "lastmod": "2026-11-17"
+    "hash": "559161b8c107",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/japan-luggage-forwarding-hotel-to-hotel/": {
+    "hash": "b35ab04ec2ee",
+    "lastmod": "2026-12-18"
+  },
+  "/zh-tw/journal/kansai-airport-to-namba-icoca/": {
+    "hash": "c74769454de4",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/lost-and-found-tokyo/": {
+    "hash": "7d639a61cfe5",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/nihonbashi-tokyo-half-day-itinerary/": {
+    "hash": "940bd1669855",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/play-golf-in-japan-as-a-visitor/": {
-    "hash": "b6eaf879dbf9",
-    "lastmod": "2026-11-17"
+    "hash": "81013124a3a1",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/journal/renting-golf-clubs-shoes-japan/": {
-    "hash": "f0626d489e20",
-    "lastmod": "2026-11-17"
+    "hash": "48e5a3de716b",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/shinkansen-luggage-rules/": {
+    "hash": "ab8b872bdf25",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/shiratani-unsuikyo-hike-yakushima/": {
+    "hash": "26ac43e9ddfd",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/tobe-pottery-matsuyama-shipping/": {
+    "hash": "93f4ba99e166",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/tokyo-cooking-classes/": {
+    "hash": "489206f2b12f",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/tokyo-idol-live-guide/": {
+    "hash": "5e3f8af90baf",
+    "lastmod": "2026-12-19"
+  },
+  "/zh-tw/journal/tokyo-tea-ceremony-comparison/": {
+    "hash": "4012c3e1f448",
+    "lastmod": "2026-12-18"
+  },
+  "/zh-tw/journal/your-name-in-japanese-kanji-tokyo/": {
+    "hash": "4cb5464100fb",
+    "lastmod": "2026-12-17"
+  },
+  "/zh-tw/journal/yuki-onsen-day-trip-from-hiroshima/": {
+    "hash": "23f120823ef8",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kanazawa/": {
     "hash": "50f02c1d1330",
     "lastmod": "2026-10-21"
   },
   "/zh-tw/kanazawa/kanazawa-kendo-experience-tour/": {
-    "hash": "72b6f9fba98b",
-    "lastmod": "2026-11-27"
+    "hash": "c3f6be516fa1",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kendo/": {
     "hash": "64d80e25491f",
@@ -1720,52 +2036,52 @@
     "lastmod": "2026-11-26"
   },
   "/zh-tw/kyoto/arashiyama-japanese-knife-workshop/": {
-    "hash": "659e41d6f5a6",
-    "lastmod": "2026-11-27"
+    "hash": "e94cf51874a7",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kyoto/arashiyama-ninja-experience/": {
-    "hash": "9bde86036a79",
-    "lastmod": "2026-11-27"
+    "hash": "aaa3eee4d0b3",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kyoto/arashiyama-shuriken-casting/": {
-    "hash": "d42fbd173390",
-    "lastmod": "2026-11-27"
+    "hash": "1da1aa548625",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kyoto/bamboo-sky-terrace/": {
     "hash": "83cbb0c081f6",
     "lastmod": "2026-11-27"
   },
   "/zh-tw/kyoto/evening-with-geiko/": {
-    "hash": "7c04b6fe6b9e",
-    "lastmod": "2026-11-27"
+    "hash": "dbf9e1b8d9b8",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "5f6ccb2a6052",
-    "lastmod": "2026-11-27"
+    "hash": "f27cdc1ca0a6",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kyoto/kyoto-kendo-experience-tour/": {
-    "hash": "9c1dccf6577a",
-    "lastmod": "2026-11-27"
+    "hash": "2d1b4a05ef7c",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "4172647effa6",
-    "lastmod": "2026-11-27"
+    "hash": "8d4cd60b2051",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/matsuyama/": {
     "hash": "34c529e6b15f",
     "lastmod": "2026-11-27"
   },
   "/zh-tw/matsuyama/matsuyama-tobe-pottery-full-course/": {
-    "hash": "233149eb1d1c",
-    "lastmod": "2026-11-27"
+    "hash": "5590b751843b",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/nagoya/": {
     "hash": "5fa6242f9a39",
     "lastmod": "2026-10-21"
   },
   "/zh-tw/nagoya/nagoya-kendo-experience-tour/": {
-    "hash": "444cd0a900f6",
-    "lastmod": "2026-11-27"
+    "hash": "ddd4beca496e",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/ninja/": {
     "hash": "efdf5616bae9",
@@ -1776,20 +2092,20 @@
     "lastmod": "2026-10-21"
   },
   "/zh-tw/okinawa/okinawa-kendo-experience-tour/": {
-    "hash": "993a49ce5e16",
-    "lastmod": "2026-11-27"
+    "hash": "b694c058e746",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/osaka/": {
     "hash": "e225322bf2fb",
     "lastmod": "2026-10-21"
   },
   "/zh-tw/osaka/dotonbori-ramen-class/": {
-    "hash": "dac1d9fcf5bc",
-    "lastmod": "2026-11-27"
+    "hash": "ad5e7e35b6ff",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/osaka/osaka-kendo-experience-tour/": {
-    "hash": "e2269a395052",
-    "lastmod": "2026-11-27"
+    "hash": "d8db89aafb0f",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/performing-arts/": {
     "hash": "d3c28a825bf7",
@@ -1820,12 +2136,12 @@
     "lastmod": "2026-11-20"
   },
   "/zh-tw/support/": {
-    "hash": "621030202578",
-    "lastmod": "2026-11-20"
+    "hash": "3aa697b589bd",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/support/babysitter/": {
-    "hash": "81fd4f14cf5b",
-    "lastmod": "2026-11-20"
+    "hash": "919d455526d7",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tea-ceremony/": {
     "hash": "9b35485f0bc6",
@@ -1836,84 +2152,84 @@
     "lastmod": "2026-11-29"
   },
   "/zh-tw/tokyo/asakusa-english-rakugo-walk/": {
-    "hash": "edc60c2c9af7",
-    "lastmod": "2026-11-29"
+    "hash": "4eeac3e523bd",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/kanji-name-calligraphy/": {
-    "hash": "89f5093fbf38",
-    "lastmod": "2026-11-27"
+    "hash": "3ce7eb68cf5d",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/kichijoji-japanese-cuisine-class/": {
-    "hash": "92857c0efd30",
-    "lastmod": "2026-11-29"
+    "hash": "f27605249cb7",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/mt-fuji-golf-day/": {
-    "hash": "211dab7b82e8",
-    "lastmod": "2026-11-27"
+    "hash": "e56aae1d93f3",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/nerima-herbal-bath-private-spa/": {
-    "hash": "9f94e3d8da45",
-    "lastmod": "2026-11-27"
+    "hash": "0626b3ed854b",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/nihonbashi-bushido-experience/": {
-    "hash": "e36fe4c26414",
-    "lastmod": "2026-11-27"
+    "hash": "69e63c3ae58e",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/nihonbashi-english-rakugo-salon/": {
-    "hash": "68efc48e754f",
-    "lastmod": "2026-11-27"
+    "hash": "32c96615b754",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/nihonbashi-japanese-dance-salon/": {
-    "hash": "daeee22d3f77",
-    "lastmod": "2026-11-27"
+    "hash": "3b183dbf328b",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/nihonbashi-kendo-experience/": {
-    "hash": "35a810c7f0e2",
-    "lastmod": "2026-11-27"
+    "hash": "b22f039a02f5",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/nihonbashi-shamisen-salon/": {
-    "hash": "7451fef7d440",
-    "lastmod": "2026-11-27"
+    "hash": "6a9aedc85f5b",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/samurai-street-walk-kitasenju/": {
-    "hash": "6876dd9c8ad4",
-    "lastmod": "2026-11-29"
+    "hash": "115b30c0e098",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/setagaya-omotesenke-tea-ceremony/": {
-    "hash": "d29273881ef5",
-    "lastmod": "2026-11-27"
+    "hash": "3add5dd5900f",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/shibuya-ramen-class/": {
-    "hash": "2ae45e60e7f5",
-    "lastmod": "2026-11-27"
+    "hash": "6506e32e9359",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
-    "hash": "538a90a403f4",
-    "lastmod": "2026-11-29"
+    "hash": "ab244dbb2cf6",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/tokyo-idol-live-night/": {
-    "hash": "ce2bbbcaeb97",
-    "lastmod": "2026-11-27"
+    "hash": "ef285a73126f",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/tokyo-kendo-experience-tour/": {
-    "hash": "76b3f453985d",
-    "lastmod": "2026-11-27"
+    "hash": "e5c7cb923e3d",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/tokyo-matcha-cultural-experience/": {
-    "hash": "5e20a39c801a",
-    "lastmod": "2026-11-27"
+    "hash": "3967f625d661",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/tokyo-ninja-zen-night-walk/": {
-    "hash": "18b0cfe41d42",
-    "lastmod": "2026-11-27"
+    "hash": "5a680e80c9d5",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/": {
-    "hash": "cb59fdc85be4",
-    "lastmod": "2026-11-29"
+    "hash": "93a38c255722",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/tokyo/yotsuya-tea-ceremony/": {
-    "hash": "b88217f0abf1",
-    "lastmod": "2026-11-27"
+    "hash": "b95df5e4f380",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/trade/": {
     "hash": "240733d0c108",
@@ -1936,35 +2252,35 @@
     "lastmod": "2026-11-27"
   },
   "/zh-tw/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "11c08ea8bd86",
-    "lastmod": "2026-11-27"
+    "hash": "66d860120d0c",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "6f6951c5318c",
-    "lastmod": "2026-11-27"
+    "hash": "61db853b69b3",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "5d15c472b05d",
-    "lastmod": "2026-11-27"
+    "hash": "913fef15b92c",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/yakushima/yakushima-jomonsugi-trekking/": {
-    "hash": "b5a81addd48f",
-    "lastmod": "2026-11-27"
+    "hash": "20ba142a82eb",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/yakushima/yakushima-sea-turtle-snorkeling/": {
-    "hash": "2addc65aab60",
-    "lastmod": "2026-11-27"
+    "hash": "78a5d5b8918c",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/yakushima/yakushima-shiratani-moss-forest/": {
-    "hash": "4a35a7f5a5e6",
-    "lastmod": "2026-11-27"
+    "hash": "5844fb4f4520",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/yakushima/yakushima-shiratani-taikoiwa-old-growth/": {
-    "hash": "5d26d0bdfafe",
-    "lastmod": "2026-11-27"
+    "hash": "9d6ca5e5330c",
+    "lastmod": "2026-12-17"
   },
   "/zh-tw/yakushima/yakushima-shiratani-taikoiwa/": {
-    "hash": "b807899a75d0",
-    "lastmod": "2026-11-27"
+    "hash": "4e955be4b4ef",
+    "lastmod": "2026-12-17"
   }
 }

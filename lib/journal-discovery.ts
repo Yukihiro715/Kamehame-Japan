@@ -29,6 +29,7 @@ export const labels = {
     "tokyo": "Tokyo",
     "kyoto": "Kyoto",
     "matsuyama": "Matsuyama",
+    "yakushima": "Yakushima", "osaka": "Osaka",
     "hiroshima": "Hiroshima",
     "rail": "Shinkansen",
     "fuji": "Mt. Fuji"
@@ -60,6 +61,7 @@ export const labels = {
     "tokyo": "東京",
     "kyoto": "京都",
     "matsuyama": "松山",
+    "yakushima": "屋久島", "osaka": "大阪",
     "hiroshima": "広島",
     "rail": "新幹線",
     "fuji": "富士山"
@@ -91,6 +93,7 @@ export const labels = {
     "tokyo": "Tokio",
     "kyoto": "Kioto",
     "matsuyama": "Matsuyama",
+    "yakushima": "Yakushima", "osaka": "Osaka",
     "hiroshima": "Hiroshima",
     "rail": "Shinkansen",
     "fuji": "Monte Fuji"
@@ -122,6 +125,7 @@ export const labels = {
     "tokyo": "Tokyo",
     "kyoto": "Kyoto",
     "matsuyama": "Matsuyama",
+    "yakushima": "Yakushima", "osaka": "Osaka",
     "hiroshima": "Hiroshima",
     "rail": "Shinkansen",
     "fuji": "Mont Fuji"
@@ -153,16 +157,29 @@ export const labels = {
     "tokyo": "東京",
     "kyoto": "京都",
     "matsuyama": "松山",
+    "yakushima": "屋久島", "osaka": "大阪",
     "hiroshima": "廣島",
     "rail": "新幹線",
     "fuji": "富士山"
   }
 };
 type Topic = "crafts"|"food"|"culture"|"sports"|"travel"|"golf";
-type Tag = Topic|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail";
-type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string]>>;
+type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail";
+type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "shiratani-unsuikyo-hike-yakushima": {"tags": ["sports", "yakushima"], "ja": ["屋久島・苔むす森と太鼓岩の選び方", "苔むす森が目当てなら、半日で往復できます。 KAMEHAME JAPANのガイド付きコースでは、森で折り返せば約4時間、太鼓岩まで登れば約7時間、原生林歩道も歩くと約8時間半です。"], "en": ["Yakushima: Moss Forest or Taikoiwa?", "Half a day is enough for a round trip to the Moss Forest. On KAMEHAME JAPAN’s guided hikes, allow about 4 hours to the forest and back, 7 hours for Taikoiwa Rock or 8½ hours if you take the old-growth forest trail to the rock."], "es": ["Yakushima: bosque de musgo o Taikoiwa", "Medio día basta para ir al bosque de musgo y volver. Las excursiones guiadas de KAMEHAME JAPAN duran unas 4 horas si das la vuelta en el bosque, 7 si subes a la roca de Taikoiwa y 8 horas y media si también recorres el sendero del bosque primario."], "fr": ["Yakushima : mousse ou panorama ?", "Une demi-journée suffit pour faire l’aller-retour jusqu’à la forêt de mousse. Avec les guides de KAMEHAME JAPAN, comptez environ 4 h pour cette balade, 7 h pour monter jusqu’au rocher de Taikoiwa et 8 h 30 en passant aussi par la forêt primaire."], "zh-tw": ["屋久島・苔蘚森林還是太鼓岩？", "如果只想走到苔蘚森林，半天就能往返。以 KAMEHAME JAPAN 的導覽行程來說，在森林折返約需 4 小時，登上太鼓岩約需 7 小時，繞經原生林步道再上太鼓岩則約需 8 個半小時。"]},
+  "kansai-airport-to-namba-icoca": {"tags": ["travel", "osaka"], "ja": ["関空からなんばへ、ICOCAで乗れる？", "ICOCAだけで南海なんば駅へ行くなら「空港急行」を選びます。 特急ラピートには特急券が必要です。スマホで購入済みの人は、改札にタッチする前に「乗車券付き」かどうかを確認してください。"], "en": ["KIX to Namba with ICOCA", "To reach Nankai Namba Station with just an ICOCA card, take the Airport Express. The Rapi:t limited express requires an extra ticket. If you’ve already bought a ticket on your phone, check whether it includes the base fare before tapping in."], "es": ["De Kansai a Namba con ICOCA", "Para llegar a Nankai Namba solo con tu ICOCA, toma el Airport Express. El expreso limitado Rapi:t requiere un suplemento. Si ya compraste un billete en el móvil, comprueba si incluye la tarifa base antes de acercar la tarjeta al lector."], "fr": ["Du Kansai à Namba avec ICOCA", "Pour rejoindre la gare de Nankai Namba avec votre seule carte ICOCA, prenez l’Airport Express. Le Rapi:t nécessite un supplément. Si vous avez déjà acheté un billet sur votre téléphone, vérifiez si le trajet de base est compris avant de passer la carte sur le lecteur."], "zh-tw": ["關西機場到難波能刷 ICOCA 嗎？", "只想刷 ICOCA 到南海難波站，請搭「空港急行」。搭特急 Rapi:t 還需要特急券。已用手機購票的話，進站刷卡前先確認票券是否包含乘車券。"]},
+
+  "english-rakugo-tokyo-comparison": {"tags":["culture","tokyo"],"ja":["東京の英語落語3体験"],"en":["English rakugo in Tokyo: 3 shows"],"es":["Rakugo en inglés en Tokio: 3 opciones"],"fr":["Rakugo en anglais à Tokyo : 3 sorties"],"zh-tw":["東京英語落語體驗三選"]},
+  "lost-and-found-tokyo": {
+    tags: ["travel","tokyo"],
+    "ja": ["東京で忘れ物をしたら","東京で荷物をなくしたら、心当たりのある駅や施設に連絡しましょう。複数の場所が候補にある場合は「find chat」を使って、対応する鉄道会社や商業施設へまとめて問い合わせることができます。街中で落とした場合や場所が分からない場合は、警察署や交番にも届け出てください。"],
+    "en": ["Lost and found in Tokyo","If you lose something in Tokyo, contact the station or venue where you may have left it. Use find chat to ask several participating railways and shopping centres at once. If you dropped it in the street or are unsure where, also report it to a police station or koban."],
+    "es": ["Objetos perdidos en Tokio","Si pierdes algo en Tokio, contacta con la estación o el establecimiento donde pudo quedarse. Con find chat puedes consultar a varias compañías ferroviarias y centros comerciales adheridos a la vez. Si lo perdiste en la calle o no sabes dónde, avisa también en una comisaría o koban."],
+    "fr": ["Objets perdus à Tokyo","À Tokyo, contactez la gare ou l’établissement où vous pensez avoir laissé l’objet. Avec find chat, interrogez en une fois plusieurs compagnies ferroviaires et centres commerciaux partenaires. En cas de perte dans la rue ou dans un lieu inconnu, faites aussi une déclaration au commissariat ou au koban."],
+    "zh-tw": ["東京失物招領指南","在東京遺失行李，先聯絡可能遺落的車站或設施。若有幾個可能的地點，可用 find chat 同時查詢多家合作鐵路公司及商場。若掉在街頭或不確定地點，也請向警察署或派出所報失。"],
+  },
   "yuki-onsen-day-trip-from-hiroshima": {
     "tags": [
       "food",
@@ -256,7 +273,17 @@ export function journalInfo(a: Article, lang: Lang) {
 }
 export function suggestions(article: Article, list: Article[], lang: Lang) {
   const preferred = [...(article.relatedArticles ?? [])];
-  if (article.slug === "when-to-visit-seasons") preferred.unshift("shinkansen-luggage-rules", "yuki-onsen-day-trip-from-hiroshima");
+  if (article.slug === "nihonbashi-tokyo-half-day-itinerary") preferred.unshift("english-rakugo-tokyo-comparison");
+  if (article.slug === "shinkansen-luggage-rules") preferred.unshift("lost-and-found-tokyo", "kansai-airport-to-namba-icoca");
+  if (article.slug === "when-to-visit-seasons") preferred.unshift("shiratani-unsuikyo-hike-yakushima", "shinkansen-luggage-rules", "yuki-onsen-day-trip-from-hiroshima");
+  if (article.slug === "yuki-onsen-day-trip-from-hiroshima") preferred.unshift("shiratani-unsuikyo-hike-yakushima");
+  // The seasonal guide is available only in some languages. Prefer a
+  // relevant local guide when it cannot be offered in the reader's language.
+  if (!list.some(a => a.slug === "when-to-visit-seasons")) {
+    const slot = preferred.indexOf("when-to-visit-seasons");
+    if (slot >= 0 && article.slug === "shiratani-unsuikyo-hike-yakushima") preferred[slot] = "shinkansen-luggage-rules";
+    if (slot >= 0 && article.slug === "kansai-airport-to-namba-icoca") preferred[slot] = "choosing-tea-ceremony-kyoto";
+  }
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);

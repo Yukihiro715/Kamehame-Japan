@@ -47,6 +47,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LangHome({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const { popular, golfLanding } = await homeData(lang);
-  return <HomePage lang={lang} popular={popular} golfLanding={golfLanding} />;
+  const { popular, golfLanding, busFromYen } = await homeData(lang);
+  return <HomePage lang={lang} popular={popular} golfLanding={golfLanding} busFromYen={busFromYen} />;
 }

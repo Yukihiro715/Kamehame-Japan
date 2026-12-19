@@ -60,7 +60,11 @@ test('built HTML exposes experience graphs and comparison links without running 
   assert.equal(entity.offers.availability,'https://schema.org/LimitedAvailability');
   for(const slug of ['choosing-kendo-experience-japan','choosing-tea-ceremony-kyoto']){
    const article=await render(`/${lang}/journal/${slug}/`);
-   assert.ok(article.includes('<caption>'));assert.ok(article.includes('"@type":"Article"'));
+   // Titles sit outside the frame. Verify accessible table names in the static HTML.
+   const tables = article.match(/<table class="article-table"[^>]*>/g) ?? [];
+   assert.ok(tables.length > 0);
+   for (const table of tables) assert.match(table, /aria-label="[^"]+"/);
+   assert.ok(article.includes('"@type":"Article"'));
    if(lang!=='en'&&slug.includes('tea'))assert.ok(article.includes('href="/en/kyoto/kyoto-higashiyama-annex-tea-ceremony/"'),'untranslated options link to their actual English routes');
   }
  }

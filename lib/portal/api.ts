@@ -36,7 +36,7 @@ import { experienceTerms, experiencePopularity, hotelDashboard, hotelReservation
 import * as ops from "./ops";
 import { busEnquiryDetail, busEnquiryList, busEnquiryResendPartner, busEnquirySetNote, busEnquirySetStatus } from "@/lib/golfpaq-ops";
 import type { GolfpaqEnquiryEnv } from "@/lib/golfpaq-enquiry";
-import { readGolfpaqSnapshot } from "@/lib/golfpaq";
+import { golfpaqVisible, readGolfpaqSnapshot } from "@/lib/golfpaq";
 import { courseList, loadAutoNames, saveCourse } from "@/lib/golf-courses-db";
 import { qrPng, qrSvg } from "./qr";
 import { ApiError, bad, forbidden, int, isoDate, json, notFound, periodBounds, presetPeriod, readJson, resolvePublicOrigin, str } from "./util";
@@ -801,12 +801,13 @@ async function opsApi(ctx: Ctx, path: string[]): Promise<Response> {
   }
   if (head === "popular") {
     // The home page's "Popular right now" order (lib/popular.ts).
-    if (get) { await requireOps(ctx); return json({ ok: true, ...(await popularOverview(ctx.db)) }); }
+    const popularOpts = { bus: golfpaqVisible(ctx.env as { KH_ENV?: string; GOLFPAQ_LIVE?: string }) };
+    if (get) { await requireOps(ctx); return json({ ok: true, ...(await popularOverview(ctx.db, new Date(), popularOpts)) }); }
     if (post) {
       const p = await requireOps(ctx, ...BOOKING);
       const b = await readJson(ctx.request);
-      try { await savePopularSetting(ctx.db, { mode: b.mode, slugs: b.slugs, by: p.email }); } catch (e) { throw bad(e instanceof Error ? e.message : "bad_request"); }
-      return json({ ok: true, ...(await popularOverview(ctx.db)) });
+      try { await savePopularSetting(ctx.db, { mode: b.mode, slugs: b.slugs, by: p.email }, popularOpts); } catch (e) { throw bad(e instanceof Error ? e.message : "bad_request"); }
+      return json({ ok: true, ...(await popularOverview(ctx.db, new Date(), popularOpts)) });
     }
   }
   if (head === "bus-tours") {

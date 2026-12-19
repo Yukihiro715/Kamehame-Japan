@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     // The commission ledger: the reservation and its referral are fixed before the payment page opens.
     const referral = await attachExperienceOrder(env, request, order);
     if (referral) order.referral = { reservationId: referral.reservationId, hotelPublicId: referral.hotelPublicId };
-    const result = await openExperienceCheckout(env, order);
+    const result = await openExperienceCheckout(env, order, origin === "https://www.kamehame-japan.com");
     const recovery = result.ok && "reference" in result && result.reference
       ? await issueReceipt(env, result.reference, order.email, order.lang) : undefined;
     return Response.json({ ...result, recovery }, { status: result.ok ? 200 : 409, headers });
