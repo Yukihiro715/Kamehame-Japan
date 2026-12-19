@@ -747,6 +747,524 @@ const ARTICLES: Article[] = [
       },
     },
   },
+  {
+    slug: "geiko-vs-maiko-kyoto",
+    date: "2026-12-19",
+    updated: "2026-12-19",
+    minutes: 4,
+    experiences: [
+      "evening-with-geiko"
+    ],
+    img: "/images/cat-geisha.jpg",
+    alt: "A maiko holding an open fan in Miyagawacho",
+    relatedArticles: [
+      "choosing-tea-ceremony-kyoto",
+      "nihonbashi-tokyo-half-day-itinerary",
+      "english-rakugo-tokyo-comparison"
+    ],
+    copy: {
+      ja: {
+        title: "京都の芸妓と舞妓の違いは？立方・地方と三味線の生演奏の選び方",
+        description: "京都の芸妓・舞妓、舞を担当する立方と伴奏する地方の違いを解説。祇園・東山の貸切お座敷で、録音と生演奏を選ぶときの人数と料金を比較します。",
+        standfirst: "京都では、花街で舞や音楽などの芸を披露する女性を芸妓（げいこ）、芸妓を目指して修業中の人を舞妓（まいこ）と呼びます。三味線の生演奏を聴きたいときは、出演者の人数に加えて「地方（じかた）」が同席するかを確認しましょう。",
+        keywords: "芸妓 芸子 舞妓 芸者 京都 地方 立方 祇園 お座敷",
+        alt: "扇を広げた宮川町の舞妓",
+        editorial: {
+          author: "KAMEHAME JAPAN編集部",
+          note: "",
+          imageCaption: "写真は文化の紹介用です。写真の人物や場所を指定するプランではありません。"
+        },
+        body: [
+          "京都のお座敷を探していて「出演者は2名です」と言われたら、どんな光景を思い浮かべますか。扇を手にした二人が並んで舞う姿でしょうか。それとも、一人が三味線を弾き、その音に合わせてもう一人が舞う姿でしょうか。",
+          "## 芸妓と舞妓は、修業の段階が違う",
+          "海外でよく使われる「ゲイシャ」にあたる京都の呼び方が「げいこ」です。舞妓は稽古に通いながら、お座敷でお客様と話し、舞を披露します。修業中の舞妓にも、実際に舞う機会があります。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/exp-geisha.jpg",
+                href: "/images/exp-geisha.jpg",
+                alt: "扇を使って舞う舞妓。手元の角度にも注目してみましょう。",
+                label: "扇を使って舞う舞妓。手元の角度にも注目してみましょう。"
+              }
+            ]
+          },
+          "## 舞を担う立方と音楽を担う地方",
+          "[京都伝統伎芸振興財団の解説](https://www.ookinizaidan.com/kagai/geiko/)によると、舞を担当するのが立方（たちかた）、三味線や唄などで舞を支えるのが地方（じかた）です。両方をこなす芸妓もいます。「地方」はここでは「ちほう」とは読みません。",
+          "初めて見るなら、扇が止まる瞬間に耳を澄ませてみてください。三味線の音が先に途切れるのか、音が残るうちに手が止まるのか。一曲の中で、舞と音の関係を追う楽しみが生まれます。",
+          "## 京都の貸切お座敷で選べる3つの組み合わせ",
+          "[祇園・東山の貸切お座敷](/ja/kyoto/evening-with-geiko/)で、舞と会話を中心に楽しむなら基本プラン。演奏する手元も見たいなら地方付きです。舞う側に2名を希望する場合は、地方を含めて計3名のプランを選びます。",
+          {
+            type: "table",
+            caption: "京都の貸切お座敷で選べる3つの組み合わせ",
+            headings: [
+              "芸妓または舞妓",
+              "伴奏",
+              "大人2名総額",
+              "大人4名総額"
+            ],
+            rows: [
+              [
+                "1名",
+                "録音",
+                "161,000",
+                "195,000"
+              ],
+              [
+                "1名",
+                "地方1名・三味線生演奏",
+                "238,000",
+                "272,000"
+              ],
+              [
+                "2名",
+                "地方1名・三味線生演奏",
+                "315,000",
+                "349,000"
+              ]
+            ]
+          },
+          "2026年12月19日確認。単位は円、通常期の税込総額です。KAMEHAME JAPANの対象商品で、食事・飲み物・個室・通訳ガイドを含みます。3月15日〜5月31日と10月1日〜11月30日は繁忙期料金、6名以上は見積もりです。",
+          "地方を1名加えると基本料金に1組77,000円が加わります。均等に分けると2名なら1人38,500円、4名なら19,250円の追加です。最後のプランは基本料金に154,000円を加えた金額です。",
+          {
+            type: "link",
+            text: "",
+            label: "京都のお座敷の希望日と人数別料金を確認する",
+            href: "/ja/kyoto/evening-with-geiko/"
+          },
+          "## 当日、通訳を通して聞いてみたいこと",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/city-kyoto.jpg",
+                href: "/images/city-kyoto.jpg",
+                alt: "京都・八坂通の朝。写真は会場への道順を示すものではありません。",
+                label: "京都・八坂通の朝。写真は会場への道順を示すものではありません。"
+              }
+            ]
+          },
+          "「今の曲は、京都のどの季節を描いていますか」「扇を閉じたところでは、何を表していたのですか」。舞が終わってから、気になった一場面を伝えると会話のきっかけになります。",
+          "## よくある質問",
+          "### 芸妓と舞妓が必ず一人ずつ来ますか？",
+          "「芸妓または舞妓2名」は組み合わせを保証する表記ではありません。希望があれば予約リクエスト時に伝え、手配可能な内容を確認してください。",
+          "### 日本語が話せなくても参加できますか？",
+          "はい。約2時間のプログラムには英語・スペイン語・フランス語のいずれかの通訳ガイドが付きます。希望言語をお知らせください。",
+          "## 出典・写真",
+          {
+            type: "list",
+            items: [
+              "[京都伝統伎芸振興財団「芸妓について」](https://www.ookinizaidan.com/kagai/geiko/)",
+              "[KAMEHAME JAPAN · 京都のお座敷の希望日と人数別料金を確認する](/ja/kyoto/evening-with-geiko/)",
+              "[Maiko & Geiko](https://commons.wikimedia.org/wiki/File:Maiko_in_Miyagawa,_Kyoto_Prefecture;_November_2018_%2802%29.jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · サイズ調整・トリミング",
+              "[Japanexperterna.se](https://commons.wikimedia.org/wiki/File:Maiko_dance_Tomitsuyu.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · サイズ調整・トリミング",
+              "[Basile Morin](https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29,_Kyoto,_Japan.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · サイズ調整・トリミング"
+            ]
+          }
+        ]
+      },
+      en: {
+        title: "Geiko vs Maiko in Kyoto: Who Dances and Who Plays the Shamisen?",
+        description: "Learn how Kyoto geiko and maiko differ, what tachikata and jikata do, and what live music adds to the cost of a private dinner in Gion or Higashiyama.",
+        standfirst: "In Kyoto, a geiko is a professional artist trained in traditional arts such as dance and music. A maiko is an apprentice. For live shamisen, look for a jikata, the musician, in the line-up.",
+        keywords: "geisha Kyoto geiko vs maiko difference Gion jikata tachikata dinner",
+        alt: "A maiko holding an open fan in Miyagawacho",
+        editorial: {
+          author: "KAMEHAME JAPAN Editorial Team",
+          note: "",
+          imageCaption: "Photos illustrate the culture. The people and locations pictured are not guaranteed."
+        },
+        body: [
+          "If a Kyoto dinner lists two artists, what do you picture? Two dancers opening their fans together, or one dancer moving to the sound of the other artist’s shamisen?",
+          "Geiko and maiko describe stages of training",
+          "Geiko is Kyoto’s term for what many visitors know as a geisha. A maiko takes lessons and also works at private gatherings called ozashiki, where she talks with guests and performs dances.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/exp-geisha.jpg",
+                href: "/images/exp-geisha.jpg",
+                alt: "A maiko dances with a fan. Watch the angle of her wrist.",
+                label: "A maiko dances with a fan. Watch the angle of her wrist."
+              }
+            ]
+          },
+          "Tachikata and jikata describe roles",
+          "The [official guide to Kyoto’s five geisha districts](https://www.ookinizaidan.com/kagai/geiko/) distinguishes the dancer, or tachikata, from the jikata who accompanies the dance with shamisen, singing or other music. Some geiko can do both. Here the characters 地方 are read jikata.",
+          "Try listening just as the fan stops moving. Does the last note fade first, or does the dancer’s hand go still while the string is still ringing? Follow that exchange through a single piece.",
+          "Three line-ups for a private Kyoto dinner",
+          "For [this private dinner in Gion or Higashiyama](/en/kyoto/evening-with-geiko/), the basic plan suits guests interested in dance and conversation. To watch the musician play, choose live shamisen. For two dance hosts, select the trio that includes a musician.",
+          {
+            type: "table",
+            caption: "ee line-ups for a private Kyoto dinner",
+            headings: [
+              "Geiko or maiko hosting",
+              "Music",
+              "2 adults total",
+              "4 adults total"
+            ],
+            rows: [
+              [
+                "1",
+                "Recorded",
+                "161,000",
+                "195,000"
+              ],
+              [
+                "1",
+                "1 jikata, live shamisen",
+                "238,000",
+                "272,000"
+              ],
+              [
+                "2",
+                "1 jikata, live shamisen",
+                "315,000",
+                "349,000"
+              ]
+            ]
+          },
+          "Checked 19 December 2026. Regular-season group totals in yen include tax, food, drinks, private room and interpreter guide for this KAMEHAME JAPAN experience. Peak rates apply March 15–May 31 and October 1–November 30. Groups of six or more need a quote.",
+          "Adding the musician costs ¥77,000 per group above the base rate. Split equally, that adds ¥38,500 each for two guests or ¥19,250 each for four. The trio costs ¥154,000 above the base rate.",
+          {
+            type: "link",
+            text: "",
+            label: "Check dates and group prices for a Kyoto dinner",
+            href: "/en/kyoto/evening-with-geiko/"
+          },
+          "What to ask through your interpreter",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/city-kyoto.jpg",
+                href: "/images/city-kyoto.jpg",
+                alt: "Morning on Yasaka Street in Kyoto. This view is for context only.",
+                label: "Morning on Yasaka Street in Kyoto. This view is for context only."
+              }
+            ]
+          },
+          "After the dance, pick a moment you remember. “Which season in Kyoto does this song evoke?” or “What did it mean when you closed the fan?” gives your host a place to start.",
+          "## Frequently asked questions",
+          "### Does booking two hosts guarantee one geiko and one maiko?",
+          "No. Two geiko or maiko does not specify the mix. Mention preferences in your request and check what can be arranged.",
+          "### Can I attend without speaking Japanese?",
+          "Yes. The two-hour experience includes an interpreter guide in English, Spanish or French. Request your preferred language.",
+          "## Sources and photos",
+          {
+            type: "list",
+            items: [
+              "[Kyoto’s five kagai · Geiko](https://www.ookinizaidan.com/kagai/geiko/)",
+              "[KAMEHAME JAPAN · Check dates and group prices for a Kyoto dinner](/en/kyoto/evening-with-geiko/)",
+              "[Maiko & Geiko](https://commons.wikimedia.org/wiki/File:Maiko_in_Miyagawa,_Kyoto_Prefecture;_November_2018_%2802%29.jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · Resized and cropped",
+              "[Japanexperterna.se](https://commons.wikimedia.org/wiki/File:Maiko_dance_Tomitsuyu.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · Resized and cropped",
+              "[Basile Morin](https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29,_Kyoto,_Japan.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Resized and cropped"
+            ]
+          }
+        ]
+      },
+      es: {
+        title: "Geiko y maiko en Kioto: ¿quién baila y quién toca el shamisen?",
+        description: "Conoce las diferencias entre geiko y maiko, el papel de tachikata y jikata y el precio de la música en vivo en una cena privada en Kioto.",
+        standfirst: "En Kioto, una geiko es una artista profesional formada en artes tradicionales como la danza y la música. Una maiko es aprendiz. Para escuchar shamisen en directo, comprueba si participa una jikata, la intérprete musical.",
+        keywords: "geisha geiko maiko diferencias Kioto cena privada",
+        alt: "Maiko con abanico abierto en Miyagawacho",
+        editorial: {
+          author: "Redacción de KAMEHAME JAPAN",
+          note: "",
+          imageCaption: "Fotos ilustrativas. No se garantizan las artistas ni los lugares de las imágenes."
+        },
+        body: [
+          "Si una cena en Kioto anuncia a dos artistas, ¿imaginas a dos bailarinas abriendo sus abanicos a la vez o a una bailando mientras la otra toca el shamisen?",
+          "Geiko y maiko indican etapas de formación",
+          "Geiko es el término de Kioto para la figura conocida como geisha. La maiko combina sus clases con reuniones privadas llamadas ozashiki, donde conversa con los invitados y baila.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/exp-geisha.jpg",
+                href: "/images/exp-geisha.jpg",
+                alt: "Una maiko baila con un abanico. Observa el ángulo de la muñeca.",
+                label: "Una maiko baila con un abanico. Observa el ángulo de la muñeca."
+              }
+            ]
+          },
+          "Tachikata y jikata indican funciones",
+          "Según la [fundación de las artes tradicionales de Kioto](https://www.ookinizaidan.com/kagai/geiko/), la tachikata baila y la jikata acompaña la danza con shamisen, canto u otra música. Algunas geiko dominan ambas funciones. Aquí 地方 se lee jikata.",
+          "Escucha justo cuando se detiene el abanico. ¿Se apaga primero la nota o se para la mano mientras aún vibra la cuerda? Sigue ese diálogo a lo largo de la pieza.",
+          "Tres opciones para una cena privada en Kioto",
+          "En [esta cena privada en Gion o Higashiyama](/es/kyoto/evening-with-geiko/), el plan básico ofrece danza y conversación. Para ver cómo se toca el shamisen, elige shamisen en directo. Para dos bailarinas, elige el trío con acompañamiento.",
+          {
+            type: "table",
+            caption: "s opciones para una cena privada en Kioto",
+            headings: [
+              "Anfitrionas geiko o maiko",
+              "Música",
+              "Total 2 adultos",
+              "Total 4 adultos"
+            ],
+            rows: [
+              [
+                "1",
+                "Grabación",
+                "161.000",
+                "195.000"
+              ],
+              [
+                "1",
+                "1 jikata, shamisen en vivo",
+                "238.000",
+                "272.000"
+              ],
+              [
+                "2",
+                "1 jikata, shamisen en vivo",
+                "315.000",
+                "349.000"
+              ]
+            ]
+          },
+          "Consulta del 19 de diciembre de 2026. Totales en yenes por grupo en temporada normal para esta experiencia de KAMEHAME JAPAN. Incluyen impuestos, comida, bebidas, sala privada y guía intérprete. Temporada alta del 15 de marzo al 31 de mayo y del 1 de octubre al 30 de noviembre. Desde seis personas, pide presupuesto.",
+          "Añadir una jikata cuesta 77.000 yenes por grupo sobre la tarifa base. Dividido a partes iguales son 38.500 yenes más por persona entre dos o 19.250 entre cuatro. El trío suma 154.000 yenes a la base.",
+          {
+            type: "link",
+            text: "",
+            label: "Consultar fechas y tarifas de grupo en Kioto",
+            href: "/es/kyoto/evening-with-geiko/"
+          },
+          "Qué preguntar con ayuda del intérprete",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/city-kyoto.jpg",
+                href: "/images/city-kyoto.jpg",
+                alt: "Calle Yasaka por la mañana en Kioto. Imagen de ambiente.",
+                label: "Calle Yasaka por la mañana en Kioto. Imagen de ambiente."
+              }
+            ]
+          },
+          "Al terminar el baile, elige un momento que recuerdes. «¿Qué estación de Kioto evoca la canción?» o «¿Qué representaba el gesto de cerrar el abanico?» pueden abrir la conversación.",
+          "## Preguntas frecuentes",
+          "### ¿Dos anfitrionas garantizan una geiko y una maiko?",
+          "No se garantiza esa combinación. Indica tus preferencias al solicitar la reserva y confirma qué es posible.",
+          "### ¿Puedo asistir sin hablar japonés?",
+          "Sí. Durante unas dos horas te acompaña un guía intérprete en inglés, español o francés. Indica tu idioma preferido.",
+          "## Fuentes y fotos",
+          {
+            type: "list",
+            items: [
+              "[Las cinco kagai de Kioto · Geiko](https://www.ookinizaidan.com/kagai/geiko/)",
+              "[KAMEHAME JAPAN · Consultar fechas y tarifas de grupo en Kioto](/es/kyoto/evening-with-geiko/)",
+              "[Maiko & Geiko](https://commons.wikimedia.org/wiki/File:Maiko_in_Miyagawa,_Kyoto_Prefecture;_November_2018_%2802%29.jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · Redimensionada y recortada",
+              "[Japanexperterna.se](https://commons.wikimedia.org/wiki/File:Maiko_dance_Tomitsuyu.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · Redimensionada y recortada",
+              "[Basile Morin](https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29,_Kyoto,_Japan.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Redimensionada y recortada"
+            ]
+          }
+        ]
+      },
+      fr: {
+        title: "Geiko et maiko à Kyoto : qui danse et qui joue du shamisen ?",
+        description: "Découvrez les rôles de la geiko, de la maiko, de la tachikata et de la jikata, puis comparez les tarifs d’un dîner privé avec ou sans musique en direct.",
+        standfirst: "À Kyoto, une geiko est une artiste professionnelle formée aux arts traditionnels comme la danse et la musique. Une maiko est une apprentie. Pour entendre le shamisen en direct, vérifiez la présence d’une musicienne, la jikata.",
+        keywords: "geisha différence geiko maiko Kyoto dîner privé",
+        alt: "Maiko à l’éventail ouvert à Miyagawacho",
+        editorial: {
+          author: "Rédaction de KAMEHAME JAPAN",
+          note: "",
+          imageCaption: "Photos d’illustration. Les artistes et lieux représentés ne sont pas garantis."
+        },
+        body: [
+          "À l’annonce de deux artistes pour un dîner à Kyoto, imaginez-vous deux danseuses ouvrant ensemble leurs éventails ou une danseuse accompagnée au shamisen par la seconde artiste ?",
+          "Geiko et maiko, deux étapes de formation",
+          "À Kyoto, on appelle geiko celle que beaucoup connaissent sous le nom de geisha. La maiko suit des cours et participe aussi aux réceptions privées, les ozashiki, où elle converse avec les invités et danse.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/exp-geisha.jpg",
+                href: "/images/exp-geisha.jpg",
+                alt: "Une maiko danse avec un éventail. Observez l’inclinaison du poignet.",
+                label: "Une maiko danse avec un éventail. Observez l’inclinaison du poignet."
+              }
+            ]
+          },
+          "Tachikata et jikata, deux rôles sur scène",
+          "Selon la [fondation des arts traditionnels de Kyoto](https://www.ookinizaidan.com/kagai/geiko/), la tachikata danse et la jikata l’accompagne au shamisen, au chant ou avec d’autres instruments. Certaines geiko maîtrisent les deux rôles. Ici, 地方 se lit jikata.",
+          "Tendez l’oreille au moment où l’éventail s’immobilise. La note s’éteint-elle avant le geste ou la corde résonne-t-elle encore quand la main s’arrête ? Suivez ce dialogue tout au long du morceau.",
+          "Trois formules pour un dîner privé à Kyoto",
+          "Pour [ce dîner privé à Gion ou Higashiyama](/fr/kyoto/evening-with-geiko/), la formule de base privilégie danse et conversation. Pour voir jouer la musicienne, choisissez le shamisen en direct. Pour deux danseuses, optez pour le trio avec musicienne.",
+          {
+            type: "table",
+            caption: "is formules pour un dîner privé à Kyoto",
+            headings: [
+              "Hôtesses geiko ou maiko",
+              "Musique",
+              "Total 2 adultes",
+              "Total 4 adultes"
+            ],
+            rows: [
+              [
+                "1",
+                "Enregistrement",
+                "161 000",
+                "195 000"
+              ],
+              [
+                "1",
+                "1 jikata, shamisen en direct",
+                "238 000",
+                "272 000"
+              ],
+              [
+                "2",
+                "1 jikata, shamisen en direct",
+                "315 000",
+                "349 000"
+              ]
+            ]
+          },
+          "Tarifs vérifiés le 19 décembre 2026 en yens par groupe en saison normale pour cette offre KAMEHAME JAPAN. Taxes, repas, boissons, salon privé et guide-interprète inclus. Haute saison du 15 mars au 31 mai et du 1er octobre au 30 novembre. Devis à partir de six personnes.",
+          "La musicienne ajoute 77 000 ¥ au tarif de base par groupe. À parts égales, le supplément individuel est de 38 500 ¥ à deux ou de 19 250 ¥ à quatre. Le trio ajoute 154 000 ¥ au tarif de base.",
+          {
+            type: "link",
+            text: "",
+            label: "Consulter les dates et tarifs de groupe à Kyoto",
+            href: "/fr/kyoto/evening-with-geiko/"
+          },
+          "Questions à poser avec votre interprète",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/city-kyoto.jpg",
+                href: "/images/city-kyoto.jpg",
+                alt: "Rue Yasaka à Kyoto le matin. Photo d’ambiance.",
+                label: "Rue Yasaka à Kyoto le matin. Photo d’ambiance."
+              }
+            ]
+          },
+          "Après la danse, évoquez un geste qui vous a marqué. « Quelle saison de Kyoto cette chanson évoque-t-elle ? » ou « Que représentait le geste de fermer l’éventail ? » peut lancer la conversation.",
+          "## Questions fréquentes",
+          "### Deux hôtesses garantissent-elles une geiko et une maiko ?",
+          "La répartition n’est pas garantie. Indiquez vos préférences lors de la demande et vérifiez les possibilités.",
+          "### Puis-je participer sans parler japonais ?",
+          "Oui. Un guide-interprète vous accompagne pendant environ deux heures en français, anglais ou espagnol. Précisez votre préférence.",
+          "## Sources et photos",
+          {
+            type: "list",
+            items: [
+              "[Les cinq kagai de Kyoto · Geiko](https://www.ookinizaidan.com/kagai/geiko/)",
+              "[KAMEHAME JAPAN · Consulter les dates et tarifs de groupe à Kyoto](/fr/kyoto/evening-with-geiko/)",
+              "[Maiko & Geiko](https://commons.wikimedia.org/wiki/File:Maiko_in_Miyagawa,_Kyoto_Prefecture;_November_2018_%2802%29.jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · Redimensionnée et recadrée",
+              "[Japanexperterna.se](https://commons.wikimedia.org/wiki/File:Maiko_dance_Tomitsuyu.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · Redimensionnée et recadrée",
+              "[Basile Morin](https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29,_Kyoto,_Japan.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Redimensionnée et recadrée"
+            ]
+          }
+        ]
+      },
+      "zh-tw": {
+        title: "京都藝妓與舞妓有何不同？看懂立方、地方與三味線現場伴奏",
+        description: "認識京都藝妓、舞妓、立方與地方，並比較祇園、東山包場晚宴的表演人數、錄音伴奏與三味線現場演奏費用。",
+        standfirst: "京都花街裡表演舞蹈、音樂等傳統技藝的專業藝人稱為藝妓（geiko），正在修業的學徒則稱為舞妓（maiko）。想聽三味線現場演奏，除了人數，也要確認是否有「地方」（jikata）伴奏。",
+        keywords: "京都 藝妓 舞妓 藝伎 祇園 包場 晚宴",
+        alt: "宮川町手持摺扇的舞妓",
+        editorial: {
+          author: "KAMEHAME JAPAN 編輯部",
+          note: "",
+          imageCaption: "照片為文化介紹示意，無法指定圖中人物或地點。"
+        },
+        body: [
+          "看到京都宴席寫著「兩位表演者」，你會想到兩人並肩展扇起舞，還是一人彈奏三味線，另一人隨樂聲起舞？",
+          "藝妓與舞妓的修業階段不同",
+          "海外常說的 geisha，在京都稱為 geiko。舞妓一邊上課，一邊出席稱為「お座敷」的私人宴席，與賓客交談並表演舞蹈。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/exp-geisha.jpg",
+                href: "/images/exp-geisha.jpg",
+                alt: "舞妓持扇起舞，不妨留意手腕的角度。",
+                label: "舞妓持扇起舞，不妨留意手腕的角度。"
+              }
+            ]
+          },
+          "立方負責舞蹈，地方負責音樂",
+          "依據[京都傳統伎藝振興財團的說明](https://www.ookinizaidan.com/kagai/geiko/)，負責舞蹈的是立方（tachikata），以三味線、歌聲等伴奏的是地方（jikata）。有些藝妓兩者都能勝任。「地方」在這裡讀作 jikata。",
+          "扇子停下時，試著仔細聽。是琴音先消失，還是手已靜止，弦音仍在迴盪？不妨用一首曲子的時間，感受舞蹈和音樂的呼應。",
+          "京都私人宴席的三種組合",
+          "在[祇園或東山的私人宴席](/zh-tw/kyoto/evening-with-geiko/)，想欣賞舞蹈、聊天可選基本方案。想近看樂師演奏可選現場伴奏。若希望有兩位舞者，則選含樂師共三人的方案。",
+          {
+            type: "table",
+            caption: "人宴席的三種組合",
+            headings: [
+              "接待的藝妓或舞妓",
+              "伴奏",
+              "成人2位總額",
+              "成人4位總額"
+            ],
+            rows: [
+              [
+                "1位",
+                "錄音",
+                "161,000",
+                "195,000"
+              ],
+              [
+                "1位",
+                "地方1位，三味線現場演奏",
+                "238,000",
+                "272,000"
+              ],
+              [
+                "2位",
+                "地方1位，三味線現場演奏",
+                "315,000",
+                "349,000"
+              ]
+            ]
+          },
+          "2026年12月19日確認。金額為日圓，限 KAMEHAME JAPAN 此方案的一般期間團體含稅總額，含餐飲、包廂及口譯導覽。3月15日至5月31日、10月1日至11月30日適用旺季價格。6位以上另行報價。",
+          "增加一位地方，每組加價77,000日圓。平均分攤，兩人每位加38,500日圓，四人每位加19,250日圓。三人演出的方案比基本價多154,000日圓。",
+          {
+            type: "link",
+            text: "",
+            label: "查看京都宴席日期與團體價格",
+            href: "/zh-tw/kyoto/evening-with-geiko/"
+          },
+          "透過口譯可以問什麼？",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/city-kyoto.jpg",
+                href: "/images/city-kyoto.jpg",
+                alt: "京都八坂通的早晨，照片僅示意街景。",
+                label: "京都八坂通的早晨，照片僅示意街景。"
+              }
+            ]
+          },
+          "舞蹈結束後，從印象深刻的一幕聊起。可以問「這首曲子描繪京都的哪個季節？」或「剛才收扇的動作代表什麼？」",
+          "## 常見問題",
+          "### 兩位一定是藝妓和舞妓各一人嗎？",
+          "不保證搭配。若有偏好，請在提出預約時告知並確認能否安排。",
+          "### 不會日文也能參加嗎？",
+          "可以。約兩小時的體驗提供英語、西班牙語或法語口譯導覽，請事先告知偏好的語言。",
+          "## 資料與照片",
+          {
+            type: "list",
+            items: [
+              "[京都五花街・藝妓介紹](https://www.ookinizaidan.com/kagai/geiko/)",
+              "[KAMEHAME JAPAN · 查看京都宴席日期與團體價格](/zh-tw/kyoto/evening-with-geiko/)",
+              "[Maiko & Geiko](https://commons.wikimedia.org/wiki/File:Maiko_in_Miyagawa,_Kyoto_Prefecture;_November_2018_%2802%29.jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · 縮放與裁切",
+              "[Japanexperterna.se](https://commons.wikimedia.org/wiki/File:Maiko_dance_Tomitsuyu.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · 縮放與裁切",
+              "[Basile Morin](https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29,_Kyoto,_Japan.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · 縮放與裁切"
+            ]
+          }
+        ]
+      },
+    }
+  },
   ...IDOL_AND_EARTHQUAKE_GUIDES,
   ...TEA_AND_LUGGAGE_GUIDES,
   ...ISLAND_AND_AIRPORT_GUIDES,
