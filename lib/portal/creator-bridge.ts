@@ -25,7 +25,7 @@ export async function creatorOffice(db:SqlDb,r:Request){
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["list","detail","review","post"].includes(body.action)||JSON.stringify(body).length>4000)return reply({},400);
+ if(!body||typeof body.action!=="string"||!["list","detail","review","post","inquiries","inquiryUpdate"].includes(body.action)||JSON.stringify(body).length>4000)return reply({},400);
  return await office(db,{...body,actor:"ops:"+p.userId});
  }catch{return reply({},502)}
 }
