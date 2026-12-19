@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const vite = await createServer({ configFile: false, appType: 'custom', root, resolve: { alias: { '@': root } }, server: { middlewareMode: true } });
 after(() => vite.close());
-const { aggregateFor, ownAggregateFor, distributionFor, reviewsFor, ratingReviewsFor } = await vite.ssrLoadModule('/lib/published-reviews.ts');
+const { aggregateFor, ownAggregateFor, ownReviewsFor, distributionFor, reviewsFor, ratingReviewsFor } = await vite.ssrLoadModule('/lib/published-reviews.ts');
 const { productJsonLd } = await vite.ssrLoadModule('/lib/seo.ts');
 const golf = 'mt-fuji-golf-day';
 

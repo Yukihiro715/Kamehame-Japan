@@ -17,6 +17,16 @@ import { SupportCard } from "@/components/site/support-card";
 import { SUPPORT_SERVICES, supportCopy } from "@/lib/support";
 import { Fx } from "@/components/site/money";
 import { t, type Lang } from "@/lib/i18n";
+import type { PopularItem } from "@/lib/popular";
+
+/** The shared-bus golf tours as a "Popular right now" card (app/[lang]/golf-bus/; ranked apart from the course booking service). */
+const BUS_CARD: Record<Lang, { title: string; meta: string; alt: string }> = {
+  en: { title: "Shared Bus Golf Tours from Tokyo", meta: "18 holes, round-trip bus", alt: "The blue shared bus that takes golfers from Tokyo to the course" },
+  ja: { title: "東京発・乗合バスゴルフツアー", meta: "18ホール・往復バス", alt: "東京からゴルフ場へ向かう青い乗合バス" },
+  es: { title: "Golf en autobús compartido desde Tokio", meta: "18 hoyos, autobús de ida y vuelta", alt: "El autobús azul compartido que lleva a los golfistas de Tokio al campo" },
+  fr: { title: "Golf en bus partagé au départ de Tokyo", meta: "18 trous, bus aller-retour", alt: "Le bus bleu partagé qui emmène les golfeurs de Tokyo au parcours" },
+  "zh-tw": { title: "東京出發・高爾夫共乘巴士一日遊", meta: "18洞・來回巴士", alt: "從東京載球友前往球場的藍色共乘巴士" },
+};
 
 /** The manga sound effect on each city card and the place its photo shows. */
 const CITY_SFX: Record<string, { text: string; quiet?: boolean }> = { tokyo: { text: "ドドンッ" }, kyoto: { text: "しん…", quiet: true }, osaka: { text: "ワイワイ" }, nagoya: { text: "ドン" }, okinawa: { text: "ざざーん", quiet: true }, kanazawa: { text: "しとしと", quiet: true }, himeji: { text: "どーん" }, matsuyama: { text: "ほかほか", quiet: true }, yakushima: { text: "ざわ…", quiet: true }, hiroshima: { text: "ゆらり", quiet: true }, hakuba: { text: "しんしん", quiet: true }, shiga: { text: "コトン", quiet: true } };
@@ -345,8 +355,9 @@ function FeaturedExperience({ exp, lang, cityTitle, mark, eyebrow, cta, reviewAg
   );
 }
 
-/** popular: the "Popular right now" cards (lib/popular.ts), golfLanding: send the golf category card to the golf landing page. */
-export async function HomePage({ lang, popular = [], golfLanding = false }: { lang: Lang; popular?: Experience[]; golfLanding?: boolean }) {
+/** popular: the "Popular right now" cards (lib/popular.ts), golfLanding: send the golf category card to the golf landing page,
+ *  busFromYen: the lowest open fare for the shared-bus golf card (null when none is published). */
+export async function HomePage({ lang, popular = [], golfLanding = false, busFromYen = null }: { lang: Lang; popular?: PopularItem[]; golfLanding?: boolean; busFromYen?: number | null }) {
   const C = COPY[lang];
   const T = t(lang);
   const SP = supportCopy(lang);
@@ -360,6 +371,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false }: { la
   const solo = live.length === 1 ? live[0] : undefined;
   // The selected three avoid repeating the popular cards when there is enough choice.
   const popularSlugs = new Set(popular.map((e) => e.slug));
+  const busShown = popular.some((e) => e.kind === "bus");
   const rest = live.filter((e) => !popularSlugs.has(e.slug));
   // The same compact cards as the listing pages (components/site/listing-card.tsx), six of them, skipping the popular row and the campaign card.
   const featuredCards = (getCollection("experiences", lang)?.items ?? []).filter((i) => i.slug !== "ofukuro-dinner" && !popularSlugs.has(i.slug)).slice(0, 6);
@@ -395,16 +407,33 @@ export async function HomePage({ lang, popular = [], golfLanding = false }: { la
             <Link className="underlined-link" href={p("/experiences/")}>{C.expLink} <ArrowRight /></Link>
           </div>
           <div className="popular-row" role="list">
-            {popular.map((item, i) => (
-              <Link role="listitem" className="popular-card" href={p(item.slug === "mt-fuji-golf-day" && golfLanding ? "/golf-tours/" : `/${item.city}/${item.slug}/`)} key={item.slug}>
-                <div className="popular-art"><img src={item.img} alt={item.alt} loading={i < 2 ? "eager" : "lazy"} /><span className="popular-rank">No.{i + 1}</span></div>
-                <div className="popular-copy">
-                  <p className="experience-city"><MapPin size={13} /> {cityTitle(item.city)} · {item.duration}</p>
-                  <h3>{item.title}</h3>
-                  <p className="listing-price"><span>{T.from} <b><Fx>{listPrice(item, lang).price}</Fx></b> {listPrice(item, lang).unit === "group" ? T.perGroupShort : T.perPerson}</span></p>
-                </div>
-              </Link>
-            ))}
+            {popular.map((entry, i) => {
+              const rank = <span className="popular-rank">No.{i + 1}</span>, loading = i < 2 ? "eager" as const : "lazy" as const;
+              // The shared-bus tours: their own card and page, apart from the course booking service.
+              if (entry.kind === "bus") return (
+                <Link role="listitem" className="popular-card" href={p("/golf-bus/")} key={entry.slug}>
+                  <div className="popular-art"><img src="/images/golf-bus/bus-card.webp" alt={BUS_CARD[lang].alt} loading={loading} />{rank}</div>
+                  <div className="popular-copy">
+                    <p className="experience-city"><MapPin size={13} /> {cityTitle("tokyo")} · {BUS_CARD[lang].meta}</p>
+                    <h3>{BUS_CARD[lang].title}</h3>
+                    {busFromYen !== null && <p className="listing-price"><span>{T.from} <b><Fx>{yen(busFromYen)}</Fx></b> {T.perPerson}</span></p>}
+                  </div>
+                </Link>
+              );
+              const item = entry.experience;
+              // With the bus card beside it, the booking-service card opens its own page; alone, it opens the landing that offers both.
+              const href = item.slug === "mt-fuji-golf-day" && golfLanding && !busShown ? "/golf-tours/" : `/${item.city}/${item.slug}/`;
+              return (
+                <Link role="listitem" className="popular-card" href={p(href)} key={item.slug}>
+                  <div className="popular-art"><img src={item.img} alt={item.alt} loading={loading} />{rank}</div>
+                  <div className="popular-copy">
+                    <p className="experience-city"><MapPin size={13} /> {cityTitle(item.city)} · {item.duration}</p>
+                    <h3>{item.title}</h3>
+                    <p className="listing-price"><span>{T.from} <b><Fx>{listPrice(item, lang).price}</Fx></b> {listPrice(item, lang).unit === "group" ? T.perGroupShort : T.perPerson}</span></p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}

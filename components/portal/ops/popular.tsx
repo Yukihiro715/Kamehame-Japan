@@ -29,7 +29,7 @@ export function OpsPopular() {
     <>
       {err && <Notice tone="bad">{err}</Notice>}
       {msg && <Notice tone="ok">{msg}</Notice>}
-      <p className="pt-note-box">トップページの「Popular right now」に出す体験と順番です。「自動」は直近 {data.windowDays} 日の需要（予約 1件 = 3点、乗合ゴルフの問い合わせ 1件 = 1点）の順、需要がまだない分は既定の順で埋めます。「手動」は下の順番どおりに表示します。表示は {data.count} 件、公開中の体験のみです。</p>
+      <p className="pt-note-box">トップページの「Popular right now」に出す体験と順番です。「自動」は直近 {data.windowDays} 日の需要（予約 1件 = 3点、乗合バスゴルフの問い合わせ 1件 = 1点）の順、需要がまだない分は既定の順で埋めます。ゴルフは「コース予約の手配」と「乗合バスゴルフツアー」を別の項目として集計し、乗合バスの問い合わせはバスツアーの点数になります。「手動」は下の順番どおりに表示します。表示は {data.count} 件、公開中の体験のみです。</p>
 
       <Card title="いまトップに表示中">
         <Table head={["順位", "体験", "都市"]} rows={data.effective.map((e, i) => [`No.${i + 1}`, e.title, e.city])} compact />
@@ -38,7 +38,7 @@ export function OpsPopular() {
       <Card title={<span>直近 {data.windowDays} 日の需要 <Badge tone="info">自動ランキングの元データ</Badge></span>}>
         {data.demand.length === 0
           ? <p className="pt-small">この期間の予約・問い合わせはまだありません。自動モードでは既定の順（{data.defaults.map((d) => d.title).join("、")}）で表示します。</p>
-          : <Table head={["順位", "体験", "予約", "乗合ゴルフ問い合わせ", "点数"]} rows={data.demand.map((d, i) => [i + 1, label(d), d.reservations, d.enquiries, d.score])} compact />}
+          : <Table head={["順位", "体験", "予約", "乗合バス問い合わせ", "点数"]} rows={data.demand.map((d, i) => [i + 1, label(d), d.reservations, d.enquiries, d.score])} compact />}
       </Card>
 
       <Card title="表示の決め方">
