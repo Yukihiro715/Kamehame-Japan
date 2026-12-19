@@ -14,6 +14,15 @@ export default function Page(){
  const {me}=usePortal();
  return !me.demo&&me.roles?.includes("ops_admin")?<Inbox/>:<p>運営管理者のみ閲覧できます。</p>
 }
+function OfferPhoto({id}:{id:number}){
+ const [photo,setPhoto]=useState(""),[busy,setBusy]=useState(false),[failed,setFailed]=useState(false);
+ if(photo)return <img src={photo} alt="申請されたメイン写真" style={{maxWidth:"100%",width:520,height:"auto",borderRadius:10}}/>;
+ return <button type="button" disabled={busy} onClick={async()=>{setBusy(true);try{
+ const a=await api("inquiries",{id,listing:"host-photo"});
+ if(typeof a.photo!=="string"||!a.photo.startsWith("data:image/jpeg;base64,"))throw Error();
+ setPhoto(a.photo)
+ }catch{setFailed(true)}finally{setBusy(false)}}}>{busy?"読み込み中…":failed?"写真を再読み込み":"申請写真を表示"}</button>
+}
 function Inbox(){
  const [rows,R]=useState<Lead[]>([]),[query,Q]=useState(""),[status,S]=useState(""),[busy,B]=useState(true),[err,E]=useState(""),[notice,N]=useState("");
  async function load(){
@@ -34,6 +43,7 @@ function Inbox(){
  <summary><span data-state={l.status}>{statuses[l.status]}</span> <b>{l.facility}</b>　{l.contact} 様<small>{jst(l.created)}　{l.topic}</small></summary>
  <p><a href={"mailto:"+encodeURIComponent(l.email).replace("%40","@")}>{l.email}</a>　{l.phone}</p>
  <p className="kh-content">{l.message||"ご相談内容の記入なし"}</p>
+ {l.topic==="案件掲載申請"&&<OfferPhoto id={l.id}/>}
  <form key={l.revision} onSubmit={async e=>{
  e.preventDefault();if(busy)return;
  const form=new FormData(e.currentTarget),status=form.get("status") as Lead["status"],note=String(form.get("note"));
