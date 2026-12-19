@@ -198,7 +198,7 @@ const worker = {
     if (gate) return withSecurityHeaders(gate);
     if (url.pathname === "/api/creator-office") {
       if(env.KH_ENV==="staging" || !isD1Like(env.DB)) return new Response(null,{status:403});
-      return withSecurityHeaders(await creatorOffice(d1Db(env.DB),request));
+      return withSecurityHeaders(await creatorOffice(d1Db(env.DB),request,env));
     }
 
     // Keep existing bookmarks and mailed links working; query strings survive.

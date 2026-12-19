@@ -1,3 +1,4 @@
+import {sendPortalMail,type PortalMailEnv} from "./mail";
 import type { SqlDb } from "../referral/db";
 import { principalFromRequest, opsRole, sha256Hex } from "./auth";
 
@@ -13,7 +14,7 @@ async function office(db:SqlDb, command:Record<string,unknown>){
  if(!response.headers.get("content-type")?.includes("application/json")||response.status===403)throw Error("creator service unavailable");
  return reply(await response.json(),response.status);
 }
-export async function creatorOffice(db:SqlDb,r:Request){
+export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv={}){
  try{
  if(r.method!=="POST")return reply({},405);
  const key=r.headers.get("x-kh-redeem");
@@ -25,8 +26,12 @@ export async function creatorOffice(db:SqlDb,r:Request){
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["list","detail","review","post","inquiries","inquiryUpdate"].includes(body.action)||JSON.stringify(body).length>4000)return reply({},400);
- return await office(db,{...body,actor:"ops:"+p.userId});
+ if(!body||typeof body.action!=="string"||!["list","detail","review","post","inquiries","inquiryUpdate","hostAccounts","hostIssue","hostResend","hostToggle","hostProfile"].includes(body.action)||JSON.stringify(body).length>4000)return reply({},400);
+ const res=await office(db,{...body,actor:"ops:"+p.userId});
+ if(!res.ok||(body.action!=="hostIssue"&&body.action!=="hostResend"))return res;
+ const account=await res.json() as {id:number,email:string,facility:string};
+ const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面へのご招待",text:[account.facility+" ご担当者様","","KAMEHAME JAPANの施設管理画面をご利用いただけます。","https://creators.kamehame-japan.com/host/","","このメールを受け取ったアドレスでGoogleログイン、または「初回登録」からパスワードの設定とメール確認をお願いします。","すでに同じアドレスでご登録の場合は、そのアカウントでログインできます。","施設情報の登録後、クリエイター向けの募集案件を作成できます。","","お心当たりがない場合やご不明な点は hello@kamehame-japan.com までお知らせください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
+ return reply({id:account.id,mail});
  }catch{return reply({},502)}
 }
 export async function notifyCreators(db:SqlDb,url:string){

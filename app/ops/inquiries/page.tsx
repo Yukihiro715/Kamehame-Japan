@@ -15,12 +15,12 @@ export default function Page(){
  return !me.demo&&me.roles?.includes("ops_admin")?<Inbox/>:<p>運営管理者のみ閲覧できます。</p>
 }
 function OfferPhoto({id}:{id:number}){
- const [photo,setPhoto]=useState(""),[busy,setBusy]=useState(false),[failed,setFailed]=useState(false);
- if(photo)return <img src={photo} alt="申請されたメイン写真" style={{maxWidth:"100%",width:520,height:"auto",borderRadius:10}}/>;
+ const [photo,setPhoto]=useState<string[]>([]),[busy,setBusy]=useState(false),[failed,setFailed]=useState(false);
+ if(photo.length)return <div>{photo.map((v,i)=><img key={i} src={v} alt="申請されたメイン写真" style={{maxWidth:"100%",width:520,height:"auto",borderRadius:10}}/>)}</div>;
  return <button type="button" disabled={busy} onClick={async()=>{setBusy(true);try{
  const a=await api("inquiries",{id,listing:"host-photo"});
  if(typeof a.photo!=="string"||!a.photo.startsWith("data:image/jpeg;base64,"))throw Error();
- setPhoto(a.photo)
+ setPhoto([a.photo,...(a.more||[])])
  }catch{setFailed(true)}finally{setBusy(false)}}}>{busy?"読み込み中…":failed?"写真を再読み込み":"申請写真を表示"}</button>
 }
 function Inbox(){
