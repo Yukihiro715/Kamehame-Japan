@@ -1,3 +1,4 @@
+import { BUS_GUIDES } from "./bus-guides";
 import { IDOL_AND_EARTHQUAKE_GUIDES } from "./idol-earthquake-guides";
 import { TEA_AND_LUGGAGE_GUIDES } from "./tea-luggage-guides";
 import { ISLAND_AND_AIRPORT_GUIDES } from "./island-airport-guides";
@@ -1265,6 +1266,7 @@ const ARTICLES: Article[] = [
       },
     }
   },
+  ...BUS_GUIDES,
   ...IDOL_AND_EARTHQUAKE_GUIDES,
   ...TEA_AND_LUGGAGE_GUIDES,
   ...ISLAND_AND_AIRPORT_GUIDES,
@@ -3171,7 +3173,7 @@ const ARTICLES: Article[] = [
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
+    .filter((a) => a.copy[lang] && (BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
     .map((a) => ({ ...a, img: a.copy[lang]!.img ?? (DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img), alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
