@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
-import { useBooking } from "@/components/site/booking-context";
+import { DatePicker } from "./date-picker";
+import { t } from "@/lib/i18n";
+import { isBookable, useBooking } from "@/components/site/booking-context";
 import { GuestStepper } from "@/components/site/guest-stepper";
 import { GOLF_FIXED_FEE_MAX, isArrangement } from "@/lib/golf-prices";
 import { clubRentalTotal, CLUB_RENTAL_COPY, GOLF_CLUB_RENTAL_JPY, type ClubRentalCopy } from "@/lib/golf-club-rental";
@@ -72,12 +74,9 @@ export function golfPriceParts(copy: OptionsCopy, total: number | null, n: numbe
   };
 }
 
-/** The one place on the golf page where the party size and the area are
- *  chosen (beside the photos on wide screens, under them on phones). Every
- *  other display — the sticky bar, the request form — reads the same state;
- *  nothing else on the page asks for these two choices again. */
-export function GolfOptions({ variants, copy, lang, ctaLabel, parties, summary, reviewAggregate }: {
-  variants: ExperienceVariant[]; copy: OptionsCopy; lang: Lang; ctaLabel: string; parties: number[]; summary?: VariantPageCopy["summary"]; reviewAggregate?: Aggregate | null;
+/** The compact form and the hero use the same booking state at every width. */
+export function GolfOptions({ variants, copy, lang, ctaLabel, parties, reviewAggregate }: {
+  variants: ExperienceVariant[]; copy: OptionsCopy; lang: Lang; ctaLabel: string; parties: number[]; reviewAggregate?: Aggregate | null;
 }) {
   const b = useBooking();
   const { usdActive } = useCurrency();
@@ -100,20 +99,18 @@ export function GolfOptions({ variants, copy, lang, ctaLabel, parties, summary, 
   };
   return (
     <div id="golf-options">
-    {isArrangement() && summary && (
-      // Phones: a short card instead of the full panel, so the page below gets read; the choices wait in the form (owner, 2026-10-25).
-      <section className="bk-card go-brief" aria-label={copy.heading}>
-        <ul className="go-brief-lines">
-          {summary.lines.map((x) => <li key={x}><Check size={14} aria-hidden="true" />{x}</li>)}
-        </ul>
-        <a className="bk-cta" href="#request-form" onClick={jump}>{ctaLabel} <ArrowRight size={16} /></a>
-        <p className="go-cta-note"><ShieldCheck size={14} /> {copy.ctaNote}</p>
-      </section>
-    )}
-    <section className={`bk-card go-card${isArrangement() && summary ? " go-wide" : ""}`} aria-labelledby="go-heading">
+    <section className="bk-card go-card" aria-labelledby="go-heading">
       <h2 id="go-heading" className="go-h">{copy.heading}</h2>
       <RatingSummary experience={b.experience.slug} lang={lang} href="#reviews" size={13} aggregate={reviewAggregate} />
 
+      {isArrangement() && (
+        <div className="field">
+          <label htmlFor="golf-day">{t(lang).form.preferredDate}</label>
+          <DatePicker id="golf-day" name="golf-day" lang={lang} compact
+            min={b.minDate} max={b.maxDate} closed={(day) => !isBookable(day, b.experience)}
+            value={b.date} onChange={(date) => b.set({ date })} />
+        </div>
+      )}
       <fieldset className="go-size">
         <legend>{copy.golfersLegend}</legend>
         <GolfersSeg parties={parties} copy={copy} name="golfers" />

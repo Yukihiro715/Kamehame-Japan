@@ -1,4 +1,5 @@
 "use client";
+import { golfStep } from "@/lib/golf-funnel";
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { quote, type PricingView, type Quote, addOnTotal } from "@/lib/pricing";
@@ -204,6 +205,9 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
       ...state,
       quoteRequested,
       set: (patch) => {
+        if (experience.slug === "mt-fuji-golf-day" && patch.date && patch.date !== state.date) {
+          golfStep("mt-fuji-golf-day", "date_selected");
+        }
         // Choice events for GTM (area, party size, course preference), once per actual change.
         if (patch.variant !== undefined && patch.variant !== state.variant) {
           track(`${prefix}_area_selected`, { area: patch.variant, experience: experience.slug });

@@ -10,6 +10,12 @@ const bundle = await build({
     loader: "jsx",
     contents: `
       import { createRoot } from "react-dom/client";
+      import { BookingProvider } from "./components/site/booking-context";
+      import { GolfOptions } from "./components/site/golf-options";
+      import { GolfRequestForm } from "./components/site/golf-request-form";
+      import { experienceBySlug } from "./lib/catalog";
+      import { bookingSchedule } from "./lib/booking-schedule";
+      import golfStyles from "./components/site/golf-page.module.css";
       import { Gallery } from "./components/site/gallery";
       import { GolfGallery } from "./components/site/golf-gallery";
       import { HeroCarousel } from "./components/site/hero-carousel";
@@ -24,7 +30,21 @@ const bundle = await build({
         perPersonYen: 33700, departure: { area: "Shinjuku" } };
       const photos = Array.from({ length: 15 }, (_, i) => ({ img: "/photo-" + i, alt: "Image " + i }));
       const root = createRoot(document.getElementById("root"));
-      if (location.pathname === "/detail") root.render(<>
+      if (location.pathname === "/golf") {
+        const exp = experienceBySlug("mt-fuji-golf-day", lang);
+        const { variants, variantCopy, slug, title, defaultVariant } = exp;
+        const parties = [1,2,3,4,5,6];
+        const booking = { slug, title, variants, defaultVariant, ...bookingSchedule(exp),
+          minGuests: 1, defaultGuests: 2, maxGuests: 6, listedMax: 6, coursePreference: true };
+        root.render(<main className={golfStyles.page}>
+          <BookingProvider experience={booking} lang={lang}>
+            <GolfOptions variants={variants} lang={lang} copy={variantCopy.options} parties={parties} ctaLabel="Continue" />
+            <div id="request-form">
+              <GolfRequestForm lang={lang} experience={exp} variants={variants} copy={variantCopy} parties={parties} addOns={[]} />
+            </div>
+          </BookingProvider>
+        </main>);
+      } else if (location.pathname === "/detail") root.render(<>
         <HeroCarousel lang={lang} photos={photos} />
         <Gallery lang={lang} photos={photos} />
         <GolfGallery lang={lang} photos={photos} />
@@ -49,7 +69,7 @@ const bundle = await build({
   plugins: [{
     name: "isolated-booking",
     setup(builder) {
-      builder.onResolve({ filter: /^(next\/link|@\/lib\/(analytics|attribution-client|golf-travel))$/ },
+      builder.onResolve({ filter: /^(next\/link|@\/lib\/(analytics|attribution-client))$/ },
         args => ({ path: args.path, namespace: "mock" }));
       builder.onLoad({ filter: /.*/, namespace: "mock" }, () => ({
         contents: "export default 'a'; export const collectAttribution = async () => ({}), track = () => {}, GOLF_TRAVEL_COPY = {}, golfReturnHref = () => '', readGolfTravelQuery = () => ({});",
@@ -71,8 +91,12 @@ async function check(browser, width, lang) {
   await page.route("**/*", route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path === "/" || path === "/detail") return route.fulfill({ contentType: "text/html", body:
+    if (path === "/" || path === "/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
       `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:16px}#root{max-width:960px;margin:auto}</style><div id="root"></div></html>` });
+    if (path === "/api/contact") {
+      sent = request.postDataJSON();
+      return route.fulfill({ json: { ok: false }, status: 503 });
+    }
     if (path === "/api/golfpaq/enquiry") {
       sent = request.postDataJSON();
       return route.fulfill({ json: { ok: true, reference: "mock" } });
@@ -180,6 +204,31 @@ async function check(browser, width, lang) {
     }
     await page.goBack();
     assert.equal(page.url(), "https://booking.invalid/");
+    await page.goto("https://booking.invalid/golf");
+    await page.addStyleTag({ content: globalCSS + asset(".css") });
+    await page.addScriptTag({ content: asset(".js") });
+    const card = page.locator("#golf-options");
+    await press(card.locator("#golf-day"));
+    await press(card.locator('button[aria-label="Next month"]'));
+    await press(card.locator(".dp-day:enabled").first());
+    const day = await card.locator("#golf-day").inputValue();
+    assert.ok(day);
+    await press(card.locator('label:has(input[name=golfers][value="3"])'));
+    await press(card.locator('label:has(input[name=area][value=tokyo])'));
+    assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await capture(card, "golf-options");
+    await press(card.locator(".bk-cta"));
+    const form = page.locator(".golf-form");
+    assert.equal(await form.locator("#enq-date").inputValue(), day);
+    assert.ok(await form.locator('input[name=form-area][value=tokyo]').isChecked());
+    await form.locator("select[name=level]").selectOption({ index: 1 });
+    await form.locator("input[name=name]").fill("Example Player");
+    await form.locator("input[type=email]").fill("example@example.com");
+    await press(form.locator('button[type="submit"]'));
+    await form.locator(".form-error").waitFor();
+    assert.equal(sent.party, "3");
+    assert.equal(sent.area_id, "tokyo");
+    assert.ok(sent.dates.startsWith(day));
     assert.deepEqual(errors, []);
     console.log(browser.browserType().name(), width, lang, "passed");
   } finally {
