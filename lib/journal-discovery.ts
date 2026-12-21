@@ -20,7 +20,7 @@ export const labels = {
     "jump": "Select a section to jump to it",
     "back": "Back to contents",
     "related": "More to explore",
-    "period": "Top 3 by page views across all languages · Nov 15 – Dec 12, 2026 · Ties share a rank",
+    "period": "Top 3 by page views across all languages · Nov 22 – Dec 19, 2026 · Ties share a rank",
     "recent": "5 newest articles",
     "topics": "Topics",
     "browse": "Browse articles",
@@ -52,7 +52,7 @@ export const labels = {
     "jump": "項目を選ぶとその場所に移動します",
     "back": "目次に戻る",
     "related": "あわせて読みたい記事",
-    "period": "全言語の閲覧数上位3位まで（同数は同順位）｜2026年11月15日〜12月12日",
+    "period": "全言語の閲覧数上位3位まで（同数は同順位）｜2026年11月22日〜12月19日",
     "recent": "公開日が新しい5記事",
     "topics": "テーマ",
     "browse": "記事を探す",
@@ -84,7 +84,7 @@ export const labels = {
     "jump": "Elige una sección para ir a ella",
     "back": "Volver al índice",
     "related": "Sigue leyendo",
-    "period": "Tres primeros puestos por visitas en todos los idiomas · 15 nov – 12 dic 2026 · Se incluyen empates",
+    "period": "Tres primeros puestos por visitas en todos los idiomas · 22 nov – 19 dic 2026 · Se incluyen empates",
     "recent": "Los 5 artículos más recientes",
     "topics": "Temas",
     "browse": "Explorar artículos",
@@ -116,7 +116,7 @@ export const labels = {
     "jump": "Sélectionnez une rubrique pour y accéder",
     "back": "Retour au sommaire",
     "related": "À lire aussi",
-    "period": "Trois premières places par nombre de vues toutes langues confondues · 15 nov. – 12 déc. 2026 · Ex æquo inclus",
+    "period": "Trois premières places par nombre de vues toutes langues confondues · 22 nov. – 19 déc. 2026 · Ex æquo inclus",
     "recent": "Les 5 derniers articles",
     "topics": "Thèmes",
     "browse": "Explorer les articles",
@@ -148,7 +148,7 @@ export const labels = {
     "jump": "點選標題跳至該段落",
     "back": "回到目錄",
     "related": "延伸閱讀",
-    "period": "各語言合計瀏覽量前三名（含並列）｜2026 年 11 月 15 日至 12 月 12 日",
+    "period": "各語言合計瀏覽量前三名（含並列）｜2026 年 11 月 22 日至 12 月 19 日",
     "recent": "最近發布的 5 篇文章",
     "topics": "主題",
     "browse": "探索文章",
@@ -168,6 +168,59 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+
+  "arashiyama-ninja-experience-with-kids": {
+    "tags": [
+      "culture",
+      "kyoto"
+    ],
+    "ja": [
+      "嵐山の忍者体験、何歳から？",
+      "5歳と8歳のきょうだいが一緒に参加するなら、大人同伴で年齢制限のない忍者体験が候補です。金属の手裏剣を作る体験は6歳から参加できます。"
+    ],
+    "en": [
+      "Arashiyama ninja activities by age",
+      "For siblings aged five and eight, ninja training welcomes all ages with an adult. Making a metal shuriken is for ages six and up."
+    ],
+    "es": [
+      "Ninjas en Kioto con niños",
+      "Con hermanos de 5 y 8 años, el entrenamiento ninja admite todas las edades con un adulto. Para fabricar un shuriken de metal hay que tener al menos 6 años."
+    ],
+    "fr": [
+      "Ninja à Kyoto avec des enfants",
+      "Avec des enfants de 5 et 8 ans, choisissez l’entraînement ninja, accessible à tout âge avec un adulte. La fabrication d’un shuriken en métal commence à 6 ans."
+    ],
+    "zh-tw": [
+      "嵐山忍者體驗幾歲能玩？",
+      "5歲和8歲的孩子要一起參加，可選大人陪同就不限年齡的忍者體驗。製作金屬手裏劍則須年滿6歲。"
+    ]
+  },
+  "japan-atm-foreign-card-withdrawal-limits": {
+    "tags": [
+      "travel"
+    ],
+    "ja": [
+      "日本のATMで引き出せないとき",
+      "「限度額を超えました」と表示されたら、ATMとカードの利用限度額を確認して金額を下げます。「暗証番号が違います」と出たら、入力を繰り返さずカード発行会社に連絡してください。"
+    ],
+    "en": [
+      "ATM declined in Japan",
+      "If you see “Limit exceeded”, check the ATM and card limits before lowering the amount. For “Incorrect PIN”, stop trying and contact your card issuer."
+    ],
+    "es": [
+      "Cajero rechazado en Japón",
+      "Si superas el límite, comprueba los topes del cajero y la tarjeta antes de bajar el importe. Si el PIN es incorrecto, deja de intentarlo y llama al emisor."
+    ],
+    "fr": [
+      "Retrait refusé au Japon",
+      "Si le plafond est dépassé, vérifiez les limites du distributeur et de la carte avant de réduire le montant. En cas de code PIN erroné, arrêtez les essais et contactez l’émetteur."
+    ],
+    "zh-tw": [
+      "日本ATM提款失敗怎麼辦？",
+      "若顯示超過限額，先確認ATM和卡片的額度再降低金額。若顯示密碼錯誤，請停止嘗試，聯絡發卡機構。"
+    ]
+  }
+,
   "shiratani-unsuikyo-hike-yakushima": {"tags": ["sports", "yakushima"], "ja": ["屋久島・苔むす森と太鼓岩の選び方", "苔むす森が目当てなら、半日で往復できます。 KAMEHAME JAPANのガイド付きコースでは、森で折り返せば約4時間、太鼓岩まで登れば約7時間、原生林歩道も歩くと約8時間半です。"], "en": ["Yakushima: Moss Forest or Taikoiwa?", "Half a day is enough for a round trip to the Moss Forest. On KAMEHAME JAPAN’s guided hikes, allow about 4 hours to the forest and back, 7 hours for Taikoiwa Rock or 8½ hours if you take the old-growth forest trail to the rock."], "es": ["Yakushima: bosque de musgo o Taikoiwa", "Medio día basta para ir al bosque de musgo y volver. Las excursiones guiadas de KAMEHAME JAPAN duran unas 4 horas si das la vuelta en el bosque, 7 si subes a la roca de Taikoiwa y 8 horas y media si también recorres el sendero del bosque primario."], "fr": ["Yakushima : mousse ou panorama ?", "Une demi-journée suffit pour faire l’aller-retour jusqu’à la forêt de mousse. Avec les guides de KAMEHAME JAPAN, comptez environ 4 h pour cette balade, 7 h pour monter jusqu’au rocher de Taikoiwa et 8 h 30 en passant aussi par la forêt primaire."], "zh-tw": ["屋久島・苔蘚森林還是太鼓岩？", "如果只想走到苔蘚森林，半天就能往返。以 KAMEHAME JAPAN 的導覽行程來說，在森林折返約需 4 小時，登上太鼓岩約需 7 小時，繞經原生林步道再上太鼓岩則約需 8 個半小時。"]},
   "kansai-airport-to-namba-icoca": {"tags": ["travel", "osaka"], "ja": ["関空からなんばへ、ICOCAで乗れる？", "ICOCAだけで南海なんば駅へ行くなら「空港急行」を選びます。 特急ラピートには特急券が必要です。スマホで購入済みの人は、改札にタッチする前に「乗車券付き」かどうかを確認してください。"], "en": ["KIX to Namba with ICOCA", "To reach Nankai Namba Station with just an ICOCA card, take the Airport Express. The Rapi:t limited express requires an extra ticket. If you’ve already bought a ticket on your phone, check whether it includes the base fare before tapping in."], "es": ["De Kansai a Namba con ICOCA", "Para llegar a Nankai Namba solo con tu ICOCA, toma el Airport Express. El expreso limitado Rapi:t requiere un suplemento. Si ya compraste un billete en el móvil, comprueba si incluye la tarifa base antes de acercar la tarjeta al lector."], "fr": ["Du Kansai à Namba avec ICOCA", "Pour rejoindre la gare de Nankai Namba avec votre seule carte ICOCA, prenez l’Airport Express. Le Rapi:t nécessite un supplément. Si vous avez déjà acheté un billet sur votre téléphone, vérifiez si le trajet de base est compris avant de passer la carte sur le lecteur."], "zh-tw": ["關西機場到難波能刷 ICOCA 嗎？", "只想刷 ICOCA 到南海難波站，請搭「空港急行」。搭特急 Rapi:t 還需要特急券。已用手機購票的話，進站刷卡前先確認票券是否包含乘車券。"]},
 
@@ -254,14 +307,8 @@ const entries: Record<string,Entry> = {
   "booking-golf-in-japan": {"tags":["golf"],"en":["How to book golf in Japan","Confirm the course, start time, payment stages and cancellation terms in writing."],"ja":["日本のゴルフ予約と支払い","コース名、スタート時刻、支払いのタイミング、取消条件を文面で確認しましょう。"],"es":["Reservar y pagar el golf en Japón","Confirma por escrito el campo, la hora de salida, los pagos y la cancelación."],"fr":["Réserver et payer son parcours","Confirmez par écrit le parcours, le départ, les étapes de paiement et les conditions d’annulation."],"zh-tw":["日本高爾夫預約與付款","以書面確認球場、開球時間、付款時程及取消條件。"]},
 };
 
-// GA4 page views, 15 Nov – 12 Dec 2026. All locales grouped by journal slug.
-const views: Record<string,number> = {
-  "golf-near-mount-fuji-from-tokyo": 6,
-  "play-golf-in-japan-as-a-visitor": 5,
-  "choosing-kendo-experience-japan": 2,
-  "golf-day-trip-tokyo-cost": 2,
-  "tatami-rooms-what-to-know": 1
-};
+// GA4 page views, 22 Nov – 19 Dec 2026. All locales grouped by journal slug.
+const views: Record<string,number> = {"lost-and-found-tokyo":10,"nihonbashi-tokyo-half-day-itinerary":10,"play-golf-in-japan-as-a-visitor":8};
 export function journalInfo(a: Article, lang: Lang) {
   const entry = entries[a.slug];
   const local = entry?.[lang];
@@ -273,6 +320,8 @@ export function journalInfo(a: Article, lang: Lang) {
 }
 export function suggestions(article: Article, list: Article[], lang: Lang) {
   const preferred = [...(article.relatedArticles ?? [])];
+  if (article.slug === "kyoto-station-to-kiyomizudera-bus") preferred.unshift("arashiyama-ninja-experience-with-kids");
+  if (article.slug === "lost-and-found-tokyo") preferred.unshift("japan-atm-foreign-card-withdrawal-limits");
   if (article.slug === "nihonbashi-tokyo-half-day-itinerary") preferred.unshift("english-rakugo-tokyo-comparison");
   if (article.slug === "shinkansen-luggage-rules") preferred.unshift("lost-and-found-tokyo", "kansai-airport-to-namba-icoca");
   if (article.slug === "when-to-visit-seasons") preferred.unshift("shiratani-unsuikyo-hike-yakushima", "shinkansen-luggage-rules", "yuki-onsen-day-trip-from-hiroshima");

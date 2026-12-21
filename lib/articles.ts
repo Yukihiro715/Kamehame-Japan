@@ -1,3 +1,4 @@
+import { WINTER_GUIDES } from "./winter-guides";
 import { BUS_GUIDES } from "./bus-guides";
 import { IDOL_AND_EARTHQUAKE_GUIDES } from "./idol-earthquake-guides";
 import { TEA_AND_LUGGAGE_GUIDES } from "./tea-luggage-guides";
@@ -1266,6 +1267,7 @@ const ARTICLES: Article[] = [
       },
     }
   },
+  ...WINTER_GUIDES,
   ...BUS_GUIDES,
   ...IDOL_AND_EARTHQUAKE_GUIDES,
   ...TEA_AND_LUGGAGE_GUIDES,
@@ -2794,7 +2796,7 @@ const ARTICLES: Article[] = [
   {
     slug: "choosing-kendo-experience-japan",
     date: "2026-11-17",
-    updated: "2026-12-14",
+    updated: "2026-12-21",
     minutes: 3,
     experiences: ["nihonbashi-kendo-experience", "nihonbashi-bushido-experience"],
     img: "/og/nihonbashi-kendo-experience.jpg",
@@ -2802,7 +2804,7 @@ const ARTICLES: Article[] = [
     comparison: {"category": "kendo"},
     copy: {
       en: {
-        title: "Choosing a kendo experience in Japan: location, language and age requirements",
+        title: "Kendo Experience in Japan: Prices, Age Limits and Options for Beginners",
         standfirst: "Compare the currently listed kendo experiences by city, duration, language, age requirements and starting price.",
         body: ["## Start with the session you want", "A sword demonstration, formal kata and a class wearing protective armour can be different experiences. Read what you will do on the selected page rather than choosing from the word “samurai” alone.\n\nThe two Nihonbashi programmes share a dojo. The Kendo Experience Tour with dan-ranked instructors has a separate row for each city. These are locations of the same tour, so choose the one that fits your dates and itinerary.", "## Check the requirements for your party", "Read the age requirements and language support for each session. Tell us the ages of children, whether anyone will watch without participating, and any mobility needs before booking.", "## Plan the journey and the total", "The comparison below uses our current listings. Starting prices are for the stated party size; private sessions, extra services and your journey can change the total. Open each page for inclusions, access from stations and hotels, and cancellation conditions."],
       },
@@ -3071,14 +3073,14 @@ const ARTICLES: Article[] = [
   {
     slug: "tatami-rooms-what-to-know",
     date: "2026-09-02",
-    updated: "2026-12-14",
+    updated: "2026-12-21",
     minutes: 4,
     experiences: ["evening-with-geiko", "kyoto-higashiyama-private-tea-ceremony", "yotsuya-tea-ceremony"],
     img: "/images/craft-hands.jpg",
     alt: "Tea ceremony host placing a tea bowl on tatami before seated guests",
     copy: {
       en: {
-        title: "Tatami rooms: shoes, socks, sitting and the things nobody tells you",
+        title: "Japanese Tatami Etiquette: Shoes, Slippers, Socks and How to Sit",
         standfirst: "Do you take off slippers on tatami? What if you cannot kneel? Here is what to pack and what to ask before a tea ceremony or private dinner in Japan.",
         body: [
           "Take off both outdoor shoes and indoor slippers before stepping onto tatami. These woven mats mark easily, so lift bags rather than dragging them across the floor.",
@@ -3173,7 +3175,7 @@ const ARTICLES: Article[] = [
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
+    .filter((a) => a.copy[lang] && (a.slug === "japan-atm-foreign-card-withdrawal-limits" || BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
     .map((a) => ({ ...a, img: a.copy[lang]!.img ?? (DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img), alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
