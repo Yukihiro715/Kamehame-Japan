@@ -1,8 +1,5 @@
 .page :global(.vh-side) { align-self:start; }
-.page :global(.go-brief) { gap:18px; }
-.page :global(.go-brief > [data-fuji-transfer-estimate]), .page :global(.go-brief > [data-shared-bus-budget]) { margin:0; }
 .page :global(.go-cta-note) { margin:12px 0 0; line-height:1.7; }
-.page :global(.go-brief .go-cta-note) { margin:0; }
 .page :global(.xp-main > .xp-section) { padding-top:44px; }
 .page :global(.xp-main > .xp-section:first-child) { padding-top:0; }
 .page :global(#about > .xp-note) { margin:20px 0 0; padding:20px; border:1px solid #e6e1d6; border-radius:14px; background:#f7f4ec; }
@@ -50,4 +47,18 @@
   .page :global(.gb-ways-inline) { padding:28px 20px; }
   .page :global(.gb-ways-inline .gb-cta-row) { grid-template-columns:minmax(0,1fr); }
   .page :global(.more-in) { padding-top:40px; }
+}
+
+.page :global(.go-card), .page :global(.go-seg-opt) { min-width:0; }
+.page :global(.go-card .dp-pop) { width:min(300px, 100%); }
+.page :global(.go-card .go-seg-opt > span), .page :global(.golf-form .go-seg-opt > span) {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+@media (max-width: 520px) {
+  .page :global(.go-card) { padding:16px; gap:12px; }
+  .page :global(.go-seg-opt) { padding:4px; min-height:44px; }
+  .page :global(.go-card .dp-pop) { padding:8px; }
+  .page :global(.go-card .dp-day) { min-width:0; padding:0; }
 }
