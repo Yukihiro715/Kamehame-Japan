@@ -41,6 +41,6 @@ export function ConsultationForm({ brochure = false }: { brochure?: boolean } = 
     </div>
     <label className="kh-consult-consent"><input name="consent" type="checkbox" required/><span><a href="https://www.kamehame-japan.com/ja/privacy/" target="_blank" rel="noreferrer">プライバシーポリシー</a>を確認し、{brochure ? "資料送付とその後のご案内" : "ご相談への対応"}のための情報利用に同意します。</span></label>
     {error && <p className="sp-error" role="alert">{error}</p>}
-    <button type="submit" className="sp-button">{busy ? "送信中…" : brochure ? "メールで資料を受け取る" : "相談を送信する"} <ArrowRight size={18}/></button>
+    <button type="submit" className="sp-button">{busy ? "送信中…" : brochure ? "メールで資料を受け取る" : "相談を送信する"}{brochure && <ArrowRight size={18}/>}</button>
   </fieldset></form>;
 }

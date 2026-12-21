@@ -206,9 +206,9 @@ body:has(.biz dialog[open]){overflow:hidden}
 .biz .snsPanel{background:#fff4ea}
 .snsPanel .serviceFlow{background:white}
 .snsPanel .serviceFlow li span{background:#fff4ea}
-.biz .campaign,.biz .freeMonths{display:inline-block;background:#c83a0b;color:white;border-radius:24px;font-size:15px;font-weight:700;padding:7px 18px;margin:18px 0 0;line-height:1.65}
-.biz .campaign strong{font-size:1.24em;margin-left:.25em}
-.biz .freeMonths{font-size:14px;margin:8px 0;padding:6px 13px}
+
+
+
 .biz .subService{font-size:clamp(20px,2vw,26px);text-align:center;line-height:1.45;margin:44px 0 20px}
 .biz .listingSamples,.biz .socialSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .biz .socialSamples{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -245,7 +245,7 @@ body:has(.biz dialog[open]){overflow:hidden}
 .biz :is(.listingSamples,.socialSamples) span{font-size:clamp(12px,3.42vw,16px);gap:3px}
 .biz :is(.listingSamples,.socialSamples) svg{width:14px}
 .biz .socialSamples small{font-size:12px}
-.biz .campaign{font-size:clamp(11px,3.35vw,15px);padding:7px 12px}
+
 .biz .leadDialog .sp-page{padding:24px 18px}
 .biz .leadDialog h2{font-size:20px}
 .biz .leadDialog .kh-consult-fields{grid-template-columns:1fr}
@@ -254,8 +254,51 @@ body:has(.biz dialog[open]){overflow:hidden}
 .biz .leadDialog .leadClose{width:36px;height:36px}
 }
 
-.biz .channelList{margin:32px auto 0;text-align:center;font-size:14px;color:#574739}
+
 .biz .leadDialog .kh-consult-consent{margin:16px 0 20px}
 .biz .leadDialog .sp-button:disabled{opacity:.65;cursor:wait}
 .biz .bfoot svg{vertical-align:middle}
 .biz .leadDialog input[type=checkbox]{flex:none}
+
+.biz .offerBanner{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;background:white;border:1px solid #edb399;border-radius:16px;margin:22px auto 0;padding:10px 18px}
+.biz .offerBanner>span{border-radius:6px;background:#b6320b;color:#fff;font-size:15px;padding:6px 10px;font-weight:800;line-height:1.4;white-space:nowrap}
+.biz .offerBanner p{display:flex;align-items:baseline;gap:6px;font-size:17px;color:#251c18;font-weight:700;line-height:1.35;white-space:nowrap}
+.biz .offerBanner p b{color:#b6320b;font-size:29px;line-height:1.35;margin:0;font-weight:900}
+.biz .offerBanner.compact{background:#fff5ef;border:0;padding:8px 12px;margin:10px 0;gap:6px 10px}
+.biz .offerBanner.compact span{font-size:13px}
+.biz .offerBanner.compact p{font-size:15px}
+.biz .offerBanner.compact b{font-size:21px}
+.biz .channelIcons,.biz .channelIcons ul{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+.biz .channelIcons{font-weight:700;margin-top:32px;font-size:15px}
+.biz .channelIcons ul{margin:0;padding:0;list-style:none}
+.biz .channelIcons img{display:block;width:28px;height:28px;object-fit:contain}
+.biz .channelIcons li:nth-child(4) img{width:38px;height:38px}
+.biz .sp-page,.biz .leadDialog,.biz #consult,.biz .leadDialog .sp-page{--kh-serif:"Noto Sans JP",sans-serif;font-family:"Noto Sans JP",sans-serif}
+.biz :is(#consult,.leadDialog) :is(h2,h3,p,label,input,textarea,button,span,small,a),.biz :is(#consult,.leadDialog) ::placeholder{font-family:"Noto Sans JP",sans-serif}
+.biz #consult .kh-consult-form .sp-button{display:flex;align-items:center;justify-content:center;background:var(--o);border:0;border-radius:999px;color:#fff;min-height:56px;font-size:16px;font-weight:750;letter-spacing:normal}
+.biz #consult .kh-consult-form .sp-button:hover{background:var(--d)}
+.biz footer.bfoot{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.biz .bfoot nav{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.biz .bfoot nav a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-height:42px}
+.biz .bfoot nav svg{flex:none}
+@media(max-width:960px){
+.biz footer.bfoot{display:grid;grid-template-columns:1fr;padding:30px 0;gap:16px}
+.biz .bfoot nav{display:grid;grid-template-columns:1fr;gap:0}
+.biz .bfoot nav a{min-height:46px;border-bottom:1px solid #eee7de;font-size:14px}
+.biz .bfoot small{color:#625d58;font-size:12px}
+}
+@media(max-width:760px){
+.biz .offerBanner:not(.compact){padding:14px 22px;flex-direction:column;gap:5px}
+.biz .offerBanner:not(.compact) p b{font-size:26px}
+.biz .offerBanner:not(.compact) span{font-size:14px;padding:4px 12px}
+.biz .offerBanner.compact{width:100%;padding:10px 4px;gap:6px}
+.biz .offerBanner.compact span{font-size:12px;padding:5px 7px}
+.biz .offerBanner.compact p{font-size:13px;gap:3px}
+.biz .offerBanner.compact p b{font-size:18px}
+.biz .channelIcons{flex-direction:column;gap:12px;font-size:14px}
+.biz .channelIcons ul{gap:clamp(10px,3.7vw,19px)}
+.biz .channelIcons img{width:clamp(22px,6.4vw,28px);height:clamp(22px,6.4vw,28px)}
+}
+
+.biz .portalPreview .btext{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;vertical-align:middle}
+.biz .portalPreview .btext svg{display:block;flex:0 0 16px;width:16px;height:16px;margin:0}

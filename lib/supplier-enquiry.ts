@@ -99,7 +99,7 @@ export function supplierAcknowledgement(s: Submission) {
   if (s.kind === "brochure") {
     const url = "https://www.kamehame-japan.com/kamehame-business.pdf";
     const intro = "資料をご請求いただき、ありがとうございます。無料掲載の仕組みやSNSマッチングの料金を、こちらの資料でご覧いただけます。";
-    const help = "掲載や3ヶ月無料キャンペーンについてのご質問は、このメールにご返信ください。";
+    const help = "掲載や先着10社限定の3ヶ月無料キャンペーンについてのご質問は、このメールにご返信ください。";
     return {
       subject: "【KAMEHAME JAPAN】飲食店・体験施設向けサービス資料のお届け",
       text: [intro, url, help, "受付番号："+reference, "KAMEHAME JAPAN｜株式会社プロセント"].join("\n\n"),

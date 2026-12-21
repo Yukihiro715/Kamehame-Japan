@@ -41,7 +41,7 @@ const listingFAQ = [
   ],
 ]
 const socialFAQ = [
-  ['3ヶ月無料の対象は何ですか？','SNSマッチングの月額料金が対象です。食事・体験の提供費用や、カメハメ経由の予約手数料は対象外です。適用条件は無料相談でご案内します。'],
+  ['3ヶ月無料の対象は何ですか？','先着10社限定で、SNSマッチングの月額料金が3ヶ月無料になります。食事・体験の提供費用や、カメハメ経由の予約手数料は対象外です。適用条件は無料相談でご案内します。'],
   [
     'どんなインフルエンサーが参加しますか？',
     '日本在住の外国人と、訪日予定の海外クリエイターが対象です。登録条件は少なくとも1つのSNSでフォロワー1,000人以上。投稿言語や過去のコンテンツを見て、施設側で招待する方を選べます。',
@@ -221,7 +221,7 @@ export default function Business() {
   </a>
 </figure>
 <ServiceFlow/><div className="bactions">{pdf}{cta}</div></section>
-<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><p className="campaign">キャンペーン実施中　月額料金が<strong>3ヶ月無料</strong></p></div>
+<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金が<b>3ヶ月無料</b></p></div></div>
 <div className="bgrid">
             <figure className="creatorScene">
               <img className="scenePhoto" src="/images/kendotour-laugh.jpg" alt="剣道体験で竹刀を交えながら笑顔を見せる参加者" loading="lazy" />
@@ -256,7 +256,12 @@ export default function Business() {
               
             </div>
           </div>
-        <p className="channelList">投稿先の例　Instagram、TikTok、YouTube、小紅書、Facebook、X、Threads</p>
+        <div className="channelIcons">
+          <span>投稿先の例</span>
+          <ul>{[['instagram','Instagram'],['tiktok','TikTok'],['youtube','YouTube'],['xiaohongshu','小紅書'],['facebook','Facebook'],['x','X'],['threads','Threads']].map(([id,label])=>
+            <li key={id}><img src={'/brands/suppliers/'+id+'.svg'} alt={label} title={label} width="28" height="28" loading="lazy"/></li>
+          )}</ul>
+        </div>
         <ServiceFlow social/><div className="bactions"><a className="bb" href="#consult"><MessagesSquare size={20}/>SNSマッチングを相談する</a></div></section></div>
         <div className="bwash">
           <section className="bsection bwrap" id="examples">
@@ -341,7 +346,7 @@ export default function Business() {
               <div>
                 <div>
                   <b>追加サービス ①</b>
-                  <h3>インフルエンサーマッチング</h3><span className="freeMonths">キャンペーンで月額料金が3ヶ月無料</span>
+                  <h3>インフルエンサーマッチング</h3><div className="offerBanner compact"><span>先着10社限定</span><p>月額料金が<b>3ヶ月無料</b></p></div>
                   <p>
                     無料期間中も食事・体験の提供費用は施設負担です。適用条件はお問い合わせください。著名人の指定は別途お見積もりします。
                   </p>
@@ -399,15 +404,17 @@ export default function Business() {
           </div>
         </div>
       <div className="sp-page"><section className="kh-consult" id="consult"><div className="sp-wrap kh-consult-grid"><div className="kh-consult-intro"><h2>無料で相談する</h2><p>掲載やSNSマッチングについて、お気軽にご相談ください。担当者がメールでご連絡します。</p></div><ConsultationForm/></div></section></div></main>
-      <div className="bfoot bwrap">
+      <footer className="bfoot bwrap">
         <Logo />
+        <nav aria-label="フッター">
         <a href="https://creators.kamehame-japan.com/host/" target="_blank" rel="noopener noreferrer">施設ログイン <ExternalLink size={14}/></a>
         <a href="https://creators.kamehame-japan.com/" target="_blank" rel="noopener noreferrer">クリエイターの方へ <ExternalLink size={14}/></a>
         <a href="/ja/privacy/">
           プライバシーポリシー
         </a>
+        </nav>
         <small>© 株式会社プロセント</small>
-      </div>
+      </footer>
 
     </div>
   )
