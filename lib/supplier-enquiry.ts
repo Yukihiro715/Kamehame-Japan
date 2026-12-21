@@ -1,3 +1,4 @@
+import { HELLO, PDF, brochureLink } from "./supplier-brochure";
 import { validateSupplierPricing, formatSupplierPricing, type SupplierPricing } from "./supplier-pricing";
 import { parseSupplierAttachments, parseSupplierPhotos, MAX_SUPPLIER_TOTAL_BYTES, type SupplierAttachment } from "./supplier-attachments";
 import { SUPPLIER_POLICY_VERSION, SUPPLIER_PRICE_NOTE, SUPPLIER_SCOPE_NOTE } from "./supplier-policy";
@@ -94,16 +95,30 @@ export function supplierNotification(s: Submission) {
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
 
 /** A receipt only: staff separately send the registration link after consultation. */
-export function supplierAcknowledgement(s: Submission) {
+export function supplierAcknowledgement(s: Submission, url = PDF, schedule?: string) {
   const reference = `KHS-${s.requestId}`;
   if (s.kind === "brochure") {
-    const url = "https://kamehame-japan.com/kamehame-business.pdf";
-    const intro = "資料をご請求いただき、ありがとうございます。無料掲載の仕組みやSNSマッチングの料金を、こちらの資料でご覧いただけます。";
-    const help = "掲載や先着10社限定の3ヶ月無料キャンペーンについてのご質問は、このメールにご返信ください。";
+    const greeting = [s.fields.company, s.fields.name + " 様"].join("\n");
+    const intro = "このたびは、KAMEHAME JAPANのサービス資料をご請求いただき、誠にありがとうございます。下記のリンクから資料をダウンロードいただけます。";
+    const topics = ["多言語の予約サイトに無料で掲載するまでの流れ", "外国人クリエイターの募集から来店・SNS投稿までの流れ", "予約手数料とSNSマッチングの料金、先着10社限定の3ヶ月無料キャンペーン"];
+    const heading = "個別相談のご予約（オンライン・30分）";
+    const help = "お店や施設に合った掲載方法や、どんなクリエイターを招待するとよいかなど、担当者がご相談を承ります。";
+    const calendar = schedule && /^https:\/\/[^\s<>"']+$/.test(schedule) ? schedule : "";
+    const prompt = calendar ? "下記からご都合のよい日時をお選びください。" : "ご希望の日時を2〜3候補、このメールにご返信ください。担当者が日程を調整します。";
+    const note = "ご登録内容を確認のうえ、担当者からお電話またはメールでご連絡する場合がございます。ご不明な点は、このメールにそのままご返信ください。";
+    const footer = "KAMEHAME JAPAN｜株式会社プロセント\n" + HELLO + "\n受付番号：" + reference;
+    const lines = (v:string) => escapeHtml(v).replace(/\n/g,"<br>");
     return {
-      subject: "【KAMEHAME JAPAN】飲食店・体験施設向けサービス資料のお届け",
-      text: [intro, url, help, "受付番号："+reference, "KAMEHAME JAPAN｜株式会社プロセント"].join("\n\n"),
-      html: `<!doctype html><html lang="ja"><body style="background:#fcf8f4;padding:20px"><div style="max-width:560px;margin:auto;background:white;padding:28px;font:16px/1.8 sans-serif;color:#241e1b"><b style="color:#c43e0d">KAMEHAME JAPAN</b><h1 style="font-size:22px">飲食店・体験施設向けサービス資料</h1><p>${intro}</p><p style="margin:28px 0"><a href="${url}" style="display:inline-block;background:#d6410f;color:white;padding:14px 25px;border-radius:32px;text-decoration:none;font-weight:bold">資料を見る（PDF）</a></p><p>${help}</p><small>ボタンが開かない場合は以下のURLをご利用ください。<br/><a href="${url}" style="word-break:break-all">${url}</a><br/>受付番号：${reference}<br/>KAMEHAME JAPAN｜株式会社プロセント</small></div></body></html>`
+      subject: "【KAMEHAME JAPAN】サービス資料のご案内",
+      text:[greeting,intro,"▼サービス資料（PDF）\n"+url,"資料では以下の内容をご確認いただけます。\n"+topics.map(t=>"・"+t).join("\n"),"▼"+heading+"\n"+help+"\n"+prompt+(calendar?"\n"+calendar:""),note,footer].join("\n\n"),
+      html:`<!doctype html><html lang="ja"><meta charset="utf-8"><body style="color:#24211f;font:16px/1.8 sans-serif"><div style="max-width:580px;margin:auto;padding:16px"><p>${lines(greeting)}</p><p>${intro}</p>
+      <h2 style="font-size:18px">サービス資料</h2>
+      <a style="display:inline-block;background:#c83d0c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:28px;font-weight:bold" href="${escapeHtml(url)}">サービス資料を見る（PDF）</a>
+      <p style="word-break:break-all;font-size:13px"><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></p>
+      <p>資料では以下の内容をご確認いただけます。</p><ul style="padding-left:22px">${topics.map(t=>"<li>"+t+"</li>").join("")}</ul>
+      <h2 style="font-size:18px">${heading}</h2><p>${help}<br>${prompt}</p>
+      ${calendar ? '<a href="'+escapeHtml(calendar)+'">相談日時を選ぶ</a>' : ""}
+      <p>${note}</p><hr style="border:0;border-top:1px solid #ddd"><p style="font-size:13px">${lines(footer)}</p></div></body></html>`
     };
   }
   const paragraphs = [
@@ -122,7 +137,7 @@ export function supplierAcknowledgement(s: Submission) {
   };
 }
 
-export interface SupplierEnv extends PortalMailEnv { CONTACT_TO?: string; ARCHIVE_TO?: string }
+export interface SupplierEnv extends PortalMailEnv { DB?: unknown; SUPPLIER_CALENDAR_URL?: string; CONTACT_TO?: string; ARCHIVE_TO?: string }
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const MAX_TEXT_BODY_BYTES = 96_000;
 const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -172,21 +187,26 @@ export async function handleSupplierSubmission(request: Request, env: SupplierEn
     const fileError = body.kind === "apply" && parseSupplierAttachments(body.attachments) === null;
     return reply({ ok: false, error: "invalid", message: photoError ? "掲載用の写真を1枚以上アップロードしてください。PNG・JPEG・WebP、1枚5MB、料金表を含め合計8MBまでです。" : fileError ? "添付ファイルの形式・内容・サイズをご確認ください。PDF・Excel・画像、1件5MB・合計8MBまでです。" : pricingError || "必須項目と入力内容をご確認ください。" }, 400);
   }
-  if (!env.RESEND_API_KEY || !env.CONTACT_TO) return reply({ ok: false, error: "unconfigured" }, 503);
-  const to = [...new Set([env.CONTACT_TO, env.ARCHIVE_TO].filter((x): x is string => !!x))];
+  if (!env.RESEND_API_KEY || (env.KH_ENV === "staging" && !env.CONTACT_TO)) return reply({ ok: false, error: "unconfigured" }, 503);
+  const to = [...new Set([env.CONTACT_TO, env.ARCHIVE_TO, ...(env.KH_ENV === "staging" ? [] : [HELLO])].map(x=>x?.trim().toLowerCase()).filter((x): x is string => !!x))];
   const sendReceipt = submission.kind !== "apply";
   if (![...to, ...(sendReceipt ? [submission.fields.email!] : [])].every(x => recipientAllowed(env, x))) return reply({ ok: false, error: "unconfigured" }, 503);
   const { subject, text, reference } = supplierNotification(submission);
   const notification = { from: "KAMEHAME JAPAN <enquiries@kamehame-japan.com>", to, reply_to: submission.fields.email,
     subject, text, ...(submission.photos?.length || submission.attachments?.length ? { attachments: [...(submission.photos || []), ...(submission.attachments || [])] } : {}), tags: [{ name: "kind", value: `supplier-${submission.kind}` }] };
+  let link = PDF;
+  if (submission.kind === "brochure") {
+    try { link = await brochureLink(env, reference); }
+    catch { console.error("Brochure tracking unavailable, sending direct PDF"); }
+  }
   const payload = sendReceipt ? [notification, {
     from: "KAMEHAME JAPAN <hello@kamehame-japan.com>", to: [submission.fields.email!], reply_to: "hello@kamehame-japan.com",
-    ...supplierAcknowledgement(submission), tags: [{ name: "kind", value: submission.kind === "brochure" ? "supplier-brochure-delivery" : "supplier-ack" }],
+    ...supplierAcknowledgement(submission, link, env.SUPPLIER_CALENDAR_URL), tags: [{ name: "kind", value: submission.kind === "brochure" ? "supplier-brochure-delivery" : "supplier-ack" }],
   }] : notification;
   try {
     const response = await fetchImpl(`https://api.resend.com/emails${sendReceipt ? "/batch" : ""}`, {
       method: "POST", signal: AbortSignal.timeout(15_000),
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `supplier/${submission.kind === "brochure" ? "brochure-v1" : sendReceipt ? "consult-v2" : "apply"}/${submission.requestId}` },
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `supplier/${submission.kind === "brochure" ? "brochure-v2" : sendReceipt ? "consult-v2" : "apply"}/${submission.requestId}` },
       body: JSON.stringify(payload),
     });
     if (!response.ok) return reply({ ok: false, error: "send_failed" }, 502);

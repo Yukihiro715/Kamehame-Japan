@@ -1,3 +1,4 @@
+import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
 import { translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
@@ -198,6 +199,13 @@ const worker = {
     if (gate) return withSecurityHeaders(gate);
 
 
+    const guide = /^\/business\/guide\/([a-f0-9-]{36})\/?$/.exec(url.pathname);
+    if (guide && (request.method === "GET" || request.method === "HEAD")) {
+      const event = new Request(request.url, {method:request.method,headers:request.headers});
+      ctx.waitUntil(recordBrochureClick(event, env, guide[1]).catch(() => console.error("Guide click log failed")));
+      return new Response(null, {status:302,headers:{location:PDF,"cache-control":"private, no-store",
+        "referrer-policy":"no-referrer","x-robots-tag":"noindex, nofollow"}});
+    }
     // Keep API requests and cookies on the browser's origin. Only move document
     // requests. The original path remains valid for client routing and RSC.
     if (env.KH_ENV !== "staging" && (request.method === "GET" || request.method === "HEAD")) {

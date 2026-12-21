@@ -27,7 +27,7 @@ test("consultations notify operations and send a thank-you receipt without the r
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://api.resend.com/emails/batch");
   const [mail, ack] = JSON.parse(calls[0].init.body);
-  assert.deepEqual(mail.to, [env.CONTACT_TO]);
+  assert.deepEqual(mail.to, [env.CONTACT_TO, "hello@kamehame-japan.com"]);
   assert.equal(mail.reply_to, good.email);
   assert.match(mail.text, /https:\/\/example.com\/experience/);
   assert.match(mail.text, /https:\/\/kamehame-japan.com\/business\/register\//);
@@ -139,7 +139,7 @@ test("receipt HTML escapes company and name, and never reflects the arbitrary me
   assert.match(ack.text, /このメールにそのままご返信/);
 });
 
-test("brochure requests deliver a fixed PDF link and separate lead notification", async () => {
+test("brochure requests fall back to a fixed PDF link without DB and separate lead notification", async () => {
   const lead = {kind:"brochure", company:"工房", name:"田中", email:good.email, consent:true, requestId:good.requestId};
   for (const key of ["company","email","name","consent"]) assert.equal(parse({...lead,[key]:null}),null);
   let calls=0;
@@ -157,4 +157,34 @@ test("brochure requests deliver a fixed PDF link and separate lead notification"
   });
   assert.equal(res.status,200);
   assert.equal(calls,1);
+});
+
+test("tracked guide links, first click, prefetch, deduplication and calendar fallback", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readFileSync } = await import("node:fs");
+  const { recordBrochureClick } = await vite.ssrLoadModule("/lib/supplier-brochure.ts");
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(root+"/migrations/0044_supplier_brochure_clicks.sql","utf8"));
+  const DB = {batch(){},prepare(sql){const q=db.prepare(sql);return {bind(...x){return {first:()=>q.get(...x),run:()=>({meta:q.run(...x)})}}}}};
+  const mock = {...env, DB,CONTACT_TO:"hello@kamehame-japan.com"};
+  const lead = {...good, kind:"brochure"};
+  const mails=[];
+  const send = async (_,init)=>{mails.push(JSON.parse(init.body));return Response.json({data:[{id:"t"},{id:"r"}]})};
+  for(let i=0;i<2;i++)assert.equal((await handle(req(lead,{"cf-connecting-ip":"192.0.2.12"}),mock,send)).status,200);
+  const [ops,mail]=mails[0];
+  assert.deepEqual(ops.to,[mock.CONTACT_TO]);
+  assert.equal(mail.text,mails[1][1].text);
+  assert.match(mail.text,/体験工房\n山田 様/);
+  assert.match(mail.html,/候補/);
+  assert.match(supplierAcknowledgement(parse(lead),undefined,"https://example.com/book").html,/相談日時を選ぶ/);
+  const url=mail.text.match(/https:\/\/kamehame-japan.com\/business\/guide\/[a-f0-9-]{36}/)[0];
+  assert.ok(mail.html.includes(url));
+  const log=init=>recordBrochureClick(new Request(url,init),mock,url.split("/").pop(),send);
+  await log({method:"HEAD"});await log({headers:{purpose:"prefetch"}});await log({headers:{"user-agent":"Slackbot 1.0"}});
+  assert.equal(mails.length,2);
+  await log();await log();
+  assert.equal(mails.length,3);
+  assert.ok(mails[2].subject.includes(good.requestId));
+  assert.equal(db.prepare("select clicks from supplier_brochure_clicks").get().clicks,2);
+  db.close();
 });
