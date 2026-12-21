@@ -26,7 +26,18 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","inquiryUpdate","hostAccounts","hostIssue","hostResend","hostToggle","hostProfile"].includes(body.action)||JSON.stringify(body).length>(body.action==="translationSave"?22000:4000))return reply({},400);
+ if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","hostAccounts","hostIssue","hostResend","hostToggle","hostProfile"].includes(body.action)||JSON.stringify(body).length>(body.action==="translationSave"?22000:4000))return reply({},400);
+ if(body.action==="brochureStats"){
+   const query=String(body.query??"").trim().slice(0,160);
+   const offset=Number(body.offset??0);
+   if(!Number.isSafeInteger(offset)||offset<0)return reply({},400);
+   const filter=body.filter==="clicked"?"clicks>0":body.filter==="pending"?"clicks=0":"1";
+   const rows=await db.all(`SELECT reference,company,created_at,clicks,first_clicked_at,last_clicked_at
+     FROM supplier_brochure_clicks WHERE ${filter} AND
+       (instr(lower(reference),lower(?))>0 OR instr(lower(company),lower(?))>0)
+     ORDER BY created_at DESC,reference DESC LIMIT 31 OFFSET ?`,[query,query,offset]);
+   return reply({rows:rows.slice(0,30),more:rows.length>30});
+ }
  if(body.action==="translationGenerate"){
  const read=await office(db,{action:"translationRead",actor:"ops:"+p.userId,id:body.id,revision:body.revision});
  if(!read.ok)return read;

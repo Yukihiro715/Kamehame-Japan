@@ -1,4 +1,4 @@
-import { HELLO, PDF, brochureLink } from "./supplier-brochure";
+import { HELLO, PDF, brochureLink, markBrochureSent } from "./supplier-brochure";
 import { validateSupplierPricing, formatSupplierPricing, type SupplierPricing } from "./supplier-pricing";
 import { parseSupplierAttachments, parseSupplierPhotos, MAX_SUPPLIER_TOTAL_BYTES, type SupplierAttachment } from "./supplier-attachments";
 import { SUPPLIER_POLICY_VERSION, SUPPLIER_PRICE_NOTE, SUPPLIER_SCOPE_NOTE } from "./supplier-policy";
@@ -111,10 +111,9 @@ export function supplierAcknowledgement(s: Submission, url = PDF, schedule?: str
     return {
       subject: "【KAMEHAME JAPAN】サービス資料のご案内",
       text:[greeting,intro,"▼サービス資料（PDF）\n"+url,"資料では以下の内容をご確認いただけます。\n"+topics.map(t=>"・"+t).join("\n"),"▼"+heading+"\n"+help+"\n"+prompt+(calendar?"\n"+calendar:""),note,footer].join("\n\n"),
-      html:`<!doctype html><html lang="ja"><meta charset="utf-8"><body style="color:#24211f;font:16px/1.8 sans-serif"><div style="max-width:580px;margin:auto;padding:16px"><p>${lines(greeting)}</p><p>${intro}</p>
+      html:`<!doctype html><html lang="ja"><meta charset="utf-8"><body style="color:#24211f;font:16px/1.8 sans-serif"><div style="max-width:580px;margin:auto;padding:16px"><p>${lines(greeting)}</p><p>${intro.replace("下記のリンクから資料をダウンロードいただけます。","下のボタンから資料をご覧いただけます。")}</p>
       <h2 style="font-size:18px">サービス資料</h2>
       <a style="display:inline-block;background:#c83d0c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:28px;font-weight:bold" href="${escapeHtml(url)}">サービス資料を見る（PDF）</a>
-      <p style="word-break:break-all;font-size:13px"><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></p>
       <p>資料では以下の内容をご確認いただけます。</p><ul style="padding-left:22px">${topics.map(t=>"<li>"+t+"</li>").join("")}</ul>
       <h2 style="font-size:18px">${heading}</h2><p>${help}<br>${prompt}</p>
       ${calendar ? '<a href="'+escapeHtml(calendar)+'">相談日時を選ぶ</a>' : ""}
@@ -213,6 +212,9 @@ export async function handleSupplierSubmission(request: Request, env: SupplierEn
     const sent = await response.json() as { id?: string; data?: { id?: string }[] };
     const accepted = sendReceipt ? Array.isArray(sent.data) && sent.data.length === 2 && sent.data.every(mail => typeof mail?.id === "string" && mail.id.length > 0) : !!sent.id;
     if (!accepted) return reply({ ok: false, error: "send_failed" }, 502);
+    if (submission.kind === "brochure" && link !== PDF) {
+      await markBrochureSent(env, reference, submission.fields.company!).catch(() => console.error("Brochure label unavailable"));
+    }
     return reply({ ok: true, reference });
   } catch { return reply({ ok: false, error: "send_failed" }, 502); }
 }

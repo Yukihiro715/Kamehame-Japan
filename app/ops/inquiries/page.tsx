@@ -57,6 +57,30 @@ function EnglishReview({lead,approve,disabled}:{lead:Lead;approve:(version:numbe
  </section>
 }
 
+type Brochure={reference:string;company:string|null;created_at:number;first_clicked_at:number|null;last_clicked_at:number|null;clicks:number};
+const when=(n:number|null)=>n?new Date(n*1000).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"short",timeStyle:"short"}):"—";
+function Brochures(){
+ const [q,Q]=useState(""),[filter,F]=useState(""),[offset,O]=useState(0),[refresh,U]=useState(0);
+ const [result,R]=useState<{rows:Brochure[];more:boolean}>(),[error,E]=useState(false);
+ useEffect(()=>{
+   let active=true;R(undefined);E(false);
+   const timer=setTimeout(()=>{api("brochureStats",{query:q,filter,offset}).then(v=>{if(active)R(v)}).catch(()=>{if(active)E(true)})},250);
+   return ()=>{active=false;clearTimeout(timer)};
+ },[q,filter,offset,refresh]);
+ return <section className="panel" id="brochures">
+  <div className="kh-filters"><strong>資料請求・PDFクリック履歴</strong><button onClick={()=>U(refresh+1)}>再読み込み</button></div>
+  <div className="kh-filters"><input type="search" aria-label="資料請求の検索" placeholder="施設名・受付番号で検索" maxLength={160} value={q} onChange={e=>{Q(e.target.value);O(0)}}/>
+   <select aria-label="クリック状況" value={filter} onChange={e=>{F(e.target.value);O(0)}}><option value="">すべて</option><option value="clicked">クリック済み</option><option value="pending">未クリック</option></select></div>
+  <small>日本時間で表示。自動チェックを含む場合があります。受付番号からGmailで請求メールを検索できます。</small>
+  {error?<p role="alert">履歴を取得できませんでした。再読み込みしてください。</p>:!result?<p role="status">読み込み中…</p>:!result.rows.length?<p>該当する資料請求はありません。</p>:result.rows.map(r=>
+   <div key={r.reference} style={{borderTop:"1px solid var(--line)",padding:"12px 0",marginTop:10}}>
+    <div className="kh-filters"><strong>{r.company||"施設名は受付メールで確認"}</strong><span data-state={r.clicks?"done":"new"}>{r.clicks?"クリック済み　"+r.clicks+"回":"未クリック"}</span></div>
+    <div className="kh-filters"><span>請求　{when(r.created_at)}</span><span>初回　{when(r.first_clicked_at)}</span><span>最終　{when(r.last_clicked_at)}</span></div>
+    <small><a href={"https://mail.google.com/mail/u/0/#search/"+encodeURIComponent('subject:"'+r.reference+'" subject:施設向け資料請求')} target="_blank" rel="noopener noreferrer">{r.reference} ↗</a></small>
+   </div>)}
+  <div className="kh-filters">{offset>0&&<button onClick={()=>O(offset-30)}>前の30件</button>}{result?.more&&<button onClick={()=>O(offset+30)}>次の30件</button>}</div>
+ </section>
+}
 function Inbox(){
  const [rows,R]=useState<Lead[]>([]),[query,Q]=useState(""),[status,S]=useState(""),[busy,B]=useState(true),[err,E]=useState(""),[notice,N]=useState("");
  async function load(){
@@ -78,6 +102,7 @@ function Inbox(){
  }
  const list=rows.filter(l=>(!status||status===l.status)&&[l.facility,l.contact,l.email,l.phone,l.topic,l.message,l.note].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
  return <div className="kh-inquiries">
+ <Brochures/>
  <section className="panel"><div className="kh-filters"><strong>施設からの相談・掲載申請　{rows.length}件</strong><button disabled={busy} onClick={()=>{N("");void load()}}>再読み込み</button></div>
  <div className="kh-filters"><input aria-label="問い合わせ検索" type="search" value={query} onChange={e=>Q(e.target.value)} placeholder="施設名・担当者・メール・相談内容などで検索"/>
  <select aria-label="対応状況で絞り込み" value={status} onChange={e=>S(e.target.value)}><option value="">すべての状態</option>{Object.entries(statuses).map(([k,v])=><option key={k} value={k}>{v}（{rows.filter(l=>l.status===k).length}）</option>)}</select></div>

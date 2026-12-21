@@ -165,6 +165,7 @@ test("tracked guide links, first click, prefetch, deduplication and calendar fal
   const { recordBrochureClick } = await vite.ssrLoadModule("/lib/supplier-brochure.ts");
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(root+"/migrations/0044_supplier_brochure_clicks.sql","utf8"));
+  db.exec(readFileSync(root+"/migrations/0045_brochure_company.sql","utf8"));
   const DB = {batch(){},prepare(sql){const q=db.prepare(sql);return {bind(...x){return {first:()=>q.get(...x),run:()=>({meta:q.run(...x)})}}}}};
   const mock = {...env, DB,CONTACT_TO:"hello@kamehame-japan.com"};
   const lead = {...good, kind:"brochure"};
@@ -178,13 +179,15 @@ test("tracked guide links, first click, prefetch, deduplication and calendar fal
   assert.match(mail.html,/候補/);
   assert.match(supplierAcknowledgement(parse(lead),undefined,"https://example.com/book").html,/相談日時を選ぶ/);
   const url=mail.text.match(/https:\/\/kamehame-japan.com\/business\/guide\/[a-f0-9-]{36}/)[0];
-  assert.ok(mail.html.includes(url));
+  assert.equal(mail.html.split(url).length,2);
+  assert.ok(mail.html.includes('href="'+url+'"'));
+  assert.equal(db.prepare("select company from supplier_brochure_clicks").get().company,lead.company);
   const log=init=>recordBrochureClick(new Request(url,init),mock,url.split("/").pop(),send);
   await log({method:"HEAD"});await log({headers:{purpose:"prefetch"}});await log({headers:{"user-agent":"Slackbot 1.0"}});
   assert.equal(mails.length,2);
   await log();await log();
-  assert.equal(mails.length,3);
-  assert.ok(mails[2].subject.includes(good.requestId));
+  assert.equal(mails.length,2);
+  assert.ok(db.prepare("select first_clicked_at,last_clicked_at from supplier_brochure_clicks").get().first_clicked_at);
   assert.equal(db.prepare("select clicks from supplier_brochure_clicks").get().clicks,2);
   db.close();
 });
