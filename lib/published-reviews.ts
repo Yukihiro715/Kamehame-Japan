@@ -70,6 +70,17 @@ const DIRECT_REVIEWS: Review[] = [
       "zh-tw": { body: "詢問後回覆迅速，安排也很周到。" },
     },
   },
+  {
+    id: "lisa-golf-bus-2026-12-20", experience: "golf-bus", rating: 5,
+    author: "Lisa", country: "", source: "direct", verified: true, date: "2026-12-20",
+    body: "Well organized, great experience",
+    i18n: {
+      ja: { body: "手配がしっかりしていて、素晴らしい体験でした。" },
+      es: { body: "Bien organizado, una gran experiencia." },
+      fr: { body: "Bien organisé, une excellente expérience." },
+      "zh-tw": { body: "安排周到，很棒的體驗。" },
+    },
+  },
 ];
 
 export const reviewsFor = (experience: string): Review[] => REVIEWS_PUBLISHED
