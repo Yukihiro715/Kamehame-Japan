@@ -85,7 +85,7 @@ export function supplierNotification(s: Submission) {
       ...(s.kind === "apply" ? [`確認した条件: ${SUPPLIER_POLICY_VERSION}`, SUPPLIER_PRICE_NOTE, SUPPLIER_SCOPE_NOTE,
         "審査と掲載条件の合意が必要です。この登録による自動公開はありません。"] : s.kind === "brochure" ? ["施設向けのサービス資料をメールで自動案内しています。"] : [
         "担当者からご相談に返信してください。掲載をご希望の場合は、以下の登録URLをご案内ください。",
-        "https://kamehame-japan.com/partners-lp/register/", "登録URLは相談者へ自動送信していません。",
+        "https://kamehame-japan.com/business/register/", "登録URLは相談者へ自動送信していません。",
       ]),
     ].join("\n"), reference,
   };
@@ -97,7 +97,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": 
 export function supplierAcknowledgement(s: Submission) {
   const reference = `KHS-${s.requestId}`;
   if (s.kind === "brochure") {
-    const url = "https://www.kamehame-japan.com/kamehame-business.pdf";
+    const url = "https://kamehame-japan.com/kamehame-business.pdf";
     const intro = "資料をご請求いただき、ありがとうございます。無料掲載の仕組みやSNSマッチングの料金を、こちらの資料でご覧いただけます。";
     const help = "掲載や先着10社限定の3ヶ月無料キャンペーンについてのご質問は、このメールにご返信ください。";
     return {

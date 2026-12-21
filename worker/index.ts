@@ -196,6 +196,23 @@ const worker = {
 
     const gate = await stagingGate(request, env, url);
     if (gate) return withSecurityHeaders(gate);
+
+    // Canonicalize browser pages before referral handling. Do not cross origins
+    // for form submissions, API calls, payment callbacks or portal sessions.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const live = env.KH_ENV !== "staging" && ["kamehame-japan.com", "www.kamehame-japan.com"].includes(url.hostname);
+      const legacy = /^\/partners-lp(\/register)?\/?$/.exec(url.pathname);
+      const formerRecruitment = /^\/partners\/?$/.test(url.pathname);
+      const publicPage = /^\/(?:(?:en|es|ja|fr|zh-tw|business)(?:\/.*)?)?$/.test(url.pathname)
+        && !/\/(?:booked|thanks|checkout|payment|confirm|cancel)(?:\/|$)/.test(url.pathname);
+      if (legacy || formerRecruitment || (live && url.hostname.startsWith("www.") && publicPage)) {
+        if (live) url.hostname = "kamehame-japan.com";
+        if (legacy || formerRecruitment) url.pathname = legacy?.[1] ? "/business/register/" : "/business/";
+        return withSecurityHeaders(new Response(null, {status: formerRecruitment ? 302 : 308,
+          headers: {location: url.href, "cache-control": "no-store"}}));
+      }
+    }
+
     if (url.pathname === "/api/creator-office") {
       if(env.KH_ENV==="staging" || !isD1Like(env.DB)) return new Response(null,{status:403});
       return withSecurityHeaders(await creatorOffice(d1Db(env.DB),request,env));
@@ -242,7 +259,7 @@ const worker = {
 
     // The document language: the app's root layout cannot see the locale
     // segment of the URL, so it reads it from this header (app/layout.tsx).
-    const lang = /^\/partners-lp(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw)(?:\/|$)/)?.[1];
+    const lang = /^\/business(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw)(?:\/|$)/)?.[1];
     const portalArea = url.pathname.match(/^\/(partner|ops)(?:\/|\.rsc$|$)/)?.[1];
     const siteGolfPage = isSiteGolfReviewPage(reviewHost, url.pathname, env.KH_ENV);
     let req = request;

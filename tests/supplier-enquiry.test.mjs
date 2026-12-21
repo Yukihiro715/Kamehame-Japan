@@ -30,7 +30,7 @@ test("consultations notify operations and send a thank-you receipt without the r
   assert.deepEqual(mail.to, [env.CONTACT_TO]);
   assert.equal(mail.reply_to, good.email);
   assert.match(mail.text, /https:\/\/example.com\/experience/);
-  assert.match(mail.text, /https:\/\/kamehame-japan.com\/partners-lp\/register\//);
+  assert.match(mail.text, /https:\/\/kamehame-japan.com\/business\/register\//);
   assert.equal(calls[0].init.headers["Idempotency-Key"], `supplier/consult-v2/${good.requestId}`);
   assert.match(mail.text, /電話番号: 03-1234-5678/);
   assert.match(mail.text, /体験名: 茶道体験/);
@@ -38,7 +38,7 @@ test("consultations notify operations and send a thank-you receipt without the r
   assert.equal(ack.reply_to, "hello@kamehame-japan.com");
   assert.match(ack.text, /掲載のご相談をいただき、ありがとうございます/);
   assert.match(ack.text, /担当者が内容を確認/);
-  assert.doesNotMatch(ack.text + ack.html, /partners-lp\/register|相談内容:|ご相談内容:/);
+  assert.doesNotMatch(ack.text + ack.html, /business\/register|相談内容:|ご相談内容:/);
   assert.match(ack.html, /<html lang="ja">/);
 });
 
@@ -150,7 +150,7 @@ test("brochure requests deliver a fixed PDF link and separate lead notification"
     assert.match(ops.subject,/資料請求/);
     assert.equal(ops.reply_to,lead.email);
     assert.deepEqual(mail.to,[lead.email]);
-    assert.match(mail.html,/href="https:\/\/www\.kamehame-japan\.com\/kamehame-business\.pdf"/);
+    assert.match(mail.html,/href="https:\/\/kamehame-japan\.com\/kamehame-business\.pdf"/);
     assert.match(mail.text,/kamehame-business\.pdf/);
     assert.doesNotMatch(mail.text,/register/);
     return Response.json({data:[{id:"team"},{id:"delivery"}]});

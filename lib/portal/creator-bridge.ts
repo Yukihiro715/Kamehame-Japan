@@ -37,7 +37,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const res=await office(db,{...body,actor:"ops:"+p.userId});
  if(!res.ok||(body.action!=="hostIssue"&&body.action!=="hostResend"))return res;
  const account=await res.json() as {id:number,email:string,facility:string};
- const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面へのご招待",text:[account.facility+" ご担当者様","","KAMEHAME JAPANの施設管理画面をご利用いただけます。","https://creators.kamehame-japan.com/host/","","このメールを受け取ったアドレスでGoogleログイン、または「初回登録」からパスワードの設定とメール確認をお願いします。","すでに同じアドレスでご登録の場合は、そのアカウントでログインできます。","施設情報の登録後、クリエイター向けの募集案件を作成できます。","","お心当たりがない場合やご不明な点は hello@kamehame-japan.com までお知らせください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
+ const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面へのご招待",text:[account.facility+" ご担当者様","","KAMEHAME JAPANの施設管理画面をご利用いただけます。","https://admin.kamehame-japan.com/","","このメールを受け取ったアドレスでGoogleログイン、または「初回登録」からパスワードの設定とメール確認をお願いします。","すでに同じアドレスでご登録の場合は、そのアカウントでログインできます。","施設情報の登録後、クリエイター向けの募集案件を作成できます。","","お心当たりがない場合やご不明な点は hello@kamehame-japan.com までお知らせください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
  return reply({id:account.id,mail});
  }catch{return reply({},502)}
 }
@@ -47,7 +47,7 @@ export async function notifyCreators(db:SqlDb,url:string){
  if(!job.ok)throw Error("claim");
  const {count,lease}=await job.json() as {count:number;lease:string};
  if(!count)return;
- const sent=await fetch(url,{method:"POST",redirect:"manual",headers:{"content-type":"application/json"},body:JSON.stringify({text:"クリエイターの新規登録が"+count+"件ありました。\n<https://www.kamehame-japan.com/ops/creators/|クリエイター管理を開く>",unfurl_links:false,unfurl_media:false}),signal:AbortSignal.timeout(7000)});
+ const sent=await fetch(url,{method:"POST",redirect:"manual",headers:{"content-type":"application/json"},body:JSON.stringify({text:"クリエイターの新規登録が"+count+"件ありました。\n<https://kamehame-japan.com/ops/creators/|クリエイター管理を開く>",unfurl_links:false,unfurl_media:false}),signal:AbortSignal.timeout(7000)});
  if(!sent.ok||(await sent.text()).trim()!=="ok")throw Error("delivery");
  if(!(await office(db,{action:"ack",actor:"scheduler",lease})).ok)throw Error("ack");
 }

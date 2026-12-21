@@ -407,7 +407,7 @@ export default function Business() {
       <footer className="bfoot bwrap">
         <Logo />
         <nav aria-label="フッター">
-        <a href="https://creators.kamehame-japan.com/host/" target="_blank" rel="noopener noreferrer">施設ログイン <ExternalLink size={14}/></a>
+        <a href="https://admin.kamehame-japan.com/" target="_blank" rel="noopener noreferrer">施設ログイン <ExternalLink size={14}/></a>
         <a href="https://creators.kamehame-japan.com/" target="_blank" rel="noopener noreferrer">クリエイターの方へ <ExternalLink size={14}/></a>
         <a href="/ja/privacy/">
           プライバシーポリシー
