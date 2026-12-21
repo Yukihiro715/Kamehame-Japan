@@ -1,9 +1,9 @@
 'use client'
 import { Reels } from './partner-reels'
 import { ConsultationForm } from './consultation-form'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import {
-  Menu, Store, CalendarCheck, ChevronRight,
+  ExternalLink, Menu, Store, CalendarCheck, ChevronRight,
   X,
   Globe2,
   FileDown,
@@ -28,13 +28,20 @@ const nav = [
   ['plans', '料金プラン'],
   ['questions', 'よくある質問'],
 ]
-const faq = [
+const listingFAQ = [
 ['無料掲載だけでも利用できますか？','はい。SNSマッチングの契約は任意です。施設情報を登録後、無料掲載を申請できます。'],
 ['外国語が話せなくても大丈夫ですか？','掲載準備や予約調整は日本語で進められます。当日の対応言語や通訳の必要性は事前に確認します。'],
+['掲載にはどんな費用がかかりますか？','多言語の掲載ページと紹介記事の制作費は無料です。カメハメ経由の予約には20%の手数料がかかります。'],
+['掲載前に何を準備しますか？','施設や体験の写真、料金、所要時間、受け入れ可能な日時・人数、集合場所をお知らせください。準備中の項目はご相談いただけます。'],
+['どんなお店や体験でも掲載できますか？','飲食店や体験施設からご相談いただけます。提供内容や旅行者の受け入れ条件を確認し、審査のうえ掲載します。'],
+['自社サイトで受けた予約にも手数料がかかりますか？','公式サイトや電話で直接受けた予約には、カメハメの予約手数料はかかりません。'],
   [
     '招待がなくても登録できますか？',
     'はい。Googleまたはメールアドレスで無料登録できます。施設情報を保存すると、ポータルへの無料掲載申請や募集案件の下書き・プレビューができます。クリエイターの募集はマッチング契約後に申請できます。',
   ],
+]
+const socialFAQ = [
+  ['3ヶ月無料の対象は何ですか？','SNSマッチングの月額料金が対象です。食事・体験の提供費用や、カメハメ経由の予約手数料は対象外です。適用条件は無料相談でご案内します。'],
   [
     'どんなインフルエンサーが参加しますか？',
     '日本在住の外国人と、訪日予定の海外クリエイターが対象です。登録条件は少なくとも1つのSNSでフォロワー1,000人以上。投稿言語や過去のコンテンツを見て、施設側で招待する方を選べます。',
@@ -55,10 +62,7 @@ const faq = [
     '投稿された写真や動画を自社の広告に使えますか？',
     '二次利用にはクリエイターの許諾が必要です。掲載先や期間、広告での利用など、ご希望の条件を募集前にお知らせください。',
   ],
-  [
-    '自社サイトで受けた予約にも手数料がかかりますか？',
-    '予約手数料20%の対象は、KAMEHAME JAPAN経由の予約です。施設の公式サイトや電話で直接受けた予約にはかかりません。',
-  ],
+
 ]
 function ServiceFlow({ social = false }: { social?: boolean }) {
   const steps = social ? [
@@ -89,23 +93,14 @@ function Logo() {
 }
 export default function Business() {
   const [menu, setMenu] = useState(false)
-  const start = (
-    <a className="bb" href="https://creators.kamehame-japan.com/host?signup=1">
-      無料で掲載を始める
-    </a>
-  )
+  const brochure = useRef<HTMLDialogElement>(null)
   const cta = (
     <a className="bb outline" href="#consult"><MessagesSquare size={20}/>無料で相談する</a>
   )
   const pdf = (
-    <a
-      className="bb"
-      href="/kamehame-business.pdf"
-      download="KAMEHAME-JAPAN-施設向け資料.pdf"
-    >
-      <FileDown size={20} />
-      無料資料ダウンロード
-    </a>
+    <button type="button" className="bb" aria-haspopup="dialog" onClick={()=>{setMenu(false);brochure.current?.showModal()}}>
+      <FileDown size={20} />無料資料ダウンロード
+    </button>
   )
   return (
     <div lang="ja" className="biz" id="home">
@@ -117,7 +112,7 @@ export default function Business() {
             aria-label="ページ内メニュー"
             className={'bnav ' + (menu ? 'show' : '')}
           >
-            <a href="https://creators.kamehame-japan.com/host/">施設ログイン</a>
+
             {nav.map(([id, n]) => (
               <a key={id} onClick={() => setMenu(false)} href={'#' + id}>
                 {n}
@@ -135,67 +130,46 @@ export default function Business() {
           </button>
         </div>
       </div>
+      <dialog className="leadDialog" aria-labelledby="leadTitle" ref={brochure}>
+        <div className="sp-page">
+          <button className="leadClose" type="button" aria-label="閉じる" onClick={()=>brochure.current?.close()}><X/></button>
+          <h2 id="leadTitle">無料資料ダウンロード</h2>
+          <p>無料掲載とSNSマッチングのサービス資料を、メールでお届けします。</p>
+          <ConsultationForm brochure />
+        </div>
+      </dialog>
       <main>
         <div className="bhero bwrap">
           <div className="bcopy">
-            <div className="bintro">
-              <Globe2 size={20} />
-              飲食店・体験施設向け インバウンド集客支援
-            </div>
+            <div className="bintro">飲食店・体験施設向け インバウンド集客支援</div>
+            <div className="heroServices"><a href="#about"><Globe2/>多言語サイトに無料掲載</a><a href="#matching"><Smartphone/>SNSマッチング</a></div>
             <h1>
               お店の魅力を、
               <br />
               <span>世界の旅人</span>へ。
             </h1>
             <p>
-              KAMEHAME JAPANに無料で掲載し、海外からの予約を受付。<br className="bdesktop" />外国人クリエイターとのSNSマッチングで、<br className="bdesktop" />旅の計画中のお客様にもお店の魅力を届けます。
+              KAMEHAME JAPANに無料で掲載し、<br/>海外からの予約を受付。<br/>外国人クリエイターとマッチングして、<br/>SNSでもお店の魅力を発信できます。
             </p>
             <div className="bactions">
               {pdf}
               {cta}
             </div>
             
-            <div className="bsocial">
-              <span>投稿先の例</span>
-              {[
-                'instagram',
-                'tiktok',
-                'youtube',
-                'xiaohongshu',
-                'facebook',
-                'x',
-                'threads',
-              ].map((s, i) => (
-                <img
-                  key={s}
-                  src={'https://creators.kamehame-japan.com/social/' + s + '.svg'}
-                  alt={
-                    [
-                      'Instagram',
-                      'TikTok',
-                      'YouTube',
-                      '小紅書',
-                      'Facebook',
-                      'X',
-                      'Threads',
-                    ][i]
-                  }
-                />
-              ))}
-            </div>
+            
           </div>
           <div className="bvisual">
             <img
               className="bmainpic"
-              src="https://creators.kamehame-japan.com/ramen-osaka-boiling.jpg"
+              src="/images/ramen-osaka-boiling.jpg"
               alt="大阪でラーメン作りを体験する参加者"
             />
             <div className="bsnap" aria-hidden="true">
               <div>
                 <MapPin />
-                Kyoto, Japan
+                Osaka, Japan
               </div>
-              <img src="https://creators.kamehame-japan.com/cat-tea.jpg" alt="" />
+              <img src="/images/ramen-osaka-toppings.jpg" alt="" />
               <div>
                 <Heart fill="#ff493e" color="#ff493e" />
                 <MessageCircle />
@@ -235,7 +209,7 @@ export default function Business() {
 <div className="bline"><b>検索から現地での紹介まで</b><p>Google検索やAIで旅行先を調べる人に向けて情報を整えます。ホテルや旅行会社、ガイドからの紹介にもつなげます。</p></div>
 <div className="bline"><b>外国語の問い合わせ・予約調整をサポート</b><p>旅行者とのやりとりやオンライン決済はカメハメが担当。施設は受け入れ可能な日時を日本語で回答できます。</p></div>
 
-<p>掲載例　<a className="btext" href="/en/tokyo/yotsuya-tea-ceremony/">東京の茶道</a>　<a className="btext" href="/en/osaka/dotonbori-ramen-class/">大阪のラーメン作り</a></p></div></div>
+</div></div>
 <figure className="portalPreview">
   <figcaption>旅行者向け予約サイトの表示イメージ</figcaption>
   <a href="/en/" target="_blank" rel="noreferrer">
@@ -243,11 +217,11 @@ export default function Business() {
       <span className="portalWide"><img src="/images/suppliers/portal-desktop.webp" width="1500" height="790" loading="lazy" alt="パソコンで見たKAMEHAME JAPANの英語版トップページ"/></span>
       <span className="portalPhone"><img src="/images/suppliers/portal-mobile.webp" width="780" height="1280" loading="lazy" alt="スマートフォンで見た英語版トップページ"/></span>
     </span>
-    <span className="btext">旅行者向けの予約サイトを見る</span>
+    <span className="btext">旅行者向けの予約サイトを見る <ExternalLink aria-hidden="true" size={16}/></span>
   </a>
 </figure>
-<ServiceFlow/><div className="bactions">{start}{cta}</div></section>
-<section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2></div>
+<ServiceFlow/><div className="bactions">{pdf}{cta}</div></section>
+<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><p className="campaign">キャンペーン実施中　月額料金が<strong>3ヶ月無料</strong></p></div>
 <div className="bgrid">
             <figure className="creatorScene">
               <img className="scenePhoto" src="/images/kendotour-laugh.jpg" alt="剣道体験で竹刀を交えながら笑顔を見せる参加者" loading="lazy" />
@@ -282,25 +256,38 @@ export default function Business() {
               
             </div>
           </div>
-        <ServiceFlow social/><div className="bactions"><a className="bb" href="#consult"><MessagesSquare size={20}/>SNSマッチングを相談する</a></div></section>
+        <p className="channelList">投稿先の例　Instagram、TikTok、YouTube、小紅書、Facebook、X、Threads</p>
+        <ServiceFlow social/><div className="bactions"><a className="bb" href="#consult"><MessagesSquare size={20}/>SNSマッチングを相談する</a></div></section></div>
         <div className="bwash">
           <section className="bsection bwrap" id="examples">
             <div className="bheading">
               <small>EXAMPLES</small>
-              <h2>どんな投稿になる？</h2>
+              <h2>旅行者からどう見える？</h2>
             </div>
-            <p className="bref">
-              海外クリエイターによる日本の体験の紹介例です。KAMEHAME
-              JAPANの提携案件ではありません。
-            </p>
-            <Reels ja={true} />
+            <h3 className="subService">無料掲載のページ例</h3>
+            <p className="bref">写真や体験の流れ、料金、集合場所を英語で紹介。旅行者は内容を確認して、予約に進めます。</p>
+            <div className="listingSamples">
+              <a href="/en/tokyo/yotsuya-tea-ceremony/" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="/images/tea-yotsuya-guests.jpg" alt="茶道を楽しむ参加者"/><span>東京の茶道体験 <ExternalLink size={17}/></span></a>
+              <a href="/en/osaka/dotonbori-ramen-class/" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="/images/ramen-noodle-machine.jpg" alt="製麺機でラーメン作り"/><span>大阪のラーメン作り <ExternalLink size={17}/></span></a>
+            </div>
+            <h3 className="subService">SNSの投稿例</h3>
+            <p className="bref">写真はイメージです。タップすると海外クリエイターの参考投稿がInstagramで開きます。カメハメの提携案件ではありません。</p>
+            <Reels />
           </section>
         </div>
         <section className="bsection bwrap" id="flow">
           <div className="bheading">
             <small>HOW IT WORKS</small>
-            <h2>募集から投稿までの流れ</h2>
+            <h2>ご利用の流れ</h2>
           </div>
+          <h3 className="subService">無料掲載から予約受付まで</h3>
+          <div className="bsteps">
+            <div><MessagesSquare/><h3>掲載を相談</h3><p>体験内容やお店について、日本語でお聞かせください。</p></div>
+            <div><Camera/><h3>写真・料金を共有</h3><p>ご案内する登録フォームに、料金・写真・受け入れ条件を入力します。</p></div>
+            <div><Globe2/><h3>多言語で公開</h3><p>審査と掲載条件の確認後、カメハメが紹介ページを制作し、公開します。</p></div>
+            <div><CalendarCheck/><h3>予約を受け付ける</h3><p>予約希望が届いたら、対応できる日時をご回答ください。旅行者との連絡や決済はカメハメが担当します。</p></div>
+          </div>
+          <h3 className="subService">SNSマッチングから投稿まで</h3>
           <div className="bsteps">
             {[
               [
@@ -353,14 +340,14 @@ export default function Business() {
               </div>
               <div>
                 <div>
-                  <b>追加サービス ①　ベータ版</b>
-                  <h3>インフルエンサーマッチング</h3>
+                  <b>追加サービス ①</b>
+                  <h3>インフルエンサーマッチング</h3><span className="freeMonths">キャンペーンで月額料金が3ヶ月無料</span>
                   <p>
-                    食事・体験の提供費用は施設負担です。著名人の指定は別途お見積もりします。
+                    無料期間中も食事・体験の提供費用は施設負担です。適用条件はお問い合わせください。著名人の指定は別途お見積もりします。
                   </p>
                 </div>
                 <div>
-                  月額 <strong>55,000</strong> 円（税込）
+                  通常月額 <strong>55,000</strong> 円（税込）
                   <small>
                     12ヶ月契約の場合
                     <br />
@@ -377,9 +364,7 @@ export default function Business() {
                 <div>個別お見積もり</div>
               </div>
             </div>
-            <p className="bnotice">
-              マッチングはベータ版です。料金・利用条件は目安です。ご希望を伺い、正式な内容を個別にご提案します。
-            </p>
+            
             <div className="bactions">
               {pdf}
               {cta}
@@ -391,7 +376,7 @@ export default function Business() {
             <small>FAQ</small>
             <h2>よくある質問</h2>
           </div>
-          {faq.map(([q, a]) => (
+          {[listingFAQ,socialFAQ].map((faq,index)=><div key={index}><h3 className="subService">{index===0?'無料掲載について':'SNSマッチングについて'}</h3>{faq.map(([q, a]) => (
             <details key={q}>
               <summary>
                 {q}
@@ -399,7 +384,7 @@ export default function Business() {
               </summary>
               <p>{a}</p>
             </details>
-          ))}
+          ))}</div>)}
         </section>
         <div className="bcontact">
           <h2>
@@ -416,9 +401,9 @@ export default function Business() {
       <div className="sp-page"><section className="kh-consult" id="consult"><div className="sp-wrap kh-consult-grid"><div className="kh-consult-intro"><h2>無料で相談する</h2><p>掲載やSNSマッチングについて、お気軽にご相談ください。担当者がメールでご連絡します。</p></div><ConsultationForm/></div></section></div></main>
       <div className="bfoot bwrap">
         <Logo />
-        <a href="https://creators.kamehame-japan.com/host/">施設ログイン</a>
-        <a href="https://creators.kamehame-japan.com/">クリエイターの方へ</a>
-        <a href="https://www.kamehame-japan.com/en/privacy/">
+        <a href="https://creators.kamehame-japan.com/host/" target="_blank" rel="noopener noreferrer">施設ログイン <ExternalLink size={14}/></a>
+        <a href="https://creators.kamehame-japan.com/" target="_blank" rel="noopener noreferrer">クリエイターの方へ <ExternalLink size={14}/></a>
+        <a href="/ja/privacy/">
           プライバシーポリシー
         </a>
         <small>© 株式会社プロセント</small>

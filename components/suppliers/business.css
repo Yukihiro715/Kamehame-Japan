@@ -6,92 +6,6 @@
 .biz #consult{scroll-margin-top:96px}
 .biz .bactions{flex-wrap:wrap}
 @media(max-width:450px){.biz .bcopy .bb{font-size:clamp(11px,3.3vw,14px);padding:0 3px}.biz .btop .bb{padding:0 8px}}
-.igfeed {
-  margin-top: 18px;
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  padding: 0 var(--edge) 12px;
-  margin-inline: calc(-1 * var(--edge));
-}
-.igfeed article {
-  flex: 0 0 255px;
-  background: white;
-  border-radius: 18px;
-  overflow: hidden;
-}
-.igfeed a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 18px;
-  font-weight: bold;
-}
-.igfeed img {
-  width: 23px;
-  height: 23px;
-}
-.igfeed small {
-  display: block;
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 400;
-}
-.igwindow {
-  height: 480px;
-  overflow: hidden;
-}
-.igfeed iframe {
-  transform-origin: top left;
-  transform: scale(0.75);
-  border: 0;
-  width: 340px;
-  display: block;
-  height: 640px;
-  background: white;
-}
-.igfeed article > a:first-child {
-  padding: 9px 12px;
-  font-size: 14px;
-}
-.igfeed .igopen {
-  padding: 9px;
-  font-size: 13px;
-  color: var(--accent);
-  justify-content: center;
-}
-.igfeed {
-  overflow-y: hidden;
-  scroll-behavior: auto;
-  overscroll-behavior-x: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.igwindow {
-  position: relative;
-  overflow: clip;
-}
-.igwindow iframe {
-  pointer-events: none;
-}
-.igwindow .igTap {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 0;
-  touch-action: manipulation;
-  -webkit-touch-callout: none;
-  cursor: grab;
-}
-.igTap:active {
-  cursor: grabbing;
-}
-.igTap:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: -3px;
-}
 .biz{--o:#ed4b19;--d:#cc380b;color:#201f1c;background:#fff;font-family:"Noto Sans JP",sans-serif;letter-spacing:.015em;overflow-wrap:break-word;line-break:strict}
 .biz .bwrap{width:min(89%,1320px);margin:auto}
 .biz :is(h1,h2,h3,p){color:inherit;text-align:inherit;font-family:inherit;word-break:normal;margin:0}
@@ -284,3 +198,64 @@ body:has(.biz dialog[open]){overflow:hidden}
 .creatorScene .scenePhoto{border-radius:16px;height:90%}
 .sceneStory span{font-size:clamp(11px,3.3vw,19px)}
 }
+
+.biz .heroServices{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.heroServices a{display:inline-flex;align-items:center;gap:6px;color:#a4310c;background:#fff0e5;border-radius:28px;padding:10px 15px;font-weight:750;font-size:clamp(13px,1.1vw,17px)}
+.heroServices svg{width:1.25em;height:1.25em}
+.heroServices a:hover{background:#ffe2cf}
+.biz .snsPanel{background:#fff4ea}
+.snsPanel .serviceFlow{background:white}
+.snsPanel .serviceFlow li span{background:#fff4ea}
+.biz .campaign,.biz .freeMonths{display:inline-block;background:#c83a0b;color:white;border-radius:24px;font-size:15px;font-weight:700;padding:7px 18px;margin:18px 0 0;line-height:1.65}
+.biz .campaign strong{font-size:1.24em;margin-left:.25em}
+.biz .freeMonths{font-size:14px;margin:8px 0;padding:6px 13px}
+.biz .subService{font-size:clamp(20px,2vw,26px);text-align:center;line-height:1.45;margin:44px 0 20px}
+.biz .listingSamples,.biz .socialSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.biz .socialSamples{grid-template-columns:repeat(4,minmax(0,1fr))}
+.biz :is(.listingSamples,.socialSamples) img{width:100%;aspect-ratio:1.9;object-fit:cover;display:block;border-radius:17px}
+.biz .socialSamples img{aspect-ratio:4/5}
+.biz :is(.listingSamples,.socialSamples) span{display:flex;align-items:center;gap:6px;margin-top:11px;font-weight:750}
+.biz :is(.listingSamples,.socialSamples) a:hover span{color:var(--d)}
+.biz :is(.listingSamples,.socialSamples) svg,.portalPreview .btext svg{flex:none;vertical-align:middle;color:var(--d)}
+.biz .socialSamples small{color:#635e59;font-size:13px;overflow-wrap:anywhere}
+.biz #examples{background:white}
+.biz .bwash:has(#examples){background:white}
+.biz #flow{padding-top:0}
+.biz .leadDialog{width:min(94vw,580px);max-width:none;max-height:92dvh;padding:0;margin:auto;border:0;border-radius:22px;box-shadow:0 15px 75px #24140933;overscroll-behavior:contain}
+.leadDialog::backdrop{background:#20150fc2}
+.biz .leadDialog .sp-page{padding:32px;position:relative;background:white}
+.biz .leadDialog .leadClose{display:grid;place-items:center;width:42px;height:42px;position:absolute;right:10px;top:10px;border-radius:50%;background:#f6f3ef;color:#241e1b}
+.biz .leadDialog h2{font-size:25px;font-weight:800;margin:0 30px 10px 0;line-height:1.4}
+.biz .leadDialog p{font-size:15px;line-height:1.65;margin:0 0 14px}
+.biz .leadDialog .kh-consult-form{margin:0;padding:0;border:0;box-shadow:none}
+.biz .leadDialog .kh-consult-fields{gap:12px}
+.biz .leadDialog input:not([type=checkbox]){min-height:44px;font-size:16px}
+.biz .leadDialog .sp-button{width:100%;display:flex;justify-content:center;gap:10px;margin:0;background:var(--o);color:white;border:0;border-radius:32px;padding:14px 10px;align-items:center;font-weight:700}
+.biz .leadDialog .sp-error{color:#af2608}
+.biz button.bb{font-family:inherit}
+@media(min-width:761px){#matching .bgrid{grid-template-columns:47% 46%}#matching .creatorScene{grid-column:2;grid-row:1}}
+@media(max-width:760px){
+.biz .heroServices{order:2;gap:6px;justify-content:center;margin:0 auto -6px}
+.biz .heroServices a{font-size:clamp(11px,3.2vw,16px);padding:8px 10px;gap:4px}
+.biz .bhero h1{order:1;margin-top:-13px}
+.biz .bintro{order:0}
+.biz .bhero{padding-top:24px;gap:21px}
+.biz .socialSamples,.biz .listingSamples{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.biz .listingSamples img{aspect-ratio:1.14}
+.biz :is(.listingSamples,.socialSamples) span{font-size:clamp(12px,3.42vw,16px);gap:3px}
+.biz :is(.listingSamples,.socialSamples) svg{width:14px}
+.biz .socialSamples small{font-size:12px}
+.biz .campaign{font-size:clamp(11px,3.35vw,15px);padding:7px 12px}
+.biz .leadDialog .sp-page{padding:24px 18px}
+.biz .leadDialog h2{font-size:20px}
+.biz .leadDialog .kh-consult-fields{grid-template-columns:1fr}
+.biz .leadDialog .kh-consult-fields label{grid-column:1}
+.biz .leadDialog p{font-size:14px}
+.biz .leadDialog .leadClose{width:36px;height:36px}
+}
+
+.biz .channelList{margin:32px auto 0;text-align:center;font-size:14px;color:#574739}
+.biz .leadDialog .kh-consult-consent{margin:16px 0 20px}
+.biz .leadDialog .sp-button:disabled{opacity:.65;cursor:wait}
+.biz .bfoot svg{vertical-align:middle}
+.biz .leadDialog input[type=checkbox]{flex:none}

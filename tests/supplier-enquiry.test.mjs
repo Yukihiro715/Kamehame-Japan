@@ -138,3 +138,23 @@ test("receipt HTML escapes company and name, and never reflects the arbitrary me
   assert.match(ack.html, /&lt;img/);
   assert.match(ack.text, /このメールにそのままご返信/);
 });
+
+test("brochure requests deliver a fixed PDF link and separate lead notification", async () => {
+  const lead = {kind:"brochure", company:"工房", name:"田中", email:good.email, consent:true, requestId:good.requestId};
+  for (const key of ["company","email","name","consent"]) assert.equal(parse({...lead,[key]:null}),null);
+  let calls=0;
+  const res=await handle(req(lead),env,async(url,init)=>{
+    calls++;
+    assert.match(url,/emails\/batch$/);
+    const [ops,mail]=JSON.parse(init.body);
+    assert.match(ops.subject,/資料請求/);
+    assert.equal(ops.reply_to,lead.email);
+    assert.deepEqual(mail.to,[lead.email]);
+    assert.match(mail.html,/href="https:\/\/www\.kamehame-japan\.com\/kamehame-business\.pdf"/);
+    assert.match(mail.text,/kamehame-business\.pdf/);
+    assert.doesNotMatch(mail.text,/register/);
+    return Response.json({data:[{id:"team"},{id:"delivery"}]});
+  });
+  assert.equal(res.status,200);
+  assert.equal(calls,1);
+});

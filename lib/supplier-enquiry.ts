@@ -13,7 +13,7 @@ export const SUPPLIER_FIELD_LABELS = {
   wholesalePrice: "希望卸価格（税込・円）", photosUrl: "写真・資料の共有URL", notes: "補足事項",
 } as const;
 type Field = keyof typeof SUPPLIER_FIELD_LABELS;
-type Submission = { kind: "consult" | "apply"; requestId: string; fields: Partial<Record<Field, string>>; pricing?: SupplierPricing; attachments?: SupplierAttachment[]; photos?: SupplierAttachment[]; photoPromotionConsent?: boolean };
+type Submission = { kind: "consult" | "brochure" | "apply"; requestId: string; fields: Partial<Record<Field, string>>; pricing?: SupplierPricing; attachments?: SupplierAttachment[]; photos?: SupplierAttachment[]; photoPromotionConsent?: boolean };
 const LIMITS: Record<Field, number> = {
   company: 160, name: 120, email: 200, phone: 60, location: 300, websiteUrl: 1000, message: 3000,
   title: 160, category: 80, description: 4000, duration: 160, capacity: 160, availability: 1000,
@@ -26,17 +26,17 @@ const CONSULT: Field[] = [...COMMON, "phone", "title", "websiteUrl", "message"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function parseSupplierSubmission(body: Record<string, unknown>): Submission | null {
-  if ((body.kind !== "consult" && body.kind !== "apply") || body.consent !== true || !UUID.test(String(body.requestId ?? ""))) return null;
+  if ((body.kind !== "brochure" && body.kind !== "consult" && body.kind !== "apply") || body.consent !== true || !UUID.test(String(body.requestId ?? ""))) return null;
   if (body.kind === "apply" && body.policyVersion !== SUPPLIER_POLICY_VERSION) return null;
   const fields: Submission["fields"] = {};
-  for (const key of body.kind === "consult" ? CONSULT : Object.keys(LIMITS) as Field[]) {
+  for (const key of body.kind === "brochure" ? [...COMMON, "phone"] as Field[] : body.kind === "consult" ? CONSULT : Object.keys(LIMITS) as Field[]) {
     const value = body[key];
     if (value != null && typeof value !== "string") return null;
     const text = (value as string | undefined)?.trim() ?? "";
     if (text.length > LIMITS[key] || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)) return null;
     if (text) fields[key] = text;
   }
-  for (const key of [...COMMON, ...(body.kind === "consult" ? ["title", "message"] as Field[] : APPLY)]) if (!fields[key]) return null;
+  for (const key of [...COMMON, ...(body.kind === "brochure" ? [] : body.kind === "consult" ? ["title", "message"] as Field[] : APPLY)]) if (!fields[key]) return null;
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(fields.email!)) return null;
   if (/[\r\n]/.test(fields.name! + fields.company!)) return null;
   for (const key of ["websiteUrl", "photosUrl", "meetingMapUrl", "snsUrl"] as const) {
@@ -72,7 +72,7 @@ export function parseSupplierSubmission(body: Record<string, unknown>): Submissi
 
 export function supplierNotification(s: Submission) {
   const reference = `KHS-${s.requestId}`;
-  const title = s.kind === "consult" ? "掲載のご相談" : "体験情報の登録・審査待ち";
+  const title = s.kind === "brochure" ? "施設向け資料請求" : s.kind === "consult" ? "掲載のご相談" : "体験情報の登録・審査待ち";
   return {
     subject: `【${title}】${s.fields.company}｜${reference}`,
     text: [
@@ -83,7 +83,7 @@ export function supplierNotification(s: Submission) {
       ...(s.photos?.length ? [`掲載用写真：${s.photos.map(f => f.filename).join("、")}`, `SNS等での写真利用許可：${s.photoPromotionConsent ? "許可あり" : "許可なし（掲載ページ用のみ）"}`, ""] : []),
       "プライバシーポリシーと対応のための情報利用に同意済み。",
       ...(s.kind === "apply" ? [`確認した条件: ${SUPPLIER_POLICY_VERSION}`, SUPPLIER_PRICE_NOTE, SUPPLIER_SCOPE_NOTE,
-        "審査と掲載条件の合意が必要です。この登録による自動公開はありません。"] : [
+        "審査と掲載条件の合意が必要です。この登録による自動公開はありません。"] : s.kind === "brochure" ? ["施設向けのサービス資料をメールで自動案内しています。"] : [
         "担当者からご相談に返信してください。掲載をご希望の場合は、以下の登録URLをご案内ください。",
         "https://kamehame-japan.com/partners-lp/register/", "登録URLは相談者へ自動送信していません。",
       ]),
@@ -96,6 +96,16 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": 
 /** A receipt only: staff separately send the registration link after consultation. */
 export function supplierAcknowledgement(s: Submission) {
   const reference = `KHS-${s.requestId}`;
+  if (s.kind === "brochure") {
+    const url = "https://www.kamehame-japan.com/kamehame-business.pdf";
+    const intro = "資料をご請求いただき、ありがとうございます。無料掲載の仕組みやSNSマッチングの料金を、こちらの資料でご覧いただけます。";
+    const help = "掲載や3ヶ月無料キャンペーンについてのご質問は、このメールにご返信ください。";
+    return {
+      subject: "【KAMEHAME JAPAN】飲食店・体験施設向けサービス資料のお届け",
+      text: [intro, url, help, "受付番号："+reference, "KAMEHAME JAPAN｜株式会社プロセント"].join("\n\n"),
+      html: `<!doctype html><html lang="ja"><body style="background:#fcf8f4;padding:20px"><div style="max-width:560px;margin:auto;background:white;padding:28px;font:16px/1.8 sans-serif;color:#241e1b"><b style="color:#c43e0d">KAMEHAME JAPAN</b><h1 style="font-size:22px">飲食店・体験施設向けサービス資料</h1><p>${intro}</p><p style="margin:28px 0"><a href="${url}" style="display:inline-block;background:#d6410f;color:white;padding:14px 25px;border-radius:32px;text-decoration:none;font-weight:bold">資料を見る（PDF）</a></p><p>${help}</p><small>ボタンが開かない場合は以下のURLをご利用ください。<br/><a href="${url}" style="word-break:break-all">${url}</a><br/>受付番号：${reference}<br/>KAMEHAME JAPAN｜株式会社プロセント</small></div></body></html>`
+    };
+  }
   const paragraphs = [
     `${s.fields.company}\n${s.fields.name} 様`,
     "このたびは、KAMEHAME JAPANへ掲載のご相談をいただき、ありがとうございます。",
@@ -164,24 +174,24 @@ export async function handleSupplierSubmission(request: Request, env: SupplierEn
   }
   if (!env.RESEND_API_KEY || !env.CONTACT_TO) return reply({ ok: false, error: "unconfigured" }, 503);
   const to = [...new Set([env.CONTACT_TO, env.ARCHIVE_TO].filter((x): x is string => !!x))];
-  const consult = submission.kind === "consult";
-  if (![...to, ...(consult ? [submission.fields.email!] : [])].every(x => recipientAllowed(env, x))) return reply({ ok: false, error: "unconfigured" }, 503);
+  const sendReceipt = submission.kind !== "apply";
+  if (![...to, ...(sendReceipt ? [submission.fields.email!] : [])].every(x => recipientAllowed(env, x))) return reply({ ok: false, error: "unconfigured" }, 503);
   const { subject, text, reference } = supplierNotification(submission);
   const notification = { from: "KAMEHAME JAPAN <enquiries@kamehame-japan.com>", to, reply_to: submission.fields.email,
     subject, text, ...(submission.photos?.length || submission.attachments?.length ? { attachments: [...(submission.photos || []), ...(submission.attachments || [])] } : {}), tags: [{ name: "kind", value: `supplier-${submission.kind}` }] };
-  const payload = consult ? [notification, {
+  const payload = sendReceipt ? [notification, {
     from: "KAMEHAME JAPAN <hello@kamehame-japan.com>", to: [submission.fields.email!], reply_to: "hello@kamehame-japan.com",
-    ...supplierAcknowledgement(submission), tags: [{ name: "kind", value: "supplier-ack" }],
+    ...supplierAcknowledgement(submission), tags: [{ name: "kind", value: submission.kind === "brochure" ? "supplier-brochure-delivery" : "supplier-ack" }],
   }] : notification;
   try {
-    const response = await fetchImpl(`https://api.resend.com/emails${consult ? "/batch" : ""}`, {
+    const response = await fetchImpl(`https://api.resend.com/emails${sendReceipt ? "/batch" : ""}`, {
       method: "POST", signal: AbortSignal.timeout(15_000),
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `supplier/${consult ? "consult-v2" : "apply"}/${submission.requestId}` },
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `supplier/${submission.kind === "brochure" ? "brochure-v1" : sendReceipt ? "consult-v2" : "apply"}/${submission.requestId}` },
       body: JSON.stringify(payload),
     });
     if (!response.ok) return reply({ ok: false, error: "send_failed" }, 502);
     const sent = await response.json() as { id?: string; data?: { id?: string }[] };
-    const accepted = consult ? Array.isArray(sent.data) && sent.data.length === 2 && sent.data.every(mail => typeof mail?.id === "string" && mail.id.length > 0) : !!sent.id;
+    const accepted = sendReceipt ? Array.isArray(sent.data) && sent.data.length === 2 && sent.data.every(mail => typeof mail?.id === "string" && mail.id.length > 0) : !!sent.id;
     if (!accepted) return reply({ ok: false, error: "send_failed" }, 502);
     return reply({ ok: true, reference });
   } catch { return reply({ ok: false, error: "send_failed" }, 502); }
