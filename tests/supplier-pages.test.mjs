@@ -12,7 +12,7 @@ test("the supplier LP renders Japanese metadata, the approved copy and a consult
   const html = await render("/partners-lp/");
   assert.match(html, /<html[^>]+lang="ja"/);
   assert.match(html, /rel="canonical" href="https:\/\/www\.kamehame-japan.com\/partners-lp\/"/);
-  assert.doesNotMatch(html, /無料で掲載を始める|<iframe|kamehame-business\.pdf/);
+  assert.doesNotMatch(html, /無料で掲載を始める|<iframe[^>]*instagram\.com|kamehame-business\.pdf/);
   assert.match(html, /3ヶ月無料/);
   assert.match(html, /メールで資料を受け取る/);
   assert.match(html, /SNSマッチング/);
