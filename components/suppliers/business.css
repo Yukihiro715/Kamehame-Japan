@@ -253,3 +253,34 @@ body:has(.biz dialog[open]){overflow:hidden}
 @media(max-width:365px){.biz .btop .bb{padding-inline:8px;font-size:11px}.biz .btop .bwrap{gap:5px}}
 
 .biz .bvisual img{display:block;object-fit:cover;width:100%;max-width:100%}
+
+.biz .portalPreview{margin:54px auto 0;padding:34px 3% 25px;background:#f7f4ef;border-radius:26px;text-align:center}
+.portalPreview figcaption{font-size:clamp(17px,2vw,24px);font-weight:800}
+.portalPreview>a,.portalPreview img,.portalDevices,.portalDevices span{display:block}
+.portalDevices{position:relative;width:94%;max-width:890px;margin:28px auto 0;aspect-ratio:2.06}
+.portalDevices img{width:100%;height:auto}
+.portalDevices span{position:absolute;overflow:hidden;background:#242322;border:clamp(3px,.5vw,7px) solid #242322;box-shadow:0 9px 22px #30241025}
+.portalDevices .portalWide{top:0;left:1%;width:82%;border-radius:clamp(6px,1.1vw,14px)}
+.portalDevices .portalPhone{right:1%;bottom:0;width:24.5%;border-radius:clamp(10px,2.4vw,30px)}
+.portalPhone img{border-radius:clamp(6px,1.9vw,23px)}
+.portalPreview .btext{margin:20px 0 0}
+.portalPreview a:hover .btext{color:#9e2d0a}
+.biz .creatorScene{margin:0;position:relative;width:100%;aspect-ratio:1.06}
+.creatorScene img{width:100%;display:block;object-fit:cover}
+.creatorScene .scenePhoto{height:93%;position:absolute;inset:0;border-radius:26px;object-position:42% center}
+.sceneStory{position:absolute;bottom:2%;right:4%;width:32%;transform:rotate(6deg);background:white;padding:1.15%;box-shadow:0 8px 22px #1e150e36;border-radius:12% / 8%}
+.sceneStory img{aspect-ratio:.76;object-position:60% center;border-radius:10% / 8%}
+.sceneStory span{position:absolute;bottom:16%;left:3.5%;right:3.5%;padding:24% 8% 8%;background:linear-gradient(transparent,#000b);font:700 clamp(11px,1.1vw,16px)/1.15 Arial,sans-serif;color:white;border-radius:0 0 10px 10px}
+.sceneStory div{display:flex;gap:7%;align-items:center;padding:6% 4% 3%}
+.sceneStory svg{width:13%;height:auto}
+.sceneStory svg:last-child{margin-left:auto}
+.creatorScene figcaption{position:absolute;bottom:0;left:0;font-size:12px;color:#645e57}
+@media(max-width:760px){
+.biz .portalPreview{padding:23px 0 17px;margin-top:30px;border-radius:16px}
+.portalPreview figcaption{font-size:clamp(14px,4vw,18px)}
+.portalDevices{margin-top:18px}
+.portalPreview .btext{font-size:14px;margin-top:14px}
+.biz .creatorScene{aspect-ratio:1.29}
+.creatorScene .scenePhoto{border-radius:16px;height:90%}
+.sceneStory span{font-size:clamp(11px,3.3vw,19px)}
+}

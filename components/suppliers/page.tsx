@@ -234,16 +234,30 @@ export default function Business() {
 <p>写真や料金、体験内容を日本語でお知らせください。KAMEHAME JAPANが多言語の紹介ページと記事を無料で制作します。</p>
 <div className="bline"><b>検索から現地での紹介まで</b><p>Google検索やAIで旅行先を調べる人に向けて情報を整えます。ホテルや旅行会社、ガイドからの紹介にもつなげます。</p></div>
 <div className="bline"><b>外国語の問い合わせ・予約調整をサポート</b><p>旅行者とのやりとりやオンライン決済はカメハメが担当。施設は受け入れ可能な日時を日本語で回答できます。</p></div>
-<a className="btext" href="/en/" target="_blank" rel="noreferrer">旅行者向け予約サイトを見る</a>
+
 <p>掲載例　<a className="btext" href="/en/tokyo/yotsuya-tea-ceremony/">東京の茶道</a>　<a className="btext" href="/en/osaka/dotonbori-ramen-class/">大阪のラーメン作り</a></p></div></div>
+<figure className="portalPreview">
+  <figcaption>旅行者向け予約サイトの表示イメージ</figcaption>
+  <a href="/en/" target="_blank" rel="noreferrer">
+    <span className="portalDevices">
+      <span className="portalWide"><img src="/images/suppliers/portal-desktop.webp" width="1500" height="790" loading="lazy" alt="パソコンで見たKAMEHAME JAPANの英語版トップページ"/></span>
+      <span className="portalPhone"><img src="/images/suppliers/portal-mobile.webp" width="780" height="1280" loading="lazy" alt="スマートフォンで見た英語版トップページ"/></span>
+    </span>
+    <span className="btext">旅行者向けの予約サイトを見る</span>
+  </a>
+</figure>
 <ServiceFlow/><div className="bactions">{start}{cta}</div></section>
 <section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2></div>
 <div className="bgrid">
-            <img
-              src="/images/suppliers/host-sushi.jpg"
-              loading="lazy"
-              alt="寿司店で料理にスマートフォンを向けるクリエイター"
-            />
+            <figure className="creatorScene">
+              <img className="scenePhoto" src="/images/kendotour-laugh.jpg" alt="剣道体験で竹刀を交えながら笑顔を見せる参加者" loading="lazy" />
+              <div className="sceneStory" aria-hidden="true">
+                <img src="/images/kendotour-guests.jpg" alt="" loading="lazy" />
+                <span>My first<br/>kendo lesson</span>
+                <div><Heart/><MessageCircle/><Send/><Bookmark/></div>
+              </div>
+              <figcaption>投稿イメージ</figcaption>
+            </figure>
             <div>
               <h3>
                 外国人クリエイターと
