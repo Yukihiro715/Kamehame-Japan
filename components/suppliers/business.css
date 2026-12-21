@@ -222,3 +222,5 @@ body:has(.biz dialog[open]){overflow:hidden}
 .biz .btrial a{text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:8px 0;font-weight:600}
 @media(max-width:1200px) and (min-width:1001px){.btop .bwrap{gap:14px}.biz .bnav{gap:12px;font-size:13px}}
 @media(max-width:760px){.biz .btrial{order:5;width:91%;text-align:center;margin:-12px auto -14px;font-size:12px}}
+
+@media(max-width:767px){.biz .bcopy .bactions{flex-wrap:nowrap}.biz .bcopy .bactions .bb{width:calc(50% - 4px);flex:1 1 0;min-width:0}}
