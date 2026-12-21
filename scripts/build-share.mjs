@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 // Read literal cover fields without running the client or importing translated copy.
 const photos = new Map();
-for (const file of ["lib/catalog.ts","lib/articles.ts","lib/bus-guides.ts","lib/idol-earthquake-guides.ts","lib/tea-luggage-guides.ts","lib/island-airport-guides.ts","lib/golf-articles.ts"]) {
+for (const file of ["lib/catalog.ts","lib/articles.ts","lib/winter-guides.ts","lib/bus-guides.ts","lib/idol-earthquake-guides.ts","lib/tea-luggage-guides.ts","lib/island-airport-guides.ts","lib/golf-articles.ts"]) {
   const tree = ts.createSourceFile(file,readFileSync(file,"utf8"),ts.ScriptTarget.Latest);
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
