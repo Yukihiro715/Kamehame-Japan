@@ -47,7 +47,7 @@ export async function notifyCreators(db:SqlDb,url:string){
  if(!job.ok)throw Error("claim");
  const {count,lease}=await job.json() as {count:number;lease:string};
  if(!count)return;
- const sent=await fetch(url,{method:"POST",redirect:"manual",headers:{"content-type":"application/json"},body:JSON.stringify({text:"クリエイターの新規登録が"+count+"件ありました。\n<https://kamehame-japan.com/ops/creators/|クリエイター管理を開く>",unfurl_links:false,unfurl_media:false}),signal:AbortSignal.timeout(7000)});
+ const sent=await fetch(url,{method:"POST",redirect:"manual",headers:{"content-type":"application/json"},body:JSON.stringify({text:"クリエイターの新規登録が"+count+"件ありました。\n<https://console.kamehame-japan.com/ops/creators/|クリエイター管理を開く>",unfurl_links:false,unfurl_media:false}),signal:AbortSignal.timeout(7000)});
  if(!sent.ok||(await sent.text()).trim()!=="ok")throw Error("delivery");
  if(!(await office(db,{action:"ack",actor:"scheduler",lease})).ok)throw Error("ack");
 }

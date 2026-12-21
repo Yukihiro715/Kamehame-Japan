@@ -197,6 +197,33 @@ const worker = {
     const gate = await stagingGate(request, env, url);
     if (gate) return withSecurityHeaders(gate);
 
+
+    // Keep API requests and cookies on the browser's origin. Only move document
+    // requests. The original path remains valid for client routing and RSC.
+    if (env.KH_ENV !== "staging" && (request.method === "GET" || request.method === "HEAD")) {
+      const partners = "partners.kamehame-japan.com";
+      const consoleHost = "console.kamehame-japan.com";
+      const isPortal = url.hostname === partners || url.hostname === consoleHost;
+      const onMain = ["kamehame-japan.com","www.kamehame-japan.com"].includes(url.hostname);
+      const match = /^\/(ops|partner|hotel)(\/.*)?$/.exec(url.pathname);
+      if (match && (onMain || isPortal)) {
+        const ops = match[1] === "ops";
+        const host = ops ? consoleHost : partners;
+        if (url.hostname !== host || match[1] === "hotel") {
+          url.hostname = host;
+          url.pathname = !match[2] || match[2] === "/" ? "/" : (ops ? "/ops" : "/partner") + match[2];
+          return withSecurityHeaders(new Response(null, {status:308,headers:{
+            location:url.href,"cache-control":"no-store","x-robots-tag":"noindex, nofollow"
+          }}));
+        }
+      } else if (isPortal && url.pathname === "/") {
+        url.pathname = url.hostname === partners ? "/partner/" : "/ops/";
+        request = new Request(url.href, request);
+      } else if (isPortal && /^\/(en|es|ja|fr|zh-tw|business|partners-lp|partners)(\/|$)/.test(url.pathname)) {
+        url.hostname = "kamehame-japan.com";
+        return Response.redirect(url.href, 308);
+      }
+    }
     // Canonicalize browser pages before referral handling. Do not cross origins
     // for form submissions, API calls, payment callbacks or portal sessions.
     if (request.method === "GET" || request.method === "HEAD") {
@@ -276,7 +303,7 @@ const worker = {
     const res = await handler.fetch(req, env, ctx);
     const out = withSecurityHeaders(closeDocumentLast(res));
     if (portalArea || siteGolfPage) out.headers.set("cache-control", "no-store");
-    if (PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
+    if (portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
   },
 };
