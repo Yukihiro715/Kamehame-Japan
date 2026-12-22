@@ -1,6 +1,723 @@
 import type { Article } from "./articles";
 export const WINTER_GUIDES: Article[] = [
   {
+    slug: "tokyo-private-onsen-day-use-nerima",
+    date: "2026-12-22",
+    minutes: 5,
+    experiences: [
+      "nerima-herbal-bath-private-spa"
+    ],
+    img: "/images/nerima-herbal-bath.webp",
+    alt: "施設提供の練馬の浴室と茶器の写真",
+    relatedArticles: [
+      "yuki-onsen-day-trip-from-hiroshima",
+      "tokyo-tea-ceremony-comparison",
+      "nihonbashi-tokyo-half-day-itinerary"
+    ],
+    copy: {
+      ja: {
+        title: "東京で泊まらずに貸切温泉へ｜練馬の薬草スパ、11時と16時30分はどちらがいい？",
+        standfirst: "夕食を18時に予約しているなら、14時30分ごろに終わる11時の回がおすすめです。昼間を観光に使うなら16時30分の回を選び、食事は持ち込むか、20時ごろの退室後に移動できる時間を見込んでください。",
+        description: "夕食を18時に予約しているなら、14時30分ごろに終わる11時の回がおすすめです。昼間を観光に使うなら16時30分の回を選び、食事は持ち込むか、20時ごろの退室後に移動できる時間を見込んでください。",
+        keywords: "東京 練馬 貸切温泉 日帰り 薬草",
+        body: [
+          "## 貸切の3時間半、湯船に入るのはいつ？",
+          "東京で温泉に入りたいけれど、今夜も同じホテルに泊まりたい。そんな日に、練馬で自分のお風呂に入れる香りを作ってみませんか。",
+          "[練馬の貸切ホームスパ](/ja/tokyo/nerima-herbal-bath-private-spa/)で最初に向かうのは、浴室ではなく作業台です。檜と和漢香料を混ぜて小さな匂い袋を作り、次にお湯に入れる薬草を調合します。できあがる入浴剤は3パック。ひとつはその場で煮出して湯船に入れ、残りふたつは持ち帰ります。",
+          "入浴の工程が始まるのは、受付から約75分後。体を洗い、湯船で過ごすのは約30分です。お風呂を出たら浴衣に着替え、低温のハーブサウナを試したり、薬膳茶を飲んだり。昼寝をして過ごすこともできます。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-1-ja.svg",
+                href: "/images/journal/nerima-day-1-ja.svg",
+                label: "入浴は開始75分後。最後の着替え5分を含めて全体で210分。 図／KAMEHAME JAPAN 編集部",
+                alt: "貸切の210分の内訳 — 入浴まで 75 min, 入浴の工程 45 min, 休憩 85 min, 着替え 5 min"
+              }
+            ]
+          },
+          "## 11時と16時30分の回を、食事の時間から選ぶ",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "過ごし方",
+              "11時開始",
+              "16時30分開始"
+            ],
+            rows: [
+              [
+                "建物の玄関に集合",
+                "10:50〜10:55",
+                "16:20〜16:25"
+              ],
+              [
+                "匂い袋作り",
+                "11:15",
+                "16:45"
+              ],
+              [
+                "入浴剤作り",
+                "11:40",
+                "17:10"
+              ],
+              [
+                "入浴の準備・入浴",
+                "12:15",
+                "17:45"
+              ],
+              [
+                "浴衣で休憩・持参した食事",
+                "13:00",
+                "18:30"
+              ],
+              [
+                "着替え開始",
+                "14:25",
+                "19:55"
+              ],
+              [
+                "退室",
+                "14:30",
+                "20:00"
+              ]
+            ]
+          },
+          {
+            type: "link",
+            label: "練馬の貸切温泉スパの写真・料金を見て、希望日時をリクエストする",
+            href: "/ja/tokyo/nerima-herbal-bath-private-spa/",
+            text: ""
+          },
+          "※2026年12月22日確認。KAMEHAME JAPAN掲載の[当日の流れ](/ja/tokyo/nerima-herbal-bath-private-spa/)を基に、開始時刻に各工程までの経過時間を加えた目安です。集合は開始の5〜10分前。実際の進行は当日の案内に従ってください。",
+          "11時の回で正午におなかがすきそうなら、先に軽く食べておきましょう。12時はまだ入浴剤を作っている時間です。休憩時間に食べるお弁当を用意しておくと、昼食のお店を探すために急いで着替える必要もありません。",
+          "16時30分の回なら、18時30分ごろから持参した夕食を楽しめます。外で食べたい場合、20時の時点ではまだ施設を出たばかり。正確な住所は予約確定後に届くので、そこから店までの移動時間を調べて予約しましょう。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-2-ja.svg",
+                href: "/images/journal/nerima-day-2-ja.svg",
+                label: "持参した食事を取れる休憩時間の目安。 図／KAMEHAME JAPAN 編集部",
+                alt: "開始時刻と食事休憩の目安 — 11:00 → 13:00, 16:30 → 18:30"
+              }
+            ]
+          },
+          "## 1人でも貸し切れる？ 2人で42,000円に含まれるもの",
+          "1日1組限定で、通常は1〜3名で利用できます。11時と16時30分は希望を出せる時刻で、両方の回に別々のグループが入るわけではありません。",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "大人の人数",
+              "1組の税込総額",
+              "1人あたり"
+            ],
+            rows: [
+              [
+                "1名",
+                "24,000円",
+                "24,000円"
+              ],
+              [
+                "2名",
+                "42,000円",
+                "21,000円"
+              ],
+              [
+                "3名",
+                "60,000円",
+                "20,000円"
+              ]
+            ]
+          },
+          "[人数別の料金と見積もりを確認する](/ja/tokyo/nerima-herbal-bath-private-spa/)",
+          "※このスパの基本料金を人数で割った参考額です。子どもは個別見積もりです。",
+          "料金には材料、温泉と部屋の貸切、ハーブサウナ、浴衣、タオル、薬膳茶、飲用の温泉水が含まれます。交通費と食事代は別です。スタッフの案内は日本語で、翻訳資料と翻訳ツールを使います。通訳ガイドが必要なら別途見積もりを依頼できます。",
+          "## 予約前に確認したいこと",
+          "原則火曜定休で、希望日は3か月先まで、申し込みは体験2日前の18時までです。支払い時点では仮予約で、施設への確認後に確定します。満席で代替日時にも合意できない場合は、同じ支払い方法で全額返金されます。",
+          "キャンセルは7日前まで無料、6日前からは当日・無連絡不参加を含め100％です。確定後に日時を変える場合は取り消して申し込み直すため、直前の変更には注意してください。期限はすべて日本時間です。",
+          "### 子どもと一緒に利用できますか？",
+          "保護者同伴で事前相談が必要です。子どもの年齢と人数を伝えてください。施設の案内では、貸切温泉での子どもの混浴は6歳以下までです。",
+          "### 貸切中のプライバシーはどうなっていますか？",
+          "浴室・脱衣所・トイレにカメラはありません。施設内の一部には安全確認用のカメラがあり、必要時のみライブ映像で確認し、録画・保存はしないと施設は案内しています。",
+          "### 体調について事前に伝える必要はありますか？",
+          "妊娠中の方、持病・心臓病・高血圧がある方、体調がすぐれない方には、施設が医師の許可を求めています。該当する場合は申し込み前に相談してください。",
+          "最後に決めたいのは、湯上がりに何をしたいか。お弁当を広げてのんびり過ごすか、着替えて東京の夜へ出かけるか。旅の予定に合う時間が決まったら、[練馬の貸切スパに希望日と人数を伝える](/ja/tokyo/nerima-herbal-bath-private-spa/)ところから始めましょう。",
+          "## 出典・参考",
+          {
+            type: "list",
+            items: [
+              "[KAMEHAME JAPAN｜練馬で薬草入浴剤作りと貸切温泉スパ](/ja/tokyo/nerima-herbal-bath-private-spa/)",
+              "[KAMEHAME JAPAN｜英語版の体験案内](https://kamehame-japan.com/en/tokyo/nerima-herbal-bath-private-spa/)"
+            ]
+          }
+        ],
+        alt: "施設提供の練馬の浴室と茶器の写真"
+      },
+      en: {
+        title: "Private Onsen in Tokyo Without an Overnight Stay: 11 AM or 4:30 PM in Nerima?",
+        standfirst: "For a 6 pm dinner reservation, choose 11 am and finish around 2:30 pm. To keep the day free for sightseeing, choose 4:30 pm and bring dinner or allow travel time after leaving around 8 pm.",
+        description: "For a 6 pm dinner reservation, choose 11 am and finish around 2:30 pm. To keep the day free for sightseeing, choose 4:30 pm and bring dinner or allow travel time after leaving around 8 pm.",
+        keywords: "Tokyo private onsen day use Nerima herbal spa",
+        body: [
+          "## When do you get in the bath during your 3½ hours?",
+          "Want to soak in a Tokyo hot spring and still sleep in your own hotel tonight? In Nerima, you can blend the scent for your bath yourself.",
+          "Your first stop at this [private home spa in Nerima](/en/tokyo/nerima-herbal-bath-private-spa/) is the worktable. Mix hinoki cypress and traditional Japanese and Chinese aromatics for a little scent pouch, then blend herbs for three bath sachets. Steep one for today’s bath and take two home.",
+          "The bathing stage starts about 75 minutes after check-in. Wash first, then soak for about 30 minutes. Afterwards, put on a yukata and try the low-temperature herbal sauna, sip herbal tea or take a nap.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-1-en.svg",
+                href: "/images/journal/nerima-day-1-en.svg",
+                label: "How the 210 minutes break down · KAMEHAME JAPAN",
+                alt: "How the 210 minutes break down — Before bathing 75 min, Bathing stage 45 min, Rest 85 min, Change 5 min"
+              }
+            ]
+          },
+          "## Choose your start time around lunch or dinner",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Activity",
+              "11 am start",
+              "4:30 pm start"
+            ],
+            rows: [
+              [
+                "Meet at the building entrance",
+                "10:50〜10:55",
+                "16:20〜16:25"
+              ],
+              [
+                "Make a scent pouch",
+                "11:15",
+                "16:45"
+              ],
+              [
+                "Blend bath herbs",
+                "11:40",
+                "17:10"
+              ],
+              [
+                "Prepare and bathe",
+                "12:15",
+                "17:45"
+              ],
+              [
+                "Relax in a yukata and eat your own meal",
+                "13:00",
+                "18:30"
+              ],
+              [
+                "Start changing",
+                "14:25",
+                "19:55"
+              ],
+              [
+                "Leave",
+                "14:30",
+                "20:00"
+              ]
+            ]
+          },
+          {
+            type: "link",
+            label: "See spa photos and prices and request a date and time",
+            href: "/en/tokyo/nerima-herbal-bath-private-spa/",
+            text: ""
+          },
+          "Checked December 22, 2026. We added the elapsed times in KAMEHAME JAPAN’s [itinerary](/en/tokyo/nerima-herbal-bath-private-spa/) to each start time. Arrive 5–10 minutes early. Times are estimates. Follow the staff’s guidance on the day.",
+          "If you usually get hungry at noon, have a snack before the 11 am session. At midday you’ll still be blending herbs. Pack a bento for the break and you won’t have to rush to get dressed and find lunch.",
+          "With a 4:30 pm start, you can eat a packed dinner around 6:30 pm. Dining out? At 8 pm you’ll only just be leaving. Once your booking is confirmed and you have the exact address, check travel time before booking a restaurant.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-2-en.svg",
+                href: "/images/journal/nerima-day-2-en.svg",
+                label: "Start and approximate meal break · KAMEHAME JAPAN",
+                alt: "Start and approximate meal break — 11:00 → 13:00, 16:30 → 18:30"
+              }
+            ]
+          },
+          "## Can you book solo? What does ¥42,000 for two include?",
+          "Only one group a day, normally 1–3 guests. You can request either start time. The spa does not take separate groups at 11 am and 4:30 pm on the same day.",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Adults",
+              "Group total incl. tax",
+              "Per person"
+            ],
+            rows: [
+              [
+                "1",
+                "¥24,000",
+                "¥24,000"
+              ],
+              [
+                "2",
+                "¥42,000",
+                "¥21,000"
+              ],
+              [
+                "3",
+                "¥60,000",
+                "¥20,000"
+              ]
+            ]
+          },
+          "[Check prices by party size and request a quote](/en/tokyo/nerima-herbal-bath-private-spa/)",
+          "Per-person estimates divide this spa’s base price by group size. Children are quoted separately.",
+          "Materials, exclusive use of the hot spring and room, herbal sauna, yukata, towels, herbal tea and drinking water from the spring are included. Travel and meals cost extra. Staff speak Japanese and use translated materials and translation tools. Ask for a separate quote for an interpreter-guide.",
+          "## Before booking",
+          "Normally closed Tuesdays. Request up to three months ahead and by 6 pm two days before your visit. Payment is provisional until the facility confirms. If full and no alternative works, you receive a full refund to the original payment method.",
+          "Cancel free up to seven days ahead. From six days ahead the fee is 100%, including same-day cancellations and no-shows. Changing a confirmed booking requires cancellation and a new request, so take care with late changes. All deadlines use Japan time.",
+          "### Can children come?",
+          "Ask ahead and give the ages and number of children. A guardian must accompany them. The spa allows mixed-gender bathing for children aged six or younger only.",
+          "### How private is the spa?",
+          "There are no cameras in the bathroom, changing area or toilet. The facility says safety cameras elsewhere are viewed live only when necessary, with no recording or storage.",
+          "### Should I mention health concerns?",
+          "The facility requires medical clearance if you are pregnant, have a chronic condition, heart disease or high blood pressure, or feel unwell. Check before applying if this applies to you.",
+          "What would you like to do after your bath? Linger over a bento or head out for an evening in Tokyo? Once you’ve chosen a time, [send the Nerima spa your preferred date and party size](/en/tokyo/nerima-herbal-bath-private-spa/).",
+          "## Sources",
+          {
+            type: "list",
+            items: [
+              "[KAMEHAME JAPAN | Herbal bath workshop and private spa in Nerima](/en/tokyo/nerima-herbal-bath-private-spa/)",
+              "[KAMEHAME JAPAN | English experience guide](https://kamehame-japan.com/en/tokyo/nerima-herbal-bath-private-spa/)"
+            ]
+          }
+        ],
+        alt: "Bath and tea set in Nerima, photo provided by the spa"
+      },
+      es: {
+        title: "Onsen privado en Tokio sin alojamiento ¿A las 11:00 o a las 16:30 en Nerima?",
+        standfirst: "Si tienes mesa a las 18:00, elige las 11:00 y saldrás hacia las 14:30. Para dedicar el día al turismo, empieza a las 16:30 y lleva la cena o calcula el traslado al salir hacia las 20:00.",
+        description: "Si tienes mesa a las 18:00, elige las 11:00 y saldrás hacia las 14:30. Para dedicar el día al turismo, empieza a las 16:30 y lleva la cena o calcula el traslado al salir hacia las 20:00.",
+        keywords: "onsen privado Tokio sin alojamiento",
+        body: [
+          "## ¿Cuándo te bañas durante las tres horas y media?",
+          "¿Te apetece disfrutar de aguas termales en Tokio y dormir en tu hotel? En Nerima puedes crear el aroma de tu baño.",
+          "En este [spa privado de Nerima](/es/tokyo/nerima-herbal-bath-private-spa/) empiezas en la mesa de trabajo. Mezcla ciprés hinoki y aromas tradicionales japoneses y chinos para hacer una bolsita perfumada. Después prepara tres bolsitas de hierbas de baño. Hierve una para el baño de hoy y llévate las otras dos.",
+          "La preparación del baño empieza unos 75 minutos después de llegar. Lávate y sumérgete unos 30 minutos. Después ponte un yukata, prueba la sauna de hierbas a baja temperatura, toma una infusión o duerme la siesta.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-1-es.svg",
+                href: "/images/journal/nerima-day-1-es.svg",
+                label: "Distribución de los 210 minutos · KAMEHAME JAPAN",
+                alt: "Distribución de los 210 minutos — Antes del baño 75 min, Baño 45 min, Descanso 85 min, Cambiarse 5 min"
+              }
+            ]
+          },
+          "## Elige la sesión según la hora de comer",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Actividad",
+              "Inicio 11:00",
+              "Inicio 16:30"
+            ],
+            rows: [
+              [
+                "Llegada a la entrada del edificio",
+                "10:50〜10:55",
+                "16:20〜16:25"
+              ],
+              [
+                "Bolsita perfumada",
+                "11:15",
+                "16:45"
+              ],
+              [
+                "Preparación de hierbas",
+                "11:40",
+                "17:10"
+              ],
+              [
+                "Preparación y baño",
+                "12:15",
+                "17:45"
+              ],
+              [
+                "Descanso en yukata y comida propia",
+                "13:00",
+                "18:30"
+              ],
+              [
+                "Empezar a cambiarse",
+                "14:25",
+                "19:55"
+              ],
+              [
+                "Salida",
+                "14:30",
+                "20:00"
+              ]
+            ]
+          },
+          {
+            type: "link",
+            label: "Ver fotos y precios y solicitar fecha y hora",
+            href: "/es/tokyo/nerima-herbal-bath-private-spa/",
+            text: ""
+          },
+          "Comprobado el 22 de diciembre de 2026. Sumamos a cada hora de inicio los tiempos del [programa](/es/tokyo/nerima-herbal-bath-private-spa/) de KAMEHAME JAPAN. Llega 5–10 minutos antes. El horario es orientativo. Sigue las indicaciones del personal.",
+          "Si sueles tener hambre al mediodía, come algo antes de la sesión de las 11:00. A las 12:00 aún estarás preparando hierbas. Lleva un bento para no tener que vestirte deprisa y buscar dónde comer.",
+          "Si empiezas a las 16:30, podrás tomar la cena que traigas hacia las 18:30. Si prefieres cenar fuera, a las 20:00 apenas estarás saliendo. Cuando recibas la dirección exacta al confirmarse la reserva, calcula el trayecto antes de reservar mesa.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-2-es.svg",
+                href: "/images/journal/nerima-day-2-es.svg",
+                label: "Inicio y pausa para comer · KAMEHAME JAPAN",
+                alt: "Inicio y pausa para comer — 11:00 → 13:00, 16:30 → 18:30"
+              }
+            ]
+          },
+          "## ¿Puedes ir solo? ¿Qué incluyen los 42.000 yenes para dos?",
+          "Se recibe a un único grupo al día, normalmente de 1 a 3 personas. Puedes solicitar las 11:00 o las 16:30. No se admiten dos grupos distintos el mismo día.",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Adultos",
+              "Total con impuestos",
+              "Por persona"
+            ],
+            rows: [
+              [
+                "1",
+                "¥24,000",
+                "¥24,000"
+              ],
+              [
+                "2",
+                "¥42,000",
+                "¥21,000"
+              ],
+              [
+                "3",
+                "¥60,000",
+                "¥20,000"
+              ]
+            ]
+          },
+          "[Consultar precios por grupo y pedir presupuesto](/es/tokyo/nerima-herbal-bath-private-spa/)",
+          "Dividimos la tarifa base de este spa entre los participantes. El precio infantil se calcula aparte.",
+          "Incluye materiales, uso exclusivo del baño termal y la sala, sauna de hierbas, yukata, toallas, infusión y agua termal para beber. Transporte y comidas aparte. El personal habla japonés y utiliza material traducido y herramientas de traducción. Puedes pedir presupuesto para un guía intérprete.",
+          "## Antes de reservar",
+          "Normalmente cierra los martes. Solicita con hasta tres meses de antelación y como máximo a las 18:00 dos días antes. El pago deja la reserva pendiente de confirmación del establecimiento. Si no hay plazas ni una alternativa aceptable, se devuelve todo por el mismo medio de pago.",
+          "Cancelación gratuita hasta siete días antes. Desde seis días antes se cobra el 100 %, incluido el mismo día o si no acudes. Para cambiar una reserva confirmada hay que cancelar y volver a solicitarla. Cuidado con los cambios de última hora. Rige la hora de Japón.",
+          "### ¿Pueden ir niños?",
+          "Consulta antes indicando edades y número de niños. Deben ir con un adulto responsable. El spa solo permite el baño mixto infantil hasta los seis años inclusive.",
+          "### ¿Qué privacidad hay?",
+          "No hay cámaras en el baño, el vestuario ni el aseo. Según el centro, las cámaras de seguridad en otras zonas solo se consultan en directo cuando es necesario y no graban ni guardan imágenes.",
+          "### ¿Debo avisar de problemas de salud?",
+          "El centro exige autorización médica en caso de embarazo, enfermedad crónica, cardiopatía, hipertensión o malestar. Consulta antes de solicitar la reserva si te afecta.",
+          "¿Qué te gustaría hacer después del baño? ¿Disfrutar de un bento sin prisas o salir a descubrir la noche de Tokio? Cuando elijas horario, [indica al spa de Nerima la fecha y el número de personas](/es/tokyo/nerima-herbal-bath-private-spa/).",
+          "## Fuentes",
+          {
+            type: "list",
+            items: [
+              "[KAMEHAME JAPAN | Taller de hierbas y spa termal privado en Nerima](/es/tokyo/nerima-herbal-bath-private-spa/)",
+              "[KAMEHAME JAPAN | Información en inglés](https://kamehame-japan.com/en/tokyo/nerima-herbal-bath-private-spa/)"
+            ]
+          }
+        ],
+        alt: "Baño y juego de té en Nerima, foto del spa"
+      },
+      fr: {
+        title: "Onsen privé à Tokyo sans nuitée à Nerima, séance de 11 h ou de 16 h 30 ?",
+        standfirst: "Pour dîner à 18 h, choisissez 11 h et terminez vers 14 h 30. Pour garder la journée libre, venez à 16 h 30 avec votre dîner ou prévoyez le trajet après la sortie vers 20 h.",
+        description: "Pour dîner à 18 h, choisissez 11 h et terminez vers 14 h 30. Pour garder la journée libre, venez à 16 h 30 avec votre dîner ou prévoyez le trajet après la sortie vers 20 h.",
+        keywords: "onsen privé Tokyo sans nuitée",
+        body: [
+          "## Quand entre-t-on dans le bain pendant ces trois heures et demie ?",
+          "Envie de profiter des eaux thermales de Tokyo tout en dormant à votre hôtel ? À Nerima, composez le parfum de votre bain.",
+          "Dans ce [spa privé de Nerima](/fr/tokyo/nerima-herbal-bath-private-spa/), commencez à la table de travail. Mélangez du cyprès hinoki et des aromates traditionnels japonais et chinois pour confectionner un sachet parfumé. Préparez ensuite trois sachets de plantes pour le bain. Faites-en bouillir un pour le bain du jour et emportez les deux autres.",
+          "La préparation du bain commence environ 75 minutes après votre arrivée. Lavez-vous puis profitez de l’eau pendant une trentaine de minutes. Enfilez un yukata et essayez le sauna aux plantes à basse température, savourez une tisane ou faites une sieste.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-1-fr.svg",
+                href: "/images/journal/nerima-day-1-fr.svg",
+                label: "Répartition des 210 minutes · KAMEHAME JAPAN",
+                alt: "Répartition des 210 minutes — Avant le bain 75 min, Bain 45 min, Repos 85 min, Se rhabiller 5 min"
+              }
+            ]
+          },
+          "## Choisir son horaire en fonction des repas",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Activité",
+              "Début à 11 h",
+              "Début à 16 h 30"
+            ],
+            rows: [
+              [
+                "Rendez-vous à l’entrée de l’immeuble",
+                "10:50〜10:55",
+                "16:20〜16:25"
+              ],
+              [
+                "Sachet parfumé",
+                "11:15",
+                "16:45"
+              ],
+              [
+                "Mélange de plantes",
+                "11:40",
+                "17:10"
+              ],
+              [
+                "Préparation et bain",
+                "12:15",
+                "17:45"
+              ],
+              [
+                "Pause en yukata et repas apporté",
+                "13:00",
+                "18:30"
+              ],
+              [
+                "Début du changement de tenue",
+                "14:25",
+                "19:55"
+              ],
+              [
+                "Sortie",
+                "14:30",
+                "20:00"
+              ]
+            ]
+          },
+          {
+            type: "link",
+            label: "Voir les photos et tarifs et demander un créneau",
+            href: "/fr/tokyo/nerima-herbal-bath-private-spa/",
+            text: ""
+          },
+          "Vérifié le 22 décembre 2026. Nous avons ajouté les durées du [programme](/fr/tokyo/nerima-herbal-bath-private-spa/) de KAMEHAME JAPAN à chaque heure de départ. Arrivez 5 à 10 minutes en avance. Horaires indicatifs, suivez les instructions sur place.",
+          "Si vous avez faim à midi, prenez un en-cas avant la séance de 11 h. À midi, vous préparerez encore les plantes. Apportez un bento pour la pause afin de ne pas devoir vous rhabiller en vitesse pour chercher un restaurant.",
+          "À la séance de 16 h 30, vous pourrez manger votre dîner vers 18 h 30. Si vous préférez dîner dehors, à 20 h vous sortirez à peine. Une fois la réservation confirmée et l’adresse exacte reçue, vérifiez le temps de trajet avant de réserver une table.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-2-fr.svg",
+                href: "/images/journal/nerima-day-2-fr.svg",
+                label: "Début et pause repas indicative · KAMEHAME JAPAN",
+                alt: "Début et pause repas indicative — 11:00 → 13:00, 16:30 → 18:30"
+              }
+            ]
+          },
+          "## Peut-on venir seul ? Que comprennent les 42 000 yens pour deux ?",
+          "Un seul groupe par jour, généralement de 1 à 3 personnes. Vous pouvez demander 11 h ou 16 h 30. Le spa ne reçoit pas deux groupes différents le même jour.",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Adultes",
+              "Total TTC",
+              "Par personne"
+            ],
+            rows: [
+              [
+                "1",
+                "¥24,000",
+                "¥24,000"
+              ],
+              [
+                "2",
+                "¥42,000",
+                "¥21,000"
+              ],
+              [
+                "3",
+                "¥60,000",
+                "¥20,000"
+              ]
+            ]
+          },
+          "[Voir les prix selon le nombre de participants et demander un devis](/fr/tokyo/nerima-herbal-bath-private-spa/)",
+          "Nous avons divisé le tarif de base du spa par le nombre de participants. Tarif enfant sur devis.",
+          "Le prix comprend le matériel, la privatisation du bain thermal et de la pièce, le sauna aux plantes, le yukata, les serviettes, la tisane et l’eau thermale à boire. Transport et repas en supplément. Le personnel parle japonais et utilise des documents traduits et des outils de traduction. Guide-interprète sur devis séparé.",
+          "## Avant de réserver",
+          "Fermeture habituelle le mardi. Demandes dès trois mois à l’avance et au plus tard à 18 h deux jours avant la visite. Après paiement, la réservation reste provisoire jusqu’à confirmation du spa. En cas d’indisponibilité sans solution de remplacement acceptée, remboursement intégral sur le moyen de paiement initial.",
+          "Annulation gratuite jusqu’à sept jours avant. Dès six jours avant, les frais sont de 100 %, y compris le jour même et en cas d’absence. Pour modifier une séance confirmée, annulez et refaites une demande. Attention aux changements tardifs. Tous les délais suivent l’heure japonaise.",
+          "### Les enfants sont-ils admis ?",
+          "Contactez le spa au préalable avec leur nombre et leur âge. Un adulte responsable doit les accompagner. Le bain mixte est autorisé pour les enfants jusqu’à six ans inclus.",
+          "### Qu’en est-il de l’intimité ?",
+          "Aucune caméra dans la salle de bains, les vestiaires ou les toilettes. Selon le spa, les caméras de sécurité ailleurs sont consultées en direct uniquement si nécessaire, sans enregistrement ni conservation.",
+          "### Faut-il signaler un problème de santé ?",
+          "Le spa exige un accord médical en cas de grossesse, de maladie chronique ou cardiaque, d’hypertension ou de malaise. Si vous êtes concerné, renseignez-vous avant la demande.",
+          "Après le bain, préférez-vous prendre votre temps autour d’un bento ou sortir découvrir Tokyo le soir ? Une fois l’heure choisie, [indiquez au spa de Nerima votre date et le nombre de participants](/fr/tokyo/nerima-herbal-bath-private-spa/).",
+          "## Sources",
+          {
+            type: "list",
+            items: [
+              "[KAMEHAME JAPAN | Atelier de plantes et spa thermal privé à Nerima](/fr/tokyo/nerima-herbal-bath-private-spa/)",
+              "[KAMEHAME JAPAN | Présentation en anglais](https://kamehame-japan.com/en/tokyo/nerima-herbal-bath-private-spa/)"
+            ]
+          }
+        ],
+        alt: "Bain et service à thé à Nerima, photo du spa"
+      },
+      "zh-tw": {
+        title: "東京不住宿也能泡私人溫泉｜練馬藥草湯屋該選11點還是16點半？",
+        standfirst: "若已訂好18點的晚餐，建議選約14點半結束的11點場。想把白天留給觀光，就選16點半場，自備晚餐或預留約20點離場後的交通時間。",
+        description: "若已訂好18點的晚餐，建議選約14點半結束的11點場。想把白天留給觀光，就選16點半場，自備晚餐或預留約20點離場後的交通時間。",
+        keywords: "東京練馬貸切溫泉 不住宿 藥草",
+        body: [
+          "## 包場3個半小時，什麼時候開始泡湯？",
+          "想在東京泡溫泉，晚上又想回原來的飯店睡覺？來練馬親手調配今天泡湯的香氣吧。",
+          "走進[練馬的私人居家水療空間](/zh-tw/tokyo/nerima-herbal-bath-private-spa/)，先到工作桌前。將檜木與和漢香料混合製成小香包，再調配泡湯用的藥草。總共做3包入浴劑，現場煮出1包加入浴池，另2包帶回家。",
+          "報到約75分鐘後進入沐浴流程。先洗淨身體，再泡湯約30分鐘。起身換上浴衣，可以試試低溫草本三溫暖、喝藥膳茶，或小睡片刻。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-1-zh-tw.svg",
+                href: "/images/journal/nerima-day-1-zh-tw.svg",
+                label: "包場210分鐘的安排 · KAMEHAME JAPAN",
+                alt: "包場210分鐘的安排 — 泡湯前 75 min, 沐浴流程 45 min, 休息 85 min, 換裝 5 min"
+              }
+            ]
+          },
+          "## 配合用餐時間選擇11點或16點半場",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "活動",
+              "11點開始",
+              "16點半開始"
+            ],
+            rows: [
+              [
+                "建築物入口集合",
+                "10:50〜10:55",
+                "16:20〜16:25"
+              ],
+              [
+                "製作香包",
+                "11:15",
+                "16:45"
+              ],
+              [
+                "調配入浴劑",
+                "11:40",
+                "17:10"
+              ],
+              [
+                "準備及泡湯",
+                "12:15",
+                "17:45"
+              ],
+              [
+                "穿浴衣休息、享用自備餐點",
+                "13:00",
+                "18:30"
+              ],
+              [
+                "開始換裝",
+                "14:25",
+                "19:55"
+              ],
+              [
+                "離場",
+                "14:30",
+                "20:00"
+              ]
+            ]
+          },
+          {
+            type: "link",
+            label: "查看練馬私人溫泉照片、價格並申請預約時段",
+            href: "/zh-tw/tokyo/nerima-herbal-bath-private-spa/",
+            text: ""
+          },
+          "2026年12月22日確認。依據 KAMEHAME JAPAN 的[當日流程](/zh-tw/tokyo/nerima-herbal-bath-private-spa/)，將各階段經過的時間加到開始時刻推算。請提早5至10分鐘集合，實際進度以現場安排為準。",
+          "選11點場又容易在中午餓的話，先吃點東西。12點還在製作入浴劑，帶個便當等休息時吃，就不用急著換衣服出門找午餐。",
+          "選16點半場，約18點半就能吃自備的晚餐。想外食的話，20點才剛離場。預約確定後會收到詳細地址，先算好到餐廳的時間再訂位。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/nerima-day-2-zh-tw.svg",
+                href: "/images/journal/nerima-day-2-zh-tw.svg",
+                label: "開始與用餐時間 · KAMEHAME JAPAN",
+                alt: "開始與用餐時間 — 11:00 → 13:00, 16:30 → 18:30"
+              }
+            ]
+          },
+          "## 一人也能包場嗎？兩人42,000日圓含哪些服務？",
+          "每天只接待一組，通常為1至3人。11點和16點半都是可提出申請的時間，同一天不會分別接待兩組。",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "成人人數",
+              "每組含稅總價",
+              "每人"
+            ],
+            rows: [
+              [
+                "1",
+                "¥24,000",
+                "¥24,000"
+              ],
+              [
+                "2",
+                "¥42,000",
+                "¥21,000"
+              ],
+              [
+                "3",
+                "¥60,000",
+                "¥20,000"
+              ]
+            ]
+          },
+          "[查看不同人數的費用及詢價](/zh-tw/tokyo/nerima-herbal-bath-private-spa/)",
+          "每人參考金額為本店基本費用除以人數。兒童另行報價。",
+          "費用含材料、溫泉與房間包場、草本三溫暖、浴衣、毛巾、藥膳茶與飲用溫泉水。交通及餐費另計。工作人員以日語搭配翻譯資料與翻譯工具解說，需要口譯導遊可另行詢價。",
+          "## 預約前注意事項",
+          "原則上週二公休，可預約未來3個月的日期，最晚於體驗前兩天18點提出申請。付款後仍是暫訂，需等店家確認。若額滿且無法就替代時段達成共識，將依原付款方式全額退款。",
+          "於體驗7天前或更早取消免費，從6天前起含當天及未通知缺席收取100%費用。確定後要改期須先取消再申請，臨時更動請留意。期限皆以日本時間為準。",
+          "### 可以帶小孩嗎？",
+          "需由監護人陪同，事先告知孩子年齡及人數並洽詢。店家規定私人溫泉僅限6歲以下（含6歲）兒童可混浴。",
+          "### 包場時的隱私如何？",
+          "浴室、更衣室與洗手間均無攝影機。店家表示其他部分區域設有安全攝影機，僅在必要時查看即時畫面，不錄影也不保存。",
+          "### 需要事先告知健康狀況嗎？",
+          "店家要求孕婦、有慢性病、心臟病、高血壓或身體不適者取得醫師許可。若符合上述情況，請先詢問再申請。",
+          "泡完湯想悠閒吃便當，還是換好衣服享受東京夜晚？選好適合行程的時段後，先[告訴練馬湯屋希望的日期與人數](/zh-tw/tokyo/nerima-herbal-bath-private-spa/)吧。",
+          "## 資料來源",
+          {
+            type: "list",
+            items: [
+              "[KAMEHAME JAPAN｜練馬藥草入浴劑製作與私人溫泉](/zh-tw/tokyo/nerima-herbal-bath-private-spa/)",
+              "[KAMEHAME JAPAN｜英文體驗介紹](https://kamehame-japan.com/en/tokyo/nerima-herbal-bath-private-spa/)"
+            ]
+          }
+        ],
+        alt: "練馬浴室與茶具，店家提供"
+      },
+    }
+  },
+  {
     slug: "arashiyama-ninja-experience-with-kids",
     date: "2026-12-21",
     minutes: 5,

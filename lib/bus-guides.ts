@@ -2,6 +2,701 @@ import type { Article } from "./articles";
 
 export const BUS_GUIDES: Article[] = [
   {
+    slug: "osaka-metro-one-day-pass-with-kids",
+    date: "2026-12-22",
+    minutes: 5,
+    experiences: [],
+    img: "/images/journal/osaka-pass-0-ja.svg",
+    alt: "大阪メトロの1日券料金",
+    relatedArticles: [
+      "kansai-airport-to-namba-icoca",
+      "kyoto-station-to-kiyomizudera-bus",
+      "japan-atm-foreign-card-withdrawal-limits"
+    ],
+    copy: {
+      ja: {
+        title: "大阪メトロの1日乗車券は何回でお得？梅田・なんば・動物園前を回る親子の運賃比較",
+        standfirst: "梅田からなんば、動物園前を回って梅田に戻るなら、大人は平日が都度払い、土日祝は1日券がお得です。小児は同じ3回の移動なら、平日も土日祝も1日券のほうが30円安くなります。",
+        description: "梅田からなんば、動物園前を回って梅田に戻るなら、大人は平日が都度払い、土日祝は1日券がお得です。小児は同じ3回の移動なら、平日も土日祝も1日券のほうが30円安くなります。",
+        keywords: "大阪メトロ 地下鉄 一日券 1日乗車券 子連れ Enjoy Eco Card",
+        body: [
+          "## 券売機の前で、まず今日の行き先を確認",
+          "大阪で地下鉄に3回乗る予定なら、最初に[Osaka Metroの運賃検索](https://kensaku.osakametro.co.jp/route/sp/dia)で、改札を出る駅ごとに運賃を調べましょう。途中で電車を乗り換えても、改札内でそのまま乗り継ぐなら、乗った電車の本数で数えると運賃を高く見積もってしまいます。",
+          "次に合計額を、駅の券売機で買える[エンジョイエコカード](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)と比べます。大人は平日820円、土日祝620円。小児はどちらも310円です。",
+          "たとえば、大人が190円の区間を3回乗ると570円。土日祝でも都度払いが50円安くなります。では、梅田からミナミへ足を延ばすとどうでしょう。",
+          "## 梅田から道頓堀と新世界へ行くと、3回でいくら？",
+          "梅田に泊まり、なんばで降りて道頓堀を散策。午後は動物園前で降りて新世界を歩き、夜は梅田へ戻るコースです。3区間とも御堂筋線を利用し、各駅でいったん改札を出ます。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-1-ja.svg",
+                href: "/images/journal/osaka-pass-1-ja.svg",
+                label: "御堂筋線を3回利用する経路と大人運賃。駅の位置や距離は模式図。 図／KAMEHAME JAPAN 編集部",
+                alt: "御堂筋線の大人運賃 — 梅田 → なんば ¥240, なんば → 動物園前 ¥190, 動物園前 → 梅田 ¥240"
+              }
+            ]
+          },
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "区間",
+              "距離",
+              "大人",
+              "小児"
+            ],
+            rows: [
+              [
+                "梅田 → なんば",
+                "4.1km",
+                "240円",
+                "120円"
+              ],
+              [
+                "なんば → 動物園前",
+                "2.4km",
+                "190円",
+                "100円"
+              ],
+              [
+                "動物園前 → 梅田",
+                "6.5km",
+                "240円",
+                "120円"
+              ],
+              [
+                "都度払いの合計（3乗車）",
+                "13.0km",
+                "670円",
+                "340円"
+              ]
+            ]
+          },
+          "※2026年12月22日確認。[Osaka Metroの普通運賃表](https://subway.osakametro.co.jp/guide/fare/fare/price.php)と[経路・運賃検索](https://kensaku.osakametro.co.jp/route/sp/dia)を参照。3km以下は1区、3kmを超え7km以下は2区として、区間ごとの運賃を合計しました。小児は[小児運賃](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php)が適用される小学生を想定しています。",
+          "## 大人2人と小学生1人なら、平日は券を分ける",
+          "平日は大人の都度払いが1日券より1人150円安く、小児は1日券が30円安くなります。親子で別々の買い方を選べば、全員分の1日券を買うより300円節約できます。",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "大人2人＋小学生1人",
+              "平日",
+              "土日祝"
+            ],
+            rows: [
+              [
+                "全員が都度払い",
+                "1,680円",
+                "1,680円"
+              ],
+              [
+                "大人は都度払い、小児は1日券",
+                "1,650円",
+                "1,650円"
+              ],
+              [
+                "全員が1日券",
+                "1,950円",
+                "1,550円"
+              ]
+            ]
+          },
+          "※大人の運賃2人分に小児1人分を加えた編集部の試算です。対象は上の3区間のみ。バス、観光施設の提示割引、特別な無料乗車証は含めていません。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-2-ja.svg",
+                href: "/images/journal/osaka-pass-2-ja.svg",
+                label: "大人2人と小学生1人で3区間を回る場合の最安の組み合わせ。 図／KAMEHAME JAPAN 編集部",
+                alt: "大人2名・小学生1名の最安額 — 平日 ¥1,650, 土日祝 ¥1,550"
+              }
+            ]
+          },
+          "### 本町にも立ち寄って4回乗る場合",
+          "梅田からなんばへ行く途中、本町で改札を出て買い物をすると、最初の240円が梅田〜本町190円と本町〜なんば190円に分かれます。大人の合計は190＋190＋190＋240＝810円。4回乗っても平日券より10円安い計算です。",
+          "一方、なんばから動物園前へ行くのをやめ、なんばから梅田へ直接戻るなら、往復で大人480円、小児240円です。この場合は土日祝でも親子ともに都度払いが安くなります。",
+          "## 1日券の買い方と、使えない区間",
+          "Osaka Metroの駅の券売機で、利用する日に合うエンジョイエコカードを人数分購入します。乗るときはカードを改札機の投入口に入れ、戻ってきたカードを受け取ってください。初回利用時に印字された日だけ使えます。夕方に使い始めても、翌日の夕方まで有効な24時間券ではありません。",
+          "対象は夢洲駅を除くOsaka Metroと、一部路線を除く大阪シティバスです。オンデマンドバス、JR、南海、阪急、北大阪急行、近鉄などの区間は対象外です。",
+          "関西空港から南海でなんばに着く人は、空港からの電車代を地下鉄の合計に入れないでください。直通列車で対象区間を越えたら、降りた駅で区間外の運賃を精算します。",
+          "## 年末年始は「休日ダイヤ」と「土日祝用」を区別する",
+          "[2026〜2027年の運行案内](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php)によると、地下鉄・ニュートラムは12月30日（水）から1月3日（日）まで土曜・休日ダイヤです。大みそかから元日にかけての終夜運転はありません。",
+          "[1日券の適用日](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)は原則としてカレンダーどおりです。12月30日と31日は水曜・木曜なので、休日ダイヤというだけで620円の券を選ばないようにしましょう。年末年始は適用日が変わる場合があるため、当日の案内も確認してください。",
+          "冬休みの[おでかけKID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)は、2026年12月24日から2027年1月31日まで、大阪市内に住むか市内の学校に通う小学生が保護者と利用する無料乗車証です。海外から旅行で来たというだけでは対象になりません。",
+          "## 改札で困ったときに使える日本語",
+          {
+            type: "list",
+            items: [
+              "今日は平日用と土日祝用、どちらを買えばいいですか？",
+              "この1日券で、どの駅まで行けますか？",
+              "ここまでの乗り越し分を精算したいです。"
+            ]
+          },
+          "駅員に券と目的地を見せて尋ねましょう。[Osaka Metro・シティバスお客さまセンター](https://subway.osakametro.co.jp/othercontact_tel.php)でも経路や乗り継ぎを相談できます。電話は050-3355-8208、年中無休の8時〜20時（日本時間）。日本語のほか、英語・中国語・韓国語は三者通話で案内しています。",
+          "1日券を買うか迷ったら、最後にホテルまでの帰り道を足してみてください。今回のコースでは、最後の動物園前から梅田までの240円を含めるかどうかで、土日祝の大人の答えが変わります。",
+          "## 出典・参考",
+          {
+            type: "list",
+            items: [
+              "[Osaka Metro｜エンジョイエコカード](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
+              "[普通運賃表](https://subway.osakametro.co.jp/guide/fare/fare/price.php)・[小児運賃](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php)・[経路検索](https://kensaku.osakametro.co.jp/route/sp/dia)",
+              "[年末年始の運行案内](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php)・[おでかけKID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
+              "[電話での問い合わせ](https://subway.osakametro.co.jp/othercontact_tel.php)"
+            ]
+          }
+        ],
+        img: "/images/journal/osaka-pass-0-ja.svg",
+        alt: "1日券の大人料金と小児料金 — 平日 ¥820, 土日祝 ¥620, 小児 ¥310"
+      },
+      en: {
+        title: "Is the Osaka Metro One-Day Pass Worth It? Umeda, Namba and Dobutsuen-mae with Kids",
+        standfirst: "From Umeda to Namba and Dobutsuen-mae and back to Umeda, adults save by paying per ride on weekdays and buying a pass on weekends and public holidays. Children save ¥30 with the pass on all three rides combined, any day.",
+        description: "From Umeda to Namba and Dobutsuen-mae and back to Umeda, adults save by paying per ride on weekdays and buying a pass on weekends and public holidays. Children save ¥30 with the pass on all three rides combined, any day.",
+        keywords: "Osaka Metro subway one day pass with kids Enjoy Eco Card",
+        body: [
+          "## At the ticket machine, check today’s stops first",
+          "Planning three subway trips? Use [Osaka Metro’s fare search](https://kensaku.osakametro.co.jp/route/sp/dia) for each leg ending at a station where you exit the gates. Counting trains can overstate the price when you transfer inside the gates.",
+          "Compare the total with the [Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) sold at station ticket machines. Adults pay ¥820 on weekdays or ¥620 on weekends and public holidays. Children pay ¥310 either way.",
+          "Three ¥190 rides cost an adult ¥570, saving ¥50 even on weekends and holidays. What if you travel from Umeda down to Minami?",
+          "## Three rides from Umeda to Dotonbori and Shinsekai and back",
+          "Stay in Umeda, get off at Namba for Dotonbori, explore Shinsekai from Dobutsuen-mae in the afternoon and return to Umeda at night. Take the Midosuji Line throughout, exiting the gates at each stop.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-1-en.svg",
+                href: "/images/journal/osaka-pass-1-en.svg",
+                label: "Midosuji Line adult fares · KAMEHAME JAPAN",
+                alt: "Midosuji Line adult fares — Umeda → Namba ¥240, Namba → Dobutsuen-mae ¥190, Dobutsuen-mae → Umeda ¥240"
+              }
+            ]
+          },
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Leg",
+              "Distance",
+              "Adult",
+              "Child"
+            ],
+            rows: [
+              [
+                "Umeda → Namba",
+                "4.1km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "Namba → Dobutsuen-mae",
+                "2.4km",
+                "¥190",
+                "¥100"
+              ],
+              [
+                "Dobutsuen-mae → Umeda",
+                "6.5km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "Pay per ride, three trips",
+                "13.0km",
+                "¥670",
+                "¥340"
+              ]
+            ]
+          },
+          "Checked December 22, 2026 against [Osaka Metro’s fares](https://subway.osakametro.co.jp/guide/fare/fare/price.php) and [route search](https://kensaku.osakametro.co.jp/route/sp/dia). We added each fare separately, using zone 1 up to 3 km and zone 2 over 3 km through 7 km. We assume an elementary school pupil eligible for the [child fare](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php).",
+          "## Two adults and one schoolchild? Mix ticket types on weekdays",
+          "On weekdays each adult saves ¥150 paying per ride, while the child saves ¥30 with a pass. Mixing tickets saves ¥300 compared with buying three passes.",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Two adults + one schoolchild",
+              "Weekday",
+              "Weekend or holiday"
+            ],
+            rows: [
+              [
+                "Everyone pays per ride",
+                "¥1,680",
+                "¥1,680"
+              ],
+              [
+                "Adults pay per ride, child uses a pass",
+                "¥1,650",
+                "¥1,650"
+              ],
+              [
+                "Everyone uses a pass",
+                "¥1,950",
+                "¥1,550"
+              ]
+            ]
+          },
+          "Our calculation adds two adult fares and one child fare for the three legs above only. It excludes buses, attraction discounts and special free passes.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-2-en.svg",
+                href: "/images/journal/osaka-pass-2-en.svg",
+                label: "Lowest total for two adults and one schoolchild · KAMEHAME JAPAN",
+                alt: "Lowest total for two adults and one schoolchild — Weekday ¥1,650, Weekend / holiday ¥1,550"
+              }
+            ]
+          },
+          "### Four rides with a stop at Hommachi",
+          "Exit at Hommachi to shop on the way to Namba. The first ¥240 becomes ¥190 from Umeda to Hommachi and ¥190 from there to Namba. Adults pay 190 + 190 + 190 + 240 = ¥810, still ¥10 below the weekday pass after four rides.",
+          "Skip Dobutsuen-mae and return directly from Namba to Umeda and the round trip costs ¥480 per adult and ¥240 per child. Paying per ride wins for both even on weekends and holidays.",
+          "## Buying the pass and where it won’t work",
+          "Buy one Enjoy Eco Card per pass user at an Osaka Metro ticket machine for the right day type. Insert it into the gate and collect it again. It works only on the date printed on first use. Starting in the evening won’t give you 24 hours through the next evening.",
+          "It covers Osaka Metro except Yumeshima Station and most Osaka City Bus routes. On-demand buses and sections run by JR, Nankai, Hankyu, Kita-Osaka Kyuko, Kintetsu and other operators are excluded.",
+          "Arriving at Namba on Nankai from Kansai Airport? Leave that fare out of the subway calculation. On a through train beyond the covered area, pay the difference at your destination.",
+          "## New Year holiday timetables and holiday tickets have different rules",
+          "Under the [2026–27 schedule](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php), the subway and New Tram run Saturday/holiday timetables December 30 (Wednesday) through January 3 (Sunday). There is no all-night service on New Year’s Eve.",
+          "[Pass dates](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) normally follow the calendar. December 30 and 31 fall on Wednesday and Thursday. Don’t choose the ¥620 ticket solely because trains run on a holiday timetable. Check daily notices for seasonal exceptions.",
+          "The winter [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php) offers free rides December 24, 2026 through January 31, 2027 to elementary schoolchildren living in or attending school in Osaka City who travel with a guardian. Visiting from overseas alone does not qualify.",
+          "## Japanese phrases for help at the gate",
+          {
+            type: "list",
+            items: [
+              "今日は平日用と土日祝用、どちらを買えばいいですか？ — Should I buy the weekday or holiday ticket today?",
+              "この1日券で、どの駅まで行けますか？ — How far can I go with this pass?",
+              "ここまでの乗り越し分を精算したいです。 — I’d like to pay the extra fare to this station."
+            ]
+          },
+          "Show station staff your ticket and destination. The [Osaka Metro and City Bus customer center](https://subway.osakametro.co.jp/othercontact_tel.php) helps with routes and transfers at 050-3355-8208 daily, 8 am–8 pm Japan time. Assistance is in Japanese, with English, Chinese and Korean via three-way calls.",
+          "Still unsure? Add the trip back to your hotel. On this itinerary, the final ¥240 from Dobutsuen-mae to Umeda changes which option is cheaper for adults on weekends and holidays.",
+          "## Sources",
+          {
+            type: "list",
+            items: [
+              "[Osaka Metro | Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
+              "[Fares](https://subway.osakametro.co.jp/guide/fare/fare/price.php) · [Child fares](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php) · [Route search](https://kensaku.osakametro.co.jp/route/sp/dia)",
+              "[New Year timetable](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php) · [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
+              "[Telephone assistance](https://subway.osakametro.co.jp/othercontact_tel.php)"
+            ]
+          }
+        ],
+        img: "/images/journal/osaka-pass-0-en.svg",
+        alt: "Day pass for adults and children — Weekday ¥820, Weekend / holiday ¥620, Child ¥310"
+      },
+      es: {
+        title: "¿Compensa el pase de un día del metro de Osaka? De Umeda a Namba y Dobutsuen-mae con niños",
+        standfirst: "De Umeda a Namba y Dobutsuen-mae con vuelta a Umeda, los adultos ahorran pagando por viaje entre semana y con el pase los fines de semana y festivos. Los niños ahorran 30 yenes con el pase en los tres trayectos cualquier día.",
+        description: "De Umeda a Namba y Dobutsuen-mae con vuelta a Umeda, los adultos ahorran pagando por viaje entre semana y con el pase los fines de semana y festivos. Los niños ahorran 30 yenes con el pase en los tres trayectos cualquier día.",
+        keywords: "pase diario metro Osaka niños Enjoy Eco Card",
+        body: [
+          "## Antes de comprar, revisa las paradas de hoy",
+          "¿Vas a hacer tres viajes? Consulta el [buscador de Osaka Metro](https://kensaku.osakametro.co.jp/route/sp/dia) por tramos hasta cada estación donde salgas del recinto tarifario. Contar trenes puede inflar el precio si cambias de línea sin salir.",
+          "Compara el total con la [Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) de las máquinas de las estaciones. Cuesta 820 yenes por adulto en días laborables y 620 los fines de semana y festivos. Los niños pagan 310 cualquier día.",
+          "Tres viajes de 190 yenes suman 570 por adulto, 50 menos incluso en fin de semana o festivo. ¿Qué pasa si bajas de Umeda a Minami?",
+          "## Tres viajes desde Umeda a Dotonbori y Shinsekai y regreso",
+          "Si duermes en Umeda, baja en Namba para recorrer Dotonbori. Por la tarde visita Shinsekai desde Dobutsuen-mae y vuelve de noche a Umeda. Usa la línea Midosuji en los tres tramos y sal por los tornos en cada destino.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-1-es.svg",
+                href: "/images/journal/osaka-pass-1-es.svg",
+                label: "Tarifas de adulto de la línea Midosuji · KAMEHAME JAPAN",
+                alt: "Tarifas de adulto de la línea Midosuji — Umeda → Namba ¥240, Namba → Dobutsuen-mae ¥190, Dobutsuen-mae → Umeda ¥240"
+              }
+            ]
+          },
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Trayecto",
+              "Distancia",
+              "Adulto",
+              "Niño"
+            ],
+            rows: [
+              [
+                "Umeda → Namba",
+                "4.1km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "Namba → Dobutsuen-mae",
+                "2.4km",
+                "¥190",
+                "¥100"
+              ],
+              [
+                "Dobutsuen-mae → Umeda",
+                "6.5km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "Total de tres viajes sueltos",
+                "13.0km",
+                "¥670",
+                "¥340"
+              ]
+            ]
+          },
+          "Comprobado el 22 de diciembre de 2026 con las [tarifas de Osaka Metro](https://subway.osakametro.co.jp/guide/fare/fare/price.php) y el [buscador de rutas](https://kensaku.osakametro.co.jp/route/sp/dia). Sumamos cada tramo usando la zona 1 hasta 3 km y la zona 2 para más de 3 y hasta 7 km. Suponemos un escolar de primaria con [tarifa infantil](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php).",
+          "## Dos adultos y un niño de primaria en día laborable",
+          "Cada adulto ahorra 150 yenes pagando por viaje y el niño ahorra 30 con el pase. Combinarlos ahorra 300 yenes frente a comprar tres pases.",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Dos adultos y un escolar",
+              "Laborable",
+              "Fin de semana o festivo"
+            ],
+            rows: [
+              [
+                "Todos por viaje",
+                "¥1,680",
+                "¥1,680"
+              ],
+              [
+                "Adultos por viaje y niño con pase",
+                "¥1,650",
+                "¥1,650"
+              ],
+              [
+                "Todos con pase",
+                "¥1,950",
+                "¥1,550"
+              ]
+            ]
+          },
+          "Cálculo editorial para dos adultos y un niño solo en esos tres tramos. No incluye autobuses, descuentos en atracciones ni pases gratuitos especiales.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-2-es.svg",
+                href: "/images/journal/osaka-pass-2-es.svg",
+                label: "Mínimo para dos adultos y un escolar · KAMEHAME JAPAN",
+                alt: "Mínimo para dos adultos y un escolar — Laborable ¥1,650, Fin de semana / festivo ¥1,550"
+              }
+            ]
+          },
+          "### Cuatro viajes con parada en Hommachi",
+          "Si sales en Hommachi para comprar camino de Namba, los primeros 240 yenes pasan a ser 190 de Umeda a Hommachi y 190 de allí a Namba. El adulto paga 190 + 190 + 190 + 240 = 810 yenes. Incluso con cuatro viajes son 10 menos que el pase laborable.",
+          "Si omites Dobutsuen-mae y regresas directamente de Namba a Umeda, la ida y vuelta cuesta 480 yenes por adulto y 240 por niño. Sale más barato pagar por viaje incluso en fin de semana o festivo.",
+          "## Cómo comprar el pase y dónde no sirve",
+          "Compra una Enjoy Eco Card por usuario en la máquina de Osaka Metro para el tipo de día correcto. Introduce la tarjeta en el torno y recógela. Solo vale el día impreso al usarla por primera vez. Si empiezas por la tarde no tendrás 24 horas hasta la tarde siguiente.",
+          "Cubre Osaka Metro salvo la estación de Yumeshima y la mayoría de líneas de Osaka City Bus. Se excluyen los autobuses a demanda y los tramos de JR, Nankai, Hankyu, Kita-Osaka Kyuko, Kintetsu y otras compañías.",
+          "Si llegas a Namba con Nankai desde el aeropuerto de Kansai, excluye ese billete del cálculo. En trenes directos que superen la zona cubierta, paga la diferencia al bajar.",
+          "## Año Nuevo y la diferencia entre horarios y billetes festivos",
+          "Según el [horario 2026–2027](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php), el metro y New Tram seguirán el horario de sábados y festivos del miércoles 30 de diciembre al domingo 3 de enero. No habrá servicio toda la noche de Nochevieja.",
+          "Los [días de validez](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) suelen seguir el calendario. El 30 y 31 de diciembre caen en miércoles y jueves. El horario festivo no basta para elegir el pase de 620 yenes. Consulta los avisos del día por posibles excepciones.",
+          "El [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php) de invierno permite viajar gratis del 24 de diciembre de 2026 al 31 de enero de 2027 a escolares de primaria que viven o estudian en la ciudad de Osaka acompañados de un adulto responsable. Una visita turística desde el extranjero no da derecho al pase.",
+          "## Frases en japonés para pedir ayuda en los tornos",
+          {
+            type: "list",
+            items: [
+              "今日は平日用と土日祝用、どちらを買えばいいですか？ — ¿Compro hoy el pase laborable o el de fines de semana y festivos?",
+              "この1日券で、どの駅まで行けますか？ — ¿Hasta qué estación puedo ir con este pase?",
+              "ここまでの乗り越し分を精算したいです。 — Quiero pagar la diferencia hasta aquí."
+            ]
+          },
+          "Enseña tu billete y destino al personal. El [centro de atención de Osaka Metro y City Bus](https://subway.osakametro.co.jp/othercontact_tel.php) informa sobre rutas y transbordos en el 050-3355-8208 todos los días de 8:00 a 20:00, hora japonesa. Atiende en japonés y por llamada a tres en inglés, chino y coreano.",
+          "Si dudas, suma la vuelta al hotel. En este recorrido, los últimos 240 yenes de Dobutsuen-mae a Umeda cambian la opción más económica para adultos en fines de semana y festivos.",
+          "## Fuentes",
+          {
+            type: "list",
+            items: [
+              "[Osaka Metro | Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
+              "[Tarifas](https://subway.osakametro.co.jp/guide/fare/fare/price.php) · [Tarifas infantiles](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php) · [Rutas](https://kensaku.osakametro.co.jp/route/sp/dia)",
+              "[Horarios de Año Nuevo](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php) · [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
+              "[Atención telefónica](https://subway.osakametro.co.jp/othercontact_tel.php)"
+            ]
+          }
+        ],
+        img: "/images/journal/osaka-pass-0-es.svg",
+        alt: "Pase diario para adultos y niños — Laborable ¥820, Fin de semana / festivo ¥620, Niño ¥310"
+      },
+      fr: {
+        title: "Le pass journée du métro d’Osaka est-il rentable ? Umeda, Namba et Dobutsuen-mae en famille",
+        standfirst: "Pour aller d’Umeda à Namba puis à Dobutsuen-mae et revenir à Umeda, les adultes économisent en payant au trajet en semaine et avec le pass le week-end et les jours fériés. Les enfants économisent 30 yens avec le pass pour ces trois trajets, quel que soit le jour.",
+        description: "Pour aller d’Umeda à Namba puis à Dobutsuen-mae et revenir à Umeda, les adultes économisent en payant au trajet en semaine et avec le pass le week-end et les jours fériés. Les enfants économisent 30 yens avec le pass pour ces trois trajets, quel que soit le jour.",
+        keywords: "pass journée métro Osaka famille Enjoy Eco Card",
+        body: [
+          "## Au distributeur, vérifiez vos arrêts du jour",
+          "Trois trajets prévus ? Consultez le [calculateur d’Osaka Metro](https://kensaku.osakametro.co.jp/route/sp/dia) pour chaque parcours jusqu’à la sortie des portillons. Compter les trains surestime le prix si vous changez de ligne sans sortir.",
+          "Comparez avec l’[Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) vendue aux distributeurs en station. Adultes, 820 yens en semaine ou 620 le week-end et les jours fériés. Enfants, 310 yens tous les jours.",
+          "Trois trajets à 190 yens coûtent 570 yens par adulte, soit 50 de moins même le week-end ou un jour férié. Et si vous descendez d’Umeda vers Minami ?",
+          "## Trois trajets pour voir Dotonbori et Shinsekai depuis Umeda",
+          "Si vous logez à Umeda, descendez à Namba pour découvrir Dotonbori. L’après-midi, explorez Shinsekai depuis Dobutsuen-mae et rentrez le soir à Umeda. Prenez la ligne Midosuji pour les trois trajets et sortez des portillons à chaque destination.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-1-fr.svg",
+                href: "/images/journal/osaka-pass-1-fr.svg",
+                label: "Tarifs adultes sur la ligne Midosuji · KAMEHAME JAPAN",
+                alt: "Tarifs adultes sur la ligne Midosuji — Umeda → Namba ¥240, Namba → Dobutsuen-mae ¥190, Dobutsuen-mae → Umeda ¥240"
+              }
+            ]
+          },
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Trajet",
+              "Distance",
+              "Adulte",
+              "Enfant"
+            ],
+            rows: [
+              [
+                "Umeda → Namba",
+                "4.1km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "Namba → Dobutsuen-mae",
+                "2.4km",
+                "¥190",
+                "¥100"
+              ],
+              [
+                "Dobutsuen-mae → Umeda",
+                "6.5km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "Total des trois trajets à l’unité",
+                "13.0km",
+                "¥670",
+                "¥340"
+              ]
+            ]
+          },
+          "Vérifié le 22 décembre 2026 avec les [tarifs d’Osaka Metro](https://subway.osakametro.co.jp/guide/fare/fare/price.php) et le [calculateur d’itinéraires](https://kensaku.osakametro.co.jp/route/sp/dia). Nous avons additionné les trajets, zone 1 jusqu’à 3 km et zone 2 au-delà et jusqu’à 7 km. Nous supposons un élève du primaire bénéficiant du [tarif enfant](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php).",
+          "## Deux adultes et un écolier en semaine",
+          "Chaque adulte économise 150 yens à l’unité et l’enfant 30 avec le pass. En combinant les deux, vous économisez 300 yens par rapport à trois pass.",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "Deux adultes et un écolier",
+              "Semaine",
+              "Week-end ou jour férié"
+            ],
+            rows: [
+              [
+                "Tous à l’unité",
+                "¥1,680",
+                "¥1,680"
+              ],
+              [
+                "Adultes à l’unité et enfant avec pass",
+                "¥1,650",
+                "¥1,650"
+              ],
+              [
+                "Tous avec pass",
+                "¥1,950",
+                "¥1,550"
+              ]
+            ]
+          },
+          "Calcul de la rédaction pour deux adultes et un enfant sur ces trois trajets uniquement, hors bus, réductions sur les visites et titres gratuits spéciaux.",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-2-fr.svg",
+                href: "/images/journal/osaka-pass-2-fr.svg",
+                label: "Minimum pour deux adultes et un écolier · KAMEHAME JAPAN",
+                alt: "Minimum pour deux adultes et un écolier — Semaine ¥1,650, Week-end / jour férié ¥1,550"
+              }
+            ]
+          },
+          "### Quatre trajets avec arrêt à Hommachi",
+          "Sortez à Hommachi pour faire des achats en allant à Namba. Les premiers 240 yens deviennent 190 d’Umeda à Hommachi puis 190 jusqu’à Namba. Par adulte, 190 + 190 + 190 + 240 = 810 yens. Même avec quatre trajets, vous payez 10 yens de moins que le pass de semaine.",
+          "Si vous sautez Dobutsuen-mae et rentrez directement de Namba à Umeda, l’aller-retour coûte 480 yens par adulte et 240 par enfant. Les trajets à l’unité sont moins chers pour tous même le week-end ou un jour férié.",
+          "## Acheter le pass et connaître ses limites",
+          "Au distributeur d’Osaka Metro, achetez une Enjoy Eco Card par utilisateur selon le type de journée. Insérez la carte dans le portillon puis récupérez-la. Elle vaut uniquement à la date imprimée lors du premier passage. Une première utilisation le soir ne donne pas 24 heures jusqu’au lendemain soir.",
+          "Le pass couvre Osaka Metro sauf la station Yumeshima et la plupart des lignes Osaka City Bus. Les bus à la demande et les tronçons JR, Nankai, Hankyu, Kita-Osaka Kyuko, Kintetsu et autres compagnies sont exclus.",
+          "Si vous prenez Nankai de l’aéroport du Kansai à Namba, excluez ce prix du calcul. En train direct au-delà de la zone couverte, réglez le supplément à l’arrivée.",
+          "## Au Nouvel An, distinguez horaires et tarifs des jours fériés",
+          "Selon les [horaires 2026–2027](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php), le métro et le New Tram suivent les horaires du samedi et des jours fériés du mercredi 30 décembre au dimanche 3 janvier. Aucun service toute la nuit de la Saint-Sylvestre.",
+          "Les [dates de validité](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) suivent normalement le calendrier. Les 30 et 31 décembre tombent un mercredi et un jeudi. Les horaires de jour férié ne suffisent pas pour choisir le pass à 620 yens. Vérifiez les annonces du jour pour les exceptions saisonnières.",
+          "L’[Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php) d’hiver permet aux écoliers du primaire résidant ou scolarisés dans la ville d’Osaka accompagnés d’un adulte responsable de voyager gratuitement du 24 décembre 2026 au 31 janvier 2027. Un séjour touristique depuis l’étranger ne suffit pas.",
+          "## Phrases japonaises utiles aux portillons",
+          {
+            type: "list",
+            items: [
+              "今日は平日用と土日祝用、どちらを買えばいいですか？ — Dois-je acheter le pass de semaine ou celui des week-ends et jours fériés aujourd’hui ?",
+              "この1日券で、どの駅まで行けますか？ — Jusqu’à quelle station puis-je aller avec ce pass ?",
+              "ここまでの乗り越し分を精算したいです。 — Je voudrais régler le supplément jusqu’ici."
+            ]
+          },
+          "Montrez votre billet et votre destination au personnel. Le [service clientèle Osaka Metro et City Bus](https://subway.osakametro.co.jp/othercontact_tel.php) renseigne sur les itinéraires et correspondances au 050-3355-8208 tous les jours de 8 h à 20 h, heure japonaise. Accueil en japonais, ou en anglais, chinois et coréen par appel à trois.",
+          "Vous hésitez ? Ajoutez le retour à l’hôtel. Sur ce circuit, les derniers 240 yens de Dobutsuen-mae à Umeda changent le choix le plus économique pour les adultes le week-end et les jours fériés.",
+          "## Sources",
+          {
+            type: "list",
+            items: [
+              "[Osaka Metro | Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
+              "[Tarifs](https://subway.osakametro.co.jp/guide/fare/fare/price.php) · [Tarifs enfants](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php) · [Itinéraires](https://kensaku.osakametro.co.jp/route/sp/dia)",
+              "[Horaires du Nouvel An](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php) · [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
+              "[Assistance téléphonique](https://subway.osakametro.co.jp/othercontact_tel.php)"
+            ]
+          }
+        ],
+        img: "/images/journal/osaka-pass-0-fr.svg",
+        alt: "Pass adulte et enfant — Semaine ¥820, Week-end / jour férié ¥620, Enfant ¥310"
+      },
+      "zh-tw": {
+        title: "大阪地鐵一日券搭幾次才划算？親子遊梅田、難波、動物園前票價比較",
+        standfirst: "從梅田經難波、動物園前再回梅田，大人平日單次付費較省，週末及日本國定假日則買一日券較省。兒童搭同樣3趟，不論哪天買一日券都省30日圓。",
+        description: "從梅田經難波、動物園前再回梅田，大人平日單次付費較省，週末及日本國定假日則買一日券較省。兒童搭同樣3趟，不論哪天買一日券都省30日圓。",
+        keywords: "大阪地鐵一日券 親子 Enjoy Eco Card",
+        body: [
+          "## 站在售票機前，先確認今天的目的地",
+          "預計搭3趟地鐵，先用[大阪地鐵票價查詢](https://kensaku.osakametro.co.jp/route/sp/dia)，以每次出閘的車站為終點分段查價。在閘內轉車若按搭乘列車的班數計算，容易高估車資。",
+          "將合計與車站售票機販售的[Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)比較。成人平日820日圓，週末及國定假日620日圓，兒童一律310日圓。",
+          "成人搭3趟190日圓的區間共570日圓，即使假日也比一日券便宜50日圓。若從梅田往南區又如何？",
+          "## 從梅田去道頓堀與新世界再回來，3趟多少錢？",
+          "住在梅田，到難波下車逛道頓堀，下午從動物園前站逛新世界，晚上回梅田。3段都搭御堂筋線，每站抵達後均出閘。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-1-zh-tw.svg",
+                href: "/images/journal/osaka-pass-1-zh-tw.svg",
+                label: "御堂筋線成人票價 · KAMEHAME JAPAN",
+                alt: "御堂筋線成人票價 — 梅田 → 難波 ¥240, 難波 → 動物園前 ¥190, 動物園前 → 梅田 ¥240"
+              }
+            ]
+          },
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "區間",
+              "距離",
+              "成人",
+              "兒童"
+            ],
+            rows: [
+              [
+                "梅田 → 難波",
+                "4.1km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "難波 → 動物園前",
+                "2.4km",
+                "¥190",
+                "¥100"
+              ],
+              [
+                "動物園前 → 梅田",
+                "6.5km",
+                "¥240",
+                "¥120"
+              ],
+              [
+                "單次付費合計（3趟）",
+                "13.0km",
+                "¥670",
+                "¥340"
+              ]
+            ]
+          },
+          "2026年12月22日確認。參考[大阪地鐵普通票價表](https://subway.osakametro.co.jp/guide/fare/fare/price.php)與[路線票價查詢](https://kensaku.osakametro.co.jp/route/sp/dia)，3公里以下為第1區，超過3公里至7公里為第2區，各段分別計價相加。兒童以適用[兒童票價](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php)的小學生為例。",
+          "## 兩位大人和一位小學生，平日分開買",
+          "平日成人單次付費每人省150日圓，小孩買一日券省30日圓。分開買比全家都買一日券省300日圓。",
+          {
+            type: "table",
+            caption: "",
+            headings: [
+              "兩位成人＋一位小學生",
+              "平日",
+              "週末及國定假日"
+            ],
+            rows: [
+              [
+                "全家單次付費",
+                "¥1,680",
+                "¥1,680"
+              ],
+              [
+                "成人單次付費、兒童一日券",
+                "¥1,650",
+                "¥1,650"
+              ],
+              [
+                "全家一日券",
+                "¥1,950",
+                "¥1,550"
+              ]
+            ]
+          },
+          "編輯部以兩位成人加一位兒童的車資試算，僅計上述3段，不含公車、景點出示票券折扣與特殊免費乘車證。",
+          {
+            type: "photos",
+            photos: [
+              {
+                src: "/images/journal/osaka-pass-2-zh-tw.svg",
+                href: "/images/journal/osaka-pass-2-zh-tw.svg",
+                label: "兩大一小最低總價 · KAMEHAME JAPAN",
+                alt: "兩大一小最低總價 — 平日 ¥1,650, 週末及國定假日 ¥1,550"
+              }
+            ]
+          },
+          "### 順道到本町，搭4趟的情況",
+          "從梅田去難波途中在本町出閘購物，原先240日圓變成梅田到本町190日圓、本町到難波190日圓。成人合計190＋190＋190＋240＝810日圓。搭4趟仍比平日券便宜10日圓。",
+          "若不去動物園前，從難波直接回梅田，來回成人480日圓，兒童240日圓。即使週末或國定假日，親子都單次付費較便宜。",
+          "## 一日券怎麼買？哪些區間不能用？",
+          "在大阪地鐵售票機依使用日期為每位使用者購買適用的 Enjoy Eco Card。進站把卡插入閘門後記得取回。僅限首次使用時印上的日期有效，傍晚啟用也不能當成24小時券用到隔天傍晚。",
+          "適用範圍為夢洲站以外的大阪地鐵及部分路線以外的大阪城市巴士。預約叫車巴士、JR、南海、阪急、北大阪急行、近鐵等區間不適用。",
+          "從關西機場搭南海到難波，機場車資不計入地鐵總額。搭直通列車超出適用區間，請於下車站補票。",
+          "## 跨年期間「假日班表」與「假日票」要分開看",
+          "依[2026至2027年營運公告](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php)，地鐵與新電車從12月30日（週三）到1月3日（週日）按週六及假日班表行駛。跨年夜至元旦沒有通宵行駛。",
+          "[一日券適用日期](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)原則上依日曆。12月30日和31日是週三及週四，別只因為採假日班表就買620日圓的票。年末年初可能有例外，請確認當天公告。",
+          "寒假的[おでかけKID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)於2026年12月24日至2027年1月31日供住在大阪市或在市內就學的小學生與監護人同行時免費搭乘。僅從海外來旅遊並不符合資格。",
+          "## 在閘門遇到問題時可用的日語",
+          {
+            type: "list",
+            items: [
+              "今日は平日用と土日祝用、どちらを買えばいいですか？ — 今天該買平日券還是假日券？",
+              "この1日券で、どの駅まで行けますか？ — 這張一日券能搭到哪一站？",
+              "ここまでの乗り越し分を精算したいです。 — 我想補到這裡的車資。"
+            ]
+          },
+          "向站務員出示車票和目的地。[大阪地鐵及城市巴士客服中心](https://subway.osakametro.co.jp/othercontact_tel.php)也提供路線與轉乘諮詢。電話050-3355-8208，全年無休，日本時間8點至20點。除日語外，英語、中文及韓語可透過三方通話服務。",
+          "還在猶豫要不要買一日券？最後加上回飯店的車資。這段行程是否計入動物園前回梅田的240日圓，會改變假日成人最划算的選擇。",
+          "## 資料來源",
+          {
+            type: "list",
+            items: [
+              "[大阪地鐵｜Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
+              "[普通票價](https://subway.osakametro.co.jp/guide/fare/fare/price.php)・[兒童票價](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php)・[路線查詢](https://kensaku.osakametro.co.jp/route/sp/dia)",
+              "[跨年班表](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php)・[おでかけKID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
+              "[電話諮詢](https://subway.osakametro.co.jp/othercontact_tel.php)"
+            ]
+          }
+        ],
+        img: "/images/journal/osaka-pass-0-zh-tw.svg",
+        alt: "一日券成人及兒童票價 — 平日 ¥820, 週末及國定假日 ¥620, 兒童 ¥310"
+      },
+    }
+  },
+  {
     slug: "kyoto-station-to-kiyomizudera-bus",
     date: "2026-12-20",
     updated: "2026-12-20",

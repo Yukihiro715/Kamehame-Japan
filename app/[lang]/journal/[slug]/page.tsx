@@ -111,11 +111,12 @@ export default async function ArticlePage({ params }: Props) {
       answerIndex = undefined;
     } else if (item.startsWith("### ")) {
       subheading = item.slice(4).trim();
-      answerIndex = faqTitle.test(section) ? i : undefined;
+      answerIndex = (faqTitle.test(section) || article.slug === "tokyo-private-onsen-day-use-nerima") ? i : undefined;
     } else if (answerIndex !== undefined) {
       const group: {question: string; answers: string[]} = questions.get(answerIndex) ?? {question: subheading, answers: []};
       group.answers.push(item);
       questions.set(answerIndex, group);
+      if (article.slug === "tokyo-private-onsen-day-use-nerima") answerIndex = undefined;
       isAnswer = true;
     } else if (!subheading && faqTitle.test(section)) {
       // Older guides keep a question and an answer in one paragraph.

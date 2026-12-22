@@ -53,5 +53,7 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   }
   if (["choosing-tea-ceremony-kyoto", "tatami-rooms-what-to-know"].includes(article.slug)) preferred.unshift(tea);
   if (["shinkansen-luggage-rules", "lost-and-found-tokyo"].includes(article.slug)) preferred.unshift(bags);
+  if (article.slug === "yuki-onsen-day-trip-from-hiroshima") preferred.unshift("tokyo-private-onsen-day-use-nerima");
+  if (article.slug === "kyoto-station-to-kiyomizudera-bus") preferred.unshift("osaka-metro-one-day-pass-with-kids");
   return defaultSuggestions({ ...article, relatedArticles: preferred }, list, lang);
 }
