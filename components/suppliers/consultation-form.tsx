@@ -3,8 +3,19 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 
+import { CONSULTATION_URL, CONSULTATION_LABEL, CONSULTATION_NOTE, EMAIL_OPTION } from '../../lib/supplier-consultation';
+
+function ConsultationLink({ url }: { url: string }) {
+  return <div className="kh-consult-booking">
+    <p>{CONSULTATION_NOTE}</p>
+    <a className="sp-button" href={url} target="_blank" rel="noopener noreferrer">{CONSULTATION_LABEL}</a>
+    <p>{EMAIL_OPTION}届いたメールにそのままご返信ください。</p>
+  </div>;
+}
+
 export function ConsultationForm({ brochure = false }: { brochure?: boolean } = {}) {
   const [complete, setComplete] = useState("");
+  const [bookingUrl, setBookingUrl] = useState(CONSULTATION_URL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const request = useRef<{ id: string; content: string } | null>(null);
@@ -21,13 +32,14 @@ export function ConsultationForm({ brochure = false }: { brochure?: boolean } = 
       const response = await fetch('/api/supplier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, requestId: request.current.id }), signal: AbortSignal.timeout(20000) });
       const result = await response.json();
       if (!response.ok || !result.ok || !result.reference) throw new Error(response.status === 429 ? '送信が続いています。しばらく時間をおいてお試しください。' : '送信を確認できませんでした。入力内容を残したまま再送するか、hello@kamehame-japan.comへご連絡ください。');
+      setBookingUrl(result.consultationUrl || CONSULTATION_URL);
       setComplete(result.reference);
       requestAnimationFrame(() => receiptRef.current?.focus());
     } catch (err) { setError(err instanceof Error && err.name === 'Error' ? err.message : '通信に時間がかかっています。入力内容は残っていますので、再送をお試しください。'); }
     finally { setBusy(false); }
   }
-  if (complete && brochure) return <div className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><Check size={30}/><h3>資料の送信を受け付けました</h3><p>ご入力のメールアドレスにPDFのリンクをお送りします。届かない場合は迷惑メールフォルダもご確認ください。</p><p>受付番号：{complete}</p></div>;
-  if (complete) return <div className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><Check size={30}/><h3>ご相談を受け付けました。</h3><p>ご入力のメールアドレスへ受付メールをお送りしました。担当者が内容を確認し、あらためてメールでご連絡します。</p><p>掲載をご希望の場合は、そのやり取りの中で体験情報の登録フォームをご案内します。</p><p className="sp-help">受付番号：{complete}</p></div>;
+  if (complete && brochure) return <div className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><Check size={30}/><h3>資料の送信を受け付けました</h3><p>ご入力のメールアドレスにPDFのリンクをお送りします。届かない場合は迷惑メールフォルダもご確認ください。</p><p>受付番号：{complete}</p><ConsultationLink url={bookingUrl}/></div>;
+  if (complete) return <div className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><Check size={30}/><h3>ご相談を受け付けました。</h3><p>ご入力のメールアドレスへ受付メールをお送りしました。担当者が内容を確認し、あらためてメールでご連絡します。</p><p>掲載をご希望の場合は、そのやり取りの中で体験情報の登録フォームをご案内します。</p><p className="sp-help">受付番号：{complete}</p><ConsultationLink url={bookingUrl}/></div>;
   return <form className="kh-consult-form" onSubmit={submit}>
     <fieldset disabled={busy}><div className="sp-honey" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     <div className="kh-consult-fields">

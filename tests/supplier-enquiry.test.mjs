@@ -176,8 +176,9 @@ test("tracked guide links, first click, prefetch, deduplication and calendar fal
   assert.deepEqual(ops.to,[mock.CONTACT_TO]);
   assert.equal(mail.text,mails[1][1].text);
   assert.match(mail.text,/体験工房\n山田 様/);
-  assert.match(mail.html,/候補/);
-  assert.match(supplierAcknowledgement(parse(lead),undefined,"https://example.com/book").html,/相談日時を選ぶ/);
+  assert.ok(mail.html.includes('href="https://timerex.net/s/prosent/d56a1b4f"'));
+  assert.ok(mail.text.includes('https://timerex.net/s/prosent/d56a1b4f'));
+  assert.match(supplierAcknowledgement(parse(lead),undefined,"https://example.com/book").html,/href="https:\/\/example\.com\/book"/);
   const url=mail.text.match(/https:\/\/kamehame-japan.com\/business\/guide\/[a-f0-9-]{36}/)[0];
   assert.equal(mail.html.split(url).length,2);
   assert.ok(mail.html.includes('href="'+url+'"'));
@@ -190,4 +191,19 @@ test("tracked guide links, first click, prefetch, deduplication and calendar fal
   assert.ok(db.prepare("select first_clicked_at,last_clicked_at from supplier_brochure_clicks").get().first_clicked_at);
   assert.equal(db.prepare("select clicks from supplier_brochure_clicks").get().clicks,2);
   db.close();
+});
+
+test("both LP receipts provide optional TimeRex scheduling and email replies", () => {
+  for (const kind of ["consult", "brochure"]) {
+    const parsed = parse({ ...good, kind });
+    for (const schedule of [undefined, "", "javascript:alert(1)"]) {
+      const ack = supplierAcknowledgement(parsed, undefined, schedule);
+      for (const body of [ack.html, ack.text]) {
+        assert.equal(body.split("https://timerex.net/s/prosent/d56a1b4f").length, 2);
+        assert.match(body, /無料オンライン相談を予約する（30分）/);
+        assert.match(body, /メールでのご相談も承ります/);
+        assert.doesNotMatch(body, /javascript:|2〜3候補/);
+      }
+    }
+  }
 });
