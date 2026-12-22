@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import worker from "../dist/server/index.js";
 
 const developmentPreviewMeta =
   /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
 
 async function render(path = "/") {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
+  // Reuse the compiled Worker: each cache-busted import retains a complete SSR bundle.
 
   return worker.fetch(
     new Request(`http://localhost${path}`, {
@@ -254,9 +253,6 @@ test("golf gallery: one fixed set of eleven photos for both areas, in every lang
 
 test("golf request: the server validates the choice against the price master", async () => {
   const post = async (body) => {
-    const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-    workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}-${Math.random()}`);
-    const { default: worker } = await import(workerUrl.href);
     const res = await worker.fetch(
       new Request("http://localhost/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
       { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },

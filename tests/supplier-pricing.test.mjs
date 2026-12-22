@@ -86,7 +86,7 @@ test("application delivery includes all rate conditions and files only in the in
   assert.deepEqual(Object.keys(receipt).sort(), ["ok", "reference"]);
   assert.equal(calls[0].url, "https://api.resend.com/emails");
   const mail = JSON.parse(calls[0].init.body);
-  assert.deepEqual(mail.to, [env.CONTACT_TO, env.ARCHIVE_TO]);
+  assert.deepEqual(mail.to, [env.CONTACT_TO, env.ARCHIVE_TO, "hello@kamehame-japan.com"]);
   assert.deepEqual(mail.attachments, [photo, pdf]);
   assert.match(mail.text, /6〜12歳は半額/);
   assert.match(mail.text, /料金表.pdf/);
