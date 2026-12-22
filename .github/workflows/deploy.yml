@@ -121,7 +121,7 @@ jobs:
       - name: Verify production landing pages without following redirects
         run: |
           for host in www.kamehame-japan.com kamehame-japan.com; do
-            for path in / /en/tokyo/mt-fuji-golf-day/ /en/golf-bus/; do
+            for path in / /en/tokyo/mt-fuji-golf-day/ /en/golf-bus/ /ko/ /ko/tokyo/mt-fuji-golf-day/ /ko/golf-bus/ /ko/golf-tours/ /ko/journal/ /ko/contact/; do
               url="https://$host$path"
               for attempt in 1 2 3; do
                 result=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code} %{content_type}' "$url") || result="request failed"

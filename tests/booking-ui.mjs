@@ -93,7 +93,7 @@ async function check(browser, width, lang) {
   await page.route("**/*", route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path === "/" || path === "/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
+    if (path === "/" || path === "/detail" || path === "/ko/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
       `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:16px}#root{max-width:960px;margin:auto}</style><div id="root"></div></html>` });
     if (path === "/api/contact") {
       sent = request.postDataJSON();
@@ -237,6 +237,14 @@ async function check(browser, width, lang) {
     assert.equal(sent.party, "3");
     assert.equal(sent.area_id, "tokyo");
     assert.ok(sent.dates.startsWith(day));
+    if (lang === "en" && width === 390) {
+      await page.goto("https://booking.invalid/detail");
+      await page.addStyleTag({ content: globalCSS + asset(".css") });
+      await page.addScriptTag({ content: asset(".js") });
+      await press(page.locator(".language-button"));
+      await press(page.getByRole("option", {name:"한국어"}));
+      await page.waitForURL("https://booking.invalid/ko/detail");
+    }
     assert.deepEqual(errors, []);
     console.log(browser.browserType().name(), width, lang, "passed");
   } finally {

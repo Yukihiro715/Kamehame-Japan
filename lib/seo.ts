@@ -5,6 +5,7 @@
 // SITE_ORIGIN rather than relying on metadataBase resolution.
 
 import shareManifest from "./share-cards.generated.json";
+import { koreanIndexablePath } from "./korean-indexing";
 import type { Metadata } from "next";
 import { SITE_ORIGIN } from "@/lib/catalog";
 import type { Lang } from "@/lib/i18n";
@@ -74,7 +75,7 @@ export function withAlternates(meta: Metadata, languages: Record<string, string>
     alternates: {
       ...meta.alternates,
       languages: Object.fromEntries(
-        Object.entries(languages).filter(([code]) => code !== "ko").map(([code, p]) => [code, absolute(p)]),
+        Object.entries(languages).filter(([code, p]) => code !== "ko" || koreanIndexablePath(p)).map(([code, p]) => [code, absolute(p)]),
       ),
     },
   };

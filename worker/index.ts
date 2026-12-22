@@ -1,4 +1,5 @@
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
+import { koreanIndexablePath } from "../lib/korean-indexing";
 import { translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
@@ -309,7 +310,7 @@ const worker = {
     const res = await handler.fetch(req, env, ctx);
     const out = withSecurityHeaders(closeDocumentLast(res));
     if (portalArea || siteGolfPage) out.headers.set("cache-control", "no-store");
-    if (lang === "ko" || portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
+    if ((lang === "ko" && !koreanIndexablePath(url.pathname)) || portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
   },
 };

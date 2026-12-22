@@ -247,5 +247,37 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   // The Ofukuro Dinner founding-guest campaign (published 2026-10-23): its copy lives in lib/ofukuro-dinner.ts and the page.
   add("/ofukuro-dinner/", { priority: "0.7", changefreq: "weekly", key: (src("app/ofukuro-dinner/page.tsx") || "") + (src("lib/ofukuro-dinner.ts") || "") || null });
 
+  // Korean traveler copy is derived from the published English catalog with a
+  // reviewed explicit path manifest. Never advertise unreviewed or private routes.
+  const koreanTitles = JSON.parse(src("lib/ko-titles.json") || "{}");
+  const koreanCopy = {
+    ...JSON.parse(src("lib/ko-content.json") || "{}"),
+    ...JSON.parse(src("lib/ko-corrections.json") || "{}"),
+  };
+  const koreanGuides = JSON.parse(src("lib/ko-guides.json") || "{}");
+  const localPath = p => p === "/" ? "/ko/" : p.replace(/^\/en\//, "/ko/");
+  const basePath = p => p === "/" ? "/" : p.slice(3);
+  const koreanEntries = [];
+  for (const english of entries.filter(e => e.path === "/" || e.path.startsWith("/en/"))) {
+    const suffix = basePath(english.path);
+    if (!Object.prototype.hasOwnProperty.call(koreanTitles, suffix)) continue;
+    const path = localPath(english.path);
+    // Retain dates for unrelated pages when one translation changes.
+    const source = english.key || "";
+    const matchingCopy = Object.entries(koreanCopy).filter(([key]) =>
+      source.includes(key) || source.includes(JSON.stringify(key).slice(1, -1)));
+    const guide = koreanGuides[suffix.split("/")[2]];
+    const alternates = { ...english.alternates, ko: path };
+    for (const sibling of entries) {
+      if (sibling.alternates?.en === english.path) sibling.alternates = { ...sibling.alternates, ko: path };
+    }
+    koreanEntries.push({
+      ...english, path, alternates, date: null,
+      key: join(source, koreanTitles[suffix], JSON.stringify(matchingCopy), guide ? JSON.stringify(guide) : "", english.date || ""),
+      deps: english.deps.map(localPath),
+    });
+  }
+  entries.push(...koreanEntries);
+
   return { entries, stats: { experiences: experiences.length, tours: toursPublished ? tours.length : 0, collections: collections.length } };
 }

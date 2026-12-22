@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return withAlternates(
-    socialMeta({ lang, title: "Golf in Japan, Made Easy | KAMEHAME JAPAN", description: "Two ways to play golf near Tokyo: a shared bus tour on a published date, or a course and tee time booked for your group. Compare and choose.", path: `/${lang}/golf-tours/` }),
+    socialMeta({ lang, title: lang === "ko" ? "일본 골프 여행 | KAMEHAME JAPAN" : "Golf in Japan, Made Easy | KAMEHAME JAPAN", description: lang === "ko" ? "도쿄 근교의 골프를 즐기는 두 가지 방법: 정해진 날짜에 출발하는 합승 버스 투어 또는 일행을 위한 맞춤 골프장·티타임 예약을 비교해 보세요." : "Two ways to play golf near Tokyo: a shared bus tour on a published date, or a course and tee time booked for your group. Compare and choose.", path: `/${lang}/golf-tours/` }),
     Object.fromEntries(LANGS.map((l) => [l, `/${l}/golf-tours/`])),
   );
 }
