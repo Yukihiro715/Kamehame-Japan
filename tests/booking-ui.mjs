@@ -252,9 +252,63 @@ async function check(browser, width, lang) {
     await page.close();
   }
 }
+const supplierBundle = await build({
+  stdin: { resolveDir: process.cwd(), loader: "jsx", contents: `
+    import { createRoot } from "react-dom/client";
+    import { ConsultationForm } from "./components/suppliers/consultation-form";
+    const brochure = location.pathname === "/brochure";
+    const form = <ConsultationForm brochure={brochure}/>;
+    createRoot(document.querySelector("#app")).render(brochure
+      ? <dialog className="leadDialog" open><div className="sp-page">{form}</div></dialog>
+      : <div className="sp-page"><section className="kh-consult" id="consult"><div className="sp-wrap kh-consult-grid"><div/>{form}</div></section></div>);
+  ` }, bundle: true, write: false, jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }
+});
+const supplierCSS = (await Promise.all(["base","suppliers","editorial","business"].map(name =>
+  readFile("components/suppliers/" + name + ".css", "utf8")))).join("\n");
+async function checkSupplier(browser, width, kind) {
+  const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: true });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  let sent;
+  try {
+    await page.route("**/*", route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== "https://booking.invalid") return route.abort();
+      if (url.pathname === "/" + kind) return route.fulfill({contentType:"text/html",body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><div class="biz" id="app"></div>'});
+      if (url.pathname !== "/api/supplier") return route.abort();
+      sent = route.request().postDataJSON();
+      return route.fulfill({json:{ok:true,reference:"KHS-11111111-2222-4333-8444-555555555555",consultationUrl:"https://timerex.net/s/prosent/d56a1b4f"}});
+    });
+    await page.goto("https://booking.invalid/" + kind);
+    await page.addStyleTag({content:globalCSS + supplierCSS});
+    await page.addScriptTag({content:supplierBundle.outputFiles[0].text});
+    const fields = {company:"工房",name:"山田",email:"test@example.com"};
+    if (kind === "consult") Object.assign(fields,{title:"茶道体験",message:"掲載の相談です。"});
+    for (const [name,value] of Object.entries(fields)) await page.locator('[name="'+name+'"]').fill(value);
+    await page.locator('[name="consent"]').check();
+    await page.locator('button[type="submit"]').tap();
+    const link = page.getByRole("link",{name:"無料オンライン相談を予約する（30分）"});
+    await link.waitFor();
+    assert.equal(sent.kind,kind);
+    assert.equal(sent.consent,true);
+    assert.equal(await link.getAttribute("href"),"https://timerex.net/s/prosent/d56a1b4f");
+    assert.match(await page.locator(".kh-consult-receipt").innerText(),/メールでのご相談も承ります/);
+    await link.evaluate(a=>a.addEventListener("click",e=>{e.preventDefault();a.dataset.tapped="ok"}));
+    await link.tap();
+    assert.equal(await link.getAttribute("data-tapped"),"ok");
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors,[]);
+    await page.screenshot({path:"test-results/booking/supplier-"+kind+"-"+browser.browserType().name()+"-"+width+".png"});
+    console.log("supplier",browser.browserType().name(),width,kind,"passed");
+  } finally { await page.close(); }
+}
+
 for (const engine of [webkit, chromium]) {
   const browser = await engine.launch();
   try {
+    for (const width of [320,390,1380]) {
+      for (const kind of ["brochure","consult"]) await checkSupplier(browser,width,kind);
+    }
     for (const [width, lang] of [[390,"en"], [320,"ja"], [375,"zh-tw"], [430,"es"], [1380,"fr"], [320,"ko"], [390,"ko"], [1380,"ko"]]) {
       await check(browser, width, lang);
     }
