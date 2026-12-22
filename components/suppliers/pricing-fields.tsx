@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Plus, Trash2, FileText } from "lucide-react";
-import { DOCUMENT_KINDS, EXTRA_LABELS, MAX_PLANS, MAX_TIERS, PRICE_TYPES, emptyPlan, emptyTier, type SupplierPlan, type SupplierPricing, type SupplierTier } from "@/lib/supplier-pricing";
+import { supplierBreakdown, DOCUMENT_KINDS, EXTRA_LABELS, MAX_PLANS, MAX_TIERS, PRICE_TYPES, emptyPlan, emptyTier, type SupplierPlan, type SupplierPricing, type SupplierTier } from "@/lib/supplier-pricing";
 import { SUPPLIER_FILE_ACCEPT, supplierFileError, type SupplierAttachment } from "@/lib/supplier-attachments";
 
 type Props = { value: SupplierPricing; onChange: (value: SupplierPricing) => void; files: SupplierAttachment[]; onFiles: (files: SupplierAttachment[]) => void; onReading: (reading: boolean) => void; missingFiles: string[]; onDismissMissing: () => void };
@@ -18,10 +18,20 @@ function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (
   return <label className="sp-price-toggle"><input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)}/><span>{children}</span></label>;
 }
 function PricePair({ id, plan, retail, wholesale, onChange, unit, extra = false }: { id: string; plan: SupplierPlan; retail: string; wholesale: string; onChange: (patch: { retail?: string; wholesale?: string }) => void; unit: string; extra?: boolean }) {
+  const suggested = !plan.retailUnavailable && /^\d+$/.test(retail) && Number(retail) <= 100_000_000
+    ? Math.round(Number(retail) * 4 / 5) : 0;
+  const summary = !plan.negotiable && (extra || Number(wholesale) > 0) ? supplierBreakdown(wholesale, unit) : "";
   return <div className="sp-price-pair">
-    {!plan.retailUnavailable && <Input id={`${id}-retail`} label={`一般価格（円${unit}・税込）`} value={retail} onChange={v => onChange({ retail: v })} required number min={extra ? 0 : 1}/>}
-    {!plan.negotiable && <Input id={`${id}-wholesale`} label={`貴社へのお支払額（希望・円${unit}・税込）`} value={wholesale} onChange={v => onChange({ wholesale: v })} required number min={extra ? 0 : 1}/>}
-    {!plan.retailUnavailable && !plan.negotiable && /^\d+$/.test(retail) && Number(retail) > 0 && <div className="sp-price-suggestion"><span>25％引きの目安：<b>{Math.round(Number(retail) * .75).toLocaleString("ja-JP")}円{unit}</b></span><button type="button" onClick={() => onChange({ wholesale: String(Math.round(Number(retail) * .75)) })}>お支払額に入力</button></div>}
+    {!plan.retailUnavailable && <Input id={`${id}-retail`} label={`通常の一般価格（円${unit}・税込）`} value={retail} onChange={v => onChange({ retail: v })} required number min={extra ? 0 : 1}/>}
+    {!plan.negotiable && <Input id={`${id}-wholesale`} label={`希望受取額（手数料差引後・円${unit}・税込）`} value={wholesale} onChange={v => onChange({ wholesale: v })} required number min={extra ? 0 : 1}/>}
+    {!plan.negotiable && suggested > 0 && <div className="sp-price-suggestion">
+      <span>一般価格で掲載する場合の受取額は <b>{suggested.toLocaleString("ja-JP")}円{unit}</b> です。</span>
+      <button type="button" onClick={() => onChange({ wholesale: String(suggested) })}>この受取額を入力</button>
+    </div>}
+    {!plan.negotiable && <div className="sp-full sp-help" aria-live="polite">
+      {summary ? <><strong>{summary}</strong><br/>希望受取額 ÷ 0.8 で計算しています（1円単位に四捨五入）。</> :
+        "希望受取額を入力すると掲載価格と手数料を試算できます。一般価格と同額を受け取りたい場合は、希望受取額に一般価格を入力してください。"}
+    </div>}
   </div>;
 }
 
@@ -94,8 +104,8 @@ export function PricingFields({ value, onChange, files, onFiles, onReading, miss
       {fileError && <p className="sp-error" role="alert">{fileError}</p>}
       <Input id="price-doc-url" label="料金表の共有URL" value={value.document.url} max={1000} onChange={v => onChange({ ...value, document: { ...value.document, url: v } })} placeholder="https://" hint="Google Driveなど。担当者が閲覧できる設定にしてください。"/>
       <div className="sp-price-toggles"><Toggle checked={value.document.negotiable} onChange={v => onChange({ ...value, document: { ...value.document, negotiable: v } })}>貴社へのお支払額は相談して決めたい</Toggle></div>
-      <Input id="price-doc-notes" label="貴社へのお支払額・料金表の補足" value={value.document.receiptNotes} onChange={v => onChange({ ...value, document: { ...value.document, receiptNotes: v } })} area max={2000} required={value.document.priceKind === "retail" && !value.document.negotiable} placeholder="例：当社からのお支払額は一般価格の25％引きを希望。貸切料金は別紙に記載。"/>
+      <Input id="price-doc-notes" label="貴社へのお支払額・料金表の補足" value={value.document.receiptNotes} onChange={v => onChange({ ...value, document: { ...value.document, receiptNotes: v } })} area max={2000} required={value.document.priceKind === "retail" && !value.document.negotiable} placeholder="例：掲載価格10,000円、受取額8,000円を希望。貸切料金は別紙に記載。"/>
     </section>}
-    <details className="sp-price-extras"><summary>追加の料金条件を設定する <span>任意</span></summary><p className="sp-help">該当する項目だけご入力ください。金額は一般価格／貴社へのお支払額と、1名／1組などの単位を区別してください。</p><div className="sp-price-grid">{(Object.keys(EXTRA_LABELS) as (keyof typeof EXTRA_LABELS)[]).map(key => <Input key={key} id={`price-extra-${key}`} label={EXTRA_LABELS[key]} value={value.extras[key]} onChange={v => onChange({ ...value, extras: { ...value.extras, [key]: v } })} area max={key === "options" || key === "other" ? 2000 : key === "minimum" ? 1000 : 1500} placeholder={key === "children" ? "例：6〜12歳は一般5,000円／名、お支払額3,750円／名。5歳以下は無料。" : key === "seasonal" ? "例：土日祝は一般・受取額ともに1組あたり2,000円追加。" : undefined}/>)}</div></details>
+    <details className="sp-price-extras"><summary>追加の料金条件を設定する <span>任意</span></summary><p className="sp-help">該当する項目だけご入力ください。金額は一般価格／貴社へのお支払額と、1名／1組などの単位を区別してください。</p><div className="sp-price-grid">{(Object.keys(EXTRA_LABELS) as (keyof typeof EXTRA_LABELS)[]).map(key => <Input key={key} id={`price-extra-${key}`} label={EXTRA_LABELS[key]} value={value.extras[key]} onChange={v => onChange({ ...value, extras: { ...value.extras, [key]: v } })} area max={key === "options" || key === "other" ? 2000 : key === "minimum" ? 1000 : 1500} placeholder={key === "children" ? "例：6〜12歳は掲載価格5,000円／名、受取額4,000円／名。5歳以下は無料。" : key === "seasonal" ? "例：土日祝は1組あたり掲載価格2,000円、受取額1,600円を追加。" : undefined}/>)}</div></details>
   </div>;
 }
