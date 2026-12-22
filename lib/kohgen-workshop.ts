@@ -184,10 +184,261 @@ const copy = {
   ]
 } as const;
 
+// Course details and access: https://okoh.co.jp/kouza and https://okoh.co.jp/shop/ueno
+// Direct-booking discounts, payment and cancellation terms do not apply here.
+const guide = {
+  "ja": {
+    "intro": "白檀や沈香の香りを試しながら、どんな香りを持ち帰りたいか考えてみてください。お線香なら約25種類のオイルから選んで調合し、匂い袋なら桂皮や丁子などを組み合わせます。どの講座にも季節の話を交えた短い解説があります。",
+    "questions": [
+      {
+        "q": "お香は初めてです。一人でも参加できますか？",
+        "a": "はい。1名から参加でき、上野店は1回8名までです。スタッフが香原料の特徴から順に説明します。他の参加者と同席することがあります。"
+      },
+      {
+        "q": "どの講座を選べばいいですか？",
+        "a": "自宅で焚くならお香づくり、火を使わずに楽しむなら匂い袋がおすすめです。歴史に興味がある方は練香、香りの違いに集中したい方は香木の焚き比べをお選びください。"
+      },
+      {
+        "q": "家族や友人と別々の講座を選べますか？",
+        "a": "同じ予約では全員が同じ講座を受けます。別の講座をご希望の場合は、開始時刻が異なる回に分けてください。英語の回は16時開始のため、別日での参加になります。"
+      },
+      {
+        "q": "日本語が話せなくても大丈夫ですか？",
+        "a": "上野店の16時の回は英語で進みます。説明の一部に翻訳機を使うことがあります。"
+      },
+      {
+        "q": "何時に終わりますか？",
+        "a": "16時開始で、匂い袋・練香・焚き比べは17時頃、お香づくりは2027年1月6日以降は17時30分頃が目安です。それ以前のお香づくりは約60分です。作業の進み具合で延びることがあります。"
+      },
+      {
+        "q": "匂い袋は何個作れますか？",
+        "a": "着物や帯の生地を使った袋で2つ作れます。1つは自分用、もう1つは贈り物にもできます。"
+      },
+      {
+        "q": "子どもも参加できますか？",
+        "a": "小学生は保護者と一緒にご参加ください。未就学児の受け入れや学生料金は、年齢と希望講座を添えて事前にご相談ください。"
+      },
+      {
+        "q": "最寄り駅はどこですか？",
+        "a": "東京メトロ千代田線・根津駅1番出口から徒歩約5分です。JR上野駅公園口からは上野公園を通って約16分、日暮里駅からは約12分です。専用駐車場はありません。"
+      },
+      {
+        "q": "料金に何が含まれますか？",
+        "a": "1名につき選んだ1講座の受講料と材料費を含みます。ご自宅で使う香炉や香立は含まれません。"
+      }
+    ]
+  },
+  "en": {
+    "intro": "Try the scents of sandalwood and agarwood. For incense, choose from around 25 oils to create your blend. For sachets, explore notes such as cinnamon bark and clove. Every workshop includes a short talk on a seasonal theme.",
+    "questions": [
+      {
+        "q": "Can I join alone with no experience?",
+        "a": "Yes. The Ueno shop welcomes one to eight guests per session. Staff introduce the ingredients first. You may share the session with other guests."
+      },
+      {
+        "q": "Which workshop should I choose?",
+        "a": "Make incense to burn at home or sachets for a scent without a flame. Try kneaded incense for a taste of history, or compare fragrant woods if you prefer to focus on listening to scents."
+      },
+      {
+        "q": "Can friends choose different workshops in the same session?",
+        "a": "Everyone on one booking takes the same course. Different courses require separate sessions. Since the English session starts at 4 pm, choose different dates for two courses in English."
+      },
+      {
+        "q": "Do I need to speak Japanese?",
+        "a": "No. The 4 pm session in Ueno is in English. Staff may use a translation device for parts of the explanation."
+      },
+      {
+        "q": "What time will we finish?",
+        "a": "From a 4 pm start, sachets, kneaded incense and wood comparison finish around 5 pm. Incense making ends around 5:30 pm from January 6, 2027, and around 5 pm before then. Allow extra time to finish your work."
+      },
+      {
+        "q": "How many sachets will I make?",
+        "a": "You will fill two pouches made from kimono or obi fabric. Keep both or give one as a gift."
+      },
+      {
+        "q": "Can children take part?",
+        "a": "Elementary school children must join with a parent or guardian. For younger children or student rates, please share the age and preferred workshop in advance."
+      },
+      {
+        "q": "Which station is closest?",
+        "a": "Allow about 5 minutes on foot from Exit 1 of Nezu Station on the Chiyoda Line, 16 minutes through Ueno Park from JR Ueno Station’s Park Exit, or 12 minutes from Nippori Station. There is no dedicated parking."
+      },
+      {
+        "q": "What does the price cover?",
+        "a": "The price includes one workshop and materials per guest. Incense burners and holders for use at home are not included."
+      }
+    ]
+  },
+  "fr": {
+    "intro": "Découvrez le santal et le bois d’agar. Pour l’encens, choisissez parmi environ 25 huiles. Pour les sachets, explorez la cannelle ou le girofle. Chaque atelier comprend une courte présentation liée à la saison.",
+    "questions": [
+      {
+        "q": "Puis-je venir seul sans expérience ?",
+        "a": "Oui. La boutique d’Ueno accueille de 1 à 8 personnes par séance. L’équipe présente d’abord les ingrédients. D’autres participants peuvent se joindre à vous."
+      },
+      {
+        "q": "Quel atelier choisir ?",
+        "a": "Choisissez l’encens à brûler chez vous ou les sachets pour un parfum sans flamme. L’encens pétri plaira aux amateurs d’histoire et la comparaison des bois permet d’affiner son odorat."
+      },
+      {
+        "q": "Peut-on choisir des ateliers différents entre amis ?",
+        "a": "Un même groupe suit un seul atelier. Il faut des séances distinctes pour des choix différents. La séance en anglais étant à 16 h, prévoyez des dates différentes."
+      },
+      {
+        "q": "Faut-il parler japonais ?",
+        "a": "Non. La séance de 16 h à Ueno se déroule en anglais, parfois avec un appareil de traduction."
+      },
+      {
+        "q": "À quelle heure finit la séance ?",
+        "a": "À partir de 16 h, les sachets, l’encens pétri et les bois se terminent vers 17 h. La fabrication d’encens finit vers 17 h 30 à compter du 6 janvier 2027 et vers 17 h avant cette date. Prévoyez une marge."
+      },
+      {
+        "q": "Combien de sachets vais-je créer ?",
+        "a": "Vous garnirez deux sachets en tissu de kimono ou d’obi. Vous pourrez en offrir un."
+      },
+      {
+        "q": "Les enfants peuvent-ils participer ?",
+        "a": "Les élèves du primaire doivent être accompagnés d’un parent ou tuteur. Pour les plus jeunes et les tarifs étudiants, précisez l’âge et l’atelier souhaité à l’avance."
+      },
+      {
+        "q": "Quelle est la station la plus proche ?",
+        "a": "Comptez 5 min à pied depuis la sortie 1 de Nezu (ligne Chiyoda), 16 min par le parc depuis la sortie Parc de JR Ueno ou 12 min depuis Nippori. Pas de parking réservé."
+      },
+      {
+        "q": "Que comprend le tarif ?",
+        "a": "Un atelier et les matières premières par personne. Le brûle-encens et le porte-encens ne sont pas inclus."
+      }
+    ]
+  },
+  "es": {
+    "intro": "Descubre el sándalo y la madera de agar. Para elaborar incienso puedes elegir entre unos 25 aceites. Para los saquitos prueba la canela o el clavo. Cada taller incluye una breve charla sobre la estación del año.",
+    "questions": [
+      {
+        "q": "¿Puedo ir sin compañía ni experiencia?",
+        "a": "Sí. En Ueno participan de 1 a 8 personas por sesión. El equipo explica los ingredientes desde el principio. Puedes compartir la sesión con otros visitantes."
+      },
+      {
+        "q": "¿Qué taller me conviene?",
+        "a": "Elige incienso para quemar en casa o saquitos para disfrutar del aroma sin fuego. El incienso amasado es ideal si te interesa la historia, y la comparación de maderas te permite afinar el olfato."
+      },
+      {
+        "q": "¿Podemos elegir talleres distintos en el mismo grupo?",
+        "a": "Todos los integrantes de una reserva hacen el mismo taller. Para elegir cursos distintos se necesitan sesiones separadas. La sesión en inglés es a las 16 h, por lo que se requieren fechas diferentes."
+      },
+      {
+        "q": "¿Tengo que hablar japonés?",
+        "a": "No. La sesión de las 16 h en Ueno se imparte en inglés, a veces con ayuda de un traductor electrónico."
+      },
+      {
+        "q": "¿A qué hora termina el taller?",
+        "a": "Los saquitos, el incienso amasado y las maderas empiezan a las 16 h y terminan hacia las 17 h. La elaboración de incienso termina hacia las 17:30 a partir del 6 de enero de 2027 y hacia las 17 h antes de esa fecha. Deja algo de margen."
+      },
+      {
+        "q": "¿Cuántos saquitos haré?",
+        "a": "Prepararás dos saquitos de tela de kimono u obi. Puedes guardar uno y regalar el otro."
+      },
+      {
+        "q": "¿Pueden participar los niños?",
+        "a": "Los alumnos de primaria deben ir con su madre, padre o tutor. Para niños menores o tarifas de estudiante, consulta antes indicando la edad y el taller elegido."
+      },
+      {
+        "q": "¿Cuál es la estación más cercana?",
+        "a": "A pie son unos 5 minutos desde la salida 1 de Nezu (línea Chiyoda), 16 desde la salida del parque de JR Ueno atravesando el parque o 12 desde Nippori. No hay aparcamiento propio."
+      },
+      {
+        "q": "¿Qué incluye el precio?",
+        "a": "Un taller y sus materiales por persona. No incluye quemadores ni soportes para incienso."
+      }
+    ]
+  },
+  "ko": {
+    "intro": "백단과 침향의 향을 비교해 보세요. 향 만들기에서는 약 25가지 오일 중에서 고르고, 향주머니에는 계피와 정향 등을 배합할 수 있습니다. 모든 강좌에 계절에 따른 짧은 강의가 포함됩니다.",
+    "questions": [
+      {
+        "q": "초보자도 혼자 참가할 수 있나요?",
+        "a": "네. 우에노점은 한 회에 1~8명이 참가합니다. 직원이 재료부터 설명하며 다른 팀과 함께할 수 있습니다."
+      },
+      {
+        "q": "어떤 강좌를 선택할까요?",
+        "a": "집에서 피우려면 향 만들기, 불 없이 즐기려면 향주머니를 추천합니다. 역사에 관심이 있다면 반죽 향, 향의 차이에 집중하려면 향목 비교가 좋습니다."
+      },
+      {
+        "q": "일행이 다른 강좌를 선택할 수 있나요?",
+        "a": "한 예약의 참가자는 모두 같은 강좌를 듣습니다. 다른 강좌는 별도 시간에 예약해야 합니다. 영어 강좌는 오후 4시에 시작하므로 다른 날짜를 선택하세요."
+      },
+      {
+        "q": "일본어를 못해도 되나요?",
+        "a": "네. 우에노점 오후 4시 강좌는 영어로 진행하며 일부 설명에는 번역기를 사용합니다."
+      },
+      {
+        "q": "몇 시에 끝나나요?",
+        "a": "오후 4시에 시작해 향주머니, 반죽 향, 향목 비교는 5시경 끝납니다. 향 만들기는 2027년 1월 6일부터 5시 30분경, 그전에는 5시경 끝납니다. 진행에 따라 더 걸릴 수 있습니다."
+      },
+      {
+        "q": "향주머니는 몇 개 만드나요?",
+        "a": "기모노나 오비 원단으로 만든 주머니 2개를 채웁니다. 하나는 선물로도 좋습니다."
+      },
+      {
+        "q": "어린이도 참여할 수 있나요?",
+        "a": "초등학생은 보호자와 함께 참여해야 합니다. 미취학 아동이나 학생 요금은 나이와 희망 강좌를 알려 주시고 사전에 문의해 주세요."
+      },
+      {
+        "q": "가장 가까운 역은 어디인가요?",
+        "a": "지요다선 네즈역 1번 출구에서 도보 약 5분, JR 우에노역 공원 출구에서 공원을 지나 약 16분, 닛포리역에서 약 12분입니다. 전용 주차장은 없습니다."
+      },
+      {
+        "q": "요금에는 무엇이 포함되나요?",
+        "a": "1인당 강좌 하나와 재료비가 포함됩니다. 향로와 향꽂이는 포함되지 않습니다."
+      }
+    ]
+  },
+  "zh-tw": {
+    "intro": "試聞白檀與沉香的氣味。製香時可以從約25種香油中挑選，香包則可嘗試桂皮、丁香等材料。每堂課都附有隨季節變化的短講。",
+    "questions": [
+      {
+        "q": "沒有經驗也可以一個人參加嗎？",
+        "a": "可以。上野店每場1至8人，工作人員會從認識香料開始介紹。可能與其他旅客一起上課。"
+      },
+      {
+        "q": "哪種課程適合我？",
+        "a": "想在家點香可選製香，喜歡無火香氣可選香包。喜愛歷史可體驗練香，想專心分辨香氣則適合品聞香木。"
+      },
+      {
+        "q": "同行者可以選不同課程嗎？",
+        "a": "同一筆預約的所有人都要上同一堂課。不同課程需分開預約不同場次，英語場次為下午4點，因此需選擇不同日期。"
+      },
+      {
+        "q": "不會日文也能參加嗎？",
+        "a": "可以。上野店下午4點的課程以英語授課，部分說明可能使用翻譯機。"
+      },
+      {
+        "q": "幾點結束？",
+        "a": "下午4點開始，香包、練香及品聞香木約下午5點結束。製香自2027年1月6日起約下午5點半結束，之前約下午5點結束。請預留一些時間。"
+      },
+      {
+        "q": "可以製作幾個香包？",
+        "a": "可以用和服或腰帶布料製成的小袋完成兩個香包，適合自用或送禮。"
+      },
+      {
+        "q": "兒童可以參加嗎？",
+        "a": "小學生須由家長或監護人陪同。學齡前兒童及學生費用請先提供年齡與希望參加的課程洽詢。"
+      },
+      {
+        "q": "最近的車站在哪裡？",
+        "a": "從千代田線根津站1號出口步行約5分鐘，從JR上野站公園口穿過公園約16分鐘，從日暮里站約12分鐘。店內沒有專用停車場。"
+      },
+      {
+        "q": "費用包含什麼？",
+        "a": "每人一堂課及所需材料，不包含香爐或香座。"
+      }
+    ]
+  }
+};
+
 export function kohgenWorkshop(lang: Lang): Experience {
   const [title,area,tagline,n1,b1,n2,b2,n3,b3,n4,b4,plansLead,bookingNotice,availabilityNote,langTag,cancellation,materials,excluded,alt,jars,mixing,galleryNote,group,duration,minutes,start,end,ages] = copy[lang];
   const courses = [
-    ["incense", n1, b1, "90"], ["sachet", n2, b2, "60"],
+    ["incense", n1, b1, "60–90"], ["sachet", n2, b2, "60"],
     ["kneaded", n3, b3, "60"], ["woods", n4, b4, "60"],
   ] as const;
   const [selection, guidance, question, answer] = {
@@ -203,20 +454,20 @@ export function kohgenWorkshop(lang: Lang): Experience {
     slug: "kohgen-ueno-incense", city: "tokyo", category: "incense",
     status: "preview", bookingType: "request", bookingPaused: true, bookingNotice: "¥9,625 · " + bookingNotice,
     title, area, tagline, duration, group, ages, langTag, galleryNote,
-    img: photo + "workshop.webp", alt,
-    gallery: [{ img: photo + "materials.webp", alt: jars }, { img: photo + "blending.webp", alt: mixing }],
+    img: photo + "blending.webp", alt: mixing,
+    gallery: [{ img: photo + "materials.webp", alt: jars }, { img: photo + "workshop.webp", alt }],
     price: "¥9,625", priceUnit: "person", taxIncluded: true, partySize: { min: 1, max: 8, default: 1 },
     pricing: { planNoun: "plan", plans: courses.map(([id]) => ({ id, regular: 9625 })) },
     plansLead,
     planText: Object.fromEntries(courses.map(([id,name,blurb,time]) => [id, { label: name, name, performers: time + minutes, blurb }])),
-    overview: [availabilityNote], whatYoullDo: courses.map(([,name]) => name),
+    overview: [guide[lang].intro, availabilityNote], whatYoullDo: courses.map(([,name]) => name),
     availabilityNote, cancellation, cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
     highlights: [
       { icon: "brush", title: selection, body: [n1,n2,n3,n4].join(" · ") },
       { icon: "group", title: guidance, body: group + " · " + duration },
-      { icon: "chat", title: langTag, body: start },
+      { icon: "chat", title: langTag, body: guide[lang].questions[3].a },
     ],
-    faq: [{ q: question, a: answer }],
+    faq: [guide[lang].questions[0], guide[lang].questions[1], { q: question, a: answer }, ...guide[lang].questions.slice(2)],
     itinerary: ["16:00 — " + start, "17:00–17:30 — " + end],
     goodToKnow: [availabilityNote,langTag], story: { heading: title, body: tagline },
     includedShort: materials, included: [materials], notIncluded: [excluded],
