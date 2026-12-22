@@ -39,11 +39,3 @@ test("the separate registration page is noindex and keeps the existing partner d
   assert.doesNotMatch(dashboard, /インバウンド集客の、/);
   assert.match(dashboard, /パートナー向け管理画面/);
 });
-
-test("legacy links keep parameters when switching to the apex", async () => {
-  for (const [path, target] of [["/partners-lp", "/business/"], ["/partners-lp/register/", "/business/register/"], ["/business/", "/business/"]]) {
-    const r = await worker.fetch(new Request("https://www.kamehame-japan.com" + path + "?src=a%2Bb"), {}, {});
-    assert.equal(r.status, 308);
-    assert.equal(r.headers.get("location"), "https://kamehame-japan.com" + target + "?src=a%2Bb");
-  }
-});

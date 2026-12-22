@@ -232,19 +232,17 @@ const worker = {
         return Response.redirect(url.href, 308);
       }
     }
-    // Canonicalize browser pages before referral handling. Do not cross origins
-    // for form submissions, API calls, payment callbacks or portal sessions.
+    // Public pages must work on both hosts, including on networks that block
+    // the apex. Keep SEO canonical URLs in metadata and move only legacy paths.
     if (request.method === "GET" || request.method === "HEAD") {
-      const live = env.KH_ENV !== "staging" && ["kamehame-japan.com", "www.kamehame-japan.com"].includes(url.hostname);
       const legacy = /^\/partners-lp(\/register)?\/?$/.exec(url.pathname);
       const formerRecruitment = /^\/partners\/?$/.test(url.pathname);
-      const publicPage = /^\/(?:(?:en|es|ja|fr|zh-tw|business)(?:\/.*)?)?$/.test(url.pathname)
-        && !/\/(?:booked|thanks|checkout|payment|confirm|cancel)(?:\/|$)/.test(url.pathname);
-      if (legacy || formerRecruitment || (live && url.hostname.startsWith("www.") && publicPage)) {
-        if (live) url.hostname = "kamehame-japan.com";
-        if (legacy || formerRecruitment) url.pathname = legacy?.[1] ? "/business/register/" : "/business/";
-        return withSecurityHeaders(new Response(null, {status: formerRecruitment ? 302 : 308,
-          headers: {location: url.href, "cache-control": "no-store"}}));
+      if (legacy || formerRecruitment) {
+        url.pathname = legacy?.[1] ? "/business/register/" : "/business/";
+        return withSecurityHeaders(new Response(null, {
+          status: formerRecruitment ? 302 : 308,
+          headers: { location: url.href, "cache-control": "no-store" },
+        }));
       }
     }
 
