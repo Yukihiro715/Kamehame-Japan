@@ -190,10 +190,18 @@ export function kohgenWorkshop(lang: Lang): Experience {
     ["incense", n1, b1, "90"], ["sachet", n2, b2, "60"],
     ["kneaded", n3, b3, "60"], ["woods", n4, b4, "60"],
   ] as const;
+  const [selection, guidance, question, answer] = {
+    ja: ["香りを作る、聞く", "初めてでも参加可能", "1回で4つの講座をすべて体験できますか？", "1回につき1講座です。希望の講座と日時をお知らせください。先約がある場合は、同じ講座でのご参加をご案内することがあります。"],
+    en: ["Create or compare", "Beginners welcome", "Can I take all four courses in one session?", "Choose one course per session. If another group has booked first, the same course may be offered to everyone."],
+    fr: ["Composer ou comparer", "Débutants bienvenus", "Puis-je suivre les quatre ateliers en une séance ?", "Vous choisissez un atelier par séance. Le premier groupe inscrit peut déterminer le thème commun."],
+    es: ["Crear o comparar", "Para principiantes", "¿Puedo hacer los cuatro talleres en una sesión?", "Se elige un taller por sesión. Si ya hay una reserva, es posible que se ofrezca el mismo taller a todo el grupo."],
+    ko: ["향 만들기와 비교", "초보자 환영", "한 번에 네 강좌를 모두 체험하나요?", "한 번에 한 강좌를 선택합니다. 먼저 예약한 분과 같은 강좌에 참여할 수 있습니다."],
+    "zh-tw": ["調香或品香", "歡迎初學者", "一次可以參加四種課程嗎？", "每次選一種課程。如已有其他預約，可能需與其他旅客參加相同課程。"],
+  }[lang];
   const photo = "/images/kohgen-ueno-incense-";
   return {
     slug: "kohgen-ueno-incense", city: "tokyo", category: "incense",
-    status: "preview", bookingType: "request", bookingPaused: true, bookingNotice,
+    status: "preview", bookingType: "request", bookingPaused: true, bookingNotice: "¥9,625 · " + bookingNotice,
     title, area, tagline, duration, group, ages, langTag, galleryNote,
     img: photo + "workshop.webp", alt,
     gallery: [{ img: photo + "materials.webp", alt: jars }, { img: photo + "blending.webp", alt: mixing }],
@@ -201,8 +209,14 @@ export function kohgenWorkshop(lang: Lang): Experience {
     pricing: { planNoun: "plan", plans: courses.map(([id]) => ({ id, regular: 9625 })) },
     plansLead,
     planText: Object.fromEntries(courses.map(([id,name,blurb,time]) => [id, { label: name, name, performers: time + minutes, blurb }])),
-    overview: [tagline, availabilityNote], whatYoullDo: courses.map(([,name]) => name),
+    overview: [availabilityNote], whatYoullDo: courses.map(([,name]) => name),
     availabilityNote, cancellation, cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
+    highlights: [
+      { icon: "brush", title: selection, body: [n1,n2,n3,n4].join(" · ") },
+      { icon: "group", title: guidance, body: group + " · " + duration },
+      { icon: "chat", title: langTag, body: start },
+    ],
+    faq: [{ q: question, a: answer }],
     itinerary: ["16:00 — " + start, "17:00–17:30 — " + end],
     goodToKnow: [availabilityNote,langTag], story: { heading: title, body: tagline },
     includedShort: materials, included: [materials], notIncluded: [excluded],
