@@ -7,6 +7,7 @@ const query = "?utm_source=host-check&utm_content=a%2Bb";
 const paths = [
   "/", "/en/tokyo/mt-fuji-golf-day/", "/en/golf-bus/",
   "/ja/", "/fr/", "/es/", "/zh-tw/", "/business/",
+  "/ko/", "/ko/experiences/", "/ko/tokyo/mt-fuji-golf-day/", "/ko/journal/", "/ko/journal/geiko-vs-maiko-kyoto/", "/ko/contact/",
 ];
 
 async function requestPage(url, method) {

@@ -21,6 +21,7 @@ const bundle = await build({
       import { HeroCarousel } from "./components/site/hero-carousel";
       import { SiteNavigation } from "./components/site/site-navigation";
       import { Brand } from "./components/site/brand";
+      import { LanguageSwitcher } from "./components/site/language-switcher";
       import { Enquiry } from "./components/site/bus-tours";
       import { busCopy } from "./lib/golfpaq-copy";
       import { ReviewPhotoGallery } from "./components/site/review-photo-gallery";
@@ -45,6 +46,7 @@ const bundle = await build({
           </BookingProvider>
         </main>);
       } else if (location.pathname === "/detail") root.render(<>
+        <LanguageSwitcher lang={lang} />
         <HeroCarousel lang={lang} photos={photos} />
         <Gallery lang={lang} photos={photos} />
         <GolfGallery lang={lang} photos={photos} />
@@ -192,6 +194,12 @@ async function check(browser, width, lang) {
     await image.waitFor();
     await page.keyboard.press("Escape");
     await image.waitFor({ state: "hidden" });
+    await press(page.locator(".language-button"));
+    const koOption = page.getByRole("option", {name: "한국어"});
+    assert.ok(await koOption.isVisible());
+    assert.equal(await koOption.getAttribute("aria-selected"), String(lang === "ko"));
+    await page.keyboard.press("Escape");
+    await page.locator(".lang-menu").waitFor({state:"hidden"});
     for (const selector of [".mobile-menu", "footer"]) {
       const menu = page.locator(selector);
       await capture(menu, selector === "footer" ? "footer" : "menu");
@@ -239,7 +247,7 @@ async function check(browser, width, lang) {
 for (const engine of [webkit, chromium]) {
   const browser = await engine.launch();
   try {
-    for (const [width, lang] of [[390,"en"], [320,"ja"], [375,"zh-tw"], [430,"es"], [1380,"fr"]]) {
+    for (const [width, lang] of [[390,"en"], [320,"ja"], [375,"zh-tw"], [430,"es"], [1380,"fr"], [320,"ko"], [390,"ko"], [1380,"ko"]]) {
       await check(browser, width, lang);
     }
   } finally {

@@ -27,3 +27,19 @@ test("Korean articles retain structured content and local destinations", () => {
     assert.doesNotMatch(JSON.stringify(data),/"href":"\/en\//);
   }
 });
+
+const { koreanCopy } = await import("../lib/korean.ts");
+import { readFileSync } from "node:fs";
+test("Korean corrections remove encoding errors and unexpected Cyrillic/Thai scripts", () => {
+  const data = Object.assign(
+    JSON.parse(readFileSync(new URL("../lib/ko-content.json", import.meta.url), "utf8")),
+    JSON.parse(readFileSync(new URL("../lib/ko-corrections.json", import.meta.url), "utf8"))
+  );
+  for (const [source, value] of Object.entries(data)) {
+    assert.doesNotMatch(value, /[\uFFFD\u0400-\u04ff\u0e00-\u0e7f]/u, source);
+  }
+});
+test("Korean booking terms retain critical pre-payment and refund conditions", () => {
+  assert.match(koreanCopy("The booking service fee is ¥15,000 for the first golfer plus ¥5,000 for each additional golfer, including tax (¥20,000 for two golfers, ¥25,000 for three, ¥30,000 for four)."), /2명 20,000엔, 3명 25,000엔, 4명 30,000엔/);
+  assert.match(koreanCopy("From age 6, provided they can follow the instructor's directions safely; for children aged 6–15 or guests aged 65 and over, tell us everyone's age and request a quote before paying. The standard adult rate is ¥26,500. Younger children cannot join a shared session; a private session can be arranged instead."), /결제 전에.*견적을 요청/);
+});

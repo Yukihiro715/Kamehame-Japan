@@ -1,7 +1,9 @@
 // Offline Korean review copy. Never send visitor data to a translation service.
 // Only public catalog, editorial and policy data may use this helper.
 import dictionary from "./ko-content.json";
-const translations: Record<string,string> = dictionary;
+import corrections from "./ko-corrections.json";
+// Reviewed corrections to the offline translation draft. Source text stays the lookup key.
+const translations: Record<string,string> = { ...dictionary, ...corrections };
 const stable = /^(?:id|type|key|slug|city|category|categories|value|code|videoId|currency|icon|kind|variant|status|unitCode|src|img|date|color|className|source|credit|sku|tags|mode|pricingMode|country|timezone|lang|locale)$/;
 function localize(text: string): string {
   if (text.startsWith("/en/")) return "/ko/" + text.slice(4);
