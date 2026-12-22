@@ -14,7 +14,7 @@ export const REFERRAL_TTL_DAYS = 30;
 export const REFERRAL_TTL_MS = REFERRAL_TTL_DAYS * 86400000;
 export const REFERRAL_PATH = /^\/r\/([A-Za-z0-9_-]{16,64})\/?$/;
 /** Where a link may send people: a page of this site, in one of its languages. */
-export const ALLOWED_TARGET = /^\/(en|es|ja|fr|zh-tw)(\/[a-z0-9-]+)*\/?$/;
+export const ALLOWED_TARGET = /^\/(en|es|ja|fr|zh-tw|ko)(\/[a-z0-9-]+)*\/?$/;
 const DEFAULT_TARGET = "/en/";
 
 export type UaClass = "human" | "bot" | "preview" | "test";
@@ -81,7 +81,7 @@ export async function handleReferralArrival(db: SqlDb, input: ArrivalInput): Pro
   const live = link.status === "active" && (link.hotel_id === null || link.hotel_status === "active") && referOn;
   const excluded = uaClass !== "human" || !live;
   const at = new Date(now).toISOString();
-  const lang = target.match(/^\/(en|es|ja|fr|zh-tw)/)?.[1] ?? null;
+  const lang = target.match(/^\/(en|es|ja|fr|zh-tw|ko)/)?.[1] ?? null;
   // A repeat arrival through the same link within the visit window keeps its session.
   let reused = false, sessionId: string | null = null;
   if (!excluded) {

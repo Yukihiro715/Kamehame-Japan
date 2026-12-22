@@ -110,6 +110,21 @@ export function checkoutRequiresEligibility(slug: string) {
 }
 
 const copy = {
+  ko: {
+    verify: "이 페이지에서 아직 결제를 확인할 수 없습니다. 이미 결제하셨다면 다시 결제하지 마시고 hello@kamehame-japan.com으로 문의하세요. 결제만으로 예약이 확정되지는 않습니다.",
+    cta: "결제하기", heading: "희망일 신청 및 결제", paid: "결제 완료 · 예약 확정 대기 중",
+    pending: "결제가 완료되었습니다. 시설에 예약 가능 여부를 확인하는 동안은 가예약 상태입니다. 별도의 예약 확정 안내를 받은 후 방문해 주세요.",
+    note: "결제하면 가예약이 접수됩니다. 표시된 날짜와 시간은 희망 일정으로, 실시간 예약 가능 여부와 다릅니다. 시설에 확인한 후 별도로 예약 확정 안내를 드립니다.",
+    refund: "희망 일정에 예약할 수 없는 경우 다른 일정을 제안합니다. 대체 일정에 합의하지 못하면 원래 결제 수단으로 전액 환불해 드립니다.",
+    consent: "결제만으로 예약이 확정되지 않음을 이해하며 아래 취소 조건과 이용약관에 동의합니다.",
+    cancellation: "고객이 취소하는 경우 결제 시점부터 표시된 취소 조건이 적용됩니다. 예약이 불가능하고 대체 일정에 합의하지 못하면 전액 환불됩니다.",
+    adult: "참가자 전원이 만 14세 이상입니다. 만 9~13세 어린이는 결제 전에 견적을 요청하세요.",
+    standard: "기본 체험 요금입니다. 할랄 추가 요금, 특별 요청 또는 어린이 요금은 결제 전에 문의하세요.",
+    processing: "결제 처리 중입니다. 결제가 확인되면 이메일로 알려 드립니다. 다시 결제하지 마세요.",
+    retry: "결제 화면을 열 수 없습니다. 이 양식만으로는 카드 결제가 이루어지지 않습니다. 이미 결제하셨다면 재시도 전에 문의하세요.",
+    receipt: "결제 확인 안내와 가예약 번호를 이메일로 보내 드립니다.",
+    flow: [{ title: "희망일 선택", body: "시간과 인원을 선택한 후 연락처를 입력하세요." }, { title: "안전하게 결제", body: "Stripe에서 표시된 총액을 결제하세요. 아직 가예약 상태입니다." }, { title: "예약 확정 안내", body: "시설에 확인한 후 확정 내용을 이메일로 보내 드립니다. 예약이 불가능하면 다른 일정을 제안하거나 전액 환불해 드립니다." }],
+  },
   en: {
     verify: "We cannot yet verify your payment on this page. If you have paid, please do not pay again. Contact hello@kamehame-japan.com; payment alone does not confirm a provisional booking.",
     cta: "Continue to payment", heading: "Request your date & pay", paid: "Payment received — confirmation pending",
@@ -190,6 +205,7 @@ export const provisionalCopy = (lang: Lang) => copy[lang];
 
 const geikoAdultCopy: Record<Lang, string> = {
   en: "All participants are aged 12 or over. For children aged 11 or under, contact us for a quote before paying.",
+  ko: "모든 참가자가 만 12세 이상입니다. 만 11세 이하는 결제 전 견적을 요청하세요.",
   ja: "参加者全員が12歳以上です。11歳以下のお子様がいる場合は、決済前に個別見積もりをご依頼ください。",
   es: "Todos los participantes tienen al menos 12 años. Para menores de 12 años, solicita un presupuesto antes de pagar.",
   fr: "Tous les participants ont au moins 12 ans. Pour les moins de 12 ans, demandez un devis avant de payer.",
@@ -197,6 +213,7 @@ const geikoAdultCopy: Record<Lang, string> = {
 };
 const nihonbashiEligibility: Record<Lang, { kendo: string; bushido: string; time: string }> = {
   en: { kendo: "All participants are aged 16–64. For ages 6–15 or 65+, request a quote before paying so we can apply the correct rate.", bushido: "All participants are aged 15 or over.", time: "The start time will be arranged with the dojo after payment. Add your preferred time of day in the notes. If no suitable time is agreed, you receive a full refund." },
+  ko: { kendo: "모든 참가자가 만 16~64세입니다. 만 6~15세 또는 만 65세 이상은 결제 전 견적을 요청하세요.", bushido: "모든 참가자가 만 15세 이상입니다.", time: "결제 후 도장과 시작 시간을 조율합니다. 희망 시간대를 메모에 남겨 주세요. 적합한 시간에 합의하지 못하면 전액 환불해 드립니다." },
   ja: { kendo: "参加者全員が16〜64歳です。6〜15歳または65歳以上の方がいる場合は、適切な料金をご案内するため決済前に個別見積もりをご依頼ください。", bushido: "参加者全員が15歳以上です。", time: "開始時刻は決済後に道場と調整します。ご希望の時間帯を備考欄にご記入ください。合意できる時刻がなければ全額返金します。" },
   es: { kendo: "Todos los participantes tienen entre 16 y 64 años. Para edades de 6–15 o 65+, solicita un presupuesto antes de pagar para aplicar la tarifa correcta.", bushido: "Todos los participantes tienen al menos 15 años.", time: "La hora se coordina con el dojo después del pago. Indica tu horario preferido en las notas. Si no acordamos una hora adecuada, recibirás un reembolso íntegro." },
   fr: { kendo: "Tous les participants ont entre 16 et 64 ans. Pour les 6–15 ans ou les 65 ans et plus, demandez un devis avant de payer afin d’appliquer le bon tarif.", bushido: "Tous les participants ont au moins 15 ans.", time: "L’heure sera convenue avec le dojo après le paiement. Indiquez votre préférence dans les notes. Si aucun horaire ne convient, vous serez intégralement remboursé." },
@@ -206,6 +223,7 @@ export const checkoutTimeCopy = (lang: Lang, slug: string) =>
   slug === "yotsuya-tea-ceremony" ? catalogCopy[lang].yotsuyaTime : nihonbashiEligibility[lang].time;
 const privateTeaCopy: Record<Lang, { eligibility: string; standard: string }> = {
   en: { eligibility: "All participants are aged 4 or over. Children pay the same rate as adults.", standard: "This payment covers the private tea ceremony only. Kimono rental and special arrangements require a separate quote before payment." },
+  ko: { eligibility: "모든 참가자는 4세 이상이어야 합니다. 어린이들은 성인과 동일한 요금을 지불합니다.", standard: "이 결제는 사적 차 의식만을 다룹니다. 기모노 대여 및 특별安排에는 결제 전 별도의 인용이 필요합니다." },
   ja: { eligibility: "参加者全員が4歳以上です。お子様も大人と同料金です。", standard: "貸切茶道体験のみの料金です。着物レンタル・特別手配は、決済前に個別見積もりをご依頼ください。" },
   es: { eligibility: "Todos los participantes tienen al menos 4 años. Los niños pagan la misma tarifa que los adultos.", standard: "El pago cubre solo la ceremonia privada del té. El alquiler de kimono y los servicios especiales requieren un presupuesto antes de pagar." },
   fr: { eligibility: "Tous les participants ont au moins 4 ans. Le tarif enfant est identique au tarif adulte.", standard: "Ce paiement couvre uniquement la cérémonie privée du thé. La location de kimono et les prestations particulières nécessitent un devis avant le paiement." },
@@ -213,6 +231,7 @@ const privateTeaCopy: Record<Lang, { eligibility: string; standard: string }> = 
 };
 const workshopCopy: Record<Lang, { ninja: string; knife: string; age: string }> = {
   en: { ninja: "This payment covers the regular session. For costumes or a private session, request a quote before paying.", knife: "This payment covers the regular workshop. For private groups or special arrangements, request a quote before paying.", age: "All participants are aged 6 or over." },
+  ko: { ninja: "이 결제는 정규 세션을 커버합니다. 의상 또는 개인 세션의 경우, 결제 전에 견적을 요청하세요.", knife: "이 결제는 정식 워크샵을 다루는 것입니다. 사적 그룹이나 특별한 준비를 위해선 결제하기 전에 견적을 요청하세요.", age: "모든 참가자는 6세 이상입니다." },
   ja: { ninja: "通常体験の料金です。衣装や貸切をご希望の場合は、決済前に個別見積もりをご依頼ください。", knife: "通常体験の料金です。貸切や特別手配をご希望の場合は、決済前に個別見積もりをご依頼ください。", age: "参加者全員が6歳以上です。" },
   es: { ninja: "El pago cubre la sesión regular. Si deseas un traje o una sesión privada, solicita un presupuesto antes de pagar.", knife: "El pago cubre el taller regular. Para grupos privados o peticiones especiales, solicita un presupuesto antes de pagar.", age: "Todos los participantes tienen al menos 6 años." },
   fr: { ninja: "Le paiement couvre la séance standard. Pour un costume ou une séance privée, demandez un devis avant de payer.", knife: "Le paiement couvre l’atelier standard. Pour un groupe privé ou une demande particulière, demandez un devis avant de payer.", age: "Tous les participants ont au moins 6 ans." },
@@ -220,6 +239,7 @@ const workshopCopy: Record<Lang, { ninja: string; knife: string; age: string }> 
 };
 const decorativeCastingCopy: Record<Lang, string> = {
   en: "This payment covers the regular workshop for a decorative piece, in standard or mini size. Enter your preferred sizes in the notes. Private sessions require a separate quote.",
+  ko: "이 결제는 표준 또는 미니 사이즈의 장식용 작품을 위한 정기 워크샵을 커버합니다. 원하는 사이즈를 노트에 입력하세요. 개인 세션의 경우 별도의 견적이 필요합니다.",
   ja: "装飾用の作品を作る通常体験の料金です。標準・ミニの希望は備考欄にご記入ください。貸切は個別見積もりです。",
   es: "Este pago cubre el taller regular de una pieza decorativa en tamaño estándar o mini. Indica los tamaños que prefieres en las notas. Las sesiones privadas requieren un presupuesto aparte.",
   fr: "Ce paiement couvre l’atelier standard pour une pièce décorative, en taille standard ou mini. Indiquez vos tailles préférées dans les remarques. Les séances privées font l’objet d’un devis.",
@@ -227,6 +247,7 @@ const decorativeCastingCopy: Record<Lang, string> = {
 };
 const idolCopy: Record<Lang, { standard: string; cancellation: string }> = {
   en: { standard: "This payment covers the selected ticket type. Each guest pays the ¥700 drink charge at the venue.", cancellation: "Once the booking is confirmed, tickets cannot be changed, cancelled or refunded. If the organiser cancels the performance, you receive a full refund." },
+  ko: { standard: "이 결제는 선택한 티켓 유형을 커버합니다. 각 게스트는 장소에서 700엔의 음료료를 지불합니다.", cancellation: "예약이 확정되면 티켓을 변경, 취소 또는 환불할 수 없습니다. 주최자가 공연을 취소하는 경우 전액 환불됩니다." },
   ja: { standard: "選択した券種のチケット代です。ドリンク代700円／人は会場でお支払いください。", cancellation: "予約確定後は変更・キャンセル・返金ができません。主催者が公演を中止した場合は全額返金します。" },
   es: { standard: "El pago cubre la entrada seleccionada. Cada persona paga ¥700 por la bebida en la sala.", cancellation: "Tras confirmarse la reserva, las entradas no admiten cambios, cancelaciones ni reembolsos. Si la organización cancela la función, se reembolsa el importe íntegro." },
   fr: { standard: "Le paiement couvre le billet sélectionné. Chaque personne règle la boisson de 700 ¥ à la salle.", cancellation: "Une fois la réservation confirmée, les billets ne peuvent être ni modifiés, ni annulés, ni remboursés. Si l’organisateur annule le spectacle, vous recevez un remboursement intégral." },
@@ -240,6 +261,14 @@ const catalogCopy: Record<Lang, { minimumAge: (age: number) => string; standard:
     spa: "This payment covers the private spa experience at the adult group rate. Request a quote if a child is joining.",
     yotsuyaTime: "The host confirms the start time after payment. Enter your preferred afternoon time in the notes.",
     salons: "This payment covers the regular shared performance. The organiser confirms whether the day will go ahead once at least three guests are booked across its sessions. Private sessions are quoted separately.",
+  },
+  ko: {
+    minimumAge: age => `모든 참가자가 만 ${age}세 이상입니다.`,
+    standard: "기본 체험 요금입니다. 특별 요청 및 어린이·청소년 요금은 별도로 견적을 요청하세요.",
+    tea: "다도 체험 요금입니다. 기모노 대여, 어린이 요금 및 특별 요청은 별도로 견적을 요청하세요.",
+    spa: "성인 그룹의 전용 스파 이용 요금입니다. 어린이를 동반하는 경우 견적을 요청하세요.",
+    yotsuyaTime: "결제 후 주최자가 시작 시간을 확인합니다. 오후 희망 시간을 메모에 남겨 주세요.",
+    salons: "이 결제는 다른 관객과 함께 보는 일반 공연에 해당합니다. 당일 여러 회차에 걸쳐 총 3명 이상이 예약하면 주최 측에서 진행 여부를 확정합니다. 단독 공연은 별도 견적입니다.",
   },
   ja: {
     minimumAge: age => `参加者全員が${age}歳以上です。`,

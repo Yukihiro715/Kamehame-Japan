@@ -155,7 +155,8 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                 </section>
               ))}
               {groups.length > visibleDays && <button type="button" className="gb-btn gb-btn-outline" onClick={() => setVisibleDays(n => n + 7)}>
-                {{ en: "Show more dates", ja: "さらに日程を見る", "zh-tw": "查看更多日期", fr: "Voir plus de dates", es: "Ver más fechas" }[lang]}
+                {{ en: "Show more dates",
+  ko: "더 많은 날짜 보기", ja: "さらに日程を見る", "zh-tw": "查看更多日期", fr: "Voir plus de dates", es: "Ver más fechas" }[lang]}
               </button>}
             </div>
           )}

@@ -22,6 +22,15 @@ const COPY: Record<Lang, ListingCopy> = {
     privateOnly: "Private", smallGroup: "Small group", instant: "Instant booking", onRequest: "On request",
     noMatch: "Nothing matches these filters yet. Clear one or two to see more.", reviews: (n) => `(${n})`, previous: "Previous photo", next: "Next photo", photoOf: (i, n) => `Photo ${i} of ${n}`,
   },
+  ko: {
+    found: (n) => `체험 ${n}개`, filters: "필터", clear: "모두 지우기", done: "결과 보기", sort: "정렬",
+    sortRecommended: "추천순", sortPriceAsc: "낮은 가격순", sortPriceDesc: "높은 가격순", sortDuration: "소요 시간 짧은 순", sortRating: "평점 높은 순",
+    viewGrid: "격자 보기", viewList: "목록 보기",
+    city: "도시", interest: "관심사", duration: "소요 시간", price: "최저 요금", group: "그룹", booking: "예약",
+    dur: ["1시간 이내", "1~2시간", "2~4시간", "반나절 이상"], priceBand: ["10,000엔 미만", "¥10,000–20,000", "¥20,000–40,000", "40,000엔 이상"],
+    privateOnly: "단독", smallGroup: "소규모", instant: "즉시 예약", onRequest: "예약 문의",
+    noMatch: "조건에 맞는 체험이 없습니다. 필터를 줄여 보세요.", reviews: (n) => `(${n})`, previous: "이전 사진", next: "다음 사진", photoOf: (i, n) => `사진 ${i}/${n}`,
+  },
   ja: {
     found: (n) => `${n} 件の体験`, filters: "絞り込み", clear: "すべて解除", done: "結果を見る", sort: "並び順",
     sortRecommended: "おすすめ順", sortPriceAsc: "価格が安い順", sortPriceDesc: "価格が高い順", sortDuration: "所要時間が短い順", sortRating: "評価が高い順",

@@ -24,6 +24,15 @@ export const accessCopy = {
     note: 'Times shown are approximate. Map routes show current distance and travel options; allow extra time for traffic, transfers and finding the entrance. Hotel names are departure examples, not a pickup or affiliation.',
     nearby: 'Combine your visit with', source: 'Access information', lastLeg: 'From the station to the venue',
   },
+  ko: {
+    direct: "직접 역 연결", heading: "역 및 호텔에서 접근", stations: "주요 역에서", hotels: "호텔에서", from: "출발지", route: "노선 및 여행 시간", destination: "도착지",
+    area: "아래 路線은 회의 장소가 아닌 표시된 역이나 랜드마크에서 끝납니다. 예약 확인서의 지시를 따라 장소까지 계속 진행하세요.",
+    venue: "아래의 경로는 다도 집으로 이어집니다. 올바른 입구를 위해 예약 확인을 따르세요.",
+    variable: "장소는 당신의 날짜에 선택됩니다. 예약 후 회의 장소와 당신의 역 또는 호텔에서 경로를 확인합니다. 아직은 신뢰할 수 있는 문전 거리 또는 여행 시간이 제공되지 않습니다.",
+    pending: "예약 후 경로 확인", check: "거리 및 시간 확인", walking: "도보", transit: "대중교통", driving: "자동차/택시 노선", about: 'Approx.', minutes: 'min',
+    note: "표시된 시간은 약속된 시간입니다. 지도 路線은 현재 거리와 여행 옵션을 표시하므로, 교통, 환승 및 입구 찾기 için 여유 시간을 두세요. 호텔 이름은 출발 예시이며, 픽업이나 제휴가 아닙니다.",
+    nearby: "방문을 결합", source: 'Access information', lastLeg: "역에서 장소까지",
+  },
   ja: {
     direct: '駅直結', heading: '主要駅・ホテルからのアクセス', stations: '主要駅から', hotels: 'ホテルから', from: '出発地', route: '経路・所要時間', destination: '経路検索の目的地',
     area: '以下の経路は、表示の駅・目印までの案内です。集合場所とは異なります。駅・目印から会場までは予約確定メールの案内をご確認ください。',

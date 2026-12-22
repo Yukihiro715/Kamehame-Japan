@@ -16,6 +16,15 @@ const teaComparison = {
     family: "For a four- or five-year-old, choose the private session. Both sessions last about 45 minutes and are led in English.",
     booking: "Kimono rental is optional and arranged separately. The experience page shows how to request your date. If it offers payment now, your booking is provisional until the host confirms. If your preferred slot is unavailable and we cannot agree on an alternative, we refund the full payment.",
   },
+  ko: {
+    heading: "히가시야마에서 개인 또는 공유 다도식을 진행할까요?",
+    caption: "세금 포함 2인 총 비용 (정상 시즌 / 피크 시즌)",
+    columns: ["세션", "참가 조건", "다도", "2개의 기모노 포함"],
+    private: "개인 다도식", shared: "공유 다도식",
+    privateGroup: "4세 이상 1-5명", sharedGroup: "6세 이상 최대 8명",
+    family: "4세 또는 5세의 경우, 개인 세션을 선택하세요. 두 세션 모두 약 45분 정도 소요되며 영어로 진행됩니다.",
+    booking: "기모노 대여는 선택 사항이며 별도로 진행됩니다. 경험 페이지에는 날짜를 요청하는 방법이 표시되어 있습니다. 지금 지불을 제공하는 경우, 호스트가 확인할 때까지 예약은 임시로 유지됩니다. 만약 선호하는 시간대가 사용할 수 없고 대안에 동의할 수 없다면, 전체 지불을 환불합니다.",
+  },
   ja: {
     heading: "東山の茶道体験で貸切と相席を比較",
     caption: "2名分の税込総額（通常期／繁忙期）",

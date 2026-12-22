@@ -8,7 +8,7 @@ import zhTw from "@/lib/golf-articles.zh-tw.json";
 
 // JSON files keep full translations independently editable and let the sitemap
 // generator read the same published locale inventory without a TS runtime.
-const translations = { ja, es, fr, "zh-tw": zhTw } as Record<Exclude<Lang, "en">, Record<string, ArticleCopy>>;
+const translations = { ja, es, fr, "zh-tw": zhTw } as Record<Exclude<Lang, "en" | "ko">, Record<string, ArticleCopy>>;
 
 export function golfArticleTranslations(slug: string): Partial<Record<Lang, ArticleCopy>> {
   return Object.fromEntries(Object.entries(translations).flatMap(([lang, articles]) => {

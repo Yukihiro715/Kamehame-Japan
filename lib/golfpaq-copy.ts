@@ -1,3 +1,4 @@
+import { koreanCopy } from "./korean";
 /** Copy for the golf landing page (/golf-tours/: the two options compared) and
  *  the Shared Bus Golf Tours page (/golf-bus/). English is the reference;
  *  Japanese is translated; other languages read the English page.
@@ -430,4 +431,10 @@ const zhTW: BusCopy = {
   errors: { availability_changed: "當天剩餘名額不足，請選擇其他日期。", availability_unavailable: "暫時無法查詢名額，請稍後再試。", invalid: "請檢查填寫的資料。", default: "傳送失敗，請重試或來信 hello@kamehame-japan.com。" },
 };
 
-export const busCopy = (lang: Lang): BusCopy => lang === "ja" ? ja : lang === "zh-tw" ? zhTW : en;
+export const busCopy = (lang: Lang): BusCopy => lang === "ko" ? {
+  ...koreanCopy(en),
+  heroLede: "신주쿠 또는 오이마치에서 버스를 타고 간토 지역 골프장에서 캐디 없이 18홀을 즐긴 뒤 당일 저녁 도쿄로 돌아옵니다. 표시 요금은 세금이 포함된 1인 기준입니다.",
+  unavailable: "현재 실시간 일정을 불러올 수 없습니다. 잠시 후 다시 시도하거나 문의해 주시면 예정된 일정을 보내 드립니다.",
+  noMatch: "조건에 맞는 투어가 없습니다. 날짜, 출발지 또는 인원을 변경해 보세요.",
+  errors: { availability_changed: "일행 전원이 이용할 수 있는 좌석이 부족합니다. 다른 날짜를 선택하세요.", availability_unavailable: "현재 실시간 일정을 확인할 수 없습니다. 잠시 후 다시 시도하세요.", invalid: "입력 내용을 확인하고 다시 시도하세요.", default: "문의를 보낼 수 없습니다. 다시 시도하거나 이메일로 문의하세요." },
+} : lang === "ja" ? ja : lang === "zh-tw" ? zhTW : en;

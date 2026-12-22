@@ -155,6 +155,43 @@ const STR: Record<Lang, CollectionStrings> = {
     toursHeroAlt: "Path through the Arashiyama bamboo grove",
     allHeroAlt: "Tea ceremony host serving a bowl of tea",
   },
+  ko: {
+    cityH1: (c) => `${c} 체험`,
+    catH1: (cat, where) => `${where}에서 즐기는 ${cat} 체험`,
+    toursH1: "프라이빗 가이드 투어",
+    allH1: "모든 체험",
+    toursCrumb: "가이드 투어",
+    allCrumb: "체험",
+    guidedTours: "가이드 투어",
+    allExperiences: "모든 체험",
+    privateTag: "단독", smallGroupTag: "소규모", tourTag: "투어",
+    cityAboutH: (c) => `${c} 체험 안내`,
+    cityAbout: (c) => `${c}에서 실제로 활동하는 현지 전문가가 일터에서 소규모로 진행하는 체험입니다. 각 체험 페이지에서 진행자, 가이드, 통역 중 누가 영어로 안내하는지 확인하세요. 시설명과 정확한 주소는 예약 확정 후 알려 드립니다.`,
+    cityFaqQ: (c) => `${c}의 어디에서 체험하나요?`,
+    cityFaqA: (c, area) => `각 체험 페이지에서 대략적인 지역(예시 · ${area})을 확인할 수 있습니다. 시설의 일상 업무를 위해 정확한 주소는 예약이 확정된 분에게만 이메일로 안내합니다.`,
+    catAboutH: (cat) => `${cat} 체험 안내`,
+    catAbout: "현업에서 일하는 전문가가 참가자 각자에게 집중할 수 있도록 소규모로 진행합니다. 체험 페이지에는 진행자와 가이드, 통역 중 누가 영어로 안내하는지 표시합니다. 요금은 기재된 인원 기준으로 최저 금액부터 엔화로 안내하며 결제도 안전하게 엔화로 진행합니다.",
+    catFaqQ: "경험이 있어야 참여할 수 있나요?",
+    catFaqA: "대부분 처음 참여하는 분을 위한 체험이며 당일 참가자에 맞춰 진행합니다. 최소 연령 등 조건이 있는 경우 체험 페이지에서 확인할 수 있습니다.",
+    toursLead: "A full day in Tokyo or Kyoto with a private licensed guide, planned around your interests. Any of our masterclasses can sit at the heart of the route — the tour handles everything around it: timing, transport, tables and the stories in between.",
+    toursAboutH: "About our private tours",
+    toursAbout: "Tours are operated with our licensed tour operations partner. Your guide is nationally licensed, the day is planned for your group alone, and routes flex on the day — linger where you are absorbed, skip what you have already seen. Combine a tour with a masterclass to turn one booking into a complete day.",
+    toursFaqQ: "Can a tour include one of the masterclasses?",
+    toursFaqA: "Yes — that is the recommended way to book. Tell us which experience you want at the centre of the day and the route is built around its schedule.",
+    allLead: "수백 년 이어진 전통부터 오늘의 일본을 만들어 가는 문화까지. 음식과 공예, 예술, 뷰티, 스포츠, 일반적인 관광 일정에서 만나기 어려운 특별한 체험을 엄선했습니다. 도시와 관심사에 따라 고르거나 오래 기억에 남을 것 같은 체험을 찾아보세요.",
+    allAboutH: "KAMEHAME JAPAN 체험 소개",
+    allAbout: "저희는 소수의 진행자와 장인들과 직접 협력하며 곁에 앉을 수 있을 만큼 소규모로 진행합니다. 희망 날짜를 보내 주시면 시설에 확인하고 그 후 온라인으로 엔화 결제를 진행합니다. 예약 확정 후 시설 세부 정보를 안내합니다.",
+    allFaqQ: "어떤 체험을 고르면 좋을까요?",
+    allFaqA: "각 체험 페이지에서 포함 사항과 인원별 가격, 진행 시간과 예약 방법을 확인할 수 있습니다. 여행 일정과 맞을지 모르겠다면 날짜를 적어 문의해 주세요. 솔직하게 안내해 드립니다.",
+    faqGuideQ: "통역 가이드가 포함되나요?",
+    faqGuideA: "체험에 따라 언어 지원과 통역 포함 여부가 다릅니다. 예약 전 상세 페이지에서 확인하세요.",
+    faqBookQ: "예약과 결제는 어떻게 하나요?",
+    faqBookA: "원하는 날짜와 인원을 보내 주세요. 보통 24시간 이내에 시설에 일정을 확인한 후 엔화로 안전하게 결제할 수 있는 링크를 보내 드립니다. 카드 또는 계좌 이체로 결제할 수 있습니다. 입금이 확인되면 예약이 확정되고 집합 장소 등은 이메일로 안내합니다.",
+    faqCancelQ: "취소 규정은 어떻게 되나요?",
+    cityStreet: (c) => `${c} 거리 풍경`,
+    toursHeroAlt: "아라시야마 대나무 숲길",
+    allHeroAlt: "손님에게 차를 내는 다도 진행자",
+  },
   es: {
     cityH1: (c) => `Experiencias en ${c}`,
     catH1: (cat, where) => `${cat} en ${where}`,
@@ -385,7 +422,8 @@ export function getCollection(slug: string, lang: Lang = "en"): Collection | und
       .map((c) => ({ label: c.title, href: p(`/${c.slug}/`) }));
     // "Tokyo, Osaka & Kyoto": commas between, the language's "and" before the last.
     const names = cityLinks.map((c) => c.label);
-    const and = { en: " & ", es: " y ", fr: " et ", ja: "・", "zh-tw": "與" }[lang];
+    const and = { en: " & ",
+  ko: " & ", es: " y ", fr: " et ", ja: "・", "zh-tw": "與" }[lang];
     const comma = lang === "ja" ? "・" : lang === "zh-tw" ? "、" : ", ";
     const where = names.length > 1 ? names.slice(0, -1).join(comma) + and + names[names.length - 1] : names[0] ?? "";
     return {

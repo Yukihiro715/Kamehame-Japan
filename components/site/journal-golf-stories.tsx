@@ -4,8 +4,7 @@ import { reviewsFor, reviewDate, type Review } from "@/lib/published-reviews";
 import { golfReviewTranslationFor } from "@/lib/review-translations";
 import { siteGolfReview, SITE_GOLF_REVIEW_ID } from "@/lib/site-reviewed-golf";
 
-const copy = {
-  "en": {
+const englishStories = {
     "verified": "Verified booking",
     "partner": "Mt. Fuji area · Review supplied by the golf partner",
     "label": "Guest feedback",
@@ -21,7 +20,10 @@ const copy = {
     "g3": "We booked for the golf, but our guide ended up being a big part of what made the day so enjoyable. They were friendly, had a great sense of humour and were happy to answer our questions about Japan.",
     "g4": "During the drive, we mentioned that we liked anime, and our guide introduced us to a few Japanese anime songs we hadn't heard before.",
     "g5": "Our guide was lovely company, and lunch at the clubhouse gave us time to relax together. We were tired by the end, but very happy we'd made a day of it."
-  },
+  };
+const copy = {
+  ko: { ...englishStories, verified: "예약 확인 완료", partner: "후지산 인근 · 골프 제휴사 제공 후기", label: "참가자 후기", original: "영어 원문", custom: "골프 예약 조건 확인", bus: "버스 일정 및 요금", shared: "승합 버스", note: "체험 내용은 달라질 수 있습니다. 교통편, 가이드 및 추가 비용은 견적서에서 확인하세요.", photo: "참가자 사진" },
+  en: englishStories,
   "ja": {
     "verified": "予約確認済み",
     "partner": "富士山周辺のゴルフ体験・提携先提供の口コミ",

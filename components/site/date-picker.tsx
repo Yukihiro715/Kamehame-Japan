@@ -24,7 +24,8 @@ export function DatePicker({
   compact?: boolean;
 }) {
   const F = t(lang).form;
-  const locale = { en: "en-GB", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" }[lang];
+  const locale = { en: "en-GB",
+  ko: "ko-KR", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" }[lang];
   const mondayFirst = lang === "es" || lang === "fr";
   const [own, setOwn] = useState("");
   const value = controlled ?? own;

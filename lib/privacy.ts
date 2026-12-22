@@ -102,6 +102,86 @@ const PRIVACY: Record<Lang, PrivacyCopy> = {
       ],
     },
   },
+  ko: {
+    title: "개인정보 처리방침 및 쿠키",
+    metaDescription: "KAMEHAME JAPAN이 보낸 세부 정보를 처리하는 방법, 사이트가 설정하는 쿠키, 선택을 변경하는 방법",
+    lead: "이 페이지는 당신이 보내는 세부 사항이 어떻게 처리되는지, 사이트가 측정하는 내용, 그리고 어떻게 마음을 바꾸는지 설명합니다.",
+    updated: "마지막 업데이트",
+    sections: [
+      {
+        heading: "누가 책임이 있는가",
+        body: [
+          "KAMEHAME JAPAN은 Prosent Inc.에서 운영하며, 주소는 도쿄도 주오구 카치도키 1-3-1 43층, 104-0054, 일본으로, 여기서 설명된 정보의 사용을 결정합니다. 이 페이지나 당신의 데이터에 대한 질문이 있는 경우 hello@kamehame-japan.com으로 연락하세요.",
+        ],
+      },
+      {
+        heading: "당신이 문의를 보낼 때",
+        body: [
+          "문의 양식은 이름, 이메일 주소, 원하는 날짜와 시작 시간, 몇 명인지, 그리고 장소와 확인해야 할 다른 사항을 묻습니다. 그것은 이메일로 우리에게 도착하며, 게시된 내용은 없고 판매된 내용도 없습니다.",
+          "당신에게 답하기 위해 필요한 것을 전달합니다 — 보통 날짜, 고객 수, 그리고 식사 또는 접근 요구 사항 — 당신이 묻는 경험의 호스트와 우리의 여행安排 파트너인 ELNX TRAVEL Co., Ltd.에게, 그리고 그곳에서 예약을 처리합니다. 당신이 직접 연락하도록 요청하지 않는 한 우리는 그들에게 당신의 이메일 주소를 보내지 않습니다.",
+          "공유 버스 골프 투어 문의는 다르게 작동합니다: 투어는 별도의 면허 여행 회사에 의해 판매됩니다. 문의를 보낼 때 이름, 이메일 주소, 전화 번호, 투어 및 날짜, 골퍼 수 및 클럽 대여, 그리고 메모에 작성한 모든 내용을 여행 파트너에게 전달하여 구매 지침을 이메일로 보내줄 수 있습니다. 양식에는 보내기 전에 이러한 내용이 명시되어 있습니다. 이러한 내용이 없으면 문의에 대한 답변을 할 수 없습니다.",
+          "문의는 답변을 드릴 때까지 그리고 문의에서 만들어진 예약을 이행할 때까지, 그리고 최대 3년 동안 유지합니다. 그러면 과거 예약에 대한 질문에 대응할 수 있습니다. 더 빨리 삭제를 요청하시면 삭제해 드리겠습니다.",
+        ],
+      },
+      {
+        heading: "우리가 그것을 사용할 수 있는 이유",
+        body: [
+          "문의 및 예약: 계약을 체결하기 전에 단계를 수행하도록 요청했으며 계약이 존재하는 경우에 수행하는 계약을 위해. 측정 및 광고: EEA, 영국 및 스위스에서는 언제든지 취소할 수 있는 귀하의 동의; 다른 곳에서는 쿠키 설정 링크를 사용하여 끌 때까지 실행됩니다. 구글과 메타에게 해시된 이메일 주소를 보내기 위해, 어디서나: 쿠키 설정에서 수락을 선택함으로써만 제공되는 귀하의 동의, 언제든지 취소할 수 있습니다. 과거 예약 기록을 유지하기 위해: 그들에 대한 질문에 답변할 수 있는 우리의 합법적인 관심입니다.",
+        ],
+      },
+      {
+        heading: "측정 및 광고",
+        body: [
+          "사이트는 Google Tag Manager를 로드하며, 이는 Google Analytics 4와 — EEA, 영국 및 스위스에서는 수락할 경우에만, 다른 곳에서는 끌 때까지 — Google Ads 측정을 실행합니다. 우리는 사람들이 어떤 페이지와 경험을 읽는지, 그리고 우리의 광고가 올바른 여행자를 대상으로 하는지 확인하는 데 사용합니다. 광고 중 하나에서 도착한 후에 문의를 보낼 때, 입력한 이메일 주소가 해시된(역으로 뒤섞인) 형태로 Google에 전달되어 그 문의가 해당 광고와 일치시킬 수 있습니다 — 쿠키 설정에서 수락을 선택한 경우에만.",
+          "EEA, 영국 및 스위스에서는 선택할 때까지 디바이스에 아무것도 저장되지 않습니다. 그 때까지 Google은 페이지가 보였음을 나타내는 쿠키가 없는 신호만 받습니다. 해당 국가 외에서는 측정이 기본적으로 실행되며 쿠키 설정 링크를 사용하여 끌 수 있습니다.",
+          "측정을 활성화하면 Microsoft Clarity는 페이지 사용 방법(스크롤, 탭, 클릭 및 마우스 이동)을 기록하여 사이트가 어려운 부분을 볼 수 있습니다. 양식 필드 및 입력한 모든 내용은 브라우저에서 전송되기 전에 마스킹되며, EEA, 영국 및 스위스에서는 Clarity가 승인한 후에만 로드됩니다.",
+          "유럽경제지역(EEA), 영국 및 스위스에서는 광고 측정에 동의한 경우에만, 그 밖의 지역에서는 이용자가 끄지 않는 한 이 사이트에서 Meta의 Meta 픽셀도 불러옵니다. Facebook과 Instagram의 광고 효과를 측정하고 사이트 방문자에게 광고를 표시하기 위해 조회한 페이지와 문의 전송 또는 예약 결제 시점, 금액, 통화 및 참조 번호를 Meta에 알립니다. 이 과정에서 Meta는 매개변수를 포함한 페이지 주소, 이전에 방문한 페이지, IP 주소, 브라우저와 기기 정보 및 _fbp와 _fbc 쿠키의 식별자를 받습니다. 쿠키 설정에서 동의를 선택하면 문의 또는 결제 시 사용한 이메일 주소도 Meta에 전달됩니다. 픽셀은 Facebook이나 Instagram 계정과 대조할 수 있도록 전송 전 브라우저에서 이메일 주소를 원래대로 되돌릴 수 없는 형태로 변환합니다(해시 처리). 이후 페이지를 새로 고치거나 사이트를 떠날 때까지 조회하는 페이지와 함께 해시 처리된 주소도 전송됩니다. 브라우저의 뒤로 또는 앞으로 버튼으로 해당 페이지에 돌아오면 다시 전송될 수 있습니다. Meta는 개인정보처리방침에 설명된 바와 같이 자체 목적으로도 이 정보를 이용합니다. 여기에는 서비스 안팎에서 이용자에게 보여 주는 광고와 기타 콘텐츠의 개인화, 제품 개선 및 보안 유지가 포함됩니다. 비고란에 작성한 내용, 식단이나 건강에 관한 정보, 이름은 Meta로 전송하지 않습니다.",
+          "쿠키 설정 링크를 사용하여 언제든지 이 설정을 중지할 수 있습니다. 다른 사이트에서 활동에 따라 광고를 제어하려면 Facebook 또는 Instagram의 광고 환경 설정 또는 www.aboutads.info/choices 및 www.youronlinechoices.eu의 산업 오타기 페이지를 사용하세요.",
+          "쿠키 설정 링크를 사용하여 언제든지 이 설정을 중지할 수 있습니다. 다른 사이트에서 활동에 따라 광고를 제어하려면 Facebook 또는 Instagram의 광고 환경 설정 또는 www.aboutads.info/choices 및 www.youronlinechoices.eu의 산업 오타 페이지를 사용하십시오.",
+        ],
+      },
+      {
+        heading: "다른 사람들은 어디서 무엇을 볼 수 있나요",
+        body: [
+          "Google Ireland / Google LLC는 위에서 설명한 측정 데이터를 처리하며, 이는 유럽 위원회의 표준 계약 조건 및 EU-US 데이터 개인 정보 프레임워크에 따라 미국으로의 전송을 포함할 수 있습니다. Cloudflare는 사이트를 제공하고 모든 웹 서버가 필요한 기술 요청 데이터를 처리합니다. 이메일 제공업체는您的 문의를 전달하며 Slack는 팀에 경험, 날짜, 파티 크기 및 이름의 첫 글자(이메일 주소 또는 메모는 아님)에 대한 짧은 알림을 표시합니다. Microsoft는 데이터 개인 정보 프레임워크에 따라 Clarity 데이터도 처리합니다. 각각은 우리의 지시에 따라만 행동합니다.",
+          "메타는 메타 픽셀 데이터를 다르게 처리합니다: 아일랜드 더블린 4, 세르펜타인 애비뉴, 블록 J에 있는 메타 플랫폼 아일랜드有限公司(Meta Platforms Ireland Limited)가 EEA를 방문하는 경우, 그리고 미국 캘리포니아 메늘 파크 1 메타 웨이에 있는 메타 플랫폼스, Inc.(Meta Platforms, Inc.)가 그 외의 모든 경우에 적용됩니다. 우리는 메타와 함께 이 사이트에서 데이터를 수집하고 메타에게 보내는 공동 책임자입니다. EEA의 메타 아일랜드와 함께, 그리고 영국의 메타 플랫폼스, Inc.와 함께입니다. 메타와의 우리의 계약에 따라, 우리는 이 정보를 제공하고, 메타는 데이터에 대한 접근, 수정, 삭제, 제한 또는 이송을 요청합니다. 메타가 데이터를 받은 후에는 메타가 그自己的 사용에 책임을 집니다. www.facebook.com/about/privacy의 개인 정보 보호 정책에는 메타의 연락처, 의존하는 법적 근거 및 메타와의 권리를 행사하는 방법이 포함되어 있습니다. 메타 플랫폼스, Inc.는 EU-US 및 스위스-US 데이터 개인 정보 보호 프레임워크에 인증되어 있습니다. EEAからの 전송은 EU-US 프레임워크 및 표준 계약 조항에 의존하며, 스위스からの 전송은 스위스-US 프레임워크에 의존하고, 영국からの 전송은 메타의 영국 데이터 전송 부록에 의존합니다.",
+          "링크를 통해 결제하면, 결제 페이지는 스트라이프에서 실행되며, 스트라이프는 자사의 개인 정보 보호 정책에 따라 카드 정보를 처리합니다. 우리는 결제 번호를 절대로 볼 수 없습니다. 그 후에 우리의 사이트로 돌아가서, 스트라이프에서 금액, 통화 및 해당 결제의 이메일 주소를 읽어와서, 예약을 확인하고, 광고 측정이 켜져 있는 경우, 구글 광고 및 메타에게 보고합니다. 이메일 주소는 위와 같은 해시된 형태로만, 쿠키 설정에서 수락을 선택한 경우에만 제공됩니다.",
+          "수락을 선택하면 해시된 이메일 주소가 미국의 Google LLC와 Meta Platforms, Inc.에 전달될 수 있습니다. 일본의 개인정보보호위원회는 미국의 개인정보 보호 시스템에 대해 www.ppc.go.jp/personalinfo/legal/kaiseihogohou/#gaikoku (일본어)에서 설명합니다. 각 회사가 개인정보를 보호하기 위한 조치는 해당 회사의 개인정보 보호정책에 설명되어 있습니다: policies.google.com/privacy 및 www.facebook.com/about/privacy.",
+        ],
+      },
+      {
+        heading: "귀하의 권리",
+        body: [
+          "거주지와 상관없이 귀하는 우리에게 귀하에 대한 정보를 요구하거나, 정보를 수정 또는 삭제를 요청하거나, 정보의 사용을 제한하거나, 정보에 대한 이의를 제기하거나, 휴대 가능한 형식으로 정보의 사본을 요청할 수 있습니다. 쿠키 설정 링크를 통해 언제든지 측정에 대한 동의를 철회할 수 있으며, 이전에 수행된 작업에는 영향을 미치지 않습니다.",
+          "hello@kamehame-japan.com으로 문의하십시오. EEA 또는 영국에 거주하고 우리가 잘못된 정보를 가지고 있다고 생각하는 경우에는 귀国の 국가 데이터 보호 당국에 불만을 제기할 수도 있습니다.",
+        ],
+      },
+      {
+        heading: "변경",
+        body: [
+          "새로운 도구가 데이터에 영향을 미칠 때마다 이 페이지는 해당 도구가 활성화되기 전에 변경되며, 페이지 상단의 날짜도 함께 변경됩니다.",
+        ],
+      },
+    ],
+    cookies: {
+      heading: "디바이스에 저장된 항목",
+      intro: "EEA, 영국 및 스위스에서는 선택하기 전에 첫 네 개 항목만 설정할 수 있으며, 나머지는 수락할 경우에만 도착합니다. 다른 지역에서는 나머지 항목이 기본적으로 설정되며, 푸터의 쿠키 설정 링크를 사용하여 측정을 끌 수 있습니다.",
+      cols: ["이름", "기능", "저장 기간"],
+      rows: [
+        ["kh_ref (kamehame-japan.com)", "파트너 호텔의 QR 코드나 링크를 통해 도착할 때만 설정됩니다. 호텔에서 방문이 왔음을 기록하여 호텔이 예약에 대한 신용을 받을 수 있도록 합니다. 랜덤한 참조를 보유하고 있지만, 귀하의 신원을 보유하고 있지 않으며, 광고 목적으로 절대 사용되지 않습니다.", "30일"],
+        ["kh-consent-2", "쿠키 선택을 기억하여 다시 묻지 않습니다.", "6개월"],
+        ["kh-checkout-session (브라우저 저장소, 이 탭만)", "결제의 스트라이프 참조를 보유하여 확인 페이지에서 주소에 저장하지 않고 확인할 수 있습니다.", "탭을 닫을 때까지"],
+        ["kh-enquiry-sent (브라우저 저장소, 이 탭만)", "조회의 요약을 확인 페이지로 전달하며, 확인 페이지에서 한 번 읽은 후 삭제합니다.", "확인 페이지가 열릴 때까지"],
+        ["kh-결제-… (브라우저 저장소)", "이미 결제가 확인되었음을 기억하여 확인 페이지를 다시 로드할 때 두 번 보고하지 않습니다.", "브라우저 데이터를 지울 때까지"],
+        ["_ga, _ga_*", "구글 애널리틱스: 돌아오는 방문과 새로운 방문들을 구분합니다.", "2년"],
+        ["_gcl_*", "구글 광고: 방문과 그것이 왔던 광고를 연결합니다.", "90일"],
+        ["_clck, _clsk", "마이크로소프트 클라리티: 한 방문의 페이지들을 함께 유지합니다.", "1년 / 1일"],
+        ["_fbp, _fbc", "메타 픽셀: 브라우저를 인식하고 메타 광고에서 온 방문으로 측정하여 광고를 표시합니다.", "90일, 각 방문 시 갱신됨"],
+        ["프랑스어 (facebook.com)", "메타: 광고를 제공하고 측정하기 위해 메타의 자체 도메인에 유지됩니다. 이 브라우저에서 페이스북을 사용하고 第三자 쿠키를 허용하는 경우 메타 픽셀이 이를 연락할 때 facebook.com에 설정된 다른 쿠키도 읽을 수 있습니다.", "90일"],
+        ["lastExternalReferrer, lastExternalReferrerTime, multiFbc (브라우저 저장소)", "메타 픽셀: 페이스북, 인스타그램, 다른 사이트 또는 직접 마지막으로 방문한 곳을 기록하고 최근의 메타 광고 클릭을 연결하여 방문과 광고를 연결합니다.", "90일"],
+      ],
+    },
+  },
 
   ja: {
     title: "プライバシーとCookie",
@@ -430,6 +510,7 @@ const PRIVACY: Record<Lang, PrivacyCopy> = {
 
 const BOOKING_MAIL = {
   en: { heading: "Booking emails and payments", body: ["We use Resend to deliver booking emails, Google services to manage correspondence and booking records, and Stripe to process payments. We may record delivery errors, email-image loads and clicks on payment links, and match completed payments to your booking reference. This helps us check whether payment instructions reach you and follow up on your arrangements. Opens and clicks are approximate: email privacy features and security scanners can affect them. Our booking ledger does not store click IP addresses or browser identifiers. These records follow the enquiry retention period above. Contact hello@kamehame-japan.com with questions or to request another way to communicate."] },
+  ko: { heading: "예약 이메일 및 결제", body: ["Resend를 이용하여 예약 이메일을 전달하고, Google 서비스를 이용하여 서신과 예약 기록을 관리하며, Stripe를 이용하여 결제를 처리합니다. 우리는 전달 오류, 이메일 이미지 로드 및 결제 링크 클릭을 기록할 수 있으며, 완료된 결제를 예약 참조와 일치시킬 수 있습니다. 이것은 결제 지시가 도달하는지 확인하고 귀하의安排에 대해 추적하는 데 도움이 됩니다. 열기 및 클릭은 근사값입니다. 이메일 개인 정보 기능 및 보안 스캐너가 영향을 줄 수 있습니다. 우리의 예약 원장은 클릭 IP 주소 또는 브라우저 식별자를 저장하지 않습니다. 이러한 기록은 위의 문의 보관 기간을 따릅니다. 질문이나 다른 방법으로 통신하려면 hello@kamehame-japan.com에 연락하세요."] },
   ja: { heading: "予約メールと決済の記録", body: ["予約メールの配信にResend、メール対応・予約台帳の管理にGoogleのサービス、決済にStripeを使用します。支払い案内のお届け状況と手配を確認するため、配達エラー、メール内画像の読込、決済リンクのクリックを記録し、入金を案件番号と照合する場合があります。開封・クリックはメールアプリの保護機能やセキュリティスキャンの影響を受ける参考値です。予約台帳にはクリック時のIPアドレスやブラウザー識別情報を保存しません。保存期間は上記のお問い合わせ情報と同じです。ご質問や別の連絡方法をご希望の場合はhello@kamehame-japan.comへご連絡ください。"] },
   es: { heading: "Correos de reserva y pagos", body: ["Utilizamos Resend para enviar correos, servicios de Google para gestionar la correspondencia y las reservas, y Stripe para los pagos. Podemos registrar errores de entrega, cargas de imágenes y clics en enlaces de pago, y asociar los pagos a su referencia de reserva para dar seguimiento a los preparativos. Las aperturas y los clics son aproximados por las funciones de privacidad y los escáneres de seguridad. El registro de reservas no guarda direcciones IP ni identificadores del navegador de los clics. Se aplica el plazo de conservación de consultas indicado arriba. Para consultas u otra forma de contacto, escriba a hello@kamehame-japan.com."] },
   fr: { heading: "E-mails de réservation et paiements", body: ["Nous utilisons Resend pour les e-mails, les services Google pour la correspondance et les dossiers de réservation, et Stripe pour les paiements. Nous pouvons enregistrer les erreurs de distribution, les chargements d’images et les clics sur les liens de paiement, et rapprocher les paiements de votre référence de réservation afin de suivre les préparatifs. Les ouvertures et clics sont indicatifs, car les protections de confidentialité et les scanners de sécurité peuvent les modifier. Notre registre ne conserve pas les adresses IP ni les identifiants de navigateur des clics. La durée de conservation des demandes indiquée ci-dessus s’applique. Pour toute question ou un autre moyen de contact : hello@kamehame-japan.com."] },
@@ -437,6 +518,7 @@ const BOOKING_MAIL = {
 } satisfies Record<Lang, { heading: string; body: string[] }>;
 const GUEST_MEDIA = {
   en: { heading: "Photos and videos you send with a review", body: ["Files you add to the review form are stored in our Cloudflare account (R2) in a private store without a public address, together with your review and the permissions you ticked. We show them on this website, or on our social-media accounts, only if you ticked the permission on the form; otherwise staff use them solely to match your review to a booking. You can withdraw the permission or ask for the files to be deleted at any time by emailing hello@kamehame-japan.com."] },
+  ko: { heading: "리뷰에 첨부한 사진 및 비디오", body: ["리뷰 양식에 추가한 파일은 리뷰 및 체크한 권한과 함께 Cloudflare 계정(R2)의 개인 저장소에 저장되며, 공개 주소가 없습니다. 우리는 양식에서 권한을 체크한 경우에만 이 웹사이트 또는 소셜 미디어 계정에서 보여줍니다. 그렇지 않은 경우 직원은 리뷰를 예약에 일치시키기 위해만 사용합니다. 언제든지 hello@kamehame-japan.com으로 이메일을 보내서 권한을 철회하거나 파일을 삭제할 수 있습니다."] },
   ja: { heading: "ご感想と一緒にお送りいただく写真・動画", body: ["レビューフォームで添付したファイルは、公開URLのない当社のCloudflare(R2)の保管領域に、ご感想と選択いただいた許諾内容とともに保存します。ウェブサイトやSNSへの掲載は、フォームで許諾にチェックをいただいた場合に限ります。それ以外は、ご予約との照合のためにスタッフが確認するだけです。許諾の撤回やファイルの削除は、いつでも hello@kamehame-japan.com までご連絡ください。"] },
   es: { heading: "Fotos y vídeos que envías con una opinión", body: ["Los archivos que añades al formulario de opinión se guardan en nuestra cuenta de Cloudflare (R2), en un almacén privado sin dirección pública, junto con tu opinión y los permisos que marcaste. Solo los mostramos en esta web o en nuestras redes sociales si marcaste el permiso en el formulario; en caso contrario, el equipo los usa únicamente para asociar tu opinión a una reserva. Puedes retirar el permiso o pedir que se borren los archivos en cualquier momento escribiendo a hello@kamehame-japan.com."] },
   fr: { heading: "Photos et vidéos envoyées avec un avis", body: ["Les fichiers ajoutés au formulaire d'avis sont conservés dans notre compte Cloudflare (R2), dans un espace privé sans adresse publique, avec votre avis et les autorisations cochées. Nous ne les montrons sur ce site ou sur nos réseaux sociaux que si vous avez coché l'autorisation sur le formulaire ; sinon, l'équipe s'en sert uniquement pour rapprocher votre avis d'une réservation. Vous pouvez retirer l'autorisation ou demander la suppression des fichiers à tout moment en écrivant à hello@kamehame-japan.com."] },

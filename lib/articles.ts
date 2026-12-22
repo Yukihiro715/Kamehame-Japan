@@ -1,3 +1,4 @@
+import { koreanCopy } from "./korean";
 import { WINTER_GUIDES } from "./winter-guides";
 import { BUS_GUIDES } from "./bus-guides";
 import { IDOL_AND_EARTHQUAKE_GUIDES } from "./idol-earthquake-guides";
@@ -3172,6 +3173,23 @@ const ARTICLES: Article[] = [
   },
 ];
 
+import reviewed from "./ko-guides.json";
+import titles from "./ko-titles.json";
+for (const article of ARTICLES) {
+  const en = article.copy.en;
+  const path = `/journal/${article.slug}/`;
+  const title = (titles as Record<string,string>)[path];
+  if (!en || !title || article.copy.ko) continue;
+  const manual = (reviewed as unknown as Partial<Record<string,ArticleCopy>>)[article.slug];
+  article.copy.ko = {
+    ...koreanCopy({ ...en, alt: en.alt ?? article.alt, cta: en.cta ?? article.cta,
+      editorial: en.editorial ?? article.editorial }),
+    img: en.img ?? article.img,
+    title,
+    ...manual,
+  };
+}
+
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
@@ -3208,7 +3226,8 @@ export function articlesForCollection(
     .slice(0, limit);
 }
 
-const DATE_LOCALE: Record<Lang, string> = { en: "en-GB", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
+const DATE_LOCALE: Record<Lang, string> = { en: "en-GB",
+  ko: "ko-KR", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
 // Formatted in UTC: the dates are plain calendar days, and letting the
 // browser shift them by its own offset made the server and client disagree.
 export const articleDate = (iso: string, lang: Lang) =>

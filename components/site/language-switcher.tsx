@@ -52,12 +52,29 @@ function FlagJA() {
   );
 }
 
+function FlagKO() {
+  return <svg className="flag" viewBox="0 0 18 13" aria-hidden="true">
+    <rect width="18" height="13" fill="white"/>
+    <g transform="rotate(34 9 6.5)">
+      <circle cx="9" cy="6.5" r="3" fill="#003478"/>
+      <path d="M6 6.5a3 3 0 0 1 6 0a1.5 1.5 0 0 0-3 0a1.5 1.5 0 0 1-3 0" fill="#cd2e3a"/>
+      <path stroke="black" strokeWidth=".5" d="M3 5v3m.8-3v3m.8-3v3M13.4 5v3m.8-3v3m.8-3v3"/>
+      <path stroke="white" strokeWidth=".4" d="M13 6.5h2.5"/>
+    </g>
+    <g transform="rotate(-34 9 6.5)">
+      <path stroke="black" strokeWidth=".5" d="M3 5v3m.8-3v3m.8-3v3M13.4 5v3m.8-3v3m.8-3v3"/>
+      <path stroke="white" strokeWidth=".4" d="M3.5 6.5h.6M13 6.5h.7m1 0h.6"/>
+    </g>
+  </svg>;
+}
+
 export const LOCALES = [
   { code: "en", short: "EN", label: "English", Flag: FlagEN, available: true },
   { code: "es", short: "ES", label: "Español", Flag: FlagES, available: true },
   { code: "ja", short: "日本語", label: "日本語", Flag: FlagJA, available: true },
   { code: "fr", short: "FR", label: "Français", Flag: FlagFR, available: true },
   { code: "zh-tw", short: "繁中", label: "繁體中文", Flag: FlagTW, available: true },
+  { code: "ko", short: "KO", label: "한국어", Flag: FlagKO, available: true },
 ] as const;
 
 // Maps the current pathname to its equivalent in another published language.

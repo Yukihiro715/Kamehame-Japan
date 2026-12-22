@@ -9,6 +9,11 @@ export const arrangementMailCopy: Record<Lang, { dates: string; followUp: string
     followUp: arrangementPolicy["en"].request + "\n\n" + arrangementPolicy["en"].beforePayment,
     paymentSplit: "Our fee covers course selection, tee-time booking and communication with the club. Green fees, cart, course rentals, lunch and any course caddie are paid directly to the club. Transport is not included: if you need a transfer, we can introduce a licensed provider for you to book, contract and pay directly.",
   },
+  ko: {
+    dates: "날짜 및 희망 티타임 (일본 시간)",
+    followUp: arrangementPolicy["ko"].request + "\n\n" + arrangementPolicy["ko"].beforePayment,
+    paymentSplit: "예약 대행 수수료에는 골프장 선정, 티타임 예약 및 골프장과의 연락이 포함됩니다. 그린피, 카트, 골프장 장비 대여료, 점심 식사와 캐디 비용은 골프장에 직접 지불합니다. 교통편은 포함되지 않습니다. 원하시면 허가받은 운송 업체를 소개해 드리며 예약, 계약, 결제는 고객이 업체와 직접 진행합니다.",
+  },
   ja: {
     dates: "日付・希望のティータイム（日本時間）",
     followUp: arrangementPolicy["ja"].request + "\n\n" + arrangementPolicy["ja"].beforePayment,

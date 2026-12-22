@@ -9,6 +9,7 @@ import styles from "./golf-guest-review.module.css";
 
 const copy = {
   en: { title: "Shared bus golf tour reviews", trip: "Shared bus tour from Shinjuku · Tochigi", course: "Taiheiyo Club Mashiko PGA Course", original: "View original in English", translated: "Translated from English" },
+  ko: { title: "공유 버스 골프 투어 리뷰", trip: "신주쿠 · 도치기에서 출발하는 공유 버스 투어", course: "태평양 클럽 마시코 PGA 코스", original: "View original in English", translated: "Translated from English" },
   ja: { title: "乗合バスゴルフツアーの口コミ", trip: "新宿発着の乗合バスツアー・栃木", course: "太平洋クラブ益子PGAコース", original: "英語の原文を見る", translated: "英語からの翻訳" },
   es: { title: "Opiniones de los tours de golf en autobús compartido", trip: "Tour en autobús compartido desde Shinjuku · Tochigi", course: "Taiheiyo Club Mashiko PGA Course", original: "Ver original en inglés", translated: "Traducido del inglés" },
   fr: { title: "Avis sur les excursions de golf en bus partagé", trip: "Excursion en bus partagé au départ de Shinjuku · Tochigi", course: "Taiheiyo Club Mashiko PGA Course", original: "Voir l’original en anglais", translated: "Traduit de l’anglais" },
@@ -17,6 +18,7 @@ const copy = {
 
 const rentalExample = {
   en: (base: string, total: string) => `Current price example for one golfer with rental clubs and shoes: ${base} tour fare, ${total} total. Lunch depends on the departure.`,
+  ko: (base: string, total: string) => `Current price example for one golfer with rental clubs and shoes: ${base} tour fare, ${total} total. Lunch depends on the departure.`,
   ja: (base: string, total: string) => `現在の料金例（1名、クラブ・シューズのレンタル付き）は、ツアー代${base}、合計${total}です。昼食の有無は出発便によって異なります。`,
   es: (base: string, total: string) => `Ejemplo de precio actual para una persona con palos y zapatos de alquiler: ${base} por el tour, ${total} en total. El almuerzo depende de la salida.`,
   fr: (base: string, total: string) => `Exemple de prix actuel pour une personne avec location des clubs et chaussures : ${base} pour le circuit, ${total} au total. Le déjeuner dépend du départ.`,

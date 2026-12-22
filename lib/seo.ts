@@ -13,7 +13,8 @@ import { ownAggregateFor, REVIEWS_PUBLISHED, type Aggregate } from "@/lib/publis
 export const SITE_NAME = "KAMEHAME JAPAN";
 
 /** Locale codes as Open Graph expects them. */
-const OG_LOCALE: Record<Lang, string> = { en: "en_US", es: "es_ES", ja: "ja_JP", fr: "fr_FR", "zh-tw": "zh_TW" };
+const OG_LOCALE: Record<Lang, string> = { en: "en_US",
+  ko: "ko_KR", es: "es_ES", ja: "ja_JP", fr: "fr_FR", "zh-tw": "zh_TW" };
 
 // The prebuild manifest only includes successfully rendered public pages.
 const cards: Record<string,string> = shareManifest;
@@ -73,7 +74,7 @@ export function withAlternates(meta: Metadata, languages: Record<string, string>
     alternates: {
       ...meta.alternates,
       languages: Object.fromEntries(
-        Object.entries(languages).map(([code, p]) => [code, absolute(p)]),
+        Object.entries(languages).filter(([code]) => code !== "ko").map(([code, p]) => [code, absolute(p)]),
       ),
     },
   };

@@ -83,7 +83,8 @@ export default async function ArticlePage({ params }: Props) {
   const relatedReading = suggestions(article, articlesFor(lang), lang);
   const isGolf = article.experiences.includes("mt-fuji-golf-day");
   const author = article.editorial?.author ?? "KAMEHAME JAPAN";
-  const updatedLabel = { ja: "更新", en: "Updated", es: "Actualizado", fr: "Mise à jour", "zh-tw": "更新" }[lang];
+  const updatedLabel = { ja: "更新", en: "Updated",
+  ko: "수정일", es: "Actualizado", fr: "Mise à jour", "zh-tw": "更新" }[lang];
   const teaGuide = article.slug === TEA_COMPARISON_SLUG;
   const rest = teaGuide && lang === "en"
     ? c.body.slice(c.body.findIndex((item) => item === "## Decide what the visit should include"))
