@@ -33,7 +33,7 @@ const listingFAQ = [
 ['外国語が話せなくても大丈夫ですか？','掲載準備や予約調整は日本語で進められます。当日の対応言語や通訳の必要性は事前に確認します。'],
 ['掲載にはどんな費用がかかりますか？','多言語の掲載ページと紹介記事の制作費は無料です。カメハメ経由の予約には20%の手数料がかかります。'],
 ['掲載前に何を準備しますか？','施設や体験の写真、料金、所要時間、受け入れ可能な日時・人数、集合場所をお知らせください。準備中の項目はご相談いただけます。'],
-['どんなお店や体験でも掲載できますか？','飲食店や体験施設からご相談いただけます。提供内容や旅行者の受け入れ条件を確認し、審査のうえ掲載します。'],
+['どんなお店や体験でも掲載できますか？','体験施設や飲食店からご相談いただけます。提供内容や旅行者の受け入れ条件を確認し、審査のうえ掲載します。'],
 ['自社サイトで受けた予約にも手数料がかかりますか？','公式サイトや電話で直接受けた予約には、カメハメの予約手数料はかかりません。'],
   [
     '招待がなくても登録できますか？',
@@ -141,7 +141,7 @@ export default function Business() {
       <main>
         <div className="bhero bwrap">
           <div className="bcopy">
-            <div className="bintro">飲食店・体験施設向け インバウンド集客支援</div>
+            <div className="bintro">体験施設・飲食店向け インバウンド集客支援</div>
             <div className="heroServices"><a href="#about"><Globe2/>多言語サイトに無料掲載</a><a href="#matching"><Smartphone/>SNSマッチング</a></div>
             <h1>
               お店の魅力を、
@@ -149,7 +149,7 @@ export default function Business() {
               <span>世界の旅人</span>へ。
             </h1>
             <p>
-              KAMEHAME JAPANに無料で掲載し、<br/>海外からの予約を受付。<br/>外国人クリエイターとマッチングして、<br/>SNSでもお店の魅力を発信できます。
+              KAMEHAME JAPANに無料で掲載し、<br/>海外からの予約を受付。<br/>外国人クリエイターとマッチングして、<br/>SNSでも体験の魅力を発信できます。
             </p>
             <div className="bactions">
               {pdf}
@@ -206,17 +206,14 @@ export default function Business() {
 <img src="/images/suppliers/tea-yotsuya-guests.jpg" alt="東京で茶道を楽しむ訪日旅行者" loading="lazy"/>
 <div><h3>旅行者が見つけて、<br/>そのまま予約できるページに</h3>
 <p>写真や料金、体験内容を日本語でお知らせください。KAMEHAME JAPANが多言語の紹介ページと記事を無料で制作します。</p>
-<div className="bline"><b>検索から現地での紹介まで</b><p>Google検索やAIで旅行先を調べる人に向けて情報を整えます。ホテルや旅行会社、ガイドからの紹介にもつなげます。</p></div>
+<div className="bline"><b>出発前の旅行相談から、滞在中のホテルでの紹介まで</b><p>検索やSNSに加え、紹介パートナー制度で、国内外の旅行代理店やホテルなどの宿泊施設、ガイドからも旅行者に体験を提案できます。専用リンクやQRコードから、旅行者がその場で多言語のページを開いて予約を申し込めます。</p></div>
 <div className="bline"><b>外国語の問い合わせ・予約調整をサポート</b><p>旅行者とのやりとりやオンライン決済はカメハメが担当。施設は受け入れ可能な日時を日本語で回答できます。</p></div>
 
 </div></div>
 <figure className="portalPreview">
   <figcaption>旅行者向け予約サイトの表示イメージ</figcaption>
   <a href="/en/" target="_blank" rel="noreferrer">
-    <span className="portalDevices">
-      <span className="portalWide"><img src="/images/suppliers/portal-desktop.webp" width="1500" height="790" loading="lazy" alt="パソコンで見たKAMEHAME JAPANの英語版トップページ"/></span>
-      <span className="portalPhone"><img src="/images/suppliers/portal-mobile.webp" width="780" height="1280" loading="lazy" alt="スマートフォンで見た英語版トップページ"/></span>
-    </span>
+    <img src="/images/suppliers/portal-devices-en.webp" width="1600" height="960" loading="lazy" alt="KAMEHAME JAPANの英語版トップページのパソコン・スマートフォン表示イメージ" style={{width:"100%",height:"auto",maxWidth:920,margin:"20px auto 0",borderRadius:14}}/>
     <span className="btext">旅行者向けの予約サイトを見る <ExternalLink aria-hidden="true" size={16}/></span>
   </a>
 </figure>
