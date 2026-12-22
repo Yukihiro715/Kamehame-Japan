@@ -31,6 +31,10 @@ for(const [url,ids] of Object.entries(original)){
   else {
    if(nums(s)!==nums(t))flags.push('numbers')
    if(!/[가-힣]/.test(t))flags.push('untranslated')
+   if(/[ぁ-ヿ一-龥]/u.test(t)&&!/[ぁ-ヿ一-龥]/u.test(s)) flags.push('mixed')
+   if(/\b(?:the|have|booking|service|and|when|are|your|each|must|customer|paid|refund|please|what|which|then|fee|book)\b/i.test(t))flags.push('latin')
+   if(/게이코|마이코/.test(t)&&!/geiko|maiko|geisha/i.test(s))flags.push('topic')
+   if(/[¥￥]/.test(s)&&!/[¥￥]|엔|JPY/i.test(t))flags.push('currency')
    if(exact(s)!==exact(t))flags.push('links')
    if(t.length<s.length*0.16||t.length>s.length*1.8)flags.push('length')
    if(/<[^>]+>|javascript:|\bundefined\b/i.test(t))flags.push('markup')

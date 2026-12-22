@@ -15,12 +15,12 @@ mark{background:#ffe2ba;padding:2px 6px;border-radius:5px;margin-left:4px}aside{
 @media(max-width:640px){.row{grid-template-columns:1fr;gap:8px}button,select{font-size:14px}}
 </style><header><div>KAMEHAME JAPAN　/　한국어</div></header><main>
 <h1>韓国語版の校正</h1>
-<aside>社内確認用・未公開。英語版の表示文をページごとにまとめ、同じ文は1回だけ表示します。機械翻訳には誤訳が含まれます。空欄は訳文を取得できなかった箇所です。料金や予約の案内には使えません。</aside>
+<aside>社内確認用・未公開。英語版の表示文をページごとにまとめ、同じ文は1回だけ表示します。Workers AIの訳文は未校正です。数字の差異には日付の語順や英語の数詞の違いも含みます。空欄は訳文を取得できなかった箇所です。料金や予約の案内には使えません。</aside>
 <section id="home"><nav id="tabs"></nav><input id="search" placeholder="例　교토、골프、Osaka" type="search" aria-label="タイトルや地域で検索"><p id="count"></p><div id="grid"></div></section>
 <section hidden id="detail"><nav><button id="back">← 一覧へ</button><button id="save">修正案を保存</button></nav>
 <h2 lang="ko" id="title"></h2><div id="brief" lang="ko"></div><a id="source" target="_blank" rel="noopener">公開中の英語版を開く ↗</a>
 <p>下の入力欄は未確認の翻訳候補です。変更は同じ原文を使う全ページに適用されます。閉じる前に修正案をJSONで保存してください。サイトへの送信はありません。</p>
-<select id="filter" aria-label="確認項目"><option value="">すべて</option><option value="numbers">数字の差異</option><option value="missing">訳文なし</option><option value="links">URL差異</option><option value="sensitive">条件・安全等</option><option value="human">個別作成</option><option value="auto">機械翻訳</option></select> <span id="total"></span>
+<select id="filter" aria-label="確認項目"><option value="">すべて</option><option value="numbers">数字の差異</option><option value="missing">訳文なし</option><option value="links">URL差異</option><option value="sensitive">条件・安全等</option><option value="human">個別作成</option><option value="mixed">漢字・仮名</option><option value="latin">英語残り</option><option value="currency">通貨要確認</option><option value="topic">原文にない語</option><option value="auto">機械翻訳</option></select> <span id="total"></span>
 <div id="pairs"></div><button id="up">↑ 上に戻る</button></section>
 </main><script>
 const {routes,cards,titles,copy,rows}=/*DATA*/null
@@ -42,7 +42,7 @@ function render(){
  el('count').textContent=el('grid').childElementCount+' 件'
 }
 function show(){
- const labels={sensitive:'条件・安全等',numbers:'数字の差異',missing:'訳文なし',links:'URL差異',markup:'表記確認',length:'文の長さ',untranslated:'韓国語なし'}
+ const labels={mixed:'漢字・仮名',latin:'英語残り',topic:'原文にない語',currency:'通貨要確認',sensitive:'条件・安全等',numbers:'数字の差異',missing:'訳文なし',links:'URL差異',markup:'表記確認',length:'文の長さ',untranslated:'韓国語なし'}
  const box=el('pairs');box.replaceChildren()
  for(const id of routes[selected]){
  const human=typeof id==='string',[s,t,flags]=human?[id,copy[id],[]]:rows[id],mode=el('filter').value

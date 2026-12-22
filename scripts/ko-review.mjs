@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 const read = path => JSON.parse(fs.readFileSync(path+'.json','utf8'))
 const cards=read('lib/ko-cards'), titles=read('lib/ko-titles'), copy=read('lib/ko-ui-copy')
 const merged=process.argv[3]
+assert(merged, 'Supply a merged Workers AI review directory. The legacy local translations are not publishable.')
 const routes=read((merged||'editorial/ko')+'/routes')
 const rows=merged?read(merged+'/rows'):fs.readdirSync('editorial/ko').filter(f=>/^review-\d+\.json$/.test(f)).sort().flatMap(f=>read('editorial/ko/'+f.slice(0,-5)))
 assert.deepEqual(Object.keys(routes),Object.keys(titles))
