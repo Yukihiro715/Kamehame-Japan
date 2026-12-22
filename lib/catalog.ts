@@ -5541,7 +5541,12 @@ function withFallback(localized: Experience[]): Experience[] {
   return [...withStructure(localized), ...missing];
 }
 
+import { kohgenWorkshop } from "./kohgen-workshop";
 function fullCatalog(lang: Lang) {
+  const base = baseCatalog(lang);
+  return { ...base, experiences: [...base.experiences, kohgenWorkshop(lang)] };
+}
+function baseCatalog(lang: Lang) {
   const published = <T,>(list: T[]) => (TOURS_PUBLISHED ? list : []);
   if (lang === "es") return { cities: citiesEs, categories: categoriesEs, experiences: withFallback(experiencesEs), tours: published(toursEs) };
   if (lang === "ja") return { cities: citiesJa, categories: categoriesJa, experiences: withFallback(experiencesJa), tours: published(toursJa) };
