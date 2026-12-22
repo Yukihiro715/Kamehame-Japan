@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const vite = await createServer({ appType: "custom", configFile: false, root, server: { middlewareMode: true } });
 after(() => vite.close());
-const { emptyPricing, emptyPlan, validateSupplierPricing: validate, formatSupplierPricing: format } = await vite.ssrLoadModule("/lib/supplier-pricing.ts");
+const { supplierEstimate, supplierBreakdown, emptyPricing, emptyPlan, validateSupplierPricing: validate, formatSupplierPricing: format } = await vite.ssrLoadModule("/lib/supplier-pricing.ts");
 const { parseSupplierAttachments: attachments, supplierFileError, MAX_SUPPLIER_FILE_BYTES } = await vite.ssrLoadModule("/lib/supplier-attachments.ts");
 const { handleSupplierSubmission: handle, parseSupplierSubmission: parse } = await vite.ssrLoadModule("/lib/supplier-enquiry.ts");
 const { SUPPLIER_POLICY_VERSION } = await vite.ssrLoadModule("/lib/supplier-policy.ts");
@@ -113,4 +113,13 @@ test("streamed bodies without Content-Length still enforce the overall upload bo
   const request = new Request("https://kamehame-japan.com/api/supplier", { method: "POST", duplex: "half", headers: { "Content-Type": "application/json", Origin: "https://kamehame-japan.com" }, body: stream });
   const response = await handle(request, env, async () => { throw new Error("must not send"); });
   assert.equal(response.status, 413);
+});
+
+test("commission is 20 percent of listing price, preserving the requested payout", () => {
+  assert.deepEqual(supplierEstimate(7700), { listing: 9625, fee: 1925 });
+  assert.deepEqual(supplierEstimate(8000), { listing: 10000, fee: 2000 });
+  assert.deepEqual(supplierEstimate(7702), { listing: 9628, fee: 1926 });
+  assert.equal(supplierBreakdown("", "／名"), "");
+  assert.match(supplierBreakdown("0", "／追加1名"), /0円／追加1名/);
+  assert.match(format(prices({ ...standard(), wholesale: "7700" })), /9,625円／名.*1,925円／名.*7,700円／名/);
 });

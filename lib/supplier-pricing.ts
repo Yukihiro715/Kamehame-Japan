@@ -86,6 +86,18 @@ export function validateSupplierPricing(raw: unknown, attachmentCount = 0): { da
   return { data: p };
 }
 
+/** Estimates per pricing unit. Round once to yen and keep the payout intact. */
+export function supplierEstimate(payout: number) {
+  const listing = Math.round(payout * 5 / 4);
+  return { listing, fee: listing - payout };
+}
+
+export function supplierBreakdown(value: string, unit: string) {
+  if (!money(value, true)) return "";
+  const { listing, fee } = supplierEstimate(Number(value));
+  return `掲載価格（目安）：${yen(String(listing))}${unit} ／ 予約手数料（20％）：${yen(String(fee))}${unit} ／ 貴社受取額（80％）：${yen(value)}${unit}`;
+}
+
 const yen = (s: string) => `${Number(s).toLocaleString("ja-JP")}円`;
 const range = (min: string, max: string) => min === max ? `${min}名` : `${min}〜${max}名`;
 /** Explicit units prevent staff from treating group totals as per-person costs. */
@@ -98,7 +110,7 @@ export function formatSupplierPricing(p: SupplierPricing): string {
     if (p.document.receiptNotes) lines.push(`ご希望のお支払額・補足：${p.document.receiptNotes}`);
   } else for (const [i, plan] of p.plans.entries()) {
     lines.push("", `プラン${i + 1}：${plan.name}（${PRICE_TYPES[plan.type as keyof typeof PRICE_TYPES]}）`);
-    const prices = (r: string, w: string, unit: string) => `一般価格：${plan.retailUnavailable ? "定価なし" : yen(r) + unit} ／ ご希望のお支払額：${plan.negotiable ? "相談して決めたい" : yen(w) + unit}`;
+    const prices = (r: string, w: string, unit: string) => `一般価格：${plan.retailUnavailable ? "定価なし" : yen(r) + unit} ／ ご希望のお支払額：${plan.negotiable ? "相談して決めたい" : yen(w) + unit}` + (plan.negotiable ? "" : "\n" + supplierBreakdown(w, unit));
     if (plan.type === "tiered") {
       lines.push("予約人数に応じて、参加者全員に該当する1名単価を適用。記載のない人数は要確認。");
       for (const tier of plan.tiers) lines.push(`${range(tier.minPeople, tier.maxPeople)}で申込 → ${prices(tier.retail, tier.wholesale, "／名")}`);
