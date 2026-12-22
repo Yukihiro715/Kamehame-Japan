@@ -6,8 +6,8 @@ export const BUS_GUIDES: Article[] = [
     date: "2026-12-22",
     minutes: 5,
     experiences: [],
-    img: "/images/journal/osaka-pass-0-ja.svg",
-    alt: "大阪メトロの1日券料金",
+    img: "/images/journal/osaka-midosuji-shin-osaka.webp",
+    alt: "新大阪駅の大阪メトロ御堂筋線30000系車両",
     relatedArticles: [
       "kansai-airport-to-namba-icoca",
       "kyoto-station-to-kiyomizudera-bus",
@@ -23,6 +23,7 @@ export const BUS_GUIDES: Article[] = [
           "## 券売機の前で、まず今日の行き先を確認",
           "大阪で地下鉄に3回乗る予定なら、最初に[Osaka Metroの運賃検索](https://kensaku.osakametro.co.jp/route/sp/dia)で、改札を出る駅ごとに運賃を調べましょう。途中で電車を乗り換えても、改札内でそのまま乗り継ぐなら、乗った電車の本数で数えると運賃を高く見積もってしまいます。",
           "次に合計額を、駅の券売機で買える[エンジョイエコカード](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)と比べます。大人は平日820円、土日祝620円。小児はどちらも310円です。",
+          {"type": "photos", "photos": [{"src": "/images/journal/osaka-pass-0-ja.svg", "href": "/images/journal/osaka-pass-0-ja.svg", "label": "1日券の大人料金と小児料金 — 平日 ¥820, 土日祝 ¥620, 小児 ¥310 · KAMEHAME JAPAN", "alt": "1日券の大人料金と小児料金 — 平日 ¥820, 土日祝 ¥620, 小児 ¥310"}]},
           "たとえば、大人が190円の区間を3回乗ると570円。土日祝でも都度払いが50円安くなります。では、梅田からミナミへ足を延ばすとどうでしょう。",
           "## 梅田から道頓堀と新世界へ行くと、3回でいくら？",
           "梅田に泊まり、なんばで降りて道頓堀を散策。午後は動物園前で降りて新世界を歩き、夜は梅田へ戻るコースです。3区間とも御堂筋線を利用し、各駅でいったん改札を出ます。",
@@ -143,12 +144,13 @@ export const BUS_GUIDES: Article[] = [
               "[Osaka Metro｜エンジョイエコカード](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
               "[普通運賃表](https://subway.osakametro.co.jp/guide/fare/fare/price.php)・[小児運賃](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php)・[経路検索](https://kensaku.osakametro.co.jp/route/sp/dia)",
               "[年末年始の運行案内](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php)・[おでかけKID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
-              "[電話での問い合わせ](https://subway.osakametro.co.jp/othercontact_tel.php)"
+              "[電話での問い合わせ](https://subway.osakametro.co.jp/othercontact_tel.php)",
+              "扉写真 · [S5A-0043 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%28JPN-Osaka%29_Midosuji_Line_30000_series_31617F_%40_Shin-Osaka_2024-11-17.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · WebP"
             ]
           }
         ],
-        img: "/images/journal/osaka-pass-0-ja.svg",
-        alt: "1日券の大人料金と小児料金 — 平日 ¥820, 土日祝 ¥620, 小児 ¥310"
+        img: "/images/journal/osaka-midosuji-shin-osaka.webp",
+        alt: "新大阪駅の大阪メトロ御堂筋線30000系車両"
       },
       en: {
         title: "Is the Osaka Metro One-Day Pass Worth It? Umeda, Namba and Dobutsuen-mae with Kids",
@@ -159,6 +161,7 @@ export const BUS_GUIDES: Article[] = [
           "## At the ticket machine, check today’s stops first",
           "Planning three subway trips? Use [Osaka Metro’s fare search](https://kensaku.osakametro.co.jp/route/sp/dia) for each leg ending at a station where you exit the gates. Counting trains can overstate the price when you transfer inside the gates.",
           "Compare the total with the [Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) sold at station ticket machines. Adults pay ¥820 on weekdays or ¥620 on weekends and public holidays. Children pay ¥310 either way.",
+          {"type": "photos", "photos": [{"src": "/images/journal/osaka-pass-0-en.svg", "href": "/images/journal/osaka-pass-0-en.svg", "label": "Day pass for adults and children — Weekday ¥820, Weekend / holiday ¥620, Child ¥310 · KAMEHAME JAPAN", "alt": "Day pass for adults and children — Weekday ¥820, Weekend / holiday ¥620, Child ¥310"}]},
           "Three ¥190 rides cost an adult ¥570, saving ¥50 even on weekends and holidays. What if you travel from Umeda down to Minami?",
           "## Three rides from Umeda to Dotonbori and Shinsekai and back",
           "Stay in Umeda, get off at Namba for Dotonbori, explore Shinsekai from Dobutsuen-mae in the afternoon and return to Umeda at night. Take the Midosuji Line throughout, exiting the gates at each stop.",
@@ -279,12 +282,13 @@ export const BUS_GUIDES: Article[] = [
               "[Osaka Metro | Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
               "[Fares](https://subway.osakametro.co.jp/guide/fare/fare/price.php) · [Child fares](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php) · [Route search](https://kensaku.osakametro.co.jp/route/sp/dia)",
               "[New Year timetable](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php) · [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
-              "[Telephone assistance](https://subway.osakametro.co.jp/othercontact_tel.php)"
+              "[Telephone assistance](https://subway.osakametro.co.jp/othercontact_tel.php)",
+              "Cover photo · [S5A-0043 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%28JPN-Osaka%29_Midosuji_Line_30000_series_31617F_%40_Shin-Osaka_2024-11-17.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · WebP"
             ]
           }
         ],
-        img: "/images/journal/osaka-pass-0-en.svg",
-        alt: "Day pass for adults and children — Weekday ¥820, Weekend / holiday ¥620, Child ¥310"
+        img: "/images/journal/osaka-midosuji-shin-osaka.webp",
+        alt: "Osaka Metro Midosuji Line 30000 series train at Shin-Osaka Station"
       },
       es: {
         title: "¿Compensa el pase de un día del metro de Osaka? De Umeda a Namba y Dobutsuen-mae con niños",
@@ -295,6 +299,7 @@ export const BUS_GUIDES: Article[] = [
           "## Antes de comprar, revisa las paradas de hoy",
           "¿Vas a hacer tres viajes? Consulta el [buscador de Osaka Metro](https://kensaku.osakametro.co.jp/route/sp/dia) por tramos hasta cada estación donde salgas del recinto tarifario. Contar trenes puede inflar el precio si cambias de línea sin salir.",
           "Compara el total con la [Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) de las máquinas de las estaciones. Cuesta 820 yenes por adulto en días laborables y 620 los fines de semana y festivos. Los niños pagan 310 cualquier día.",
+          {"type": "photos", "photos": [{"src": "/images/journal/osaka-pass-0-es.svg", "href": "/images/journal/osaka-pass-0-es.svg", "label": "Pase diario para adultos y niños — Laborable ¥820, Fin de semana / festivo ¥620, Niño ¥310 · KAMEHAME JAPAN", "alt": "Pase diario para adultos y niños — Laborable ¥820, Fin de semana / festivo ¥620, Niño ¥310"}]},
           "Tres viajes de 190 yenes suman 570 por adulto, 50 menos incluso en fin de semana o festivo. ¿Qué pasa si bajas de Umeda a Minami?",
           "## Tres viajes desde Umeda a Dotonbori y Shinsekai y regreso",
           "Si duermes en Umeda, baja en Namba para recorrer Dotonbori. Por la tarde visita Shinsekai desde Dobutsuen-mae y vuelve de noche a Umeda. Usa la línea Midosuji en los tres tramos y sal por los tornos en cada destino.",
@@ -415,12 +420,13 @@ export const BUS_GUIDES: Article[] = [
               "[Osaka Metro | Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
               "[Tarifas](https://subway.osakametro.co.jp/guide/fare/fare/price.php) · [Tarifas infantiles](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php) · [Rutas](https://kensaku.osakametro.co.jp/route/sp/dia)",
               "[Horarios de Año Nuevo](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php) · [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
-              "[Atención telefónica](https://subway.osakametro.co.jp/othercontact_tel.php)"
+              "[Atención telefónica](https://subway.osakametro.co.jp/othercontact_tel.php)",
+              "Foto de portada · [S5A-0043 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%28JPN-Osaka%29_Midosuji_Line_30000_series_31617F_%40_Shin-Osaka_2024-11-17.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · WebP"
             ]
           }
         ],
-        img: "/images/journal/osaka-pass-0-es.svg",
-        alt: "Pase diario para adultos y niños — Laborable ¥820, Fin de semana / festivo ¥620, Niño ¥310"
+        img: "/images/journal/osaka-midosuji-shin-osaka.webp",
+        alt: "Tren de la serie 30000 de la línea Midosuji del metro de Osaka en Shin-Osaka"
       },
       fr: {
         title: "Le pass journée du métro d’Osaka est-il rentable ? Umeda, Namba et Dobutsuen-mae en famille",
@@ -431,6 +437,7 @@ export const BUS_GUIDES: Article[] = [
           "## Au distributeur, vérifiez vos arrêts du jour",
           "Trois trajets prévus ? Consultez le [calculateur d’Osaka Metro](https://kensaku.osakametro.co.jp/route/sp/dia) pour chaque parcours jusqu’à la sortie des portillons. Compter les trains surestime le prix si vous changez de ligne sans sortir.",
           "Comparez avec l’[Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php) vendue aux distributeurs en station. Adultes, 820 yens en semaine ou 620 le week-end et les jours fériés. Enfants, 310 yens tous les jours.",
+          {"type": "photos", "photos": [{"src": "/images/journal/osaka-pass-0-fr.svg", "href": "/images/journal/osaka-pass-0-fr.svg", "label": "Pass adulte et enfant — Semaine ¥820, Week-end / jour férié ¥620, Enfant ¥310 · KAMEHAME JAPAN", "alt": "Pass adulte et enfant — Semaine ¥820, Week-end / jour férié ¥620, Enfant ¥310"}]},
           "Trois trajets à 190 yens coûtent 570 yens par adulte, soit 50 de moins même le week-end ou un jour férié. Et si vous descendez d’Umeda vers Minami ?",
           "## Trois trajets pour voir Dotonbori et Shinsekai depuis Umeda",
           "Si vous logez à Umeda, descendez à Namba pour découvrir Dotonbori. L’après-midi, explorez Shinsekai depuis Dobutsuen-mae et rentrez le soir à Umeda. Prenez la ligne Midosuji pour les trois trajets et sortez des portillons à chaque destination.",
@@ -551,12 +558,13 @@ export const BUS_GUIDES: Article[] = [
               "[Osaka Metro | Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
               "[Tarifs](https://subway.osakametro.co.jp/guide/fare/fare/price.php) · [Tarifs enfants](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php) · [Itinéraires](https://kensaku.osakametro.co.jp/route/sp/dia)",
               "[Horaires du Nouvel An](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php) · [Odekake KID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
-              "[Assistance téléphonique](https://subway.osakametro.co.jp/othercontact_tel.php)"
+              "[Assistance téléphonique](https://subway.osakametro.co.jp/othercontact_tel.php)",
+              "Photo de couverture · [S5A-0043 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%28JPN-Osaka%29_Midosuji_Line_30000_series_31617F_%40_Shin-Osaka_2024-11-17.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · WebP"
             ]
           }
         ],
-        img: "/images/journal/osaka-pass-0-fr.svg",
-        alt: "Pass adulte et enfant — Semaine ¥820, Week-end / jour férié ¥620, Enfant ¥310"
+        img: "/images/journal/osaka-midosuji-shin-osaka.webp",
+        alt: "Rame série 30000 de la ligne Midosuji du métro d’Osaka à Shin-Osaka"
       },
       "zh-tw": {
         title: "大阪地鐵一日券搭幾次才划算？親子遊梅田、難波、動物園前票價比較",
@@ -567,6 +575,7 @@ export const BUS_GUIDES: Article[] = [
           "## 站在售票機前，先確認今天的目的地",
           "預計搭3趟地鐵，先用[大阪地鐵票價查詢](https://kensaku.osakametro.co.jp/route/sp/dia)，以每次出閘的車站為終點分段查價。在閘內轉車若按搭乘列車的班數計算，容易高估車資。",
           "將合計與車站售票機販售的[Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)比較。成人平日820日圓，週末及國定假日620日圓，兒童一律310日圓。",
+          {"type": "photos", "photos": [{"src": "/images/journal/osaka-pass-0-zh-tw.svg", "href": "/images/journal/osaka-pass-0-zh-tw.svg", "label": "一日券成人及兒童票價 — 平日 ¥820, 週末及國定假日 ¥620, 兒童 ¥310 · KAMEHAME JAPAN", "alt": "一日券成人及兒童票價 — 平日 ¥820, 週末及國定假日 ¥620, 兒童 ¥310"}]},
           "成人搭3趟190日圓的區間共570日圓，即使假日也比一日券便宜50日圓。若從梅田往南區又如何？",
           "## 從梅田去道頓堀與新世界再回來，3趟多少錢？",
           "住在梅田，到難波下車逛道頓堀，下午從動物園前站逛新世界，晚上回梅田。3段都搭御堂筋線，每站抵達後均出閘。",
@@ -687,12 +696,13 @@ export const BUS_GUIDES: Article[] = [
               "[大阪地鐵｜Enjoy Eco Card](https://subway.osakametro.co.jp/guide/page/enjoy-eco.php)",
               "[普通票價](https://subway.osakametro.co.jp/guide/fare/fare/price.php)・[兒童票價](https://subway.osakametro.co.jp/guide/fare/various_fares/child_fare/josya-ryokin_child.php)・[路線查詢](https://kensaku.osakametro.co.jp/route/sp/dia)",
               "[跨年班表](https://subway.osakametro.co.jp/guide/relief_service/2026_2027_nenmatsunenshi_dia.php)・[おでかけKID'S PASS](https://subway.osakametro.co.jp/news/news/other/20261210_odekake_kids_pass.php)",
-              "[電話諮詢](https://subway.osakametro.co.jp/othercontact_tel.php)"
+              "[電話諮詢](https://subway.osakametro.co.jp/othercontact_tel.php)",
+              "封面照片 · [S5A-0043 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%28JPN-Osaka%29_Midosuji_Line_30000_series_31617F_%40_Shin-Osaka_2024-11-17.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · WebP"
             ]
           }
         ],
-        img: "/images/journal/osaka-pass-0-zh-tw.svg",
-        alt: "一日券成人及兒童票價 — 平日 ¥820, 週末及國定假日 ¥620, 兒童 ¥310"
+        img: "/images/journal/osaka-midosuji-shin-osaka.webp",
+        alt: "新大阪站的大阪地鐵御堂筋線30000系列車"
       },
     }
   },
