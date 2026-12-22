@@ -10,6 +10,7 @@ import { GOLF_ADS_CONSENT, golfPage, initGolfLanding, setGolfAdsConsent } from "
 
 const golfDisclosure: Record<Lang, string> = {
   en: "With your consent, OpenAI also measures golf enquiries and payments from ChatGPT ads.",
+  ko: "With your consent, OpenAI also measures golf enquiries and payments from ChatGPT ads.",
   ja: "同意すると、OpenAIもChatGPT広告経由のゴルフのお問い合わせ・決済を計測します。",
   es: "Con tu consentimiento, OpenAI también mide las consultas y los pagos de golf procedentes de anuncios de ChatGPT.",
   fr: "Avec votre accord, OpenAI mesure aussi les demandes et paiements de golf issus des publicités ChatGPT.",

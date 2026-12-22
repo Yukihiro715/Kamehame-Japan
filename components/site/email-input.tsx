@@ -13,6 +13,7 @@ import type { Lang } from "@/lib/i18n";
 const COMMON = ["gmail.com", "icloud.com", "yahoo.com", "outlook.com", "hotmail.com", "me.com", "live.com", "aol.com", "msn.com", "proton.me", "protonmail.com"];
 const BY_LANG: Record<Lang, string[]> = {
   en: ["gmail.com", "icloud.com", "yahoo.com", "outlook.com", "hotmail.com", "hotmail.co.uk", "yahoo.co.uk", "btinternet.com", "yahoo.com.au", "bigpond.com"],
+  ko: ["gmail.com", "icloud.com", "yahoo.com", "outlook.com", "hotmail.com", "hotmail.co.uk", "yahoo.co.uk", "btinternet.com", "yahoo.com.au", "bigpond.com"],
   es: ["gmail.com", "hotmail.com", "hotmail.es", "yahoo.es", "outlook.com", "outlook.es", "icloud.com", "telefonica.net"],
   ja: ["gmail.com", "icloud.com", "yahoo.co.jp", "outlook.jp", "outlook.com", "hotmail.co.jp", "docomo.ne.jp", "ezweb.ne.jp", "softbank.ne.jp"],
   fr: ["gmail.com", "orange.fr", "hotmail.fr", "outlook.fr", "icloud.com", "free.fr", "wanadoo.fr", "laposte.net", "sfr.fr", "yahoo.fr"],
@@ -65,7 +66,8 @@ export function EmailInput({ lang, name = "email", required, maxLength = 200, in
       />
       {suggestion && suggestion.length <= maxLength && (
         <button type="button" className="email-fix" onClick={() => apply(suggestion)}>
-          {{ en: "Did you mean", ja: "こちらに修正しますか", es: "¿Quisiste decir", fr: "Vouliez-vous dire", "zh-tw": "您是指" }[lang]} {suggestion}?
+          {{ en: "Did you mean",
+  ko: "Did you mean", ja: "こちらに修正しますか", es: "¿Quisiste decir", fr: "Vouliez-vous dire", "zh-tw": "您是指" }[lang]} {suggestion}?
         </button>
       )}
       {items.length > 0 && (

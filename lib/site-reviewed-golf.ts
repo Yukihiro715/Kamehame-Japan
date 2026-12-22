@@ -41,7 +41,7 @@ export const SITE_GOLF_REVIEW_HEADER = "x-kh-site-golf-review";
 export function isSiteGolfReviewPage(hostname: string, pathname: string, environment?: string): boolean {
   return hostname === "kamehame-japan.com" && environment !== "staging" && (
     pathname === "/" ||
-    /^\/(en|es|ja|fr|zh-tw)(?:\/(?:sports|golf|tokyo|experiences|golf-tours|tokyo\/mt-fuji-golf-day))?\/?$/.test(pathname)
+    /^\/(en|es|ja|fr|zh-tw|ko)(?:\/(?:sports|golf|tokyo|experiences|golf-tours|tokyo\/mt-fuji-golf-day))?\/?$/.test(pathname)
   );
 }
 

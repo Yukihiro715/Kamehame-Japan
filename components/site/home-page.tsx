@@ -22,6 +22,7 @@ import type { PopularItem } from "@/lib/popular";
 /** The shared-bus golf tours as a "Popular right now" card (app/[lang]/golf-bus/; ranked apart from the course booking service). */
 const BUS_CARD: Record<Lang, { title: string; meta: string; alt: string }> = {
   en: { title: "Shared Bus Golf Tours from Tokyo", meta: "18 holes, round-trip bus", alt: "The blue shared bus that takes golfers from Tokyo to the course" },
+  ko: { title: "도쿄 출발 골프 버스 투어", meta: "18홀, 왕복 버스 포함", alt: "도쿄에서 골프장까지 운행하는 파란색 셔틀버스" },
   ja: { title: "東京発・乗合バスゴルフツアー", meta: "18ホール・往復バス", alt: "東京からゴルフ場へ向かう青い乗合バス" },
   es: { title: "Golf en autobús compartido desde Tokio", meta: "18 hoyos, autobús de ida y vuelta", alt: "El autobús azul compartido que lleva a los golfistas de Tokio al campo" },
   fr: { title: "Golf en bus partagé au départ de Tokyo", meta: "18 trous, bus aller-retour", alt: "Le bus bleu partagé qui emmène les golfeurs de Tokyo au parcours" },
@@ -31,6 +32,7 @@ const BUS_CARD: Record<Lang, { title: string; meta: string; alt: string }> = {
 /** The manga sound effect on each city card and the place its photo shows. */
 const CITY_SFX: Record<string, { text: string; quiet?: boolean }> = { tokyo: { text: "ドドンッ" }, kyoto: { text: "しん…", quiet: true }, osaka: { text: "ワイワイ" }, nagoya: { text: "ドン" }, okinawa: { text: "ざざーん", quiet: true }, kanazawa: { text: "しとしと", quiet: true }, himeji: { text: "どーん" }, matsuyama: { text: "ほかほか", quiet: true }, yakushima: { text: "ざわ…", quiet: true }, hiroshima: { text: "ゆらり", quiet: true }, hakuba: { text: "しんしん", quiet: true }, shiga: { text: "コトン", quiet: true } };
 const CITY_PLACE: Record<string, string> = { tokyo: "Sensō-ji · Asakusa", kyoto: "Yasaka-dōri · Higashiyama", osaka: "Dōtonbori · Namba", nagoya: "Nagoya Castle · Naka-ku", okinawa: "Cape Manzamo · Onna", kanazawa: "Higashi Chaya · Kanazawa", himeji: "Himeji Castle · Himeji", matsuyama: "Dōgo Onsen · Matsuyama", yakushima: "Shiratani Unsuikyō · Yakushima", hiroshima: "Itsukushima torii · Miyajima", hakuba: "Northern Alps · Hakuba", shiga: "Shigaraki · Koka" };
+const CITY_PLACE_KO: Record<string, string> = { tokyo: "센소지 · 아사쿠사", kyoto: "야사카도리 · 히가시야마", osaka: "도톤보리 · 난바", nagoya: "나고야성 · 나카구", okinawa: "만자모 · 온나", kanazawa: "히가시차야 거리 · 가나자와", himeji: "히메지성 · 히메지", matsuyama: "도고 온천 · 마쓰야마", yakushima: "시라타니 운스이쿄 · 야쿠시마", hiroshima: "이쓰쿠시마 신사 도리이 · 미야지마", hakuba: "북알프스 · 하쿠바", shiga: "시가라키 · 고카" };
 
 const COPY = {
   en: {
@@ -87,6 +89,61 @@ const COPY = {
     reviewPh: "Guest reviews, from confirmed bookings only", reviewPhSub: "The first reviews appear here as they come in.",
     closingP: "Travelling as a group, or dreaming of something one-of-a-kind?",
     closingTitle: ["We'll shape Japan", "around your story."], closingCta: "Plan a private experience",
+  },
+  ko: {
+    heroEyebrow: "엄선한 일본 현지 체험",
+    themesH: "나만의 일본을 발견하세요.",
+    themes: [
+      { t: "음식과 술", s: "라멘 / 스시 / 사케", img: "/images/ramen-noodle-machine.jpg", mark: "食", href: "food" },
+      { t: "예술과 공예", s: "서예 / 장인의 기술", img: "/images/kanji-works-table.jpg", mark: "書", href: "arts-crafts" },
+      { t: "전통과 문화", s: "게이코 / 다도 / 기모노", img: "/images/geiko-dance.jpg", mark: "芸", href: "tradition" },
+      { t: "웰니스와 뷰티", s: "약초 목욕 / 네일 아트", img: "/images/clinic-courtyard.webp", mark: "湯", href: "wellness-beauty" },
+      { t: "스포츠와 야외 활동", s: "골프 / 스모", img: "/images/cat-sumo.jpg", mark: "武", href: "sports" },
+    ], comingSoon: "공개 예정",
+    heroTitle: ["일본을", "눈으로 보고,", "직접 경험하세요."],
+    heroLede: "음식과 공예부터 대중문화와 특별한 장소에서의 단독 체험까지, 평범한 여행 일정에서는 만나기 어려운 일본을 경험해 보세요. 모든 체험을 하나하나 엄선했습니다.",
+    heroCta: "체험 둘러보기", heroLink: "도시별로 보기",
+    heroBubble: "시범을 지켜보기만 하지 마세요. 이 자리는 여러분의 자리입니다.", heroSpeaker: "— 체험 진행자",
+    trustEyebrow: "KAMEHAME을 선택하는 이유", trustTitle: ["엄선한 체험으로", "일본을 만나세요."],
+    trust: [
+      { h: "좋은 체험을 직접 고릅니다.", p: "일본에서 보내는 소중한 시간을 들일 만하다고 생각하는 체험만 소개합니다." },
+      { h: "현장에 한 걸음 더 가까이.", p: "현업 전문가부터 지역을 잘 아는 안내자까지, 여러분이 만나고 싶었던 일본의 문화와 공예, 음식과 예술, 그 장소를 만들어 가는 사람들을 만나세요." },
+      { h: "알기 쉽게, 예약은 간편하게.", p: "가격, 포함 사항과 집합 장소를 명확하게 알려 드립니다. 전 과정에서 영어로 도움을 받으실 수 있고, 통역이 필요한 체험에는 통역 가이드가 포함됩니다." },
+    ],
+    trustSeal: "소규모 인원 · 현지 진행자 · 엄선한 체험",
+    craftQuote: "시범을 지켜보기만 하지 마세요. 이 자리는 여러분의 자리입니다.", craftSpeaker: "— 체험 진행자",
+    craftAlt: "기모노를 입은 다도 진행자가 손님 앞 다다미 위에 찻사발을 놓는 모습",
+    cityEyebrow: "여행지 선택", cityTitle: (n: number) => [`${n}개의 도시,`, "수많은 이야기."],
+    cityLead: "머무를 곳을 먼저 고른 뒤 그 지역만의 매력을 만들어 온 사람들과 문화를 찾아보세요.",
+    cityTaglines: { tokyo: ["빠르게 움직이는 도시,", "오래 이어진 손기술."], kyoto: ["고요한 의식,", "살아 숨 쉬는 전통."], osaka: ["떠들썩한 주방,", "활짝 열린 마음."], nagoya: ["성곽을 품은 마을,", "오늘도 바쁜 산업 도시."], okinawa: ["섬의 시간으로 만나는", "또 다른 일본."], kanazawa: ["금박의 빛,", "정원의 고요함."], himeji: ["하얀 성은", "지금도 그 자리에."], matsuyama: ["오랜 온천과", "푸른빛과 흰빛의 도자기."], yakushima: ["오래된 삼나무,", "이끼와 바다."], hiroshima: ["물 위에 떠 있는 도리이,", "산과 온천."], hakuba: ["깊이 쌓인 눈.", "고요한 숲."], shiga: ["오래된 가마.", "장인의 손길."] },
+    cityAlts: {
+      tokyo: "도쿄 아사쿠사 센소지의 야간 조명이 켜진 오층탑",
+      kyoto: "새벽 교토 히가시야마의 등불이 늘어선 야사카도리와 야사카탑",
+      osaka: "등불과 배, 네온사인이 어우러진 오사카 도톤보리 운하의 밤",
+      nagoya: "밤에 조명이 켜진 나고야성 천수각",
+      okinawa: "오키나와 동중국해가 내려다보이는 만자모 절벽",
+      kanazawa: "가나자와 히가시차야 거리 골목에 늘어선 목조 찻집",
+      himeji: "벚꽃과 해자를 가로지르는 붉은 다리 너머 히메지성",
+      matsuyama: "밤에 불을 밝힌 마쓰야마 도고 온천 본관 목조 건물",
+      yakushima: "야쿠시마 시라타니 운스이쿄의 이끼 덮인 나무와 바위",
+      hiroshima: "히로시마 미야지마의 해 질 녘 이쓰쿠시마 신사 대형 도리이",
+      hakuba: "하쿠바 이와타케 스키장 너머 눈 덮인 북알프스 봉우리",
+      shiga: "시가라키 매장 선반에 놓인 도자기 너구리 인형",
+    },
+    kicker: ["관심사로 찾기", (n: number) => `${n}가지 일본 체험`], catTitle: "마음이 가는 대로 골라 보세요.",
+    catTypes: { calligraphy: "붓과 먹", golf: "스포츠와 풍경", kendo: "검의 길", ramen: "음식 문화", sushi: "음식 문화", sumo: "살아 있는 전통", "tea-ceremony": "마음을 가다듬는 의식", kimono: "공예와 스타일", geisha: "공연 예술", swordsmith: "전통 공예", "anime-nail-art": "대중문화", idol: "대중문화" } as Record<string, string>,
+    toursCard: { title: "프라이빗 투어", type: "나만을 위한 여행" },
+    campaignLabel: "이벤트", popEyebrow: "요즘 인기 있는 체험", popTitle: ["여행객들이", "자주 예약하는 체험"], expEyebrow: "나만의 일본을 발견하세요.", expTitle: ["맛보고 만들고,", "만나고 즐기세요."], expLink: "모든 체험 보기",
+    featureEyebrow: "예약 접수 중", featureCta: "체험 보기",
+    tourEyebrow: "전용 가이드와 함께하는 하루", tourTitle: ["체험이 곧", "여행이 됩니다."],
+    tourBody: "도쿄나 교토에서 자격을 갖춘 전담 가이드와 하루를 보내세요. 원하는 수업을 중심으로 관심사에 맞춰 여행 일정을 짜 드립니다.",
+    tourDetails: ["8 hours", "개인 그룹", "도쿄 / 교토"], tourCta: "프라이빗 투어 보기",
+    tourAlt: "후시미 이나리 신사 참배길의 붉은 도리이와 석등",
+    reviewEyebrow: "안심하고 예약하세요", reviewTitle: ["꼼꼼히 확인하고 예약한 여행,", "평생 기억할 추억으로."],
+    reviewBody: "결제 전에 포함 사항, 집합 장소와 취소 조건을 안내합니다. 체험이 끝나면 모든 참가자에게 후기를 요청합니다. 예약이 확인된 분만 작성할 수 있으며 내용은 원문 그대로 게시합니다.",
+    reviewPh: "예약이 확인된 참가자의 후기", reviewPhSub: "후기가 등록되면 여기에 표시됩니다.",
+    closingP: "단체 여행을 준비 중이신가요? 세상에 하나뿐인 체험을 찾으시나요?",
+    closingTitle: ["여러분의 이야기에 맞춰", "일본 여행을 설계합니다."], closingCta: "단독 체험 계획하기",
   },
   es: {
     heroEyebrow: "Experiencias seleccionadas en Japón",
@@ -510,7 +567,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
                   <span className={`sfx ${CITY_SFX[city.slug].quiet ? "quiet" : ""}`} aria-hidden="true">{CITY_SFX[city.slug].text}</span>
                   <div>
                     <p>{tag[0]}<br />{tag[1]}</p><h3>{city.title}</h3>
-                    <small className="city-place">{CITY_PLACE[city.slug]}</small>
+                    <small className="city-place">{(lang === "ko" ? CITY_PLACE_KO : CITY_PLACE)[city.slug]}</small>
                   </div>
                   <span className="circle-arrow"><ArrowDownRight /></span>
                 </Link>

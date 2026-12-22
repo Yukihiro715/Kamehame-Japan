@@ -20,6 +20,7 @@ export function CancellationTable({ exp, text, lang }: { exp: Pick<Experience, "
               const time = exp.cancellationCutoffTime;
               const labels = {
                 en: [`Until ${time} Japan time ${days} days before`, "After that deadline, including no-shows"],
+  ko: [`Until ${time} Japan time ${days} days before`, "After that deadline, including no-shows"],
                 ja: [`${days}日前の${time}（日本時間）まで`, "上記の締切後・無連絡不参加"],
                 fr: [`Jusqu’à ${time} (heure du Japon), ${days} jours avant`, "Après cette échéance, y compris en cas d’absence"],
                 es: [`Hasta las ${time} (hora de Japón), ${days} días antes`, "Después de ese plazo, incluida la no presentación"],

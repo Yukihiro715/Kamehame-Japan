@@ -3,8 +3,8 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import worker from "../dist/server/index.js";
 
-async function render(path) {
-  const response = await worker.fetch(new Request(`https://kamehame-japan.com${path}`, { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
+async function render(path, host = "kamehame-japan.com") {
+  const response = await worker.fetch(new Request(`https://${host}${path}`, { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
   assert.equal(response.status, 200, path);
   return response.text();
 }
@@ -35,7 +35,7 @@ test("the separate registration page is noindex and keeps the existing partner d
   assert.match(html, /ご相談後、担当者からご案内した事業者様向け/);
   assert.match(html, /href="\/business\/"/);
   assert.match(html, /貴社へのお支払額の希望/);
-  const dashboard = await render("/partner/");
+  const dashboard = await render("/", "partners.kamehame-japan.com");
   assert.doesNotMatch(dashboard, /インバウンド集客の、/);
   assert.match(dashboard, /パートナー向け管理画面/);
 });

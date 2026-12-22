@@ -78,6 +78,60 @@ const ABOUT: Record<Lang, AboutCopy> = {
       cta: "See all experiences",
     },
   },
+  ko: {
+    title: "회사 소개",
+    metaDescription:
+      "KAMEHAME JAPAN이 도쿄와 교토, 오사카 등에서 현업 장인과 함께하는 소규모 단독 문화 체험을 준비하는 이유와 통역 가이드가 여행의 경험을 어떻게 바꾸는지 소개합니다.",
+    lead:
+      "일본을 방문하는 여행객을 위한 문화 체험은 대부분 많은 인원을 받도록 구성됩니다. 저희는 가르치는 사람을 중심에 둡니다.",
+    sections: [
+      {
+        heading: "시작하게 된 이유",
+        body: [
+          "일본은 겉으로 보이는 풍경은 아낌없이 보여 주지만 그 안쪽으로 들어가기는 쉽지 않습니다. 아침 6시에 스모 도장 앞에 서 있거나 일주일 내내 저녁마다 기온의 찻집을 지나쳐도 문턱을 넘지 못할 수 있습니다. 사람들이 불친절해서가 아니라 어디서부터 어떻게 시작할지 알기 어렵기 때문입니다.",
+          "그 문을 여는 방법은 늘 소개였습니다. 믿을 만한 사람을 통해 다른 사람에게 이름을 전하는 일입니다. 일본의 전통 예능계인 가류카이는 300년 동안 그렇게 이어져 왔고 오늘날에도 많은 공예 분야가 마찬가지입니다. 저희는 시간을 들여 그런 인연을 쌓습니다. 도쿄에 사흘밖에 머물지 못하고 누구에게 말을 걸어야 할지 모르는 여행객도 그 문을 열 수 있도록 돕습니다.",
+        ],
+      },
+      {
+        heading: "소규모로 진행하는 이유",
+        body: [
+          "저희가 판매하는 모든 체험은 단독 또는 그에 가까운 형태로 진행합니다. 장인 곁에서 배울 수 있는 여건을 만들기 위해서입니다. 두 사람을 가르치는 장인은 여러분이 정말 궁금한 점에 답할 수 있습니다. 스무 사람 앞에서는 수업이 공연에 가까워집니다.",
+          "그만큼 판매할 수 있는 횟수도 줄어듭니다. 스시 카운터의 요리사는 한 명이고 손님을 맞을 수 있는 저녁도 한정되어 있습니다. 늘 예약할 수 있다고 표시하는 대신 실제로 가능한 날짜를 안내하고 싶습니다.",
+        ],
+      },
+      {
+        heading: "체험의 일부가 되는 통역",
+        body: [
+          "An interpreter guide comes with every booking, and we think of that as the product rather than an add-on. Watching someone shape rice in silence is pleasant. Asking why the rice is at body temperature, hearing the answer, and then asking the follow-up — that is the thing you will still be describing to people a year later.",
+          "가이드는 언어뿐 아니라 해당 기술에 대해서도 미리 배웁니다. 언제 통역하고 언제 한 걸음 물러나야 할지 알고 있습니다.",
+        ],
+      },
+    ],
+    promises: [
+      {
+        heading: "현장에서 일하는 전문가",
+        body: "여러분이 만나는 사람들은 모두 실제로 그 일을 하는 분들입니다. 배우를 고용하거나 단체 관광객에게 시범만 보여 주는 시설을 이용하지 않습니다.",
+      },
+      {
+        heading: "정직한 예약 안내",
+        body: "원하는 날짜에 예약할 수 없으면 그대로 말씀드립니다. 일부 체험은 시설에 일정을 확인한 뒤 예약이 확정되며 이 절차도 미리 안내합니다.",
+      },
+      {
+        heading: "명확한 요금 안내",
+        body: "The price you see includes the interpreter guide and the session itself. Anything not included is written on the page, not discovered on the day.",
+      },
+      {
+        heading: "제휴 시설의 사생활 보호",
+        body: "일부 시설에서는 예약이 확정될 때까지 이름과 주소를 공개하지 말아 달라고 요청합니다. 저희는 그 뜻을 존중합니다. 그렇게 해야 손님을 맞을 수 있는 곳도 많기 때문입니다.",
+      },
+    ],
+    closing: {
+      heading: "오후 한나절부터 시작하세요",
+      body:
+        "체험에 맞춰 여행 전체를 다시 계획할 필요는 없습니다. 두 시간짜리 체험 하나를 넣고 나머지 일정은 그대로 즐기세요.",
+      cta: "모든 체험 보기",
+    },
+  },
   es: {
     title: "Nuestra filosofía",
     metaDescription:
@@ -336,6 +390,103 @@ const FAQ: Record<Lang, FaqCopy> = {
       heading: "Still deciding?",
       body: "Tell us the dates you are in Japan and what interests you, and we will say honestly what is worth your afternoon.",
       cta: "Browse experiences",
+    },
+  },
+  ko: {
+    title: "자주 묻는 질문",
+    metaDescription:
+      "도쿄와 교토, 오사카 등에서 문화 체험을 예약하기 전에 자주 묻는 예약 방법, 언어, 시기, 복장, 식단 및 취소 관련 질문에 답합니다.",
+    lead: "찾는 답이 없다면 문의해 주세요. 담당자가 직접 답변하며 보통 당일에 회신합니다.",
+    groups: [
+      {
+        heading: "예약",
+        items: [
+          {
+            q: "얼마나 일찍 예약해야 하나요?",
+            a: "대부분의 체험은 2~4주 전에 예약하면 여유가 있습니다. 교토 마이코·게이코 연회는 적어도 3일 전에 신청해야 하며 봄과 가을에는 빠르게 마감됩니다. 날짜가 임박했더라도 취소 자리가 생길 수 있으니 문의해 주세요.",
+          },
+          {
+            q: "일부 체험의 ‘요청 시 확인’은 무슨 뜻인가요?",
+            a: "시설이 일정을 확인한 뒤 예약이 확정됩니다. 희망 날짜와 인원을 보내 주시면 시설에 확인해 24시간 이내에 답변합니다. 저희가 확정 안내를 드리기 전에는 예약이 확정되지 않습니다. 원하는 날짜를 확보할 수 없으면 바로 알려 드립니다.",
+          },
+          {
+            q: "혼자서도 예약할 수 있나요?",
+            a: "일부 체험은 팀 단위로 요금이 책정되어 최소 2명부터 신청할 수 있습니다. 각 체험 페이지의 인원 안내에서 최소 인원을 확인하세요.",
+          },
+          {
+            q: "교통편이나 호텔 픽업을 제공하나요?",
+            a: "No. Every experience is meet-on-site: you make your own way there and leave when it ends. We send clear directions, the nearest station and walking time once your booking is confirmed.",
+          },
+        ],
+      },
+      {
+        heading: "체험 당일",
+        items: [
+          {
+            q: "제가 사용하는 언어로 안내받을 수 있나요?",
+            a: "Yes. An interpreter guide is included in every booking and stays with you throughout. The master usually teaches in Japanese; your guide carries the conversation both ways, including your questions.",
+          },
+          {
+            q: "정확한 집합 장소는 어디인가요?",
+            a: "예약 확정 후 이메일로 알려 드립니다. 일부 제휴 시설은 예약 확정 전까지 이름과 주소를 공개하지 않도록 요청합니다. 이 경우 체험 페이지에는 상세 주소 대신 지역과 가까운 역을 안내합니다.",
+          },
+          {
+            q: "무엇을 입고 가면 좋을까요?",
+            a: "움직이기 편한 옷을 입으세요. 다다미방에서는 신발을 벗으므로 구멍이 나지 않은 양말을 신으면 마음이 편합니다. 별도 복장 안내가 있는 경우 체험 페이지에 표시됩니다.",
+          },
+          {
+            q: "사진을 찍어도 되나요?",
+            a: "대부분 가능합니다. 많은 체험에서 촬영 시간을 따로 마련합니다. 일부 장소에서는 특정 순서에 촬영을 제한하므로 가이드의 안내에 따라 주세요.",
+          },
+        ],
+      },
+      {
+        heading: "참가 조건",
+        items: [
+          {
+            q: "어린이도 참여할 수 있나요?",
+            a: "체험마다 다릅니다. 각 페이지에 참가 가능 연령이 안내되어 있습니다. 어린이가 참여할 수 있는 체험은 어린이 요금이 더 저렴한 경우가 많습니다.",
+          },
+          {
+            q: "문신이 있어도 참여할 수 있나요?",
+            a: "대부분의 체험은 괜찮습니다. 문신을 가려야 하는 시설은 체험 페이지에 안내합니다. 일본의 문신 관련 제한은 주로 저희가 예약을 대행하지 않는 공중목욕탕과 수영장에 적용됩니다.",
+          },
+          {
+            q: "식단을 조정할 수 있나요?",
+            a: "식사가 제공되는 경우 미리 요청할 수 있습니다. 예약 시 알레르기나 채식, 비건, 할랄 등 필요한 사항을 알려 주세요. 결제 전에 주방에서 가능한 범위를 확인해 드립니다.",
+          },
+          {
+            q: "이동에 제약이 있어도 이용할 수 있나요?",
+            a: "오래된 건물 중에는 계단이 있고 엘리베이터가 없는 곳도 있습니다. 필요한 사항을 알려 주시면 해당 시설에 직접 확인하고 이용이 어려우면 분명히 알려 드립니다.",
+          },
+        ],
+      },
+      {
+        heading: "결제 및 변경",
+        items: [
+          {
+            q: "어떤 통화로 결제하나요?",
+            a: "가격 책정과 결제는 일본 엔화 기준입니다. 카드사가 자체 환율을 적용하므로 실제 청구액은 화면에 표시된 환산 예상액과 조금 다를 수 있습니다.",
+          },
+          {
+            q: "요금에 무엇이 포함되나요?",
+            a: "The session itself and your interpreter guide. Anything not included — a souvenir you keep, an extra performer, shipping a piece home — is listed on the experience page before you book.",
+          },
+          {
+            q: "취소하거나 날짜를 변경할 수 있나요?",
+            a: "Cancellation terms are printed on every experience page, because they differ by venue. Free cancellation ends 7 days before for some and 14 days before for others, and fees rise as the date gets closer. Read the terms on the page you are booking.",
+          },
+          {
+            q: "시설 사정으로 취소되면 어떻게 되나요?",
+            a: "전액 환불됩니다. 대체 날짜를 먼저 제안해 드릴 수 있으면 안내해 드립니다.",
+          },
+        ],
+      },
+    ],
+    closing: {
+      heading: "아직 고민 중이신가요?",
+      body: "일본에 머무는 날짜와 관심사를 알려 주세요. 귀한 오후 시간을 어디에 쓰면 좋을지 솔직하게 추천해 드리겠습니다.",
+      cta: "체험 둘러보기",
     },
   },
   es: {

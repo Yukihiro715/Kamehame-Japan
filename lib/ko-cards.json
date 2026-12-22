@@ -1,0 +1,568 @@
+{
+  "/tokyo/mt-fuji-golf-day/": {
+    "img": "/images/golf-gallery-01-fuji-aerial.webp",
+    "facts": [
+      "일본 전국",
+      "이동 차량 별도 문의",
+      "클럽 브랜드 · 테일러메이드, 캘러웨이, 핑"
+    ]
+  },
+  "/tokyo/nerima-herbal-bath-private-spa/": {
+    "img": "/images/nerima-herbal-bath.webp",
+    "facts": [
+      "도쿄",
+      "약 3시간 30분",
+      "단독 이용 · 1~3명",
+      "일본어 진행 · 번역 자료와 번역 도구 사용"
+    ]
+  },
+  "/kyoto/kyoto-ryokan-beauty-clinic/": {
+    "img": "/images/clinic-entrance.webp",
+    "facts": [
+      "교토",
+      "약 1시간 30분~2시간 30분",
+      "개별실 · 예약당 1~2명",
+      "영어·중국어 응대 · 이용자 언어로 된 동의서"
+    ]
+  },
+  "/tokyo/kanji-name-calligraphy/": {
+    "img": "/images/kanji-hero-results.jpg",
+    "facts": [
+      "도쿄",
+      "약 2시간",
+      "단독 이용 · 2~4명",
+      "영어 수업"
+    ]
+  },
+  "/tokyo/shibuya-ramen-class/": {
+    "img": "/images/ramen-noodle-machine.jpg",
+    "facts": [
+      "도쿄",
+      "90분",
+      "소그룹 · 1~16명",
+      "영어 수업"
+    ]
+  },
+  "/osaka/dotonbori-ramen-class/": {
+    "img": "/images/ramen-osaka-boiling.jpg",
+    "facts": [
+      "오사카",
+      "90분",
+      "일반 수업 1~16명 · 17명 이상 별도 문의",
+      "영어 수업"
+    ]
+  },
+  "/tokyo/tokyo-idol-live-night/": {
+    "img": "/images/idol-live-group.webp",
+    "facts": [
+      "도쿄",
+      "약 2시간",
+      "1~8명 · 다른 관객과 함께 관람",
+      "일본어 공연"
+    ]
+  },
+  "/tokyo/nihonbashi-kendo-experience/": {
+    "img": "/images/kendo-match.jpg",
+    "facts": [
+      "도쿄",
+      "약 2시간",
+      "소그룹 · 1~8명",
+      "영어 수업"
+    ]
+  },
+  "/tokyo/nihonbashi-bushido-experience/": {
+    "img": "/images/bushido-20261022-3.jpg",
+    "facts": [
+      "도쿄",
+      "약 1시간",
+      "소그룹 · 2~8명",
+      "영어 수업"
+    ]
+  },
+  "/tokyo/yotsuya-tea-ceremony/": {
+    "img": "/images/tea-yotsuya-drink.jpg",
+    "facts": [
+      "도쿄",
+      "약 1시간 30분",
+      "소그룹 · 1~10명",
+      "영어 수업"
+    ]
+  },
+  "/tokyo/tokyo-kendo-experience-tour/": {
+    "img": "/images/kendotour-line.jpg",
+    "facts": [
+      "도쿄",
+      "약 1시간 30분~2시간",
+      "단체 · 2~200명",
+      "영어·일본어"
+    ]
+  },
+  "/osaka/osaka-kendo-experience-tour/": {
+    "img": "/images/kendotour-line.jpg",
+    "facts": [
+      "오사카",
+      "약 1시간 30분~2시간",
+      "단체 · 2~200명",
+      "영어·일본어"
+    ]
+  },
+  "/kyoto/kyoto-kendo-experience-tour/": {
+    "img": "/images/kendotour-line.jpg",
+    "facts": [
+      "교토",
+      "약 1시간 30분~2시간",
+      "단체 · 2~200명",
+      "영어·일본어"
+    ]
+  },
+  "/nagoya/nagoya-kendo-experience-tour/": {
+    "img": "/images/kendotour-line.jpg",
+    "facts": [
+      "나고야",
+      "약 1시간 30분~2시간",
+      "단체 · 2~200명",
+      "영어·일본어"
+    ]
+  },
+  "/okinawa/okinawa-kendo-experience-tour/": {
+    "img": "/images/kendotour-line.jpg",
+    "facts": [
+      "오키나와",
+      "약 1시간 30분~2시간",
+      "단체 · 2~200명",
+      "영어·일본어"
+    ]
+  },
+  "/kanazawa/kanazawa-kendo-experience-tour/": {
+    "img": "/images/kendotour-line.jpg",
+    "facts": [
+      "가나자와",
+      "약 1시간 30분~2시간",
+      "단체 · 2~200명",
+      "영어·일본어"
+    ]
+  },
+  "/himeji/himeji-kendo-experience-tour/": {
+    "img": "/images/kendotour-line.jpg",
+    "facts": [
+      "히메지",
+      "약 1시간 30분~2시간",
+      "단체 · 2~200명",
+      "영어·일본어"
+    ]
+  },
+  "/tokyo/samurai-street-walk-kitasenju/": {
+    "img": "/images/samurai-walk-pair.jpg",
+    "facts": [
+      "도쿄",
+      "약 2시간 30분",
+      "단독 이용 · 1~5명",
+      "영어 안내"
+    ]
+  },
+  "/tokyo/tokyo-tate-samurai-sword-experience/": {
+    "img": "/images/tate-swords-window.jpg",
+    "facts": [
+      "도쿄",
+      "약 90분",
+      "단독 이용 · 2~6명",
+      "기초 영어 안내"
+    ]
+  },
+  "/tokyo/kichijoji-japanese-cuisine-class/": {
+    "img": "/images/kichijoji-chef-counter.jpg",
+    "facts": [
+      "도쿄",
+      "2시간",
+      "신청당 2~8명 · 최소 진행 인원 8명",
+      "해외 방문객 대상"
+    ]
+  },
+  "/tokyo/asakusa-english-rakugo-walk/": {
+    "img": "/images/rakugo-performer.jpg",
+    "facts": [
+      "도쿄",
+      "약 4시간",
+      "1~10명",
+      "영어 공연 및 안내"
+    ]
+  },
+  "/tokyo/nihonbashi-japanese-dance-salon/": {
+    "img": "/images/ajl-dance-partner.jpg",
+    "facts": [
+      "도쿄",
+      "약 1시간",
+      "최대 12명",
+      "일본어 공연 · 영어 안내문 제공"
+    ]
+  },
+  "/tokyo/nihonbashi-english-rakugo-salon/": {
+    "img": "/images/ajl-rakugo-partner.jpg",
+    "facts": [
+      "도쿄",
+      "약 1시간",
+      "최대 12명",
+      "영어 공연"
+    ]
+  },
+  "/tokyo/nihonbashi-shamisen-salon/": {
+    "img": "/images/ajl-shamisen-partner.jpg",
+    "facts": [
+      "도쿄",
+      "약 1시간",
+      "최대 12명",
+      "영어 해설 및 영어 안내문 제공"
+    ]
+  },
+  "/kyoto/arashiyama-ninja-experience/": {
+    "img": "/images/partner-arashiyama/kyoto-ninja-800.jpg",
+    "facts": [
+      "교토",
+      "45~60분",
+      "회당 1~12명 · 단독 이용 시 최대 16명",
+      "영어 또는 일본어"
+    ]
+  },
+  "/kyoto/arashiyama-japanese-knife-workshop/": {
+    "img": "/images/partner-arashiyama/kyoto-knife-800.jpg",
+    "facts": [
+      "교토",
+      "약 60분",
+      "1~40명 · 단독 이용 별도 문의",
+      "영어 또는 일본어"
+    ]
+  },
+  "/kyoto/arashiyama-shuriken-casting/": {
+    "img": "/images/partner-arashiyama/kyoto-shuriken-800.jpg",
+    "facts": [
+      "교토",
+      "약 60분",
+      "1~12명 · 단독 이용 별도 문의",
+      "영어 또는 일본어"
+    ]
+  },
+  "/kyoto/kyoto-garden-teahouse-tea-ceremony/": {
+    "img": "/images/tea-kyoto-garden-hero.jpg",
+    "facts": [
+      "교토",
+      "약 50분",
+      "단독 이용 · 1~10명",
+      "영어 진행"
+    ]
+  },
+  "/kyoto/kyoto-higashiyama-shared-tea-ceremony/": {
+    "img": "/images/tea-kyoto-flower-hero.jpg",
+    "facts": [
+      "교토",
+      "약 45분",
+      "다른 참가자와 함께 진행 · 1~8명",
+      "영어 진행"
+    ]
+  },
+  "/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
+    "img": "/images/tea-kyoto-private-hero.jpg",
+    "facts": [
+      "교토",
+      "약 45분",
+      "단독 이용 · 1~5명",
+      "영어 진행"
+    ]
+  },
+  "/kyoto/kyoto-higashiyama-annex-tea-ceremony/": {
+    "img": "/images/tea-kyoto-annex-hero.jpg",
+    "facts": [
+      "교토",
+      "약 45분",
+      "단독 이용 2~5명 · 9~20명 단체 별도 문의",
+      "영어 진행"
+    ]
+  },
+  "/tokyo/setagaya-omotesenke-tea-ceremony/": {
+    "img": "/images/setagaya-tea-host.webp",
+    "facts": [
+      "도쿄",
+      "약 1시간 30분",
+      "단독 이용 · 2~6명",
+      "영어 진행"
+    ]
+  },
+  "/matsuyama/matsuyama-tobe-pottery-full-course/": {
+    "img": "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
+    "facts": [
+      "마쓰야마",
+      "약 2시간",
+      "단독 이용 · 1~4명",
+      "일본어 진행(영어 지원 조율 중)"
+    ]
+  },
+  "/yakushima/yakushima-jomonsugi-trekking/": {
+    "img": "/images/partner-listings/yakushima-jomonsugi/jomon-sugi.webp",
+    "facts": [
+      "야쿠시마",
+      "약 12시간",
+      "가이드 1명당 최대 4명",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/yakushima/yakushima-shiratani-moss-forest/": {
+    "img": "/images/partner-listings/yakushima-moss-forest/moss-forest.webp",
+    "facts": [
+      "야쿠시마",
+      "약 4시간",
+      "가이드 1명당 최대 5명",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/yakushima/yakushima-shiratani-taikoiwa/": {
+    "img": "/images/partner-listings/yakushima-taikoiwa/taiko-rock.webp",
+    "facts": [
+      "야쿠시마",
+      "약 7시간",
+      "가이드 1명당 최대 5명",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/yakushima/yakushima-shiratani-taikoiwa-old-growth/": {
+    "img": "/images/partner-listings/yakushima-taikoiwa-old-growth/big-cedar.webp",
+    "facts": [
+      "야쿠시마",
+      "약 8시간 30분",
+      "가이드 1명당 최대 5명",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/yakushima/yakushima-sea-turtle-snorkeling/": {
+    "img": "/images/partner-listings/yakushima-sea/snorkel-turtle-snorkeller.webp",
+    "facts": [
+      "야쿠시마",
+      "약 2시간 30분~3시간",
+      "최대 6명(단독 투어 별도 문의)",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/yakushima/yakushima-discover-scuba-one-dive/": {
+    "img": "/images/partner-listings/yakushima-sea/dive-sergeant-fish.webp",
+    "facts": [
+      "야쿠시마",
+      "약 3시간(수중 약 30분)",
+      "최대 6명(단독 이용 별도 문의)",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/yakushima/yakushima-discover-scuba-extended-dive/": {
+    "img": "/images/partner-listings/yakushima-sea/dive-anemone.webp",
+    "facts": [
+      "야쿠시마",
+      "약 3시간 30분(수중 약 60분)",
+      "최대 6명(단독 이용 별도 문의)",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/yakushima/yakushima-discover-scuba-two-dives/": {
+    "img": "/images/partner-listings/yakushima-sea/dive-trio-turtle.webp",
+    "facts": [
+      "야쿠시마",
+      "약 4시간(약 30분씩 2회 다이빙)",
+      "최대 6명(단독 이용 별도 문의)",
+      "일본어 가이드(영어 지원 가능 여부 확인 중)"
+    ]
+  },
+  "/tokyo/tokyo-ninja-zen-night-walk/": {
+    "img": "/images/partner-listings/ninja-zen-night-walk/tower-group.webp",
+    "facts": [
+      "도쿄",
+      "약 2시간 15분",
+      "최대 10명",
+      "영어·일본어"
+    ]
+  },
+  "/tokyo/tokyo-matcha-cultural-experience/": {
+    "img": "/images/partner-listings/tokyo-matcha/whisking.webp",
+    "facts": [
+      "도쿄",
+      "약 1시간 30분",
+      "1명부터 신청 가능(단독 이용 별도 문의)",
+      "영어 강사(일본어 가능)"
+    ]
+  },
+  "/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
+    "img": "/images/partner-listings/tokyo-rakugo-museum/rakugo-performer-blue.webp",
+    "facts": [
+      "도쿄",
+      "약 5시간(12:30~17:30)",
+      "1~20명",
+      "영어 공연"
+    ]
+  },
+  "/hiroshima/hiroshima-yuki-konnyaku-making/": {
+    "img": "/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp",
+    "facts": [
+      "히로시마",
+      "약 2시간",
+      "2~10명(최소 4명 요금 적용 · 통역 포함)",
+      "영어 통역 포함"
+    ]
+  },
+  "/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
+    "img": "/images/partner-listings/hiroshima-konnyaku/salamander-konnyaku.webp",
+    "facts": [
+      "히로시마",
+      "약 2시간",
+      "2~10명(최소 4명 요금 적용 · 통역 포함)",
+      "영어 통역 포함"
+    ]
+  },
+  "/kyoto/evening-with-geiko/": {
+    "img": "/images/geiko-photo-together.jpg",
+    "facts": [
+      "교토",
+      "2시간",
+      "단독 이용 · 2~40명",
+      "통역 가이드"
+    ]
+  },
+  "/journal/tokyo-private-onsen-day-use-nerima/": {
+    "img": "/images/nerima-herbal-bath.webp",
+    "summary": "저녁 6시에 식당을 예약했다면 오후 2시 30분쯤 끝나는 오전 11시 코스가 좋습니다. 낮에 관광하려면 오후 4시 30분 코스를 고르세요. 저녁 도시락을 가져가거나 오후 8시쯤 퇴실한 뒤 식당까지 이동할 시간을 잡아 두세요."
+  },
+  "/journal/arashiyama-ninja-experience-with-kids/": {
+    "img": "/images/journal/arashiyama-ninja-experience-with-kids.svg",
+    "summary": "5세와 8세 자녀가 함께라면 보호자 동반 시 나이 제한이 없는 닌자 수련을 선택하세요. 금속 수리검 만들기는 만 6세부터 참여할 수 있습니다."
+  },
+  "/journal/japan-atm-foreign-card-withdrawal-limits/": {
+    "img": "/images/journal/japan-atm-foreign-card-withdrawal-limits.svg",
+    "summary": "‘한도 초과’가 표시되면 ATM과 카드의 한도를 확인한 뒤 금액을 낮춰 보세요. ‘비밀번호 오류’라면 다시 시도하지 말고 카드 발급사에 문의하세요."
+  },
+  "/journal/osaka-metro-one-day-pass-with-kids/": {
+    "img": "/images/journal/osaka-midosuji-shin-osaka.webp",
+    "summary": "우메다에서 난바와 도부쓰엔마에를 거쳐 우메다로 돌아온다면 성인은 평일에 매번 따로 내고 주말과 공휴일에 1일권을 쓰는 편이 저렴합니다. 어린이는 요일에 관계없이 세 구간을 합쳐 1일권으로 30엔을 아낄 수 있습니다."
+  },
+  "/journal/kyoto-station-to-kiyomizudera-bus/": {
+    "img": "/images/kyoto-station-to-kiyomizudera-bus-en-0.svg",
+    "summary": "관광 특급버스 운행일에는 D1에서 EX100 또는 EX101을 타세요. 일반 시내버스는 D2에서 히가시오지도리 경유 206번을 이용하세요. 고조자카에서 내려 절까지 오르막길을 걸어갑니다."
+  },
+  "/journal/tokyo-golf-bus-shinjuku-oimachi/": {
+    "img": "/images/tokyo-golf-bus-shinjuku-oimachi-en-0.svg",
+    "summary": "두 출발지 모두 운행하는 날이라면 호텔에서 더 늦게 나와도 접수 시간에 맞출 수 있는 쪽을 고르세요. 먼저 출발 장소를 확인한 뒤 예약 확인서의 집합 시각에서 이동 시간을 거꾸로 계산하세요."
+  },
+  "/journal/tokyo-idol-live-guide/": {
+    "img": "/images/idol-live-venue.webp",
+    "summary": "도쿄의 소규모 공연장에서는 현지 팬들과 함께 서서 약 2시간 동안 현역 아이돌 그룹의 무대를 즐길 수 있습니다. KAMEHAME JAPAN이 주선하는 공연의 음료비 포함 기본 총액은 1인당 12,700엔 또는 19,700엔입니다."
+  },
+  "/journal/earthquake-in-japan-for-travelers/": {
+    "img": "/images/journal/quake-cover.svg",
+    "summary": "지진이 느껴지면 먼저 머리를 보호하고 몸을 숨기세요. 호텔이나 열차 안에서는 직원의 안내를 기다리세요. 바다나 강 근처에서 강한 흔들림을 느꼈다면 흔들림이 멈추는 즉시 높은 곳이나 쓰나미 대피 건물로 이동하세요."
+  },
+  "/journal/tokyo-tea-ceremony-comparison/": {
+    "img": "/images/setagaya-tea-host.webp",
+    "summary": "도쿄에서 다도 체험을 고를 때는 가격과 함께 무엇을 배우고 어떤 옷을 입을지, 누구와 함께할지도 고려하세요. 혼자라면 요쓰야, 2~6명이 단독으로 참여한다면 세타가야, 기모노를 입고 말차를 맛보고 싶다면 요쓰야의 기모노 포함 체험을 살펴보세요."
+  },
+  "/journal/japan-luggage-forwarding-hotel-to-hotel/": {
+    "img": "/images/journal/forward-cover.svg",
+    "summary": "일본에서는 배송을 취급하는 호텔 프런트와 택배 영업소에서 다음 호텔로 여행 가방을 보낼 수 있습니다. 야마토의 도쿄발 교토행 160사이즈 예시는 가방 하나에 3,160엔이며 빠르면 다음 날 도착합니다. 접수 마감과 다음 호텔의 수령 가능 여부, 날씨로 인한 지연 가능성을 확인하세요."
+  },
+  "/journal/shiratani-unsuikyo-hike-yakushima/": {
+    "img": "/images/partner-listings/yakushima-moss-forest/moss-forest.webp",
+    "summary": "이끼 숲까지는 반나절이면 다녀올 수 있습니다. KAMEHAME JAPAN의 가이드 동반 왕복 코스는 이끼 숲 약 4시간, 다이코이와 약 7시간, 원시림을 거쳐 다이코이와까지는 약 8시간 30분입니다."
+  },
+  "/journal/kansai-airport-to-namba-icoca/": {
+    "img": "/images/journal/kix-cover-en.svg",
+    "summary": "이코카 카드만으로 난카이 난바역까지 가려면 공항급행을 타세요. 특급 라피트는 별도 특급권이 필요합니다. 스마트폰에서 이미 표를 샀다면 개찰구에서 카드를 찍기 전에 기본운임 포함 여부를 확인하세요."
+  },
+  "/journal/lost-and-found-tokyo/": {
+    "img": "/images/journal/lost-hero-en.png",
+    "summary": "도쿄에서 물건을 잃어버렸다면 두고 왔을 만한 역이나 시설에 연락하세요. find chat으로 여러 제휴 철도 회사와 쇼핑센터에 한 번에 문의할 수 있습니다. 길에서 떨어뜨렸거나 장소가 불확실하면 경찰서나 파출소에도 신고하세요."
+  },
+  "/journal/yuki-onsen-day-trip-from-hiroshima/": {
+    "img": "/images/journal/yuki-day-en.png",
+    "summary": "히로시마역에서 JR 열차와 노선버스로 유키 온천까지 갈 수 있습니다. 주말과 공휴일에는 오후 1시에 현지 전문가와 곤약을 만들고 온천을 즐긴 뒤 오후 5시 30분 버스로 돌아오는 일정이 가능합니다."
+  },
+  "/journal/shinkansen-luggage-rules/": {
+    "img": "/images/journal/rail-size-en.png",
+    "summary": "도쿄에서 교토·오사카·히로시마·하카타 방면 신칸센을 탈 때 일반 여행 가방의 세 변 합이 160cm 이하면 수하물 예약이 필요 없습니다. 160cm 초과 250cm 이하는 원칙적으로 특대 수하물 공간이 딸린 좌석을 예약하세요."
+  },
+  "/journal/english-rakugo-tokyo-comparison/": {
+    "img": "/images/rakugo-performer.jpg",
+    "summary": "시간이 짧고 가까이에서 공연을 보고 싶다면 니혼바시가 좋습니다. 아사쿠사에서는 도보 투어와 라쿠고를 함께 즐길 수 있고, 2027년 3월 21일에는 에도 도쿄 박물관 전시와 공연을 함께 볼 수 있습니다."
+  },
+  "/journal/geiko-vs-maiko-kyoto/": {
+    "img": "/images/cat-geisha.jpg",
+    "summary": "교토의 게이코는 춤과 음악 등 전통 예능을 익힌 전문 예술인입니다. 마이코는 수련 중인 예비 게이코입니다. 샤미센 실연을 듣고 싶다면 출연진에 연주자인 지카타가 있는지 확인하세요."
+  },
+  "/journal/your-name-in-japanese-kanji-tokyo/": {
+    "img": "/images/kanji-hero-results.jpg",
+    "summary": "뜻을 살펴 한자 세 가지 중 하나를 고릅니다. 신주쿠에서 진행하는 단독 수업은 약 2시간이며 완성한 작품은 가져갈 수 있습니다."
+  },
+  "/journal/tobe-pottery-matsuyama-shipping/": {
+    "img": "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
+    "summary": "두 공방 모두 당일 수령은 어렵습니다. 예약 전에 거주 국가로 배송할 수 있는지 문의하세요."
+  },
+  "/journal/nihonbashi-tokyo-half-day-itinerary/": {
+    "img": "/images/ajl-shamisen-partner.jpg",
+    "summary": "오후 4시 공연이라면 박물관부터 들르세요. 마지막 입장은 오후 4시, 폐관은 오후 4시 30분입니다."
+  },
+  "/journal/tokyo-cooking-classes/": {
+    "img": "/images/ramen-noodle-machine.jpg",
+    "summary": "일행 전체 비용을 비교하고 실제 요리 시간과 시장을 둘러보는 시간이 각각 얼마나 되는지 확인하세요."
+  },
+  "/journal/choosing-kendo-experience-japan/": {
+    "img": "/og/nihonbashi-kendo-experience.jpg",
+    "summary": "이동 시간을 비교하기 전에 참가 연령과 진행 언어, 직접 해 볼 수 있는 활동부터 확인하세요."
+  },
+  "/journal/choosing-tea-ceremony-kyoto/": {
+    "img": "/images/tea-kyoto-annex-hero.jpg",
+    "summary": "다른 참가자와 함께할지 일행끼리만 진행할지 정한 뒤 복장 선택지와 인원 제한을 확인하세요."
+  },
+  "/journal/booking-a-maiko-evening/": {
+    "img": "/images/geiko-conversation.jpg",
+    "summary": "저녁 일정을 미리 예약하고 식사비와 공연료, 통역료에 각각 무엇이 포함되는지 확인하세요."
+  },
+  "/journal/when-to-visit-seasons/": {
+    "img": "/images/city-kyoto.jpg",
+    "summary": "날씨와 함께 계절별 휴무일도 확인하세요. 특히 연말연시에는 휴관 일정에 유의하세요."
+  },
+  "/journal/tatami-rooms-what-to-know/": {
+    "img": "/images/craft-hands.jpg",
+    "summary": "다다미 위에서는 슬리퍼를 벗으세요. 무릎을 꿇고 앉기가 불편하면 의자나 방석을 부탁해 보세요."
+  },
+  "/journal/play-golf-in-japan-as-a-visitor/": {
+    "img": "/images/golf-gallery-10-golf-course.webp",
+    "summary": "먼저 일행 수와 이동 시간, 다른 골퍼와 조를 섞지 않고 일행끼리만 라운드할 수 있어야 하는지 정하세요."
+  },
+  "/journal/golf-day-trip-tokyo-cost/": {
+    "img": "/images/golf-gallery-06-golf-cart.webp",
+    "summary": "라운드 비용에 교통비와 장비 대여료, 예약 수수료를 더한 뒤 1인당 비용을 비교하세요."
+  },
+  "/journal/golf-near-mount-fuji-from-tokyo/": {
+    "img": "/images/golf-gallery-07-fuji-fairway.webp",
+    "summary": "후지산 근처 골프장에서도 항상 후지산이 보이는 것은 아닙니다. 이동 경로를 확인하고 하루를 비워 두세요."
+  },
+  "/journal/golf-japan-solo-two-players/": {
+    "img": "/images/golf-gallery-02-golf-swing.webp",
+    "summary": "같은 버스에 탄다고 해서 함께 라운드하는 것은 아닙니다. 버스 좌석과 골프 조 편성을 따로 확인하세요."
+  },
+  "/journal/golf-transport-from-tokyo/": {
+    "img": "/images/golf-bus/bus-card.webp",
+    "summary": "티오프 시간을 정하기 전에 클럽하우스까지 가는 마지막 구간과 돌아오는 교통편을 확인하세요."
+  },
+  "/journal/renting-golf-clubs-shoes-japan/": {
+    "img": "/images/golf-clubs/xxio-mp800-r-sr.webp",
+    "summary": "각자 오른손잡이용과 왼손잡이용 중 어떤 클럽이 필요한지, 클럽 사양과 골프화 사이즈는 무엇인지 미리 확인하세요."
+  },
+  "/journal/first-golf-round-in-japan/": {
+    "img": "/images/golf-gallery-06-golf-cart.webp",
+    "summary": "돌아갈 시간을 정할 때는 접수와 중간 점심 휴식 가능성, 라운드 후 정산 시간까지 고려하세요."
+  },
+  "/journal/booking-golf-in-japan/": {
+    "img": "/images/golf-email/chiba-isumi.jpg",
+    "summary": "골프장과 시작 시각, 단계별 결제 방법과 취소 조건을 서면으로 확인하세요."
+  },
+  "/kyoto/bamboo-sky-terrace/": {
+    "img": "/images/bamboo-sky-terrace-terrace.webp",
+    "facts": [
+      "교토 아라시야마",
+      "사전 협의 · 10:00~18:00",
+      "최대 50명"
+    ]
+  }
+}

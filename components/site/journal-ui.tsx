@@ -120,6 +120,7 @@ export function Contents({items,label,hint}:{items:{id:string;title:string}[];la
 const diagramText = {
   ja: ["図を拡大", "拡大", "全体表示", "閉じる"],
   en: ["View diagram", "Zoom in", "Fit to screen", "Close"],
+  ko: ["도표 보기", "확대하기", "화면에 맞추기", "닫기"],
   es: ["Ver gráfico", "Ampliar", "Ajustar a la pantalla", "Cerrar"],
   fr: ["Voir le schéma", "Agrandir", "Ajuster à l’écran", "Fermer"],
   "zh-tw": ["放大圖表", "放大", "符合螢幕", "關閉"],

@@ -6,6 +6,7 @@ import type { Lang } from "@/lib/i18n";
 import { GolfReviewCarousel, type GolfReviewSlide } from "./golf-review-carousel";
 const services = {
   en: ["Golf course booking service", "Shared bus golf tour"],
+  ko: ["골프 코스 예약 서비스", "공유 버스 골프 투어"],
   ja: ["ゴルフ場予約手配サービス", "乗合バスゴルフツアー"],
   es: ["Servicio de reserva de campos de golf", "Tour de golf en autobús compartido"],
   fr: ["Service de réservation de parcours de golf", "Golf en bus partagé"],

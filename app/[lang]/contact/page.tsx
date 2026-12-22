@@ -34,6 +34,12 @@ const CHECKLIST: Record<Lang, string[]> = {
     "The experience or experiences you are drawn to",
     "Dietary needs, mobility needs, or anything else we should check with the venue",
   ],
+  ko: [
+    "일본에 머무르는 날짜와 방문 도시",
+    "일행 수와 어린이의 나이",
+    "관심 있는 체험 한 가지 또는 여러 가지",
+    "식단이나 이동 관련 요청 등 시설에 확인할 사항",
+  ],
   es: [
     "Las fechas en Japón y en qué ciudad",
     "Cuántos sois y la edad de los niños, si los hay",

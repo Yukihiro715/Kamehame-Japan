@@ -12,13 +12,15 @@ import { composePhone, countryByIso, DEFAULT_BY_LANG, DIAL_COUNTRIES, formatPhon
 
 const T: Record<Lang, { country: string; number: string; pick: string; invalid: string; needCountry: string; sends: string }> = {
   en: { country: "Country code", number: "Number", pick: "Country code…", invalid: "Please check the number: digits only, with the country code.", needCountry: "Please choose the country code, or start the number with +.", sends: "Sends as" },
+  ko: { country: "국가 코드", number: "번호", pick: "국가 코드…", invalid: "Please check the number: digits only, with the country code.", needCountry: "Please choose the country code, or start the number with +.", sends: "Sends as" },
   ja: { country: "国番号", number: "番号", pick: "国番号を選択…", invalid: "番号をご確認ください(国番号付き、数字のみ)。", needCountry: "国番号を選ぶか、番号を + から入力してください。", sends: "送信される番号" },
   es: { country: "Prefijo de país", number: "Número", pick: "Prefijo de país…", invalid: "Revisa el número: solo dígitos, con el prefijo de país.", needCountry: "Elige el prefijo de país o empieza el número con +.", sends: "Se envía como" },
   fr: { country: "Indicatif du pays", number: "Numéro", pick: "Indicatif du pays…", invalid: "Vérifiez le numéro : chiffres uniquement, avec l'indicatif du pays.", needCountry: "Choisissez l'indicatif du pays ou commencez le numéro par +.", sends: "Envoyé sous la forme" },
   "zh-tw": { country: "國碼", number: "號碼", pick: "選擇國碼…", invalid: "請確認號碼：僅限數字，並含國碼。", needCountry: "請選擇國碼，或以 + 開頭輸入號碼。", sends: "送出的號碼" },
 };
 
-const LOCALE: Record<Lang, string> = { en: "en", ja: "ja", es: "es", fr: "fr", "zh-tw": "zh-Hant-TW" };
+const LOCALE: Record<Lang, string> = { en: "en",
+  ko: "ko-KR", ja: "ja", es: "es", fr: "fr", "zh-tw": "zh-Hant-TW" };
 
 function englishNames(): Record<string, string> {
   return Object.fromEntries(DIAL_COUNTRIES.map((c) => [c.iso, c.name]));

@@ -1,3 +1,4 @@
+import { koreanCopy } from "./korean";
 import type { ScheduleSeason } from "@/lib/booking-window";
 // Catalog of cities, categories, experiences and guided tours.
 // Prices, durations and operating conditions are placeholders pending
@@ -5551,7 +5552,7 @@ function fullCatalog(lang: Lang) {
 
 /** The catalog as the site shows it. With PLACEHOLDERS_PUBLISHED off this is
  *  the signed experiences only, plus the cities and categories they belong to. */
-export function catalogFor(lang: Lang) {
+function buildCatalog(lang: Lang) {
   const base = fullCatalog(lang);
   const full = { ...base, experiences: base.experiences.map((e) => golfPage(e, lang)) };
   if (PLACEHOLDERS_PUBLISHED) return full;
@@ -5564,6 +5565,20 @@ export function catalogFor(lang: Lang) {
   };
 }
 
+import koreanTitles from "./ko-titles.json";
+function localizedCatalog() {
+  const result = koreanCopy(buildCatalog("ko"));
+  const titles: Record<string,string> = koreanTitles;
+  for (const row of [...result.cities, ...result.categories]) row.title = titles["/" + row.slug + "/"] ?? row.title;
+  for (const row of result.experiences) row.title = titles[`/${row.city}/${row.slug}/`] ?? row.title;
+  return result;
+}
+let koreanCatalog: ReturnType<typeof buildCatalog> | undefined;
+export function catalogFor(lang: Lang) {
+  if (lang !== "ko") return buildCatalog(lang);
+  return koreanCatalog ??= localizedCatalog();
+}
+
 /** Experiences in "preview": built, reachable by URL for sign-off, never listed. */
 export function previewsFor(lang: Lang) {
   const base = fullCatalog(lang);
@@ -5572,7 +5587,8 @@ export function previewsFor(lang: Lang) {
 }
 
 const CANCELLATIONS: Record<Lang, string> = {
-  en: CANCELLATION, es: CANCELLATION_ES, ja: CANCELLATION_JA, fr: CANCELLATION_FR, "zh-tw": CANCELLATION_ZH,
+  en: CANCELLATION,
+  ko: koreanCopy(CANCELLATION), es: CANCELLATION_ES, ja: CANCELLATION_JA, fr: CANCELLATION_FR, "zh-tw": CANCELLATION_ZH,
 };
 export const cancellationFor = (lang: Lang) => CANCELLATIONS[lang];
 

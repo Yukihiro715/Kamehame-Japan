@@ -10,7 +10,7 @@ const vite = await createServer({ appType: "custom", configFile: false, root, re
 after(() => vite.close());
 const { GOLF_ARTICLES } = await vite.ssrLoadModule("/lib/golf-articles.ts");
 const { articlesFor } = await vite.ssrLoadModule("/lib/articles.ts");
-const langs = ["en", "ja", "es", "fr", "zh-tw"];
+const langs = ["en", "ja", "es", "fr", "zh-tw", "ko"];
 const read = (f) => existsSync(root + f) ? readFileSync(root + f, "utf8") : null;
 const { entries } = buildEntries(read);
 
@@ -65,12 +65,12 @@ test("all golf translations preserve complete structure, figures, and localized 
       }
       const entry = entries.find((e) => e.path === `/${lang}/journal/${article.slug}/`);
       assert.ok(entry, "sitemap includes every translated article");
-      assert.equal(Object.keys(entry.alternates).length, 5);
+      assert.equal(Object.keys(entry.alternates).length, langs.length);
     }
   }
 });
 
-test("all 40 published article routes render with reciprocal alternates and matching thumbnails", async () => {
+test("all 48 published article routes render with reciprocal alternates and matching thumbnails", async () => {
   const { default: worker } = await import("../dist/server/index.js");
   const render = (path) => worker.fetch(new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }), { GOLFPAQ_LIVE: "true", ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
   for (const lang of langs) {

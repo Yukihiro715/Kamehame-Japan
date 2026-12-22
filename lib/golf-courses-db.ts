@@ -14,7 +14,8 @@ export type AutoNames = Record<string, { ja: string; en: string; at: string }>;
 export async function loadAutoNames(kv: GolfpaqKv | null | undefined): Promise<AutoNames> { if (!kv) return {}; try { return ((await kv.get(GOLFPAQ_COURSE_NAMES_KEY, "json")) as AutoNames | null) ?? {}; } catch { return {}; } }
 export type CourseNameMap = Record<string, CourseNames>;
 
-const LANG_COL: Record<Lang, keyof CourseRow> = { en: "name_en", ja: "name_ja", es: "name_es", fr: "name_fr", "zh-tw": "name_zh_tw" };
+const LANG_COL: Record<Lang, keyof CourseRow> = { en: "name_en",
+  ko: "name_en", ja: "name_ja", es: "name_es", fr: "name_fr", "zh-tw": "name_zh_tw" };
 
 /** The map from the database, keyed by the normalised partner name, plus the
  *  cron's auto-translated English names for courses nobody has named (when a
@@ -41,7 +42,7 @@ export async function loadCourseNames(db: SqlDb | null | undefined, kv?: Golfpaq
 export function displayCourseName(course: string, lang: Lang, names: CourseNameMap = {}): string {
   const row = names[normaliseCourseName(course)];
   if (lang === "ja") return row?.ja || course;
-  return row?.[lang] || row?.en || courseNameEn(course);
+  return row?.[lang === "ko" ? "en" : lang] || row?.en || courseNameEn(course);
 }
 export function displayCourseArea(course: string, names: CourseNameMap = {}): string | undefined {
   return names[normaliseCourseName(course)]?.area || courseArea(course);

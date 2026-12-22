@@ -1,3 +1,4 @@
+import { koreanCopy } from "./korean";
 import { arrangementPolicy } from "@/lib/golf-arrangement-policy";
 // Legal notice (特定商取引法に基づく表記) and terms of service. The legal notice
 // is a Japanese-law disclosure, so Japanese is its binding text; the terms
@@ -177,6 +178,7 @@ const TERMS_EN: TermsCopy = {
 
 const TITLES: Record<Lang, { legal: string; terms: string }> = {
   en: { legal: "Legal notice", terms: "Terms of service" },
+  ko: { legal: "일본 특정상거래법에 따른 표기", terms: "이용약관" },
   ja: { legal: "特定商取引法に基づく表記", terms: "利用規約" },
   es: { legal: "Aviso legal", terms: "Condiciones del servicio" },
   fr: { legal: "Mentions légales", terms: "Conditions d'utilisation" },
@@ -186,6 +188,7 @@ const TITLES: Record<Lang, { legal: string; terms: string }> = {
 /** Japanese and English are written; the other locales show the English
  *  text under their own title until a native review exists. */
 export function legalFor(lang: Lang): LegalCopy {
+  if (lang === "ko") return koreanCopy(legalFor("en"));
   const base = lang === "ja" ? LEGAL_JA : LEGAL_EN;
   const golf = golfTerms(lang);
   return { ...base, title: TITLES[lang].legal, rows: base.rows.map(([label, body], i) => [label,
@@ -193,6 +196,7 @@ export function legalFor(lang: Lang): LegalCopy {
   ]) };
 }
 export function termsFor(lang: Lang): TermsCopy {
+  if (lang === "ko") return koreanCopy(termsFor("en"));
   const base = lang === "ja" ? TERMS_JA : TERMS_EN;
   return { ...base, title: TITLES[lang].terms, sections: base.sections.map((s, i) => ({ ...s,
     body: i === 0 ? s.body.map(b => transportCopy(b, lang)) : [1,2,3].includes(i) ? [...s.body, golfTerms(lang), experienceTerms(lang)] : s.body,

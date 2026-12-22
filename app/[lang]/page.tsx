@@ -16,6 +16,10 @@ const META: Record<Lang, { title: string; description: string }> = {
     title: "KAMEHAME JAPAN | Curated experiences in Japan",
     description: "The curated way to experience Japan: selected experiences with local experts, starting with a private geiko evening in Kyoto — food, craft, pop culture and more to come.",
   },
+  ko: {
+    title: "KAMEHAME JAPAN | 일본 현지 문화 체험과 여행 가이드",
+    description: "현지 전문가와 함께하는 엄선된 일본 체험. 교토에서 게이코와 보내는 단독 저녁 식사부터 음식, 공예, 대중문화까지 다양한 체험을 만나보세요.",
+  },
   es: {
     title: "KAMEHAME JAPAN | Experiencias seleccionadas en Japón",
     description: "La forma seleccionada de vivir Japón: experiencias elegidas con anfitriones locales, empezando por una velada privada con una geiko en Kioto — comida, oficio, cultura pop y más.",
@@ -40,7 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = META[lang];
   return withAlternates(
     socialMeta({ lang, ...meta, path: lang === "en" ? "/" : `/${lang}/` }),
-    { en: "/", es: "/es/", ja: "/ja/", fr: "/fr/", "zh-tw": "/zh-tw/" },
+    { en: "/",
+  ko: "/ko/", es: "/es/", ja: "/ja/", fr: "/fr/", "zh-tw": "/zh-tw/" },
   );
 }
 

@@ -44,7 +44,7 @@ export async function handleGolfpaqEnquiry(request: Request, env: GolfpaqEnquiry
   let b: Record<string, unknown>;
   try { b = JSON.parse(bodyText); } catch { return json({ ok: false, error: "invalid" }, 400); }
   const id = clean(b.id, 80), date = clean(b.date, 12), name = clean(b.name, 120), email = clean(b.email, 200).toLowerCase(), phone = clean(b.phone, 40), hotel = clean(b.hotel, 120), note = typeof b.note === "string" ? b.note.trim().slice(0, 1000) : "";
-  const lang = ["en", "ja", "es", "fr", "zh-tw"].includes(String(b.lang)) ? String(b.lang) : "en";
+  const lang = ["en", "ja", "es", "fr", "zh-tw","ko"].includes(String(b.lang)) ? String(b.lang) : "en";
   const people = Number(b.people);
   // One row per golfer when the form sends them; otherwise the older rental checkbox + count.
   const golfers: Golfer[] | null = Array.isArray(b.golfers) ? b.golfers.slice(0, MAX_PEOPLE).map((g) => { const x = (g ?? {}) as Record<string, unknown>; return { name: clean(x.name, 80), clubs: x.clubs === true, ...(x.clubs === true ? { hand: x.hand === "left" ? "left" as const : "right" as const } : {}), shoes: x.shoes === true, ...(x.shoes === true && clean(x.shoeSize, 12) ? { shoeSize: clean(x.shoeSize, 12) } : {}) }; }) : null;

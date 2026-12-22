@@ -13,7 +13,7 @@ ChatGPT / Claude / Codex など、どの開発担当がどのセッションで�
 | 作りたいもの | 正しいやり方 |
 |---|---|
 | 新しい体験・商品（チケット、教室、ツアー、会場） | **新規ページを作らない。** `lib/catalog.ts` に `Experience` を1件追加し、`lib/catalog.ja.ts` / `.es.ts` / `.fr.ts` / `.zh-tw.ts` に翻訳を追加する。体験詳細ページ（`app/[lang]/[collection]/[slug]/page.tsx`）が自動で描画する。参考：`tokyo-idol-live-night`（チケット2種）、`kanji-name-calligraphy`（1人単価）、`evening-with-geiko`（プラン制）、`kyoto-ryokan-beauty-clinic`（金額非表示・相談のみ）。 |
-| 新しいカテゴリ | 5つのカタログの `categories` 配列に同じ `slug` で追加し、`components/site/home-page.tsx` の `catTypes` に5言語の小見出しを追加。 |
+| 新しいカテゴリ | 5つのカタログの `categories` 配列に同じ `slug` で追加し、`components/site/home-page.tsx` の `catTypes` に6言語の小見出しを追加。 |
 | 提携先から条件が届く前の確認用ページ | `lib/partner-listing-drafts.ts` に下書きを追加（`app/previews/partner-listings/[slug]`）。写真がなければ写真枠が自動で「準備中」になる。 |
 | 体験以外の案内ページ（サポート、LP、説明ページ） | `app/[lang]/<name>/page.tsx` を新設し、本書の「ページの骨格」に従う。参考：`app/[lang]/support/` と `components/site/support-*.tsx`。 |
 | 運営画面・パートナー画面 | `app/ops`・`app/partner` 配下。`components/portal/shell` と `app/portal.css` を使う。公開サイトのスタイルを持ち込まない（逆も同じ）。 |
@@ -142,7 +142,7 @@ shadcn の `components/ui/*`（`Button` など）は Tailwind ベースで角丸
 
 ## 5. 文章・多言語のルール
 
-- 対応言語は `en / es / ja / fr / zh-tw` の5つ（`lib/i18n.ts` の `LANGS`）。公開ページは **5言語すべて**で成立させる。UI文言は `t(lang)`（`lib/i18n.ts`）に追加し、ハードコードしない。
+- 対応言語は `en / es / ja / fr / zh-tw / ko` の6つ（`lib/i18n.ts` の `LANGS`）。公開ページは **6言語すべて**で成立させる。UI文言は `t(lang)`（`lib/i18n.ts`）に追加し、ハードコードしない。
 - 日本語の体裁は **敬体（です・ます）**。英語は簡潔で具体的。誇張（最高・唯一・絶対）、保証できない約束、未確定の数字は書かない。
 - **提携先の社名・店名・講師名・住所・電話・外部リンク・卸値・手数料は公開ページに出さない**（オーナー方針。個別に許可された店名のみ例外。例：クリニック名は可）。商品は常に「KAMEHAME JAPAN の商品」として書く。
 - 価格は税込を明記し、`¥12,000` 形式（`yen()`）。「〜」「From」の表現は価格が変動する場合のみ。
@@ -159,7 +159,7 @@ shadcn の `components/ui/*`（`Button` など）は Tailwind ベースで角丸
 - 形式は **WebP**、長辺 1600px、`public/images/<slug>-<内容>.webp`。元ファイル名（地名・社名・IMG_xxxx）を残さない。
 - 使えるのは **提携先から掲載用に提供された写真か、購入ライセンス（PIXTA 標準・モデルリリース済）のみ**。公式サイト・Airbnb・SNS からの転載は、許可の記録がない限り不可。無い間は写真枠を「準備中」にする。
 - ヒーロー1枚目は横位置（3:2 前後）。人物・ステージなど主題がはっきりしたものを先頭に。
-- `alt` は5言語で、写真に写っているものを具体的に（「体験の様子」のような汎用文は不可）。
+- `alt` は6言語で、写真に写っているものを具体的に（「体験の様子」のような汎用文は不可）。
 - 提携先のロゴ・看板・グループ名が写っている写真は、文字として本文に転記しない。
 - OG 画像は 1200×630 を `public/og/<slug>.jpg` に置く（任意。無ければヒーロー写真が使われる）。
 
@@ -222,7 +222,7 @@ npm run lint
 - [ ] 色は `--ink / --paper / --rice / --white / --kame / --gold / --muted` 以外を使っていない
 - [ ] 見出しは Anton（weight 400・uppercase）、本文は Arial 系
 - [ ] 角丸・ぼかし影・グラデーションを追加していない
-- [ ] 5言語とも内容が揃っている（`t(lang)` とカタログ各ファイル）
+- [ ] 6言語とも内容が揃っている（`t(lang)` とカタログ各ファイル）
 - [ ] 提携先の名前・連絡先・卸値・原価が本文・alt・ファイル名・コメントに無い
 - [ ] 写真はライセンス済み WebP、alt は具体的
 - [ ] 金額は `yen()` / `<Fx>` 経由、税込表記

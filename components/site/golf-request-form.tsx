@@ -35,7 +35,8 @@ type Handed = "right" | "left" | "unsure";
 const SHOE_SIZES = Array.from({ length: 19 }, (_, i) => (22 + i * 0.5).toFixed(1).replace(/\.0$/, ""));
 type AddOn = NonNullable<Experience["addOns"]>[number];
 
-const DATE_LOCALE: Record<Lang, string> = { en: "en-GB", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
+const DATE_LOCALE: Record<Lang, string> = { en: "en-GB",
+  ko: "ko-KR", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
 const fmtDate = (iso: string, lang: Lang) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(DATE_LOCALE[lang], { month: "short", day: "numeric", timeZone: "UTC" });
 

@@ -48,7 +48,7 @@ export const VISIBILITY_JA: Record<Visibility, string> = { internal: "運営内�
 
 /** The shared-bus golf day is sold by the travel partner, not from the catalog; it still gets a case and a commission. */
 export const BUS_GOLF_SLUG = "golf-bus";
-const BUS_GOLF_TITLE: Record<Lang, string> = { en: "Shared-bus golf day from Tokyo", ja: "乗合バスゴルフ（東京発）", es: "Día de golf en autobús compartido desde Tokio", fr: "Journée de golf en bus partagé depuis Tokyo", "zh-tw": "東京出發共乘巴士高爾夫" };
+const BUS_GOLF_TITLE: Record<Lang, string> = { ko: "도쿄 출발 골프 버스 투어", en: "Shared-bus golf day from Tokyo", ja: "乗合バスゴルフ（東京発）", es: "Día de golf en autobús compartido desde Tokio", fr: "Journée de golf en bus partagé depuis Tokyo", "zh-tw": "東京出發共乘巴士高爾夫" };
 const GOLF_SLUGS = ["mt-fuji-golf-day", BUS_GOLF_SLUG];
 
 /** Product-specific fields (要件 5-1). Keys are stored in extra_json; labels are for the forms. */

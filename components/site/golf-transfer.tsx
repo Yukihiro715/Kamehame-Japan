@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n";
 
 const arrivalCaption: Record<Lang, string> = {
   en: "Snow on Mt. Fuji, seen from the clubhouse when our guests arrived on November 10, 2026.",
+  ko: "2026년 11월 10일 손님들이 도착했을 때 클럽하우스에서 바라본 눈 덮인 후지산",
   ja: "2026年11月10日、お客様が送迎先のクラブハウスに到着したときに見えた、雪化粧の富士山。",
   es: "El monte Fuji nevado, visto desde la casa club cuando llegaron nuestros visitantes el 10 de noviembre de 2026.",
   fr: "Le mont Fuji enneigé, vu du club-house à l’arrivée de nos clients le 10 novembre 2026.",

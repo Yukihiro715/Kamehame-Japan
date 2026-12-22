@@ -7,6 +7,7 @@ import { EmailInput } from "./email-input";
 
 const labels = {
   en: ["Contact email", "Change email", "Resend acknowledgement", "Save and send", "Cancel", "Check your spam folder too.", "Email submitted for delivery.", "Please wait a minute and try again.", "Please contact", "Enter a valid email."],
+  ko: ["Contact email", "Change email", "Resend acknowledgement", "Save and send", "Cancel", "Check your spam folder too.", "Email submitted for delivery.", "Please wait a minute and try again.", "Please contact", "Enter a valid email."],
   ja: ["連絡先メール", "アドレスを変更", "受付メールを再送", "変更して送信", "キャンセル", "迷惑メールフォルダもご確認ください。", "送信を受け付けました。", "1分後にもう一度お試しください。", "お問い合わせ先", "メールアドレスをご確認ください。"],
   es: ["Correo de contacto", "Cambiar correo", "Reenviar acuse de recibo", "Guardar y enviar", "Cancelar", "Revisa también el correo no deseado.", "Envío solicitado.", "Vuelve a intentarlo en un minuto.", "Contacta con", "Revisa la dirección."],
   fr: ["Adresse e-mail", "Modifier l’adresse", "Renvoyer l’accusé de réception", "Enregistrer et envoyer", "Annuler", "Vérifiez vos indésirables.", "Envoi demandé.", "Réessayez dans une minute.", "Contactez", "Vérifiez votre adresse."],

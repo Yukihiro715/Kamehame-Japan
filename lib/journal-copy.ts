@@ -13,6 +13,13 @@ export const JOURNAL_COPY: Record<Lang, {
     note: "Prepared from KAMEHAME JAPAN booking correspondence and operating guidance, with AI assistance. Guest cases are anonymised; enquiries and proposals are not presented as completed trips. Published 13 November 2026. Prices and arrangements remain subject to the specific booking.",
     imageCaption: "Illustrative image from our golf and equipment pages; not a photograph of the guest case described. The course, equipment, vehicle and conditions for your booking may differ.",
   },
+  ko: {
+    by: "글", planningNotes: "골프 여행 준비 안내", contents: "목차", plan: "라운드 계획하기",
+    related: "함께 읽으면 좋은 글", editorial: "편집자 주", about: "이 가이드에 대하여",
+    planningGuides: "예약하기 전에: 골프 계획 가이드", all: "모든 기사를 둘러보기",
+    note: "KAMEHAME JAPAN의 예약 관련 서신과 운영 안내를 바탕으로 AI의 도움을 받아 작성했습니다. 고객 사례는 익명으로 처리하며 문의 및 제안 단계를 실제로 다녀온 여행으로 소개하지 않습니다. 2026년 11월 13일 발행. 요금과 수배 내용은 개별 예약에 따라 달라질 수 있습니다.",
+    imageCaption: "우리의 골프 및 장비 페이지에서 가져온 도식 이미지입니다. 설명된 게스트 케이스의 사진이 아닙니다. 예약에 대한 코스, 장비, 차량 및 조건은 다를 수 있습니다.",
+  },
   ja: {
     by: "執筆：", planningNotes: "ゴルフ旅行の手配ガイド", contents: "この記事の目次", plan: "ゴルフの計画を相談する",
     related: "あわせて読みたい記事", editorial: "編集について", about: "この記事について",

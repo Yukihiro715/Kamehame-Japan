@@ -9,6 +9,7 @@ import styles from "./review-photo-gallery.module.css";
 
 const labels = {
   en: { previous: "Previous photo", next: "Next photo", swipe: "Swipe or use the arrows to browse" },
+  ko: { previous: "이전 사진", next: "다음 사진", swipe: "왼쪽이나 오른쪽 화살표를 사용하여 브라우징하세요" },
   ja: { previous: "前の写真", next: "次の写真", swipe: "左右にスワイプ、または矢印で切り替え" },
   es: { previous: "Foto anterior", next: "Foto siguiente", swipe: "Desliza o usa las flechas para ver las fotos" },
   fr: { previous: "Photo précédente", next: "Photo suivante", swipe: "Balayez ou utilisez les flèches pour parcourir les photos" },

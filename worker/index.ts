@@ -1,4 +1,5 @@
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
+import { koreanIndexablePath } from "../lib/korean-indexing";
 import { translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
@@ -84,7 +85,7 @@ const SECURITY_TXT = [
 
 // Confirmation pages reached from a Stripe payment link or the enquiry form.
 // They already carry a noindex meta tag; the header covers non-HTML readers.
-const PRIVATE_PAGE = /^\/(en|es|ja|fr|zh-tw)\/(booked|thanks)\/?$/;
+const PRIVATE_PAGE = /^\/(en|es|ja|fr|zh-tw|ko)\/(booked|thanks)\/?$/;
 
 const HTML_END = "</body></html>";
 
@@ -94,7 +95,7 @@ async function stagingGate(request: Request, env: Env, url: URL): Promise<Respon
   if (env.KH_ENV !== "staging" || url.pathname.startsWith("/api/webhooks/")) return null;
   // Read-only, explicitly public preview of the new golf page and its JS/CSS assets.
   // All other pages stay behind staging authentication; customer submissions stay disabled.
-  if (/^\/(en|ja|es|fr|zh-tw)\/(golf-bus|golf-tours)\/?$/.test(url.pathname) || url.pathname === "/api/golfpaq/enquiry" || url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") || url.pathname === "/favicon.ico") return null;
+  if (/^\/(en|ja|es|fr|zh-tw|ko)\/(golf-bus|golf-tours)\/?$/.test(url.pathname) || url.pathname === "/api/golfpaq/enquiry" || url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") || url.pathname === "/favicon.ico") return null;
   const raw = env.STAGING_BASIC_AUTH?.trim();
   const challenge = (status: number, text: string) => new Response(text, { status, headers: { "www-authenticate": 'Basic realm="KAMEHAME staging"', "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
   if (!raw) return challenge(503, "staging locked: STAGING_BASIC_AUTH is not set");
@@ -227,7 +228,7 @@ const worker = {
       } else if (isPortal && url.pathname === "/") {
         url.pathname = url.hostname === partners ? "/partner/" : "/ops/";
         request = new Request(url.href, request);
-      } else if (isPortal && /^\/(en|es|ja|fr|zh-tw|business|partners-lp|partners)(\/|$)/.test(url.pathname)) {
+      } else if (isPortal && /^\/(en|es|ja|fr|zh-tw|ko|business|partners-lp|partners)(\/|$)/.test(url.pathname)) {
         url.hostname = "kamehame-japan.com";
         return Response.redirect(url.href, 308);
       }
@@ -292,7 +293,7 @@ const worker = {
 
     // The document language: the app's root layout cannot see the locale
     // segment of the URL, so it reads it from this header (app/layout.tsx).
-    const lang = /^\/business(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw)(?:\/|$)/)?.[1];
+    const lang = /^\/business(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw|ko)(?:\/|$)/)?.[1];
     const portalArea = url.pathname.match(/^\/(partner|ops)(?:\/|\.rsc$|$)/)?.[1];
     const siteGolfPage = isSiteGolfReviewPage(reviewHost, url.pathname, env.KH_ENV);
     let req = request;
@@ -309,7 +310,7 @@ const worker = {
     const res = await handler.fetch(req, env, ctx);
     const out = withSecurityHeaders(closeDocumentLast(res));
     if (portalArea || siteGolfPage) out.headers.set("cache-control", "no-store");
-    if (portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
+    if ((lang === "ko" && !koreanIndexablePath(url.pathname)) || portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
   },
 };
