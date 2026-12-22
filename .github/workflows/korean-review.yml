@@ -1,0 +1,28 @@
+name: Korean editorial sample
+on:
+  push:
+    branches: [feature/korean-traveler-site]
+    paths: ['.github/workflows/korean-review.yml']
+permissions: {}
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Korean translation of two public examples
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const token = process.env.CLOUDFLARE_API_TOKEN
+          if(!token) throw Error("Cloudflare credential unavailable")
+          const r=await fetch('https://api.cloudflare.com/client/v4/accounts/d2242e318c59a385d35204a04aafa922/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast',{
+            method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+            body:JSON.stringify({messages:[{role:'system',content:'Translate these public travel site snippets to polite Korean, one per line. Keep all numbers, times, currency, and conditions exactly unchanged. Output translations only.'},{role:'user',content:'For an 18:00 dinner reservation, choose 11:00 and finish around 14:30.\nThe tee-time booking fee is ¥15,000 for one golfer. Green fees are paid at the course.'}],temperature:0,max_tokens:256})
+          })
+          const body=await r.json()
+          if(!r.ok||!body.success) throw Error('Workers AI status '+r.status+' codes '+body.errors?.map(e=>e.code))
+          const answer=body.result.response
+          console.log('Sample: '+JSON.stringify(answer))
+          if(!/[가-힣]/.test(answer)||!['18:00','11:00','14:30','15,000'].every(s=>answer.includes(s))) throw Error('Check numbers')
+          JS
