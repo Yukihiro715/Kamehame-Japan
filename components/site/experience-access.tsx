@@ -1,3 +1,4 @@
+import { kohgenDetails } from "@/lib/kohgen-workshop";
 import type { Experience } from '@/lib/catalog';
 import type { Lang } from '@/lib/i18n';
 import { accessFor, accessCopy, directionsUrl, placeName, type AccessRoute } from '@/lib/experience-access';
@@ -5,6 +6,27 @@ import styles from './experience-access.module.css';
 
 /** Server-rendered text: access remains readable without JS or opening a map. */
 export function ExperienceAccess({ exp, lang }: { exp: Experience; lang: Lang }) {
+  if (exp.slug === "kohgen-ueno-incense") {
+    const info = kohgenDetails[lang];
+    const labels = accessCopy[lang];
+    const minutes = [5, 16, 12, 12];
+    return <section className={`xp-section ${styles.access}`} id="access" aria-labelledby="experience-access-heading">
+      <h2 id="experience-access-heading">{labels.heading}</h2>
+      <div className={styles.group}>
+        <h3>{labels.stations}</h3>
+        <table>
+          <thead><tr><th scope="col">{labels.from}</th><th scope="col">{labels.route}</th></tr></thead>
+          <tbody>{info.stations.map((station, i) => <tr key={station}>
+            <th scope="row">{station}</th><td>{labels.walking} · {labels.about} {minutes[i]} {labels.minutes}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <div className={styles.group}>
+        <h3>{labels.hotels}</h3>
+        <a className="underlined-link" href="https://www.google.com/maps/dir/?api=1&destination=Nezu+Station%2C+Tokyo%2C+Japan&travelmode=transit" target="_blank" rel="noopener noreferrer">{info.hotel} ↗</a>
+      </div>
+    </section>;
+  }
   const access = accessFor(exp.slug);
   if (!access || exp.category === 'golf') return null;
   const c = accessCopy[lang];

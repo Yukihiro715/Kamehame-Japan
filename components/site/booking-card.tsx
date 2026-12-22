@@ -21,7 +21,7 @@ const SIDE_BY_SIDE = "(min-width: 981px)";
 
 /** The booking box beside the page (below the photos on phones): plan, date,
  *  head count and a running estimate, then the request itself. */
-export function BookingCard({ lang, headline }: { lang: Lang; headline: string }) {
+export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; headline: string; estimateOnly?: { compare: string; cutoff: string } }) {
   const b = useBooking();
   const T = t(lang);
   const D = T.detail;
@@ -82,8 +82,8 @@ export function BookingCard({ lang, headline }: { lang: Lang; headline: string }
         ) : (
           <>
             {/* "From" only where the price varies (plans, seasons); a fixed per-person price has none. */}
-            {plans.length > 0 && D.fromPrice && <small>{D.fromPrice}</small>}
-            <b>{plans.length ? <><Yen n={Math.min(...plans.map((p) => p.regular))} />{D.fromSuffix && <span className="from-suffix">{D.fromSuffix}</span>}</> : <Fx brief>{headline}</Fx>}</b>
+            {!estimateOnly && plans.length > 0 && D.fromPrice && <small>{D.fromPrice}</small>}
+            <b>{plans.length ? <><Yen n={Math.min(...plans.map((p) => p.regular))} />{!estimateOnly && D.fromSuffix && <span className="from-suffix">{D.fromSuffix}</span>}</> : <Fx brief>{headline}</Fx>}</b>
             {plans.length ? <JpyRef n={Math.min(...plans.map((p) => p.regular))} lang={lang} /> : <JpyRefText text={headline} unit={pricing?.unit === "person" ? T.perPersonUnit : undefined} lang={lang} />}
             <small>{pricing?.extraGuest ? D.minPriceNote(pricing.extraGuest.included) : pricing?.unit === "person" ? T.perPersonUnit : D.priceTotalNote}</small>
           </>
@@ -147,6 +147,10 @@ export function BookingCard({ lang, headline }: { lang: Lang; headline: string }
         <FxNote lang={lang} />
       </div>}
 
+      {estimateOnly ? <>
+        <a className="bk-cta" href="#pricing">{estimateOnly.compare} <ArrowRight size={16} /></a>
+        <ul className="bk-trust"><li><CalendarDays size={14} /> {D.availCutoffH} · {estimateOnly.cutoff}</li></ul>
+      </> : <>
       {!open && <QuoteRequestSwitch lang={lang} onStart={() => { if (window.matchMedia(SIDE_BY_SIDE).matches) expand(); else jump(); }} />}
       {open ? (
         <div className="bk-more" ref={more}>
@@ -164,6 +168,7 @@ export function BookingCard({ lang, headline }: { lang: Lang; headline: string }
         <li><Clock3 size={14} /> {x.provisionalCheckout && !b.largeParty && !b.quoteRequested ? provisionalCopy(lang).flow[2].title : x.replyNote ?? D.replyIn24}</li>
         <li><CalendarDays size={14} /> {x.cutoffHours ? D.availCutoffHours(x.cutoffHours) : D.availCutoff(x.leadDays, x.cutoffTime)}</li>
       </ul>
+      </>}
     </div>
   );
 }

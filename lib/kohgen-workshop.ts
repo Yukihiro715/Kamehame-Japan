@@ -435,8 +435,147 @@ const guide = {
   }
 };
 
+export const kohgenDetails = {
+  "ja": {
+    "estimate": "料金を試算する",
+    "cutoff": "3日前まで",
+    "mapNote": "根津駅1番出口から徒歩約5分です。地図は最寄り駅を示しています。集合場所の詳細は予約確定後にお知らせします。",
+    "days": "水曜〜土曜",
+    "welcome": "季節の香りに触れる",
+    "intro": "スタッフが香原料の特徴を紹介します。季節ごとに変わるミニ講義もお楽しみください。",
+    "session": "選んだ講座を体験",
+    "practice": "制作講座では、香りを比べて好みの配合を探ります。焚き比べでは、伽羅を含む5つの香木の違いを聞き分けます。",
+    "finish": "講座ごとの終了時刻",
+    "length": "匂い袋・練香・焚き比べは約60分。お香づくりは約60〜90分です。",
+    "stations": [
+      "根津駅 1番出口",
+      "JR上野駅 公園口",
+      "日暮里駅",
+      "鶯谷駅"
+    ],
+    "hotel": "現在地・ホテルから根津駅までの経路を調べる",
+    "scheduleNote": "体験当日の流れは目安です。講座や制作の進み具合により終了時刻が前後します。",
+    "lead": "4つの講座から、参加者全員で同じ講座を1つお選びください。"
+  },
+  "en": {
+    "estimate": "Estimate price",
+    "cutoff": "At least 3 days ahead",
+    "mapNote": "The map shows Nezu Station. Walk about 5 minutes from Exit 1. Exact meeting details follow confirmation.",
+    "days": "Wednesday to Saturday",
+    "welcome": "Discover seasonal scents",
+    "intro": "Meet the aromatic ingredients and hear a short talk on a seasonal theme.",
+    "session": "Try your chosen workshop",
+    "practice": "Compare scents and blend your own ingredients, or explore five fragrant woods including kyara in the comparison session.",
+    "finish": "Finishing times",
+    "length": "Sachets, kneaded incense and wood comparison take about 60 minutes. Incense making takes 60–90 minutes.",
+    "stations": [
+      "Nezu Station, Exit 1",
+      "JR Ueno Station, Park Exit",
+      "Nippori Station",
+      "Uguisudani Station"
+    ],
+    "hotel": "Directions from your hotel or current location to Nezu Station",
+    "scheduleNote": "The schedule is approximate. Allow extra time to finish your work.",
+    "lead": "Choose one of the four workshops for your entire party."
+  },
+  "es": {
+    "estimate": "Calcular precio",
+    "cutoff": "Con 3 días de antelación",
+    "mapNote": "El mapa indica la estación de Nezu. Desde la salida 1 hay unos 5 minutos a pie. El punto de encuentro se comunica al confirmar.",
+    "days": "De miércoles a sábado",
+    "welcome": "Aromas de temporada",
+    "intro": "Conoce los ingredientes y disfruta de una breve charla de temporada.",
+    "session": "Taller elegido",
+    "practice": "Compara aromas para elaborar tu mezcla o descubre cinco maderas, incluida la kyara, en el taller de comparación.",
+    "finish": "Fin del taller",
+    "length": "Saquitos, incienso amasado y maderas duran unos 60 minutos. Elaborar incienso lleva de 60 a 90 minutos.",
+    "stations": [
+      "Nezu, salida 1",
+      "JR Ueno, salida del parque",
+      "Estación de Nippori",
+      "Estación de Uguisudani"
+    ],
+    "hotel": "Ruta desde el hotel o tu ubicación hasta Nezu",
+    "scheduleNote": "El horario es orientativo y puede variar según el ritmo del grupo.",
+    "lead": "Elige uno de los cuatro talleres para todo el grupo."
+  },
+  "fr": {
+    "estimate": "Estimer le tarif",
+    "cutoff": "Au moins 3 jours avant",
+    "mapNote": "La carte indique la station Nezu, à environ 5 min à pied de la boutique par la sortie 1. Le lieu précis est communiqué après confirmation.",
+    "days": "Du mercredi au samedi",
+    "welcome": "Parfums de saison",
+    "intro": "Découvrez les matières premières et écoutez une courte présentation sur la saison.",
+    "session": "Atelier choisi",
+    "practice": "Composez votre mélange ou, pour l’atelier des bois, comparez cinq essences dont le kyara.",
+    "finish": "Fin de séance",
+    "length": "Comptez environ 60 min pour les sachets, l’encens pétri ou les bois et 60 à 90 min pour la fabrication d’encens.",
+    "stations": [
+      "Nezu, sortie 1",
+      "JR Ueno, sortie Parc",
+      "Gare de Nippori",
+      "Gare d’Uguisudani"
+    ],
+    "hotel": "Itinéraire depuis votre hôtel ou votre position vers Nezu",
+    "scheduleNote": "Les horaires sont indicatifs et varient selon votre rythme.",
+    "lead": "Choisissez un seul atelier parmi les quatre pour tout le groupe."
+  },
+  "ko": {
+    "estimate": "예상 금액 보기",
+    "cutoff": "3일 전까지",
+    "mapNote": "지도는 네즈역입니다. 1번 출구에서 도보 약 5분이며 정확한 장소는 예약 확정 후 안내합니다.",
+    "days": "수요일~토요일",
+    "welcome": "계절의 향기",
+    "intro": "향 재료에 대한 소개와 계절별 짧은 강의를 듣습니다.",
+    "session": "선택한 강좌 체험",
+    "practice": "향을 비교하며 재료를 배합하거나 향목 비교 강좌에서 가라를 포함한 다섯 가지 향을 구별합니다.",
+    "finish": "강좌 종료",
+    "length": "향주머니, 반죽 향, 향목 비교는 약 60분, 향 만들기는 약 60~90분입니다.",
+    "stations": [
+      "네즈역 1번 출구",
+      "JR 우에노역 공원 출구",
+      "닛포리역",
+      "우구이스다니역"
+    ],
+    "hotel": "호텔 또는 현재 위치에서 네즈역까지 길 찾기",
+    "scheduleNote": "강좌와 진행 속도에 따라 종료 시각이 달라질 수 있습니다.",
+    "lead": "일행 모두 같은 강좌 하나를 선택하세요."
+  },
+  "zh-tw": {
+    "estimate": "試算費用",
+    "cutoff": "至少提前3天",
+    "mapNote": "地圖標示根津站，從1號出口步行約5分鐘。確切集合地點將於預約確認後通知。",
+    "days": "週三至週六",
+    "welcome": "認識季節香氣",
+    "intro": "聽工作人員介紹香料與季節主題短講。",
+    "session": "體驗所選課程",
+    "practice": "製作課程可比較並調配香料，品聞香木則會分辨包括伽羅在內的五種香氣。",
+    "finish": "課程結束",
+    "length": "香包、練香與品聞香木約60分鐘，製香約60至90分鐘。",
+    "stations": [
+      "根津站1號出口",
+      "JR上野站公園口",
+      "日暮里站",
+      "鶯谷站"
+    ],
+    "hotel": "查詢從飯店或目前位置前往根津站的路線",
+    "scheduleNote": "時間僅供參考，結束時間視課程及進度而定。",
+    "lead": "請全體同行者從四種課程中共同選擇一種。"
+  }
+};
+
+// Calendar for the non-transactional preview only. The supplier specified
+// calendar days, not an exact hour. Do not display a made-up deadline.
+export function kohgenCalendar(): NonNullable<Experience["availability"]> {
+  return {
+    daily: false, closedWeekdays: [0, 1, 2], startTimes: ["16:00"], defaultTime: "16:00",
+    cutoffDays: 3, cutoffTime: "23:59",
+    closed: Date.now() < Date.parse("2027-01-06T00:00:00+09:00") ? [{ from: "12-28", to: "01-05" }] : [],
+  };
+}
+
 export function kohgenWorkshop(lang: Lang): Experience {
-  const [title,area,tagline,n1,b1,n2,b2,n3,b3,n4,b4,plansLead,bookingNotice,availabilityNote,langTag,cancellation,materials,excluded,alt,jars,mixing,galleryNote,group,duration,minutes,start,end,ages] = copy[lang];
+  const [title,area,tagline,n1,b1,n2,b2,n3,b3,n4,b4,,bookingNotice,availabilityNote,langTag,cancellation,materials,excluded,alt,jars,mixing,galleryNote,group,duration,minutes,start,end,ages] = copy[lang];
   const courses = [
     ["incense", n1, b1, "60–90"], ["sachet", n2, b2, "60"],
     ["kneaded", n3, b3, "60"], ["woods", n4, b4, "60"],
@@ -449,16 +588,17 @@ export function kohgenWorkshop(lang: Lang): Experience {
     ko: ["향 만들기와 비교", "초보자 환영", "한 번에 네 강좌를 모두 체험하나요?", "한 번에 한 강좌를 선택합니다. 먼저 예약한 분과 같은 강좌에 참여할 수 있습니다."],
     "zh-tw": ["調香或品香", "歡迎初學者", "一次可以參加四種課程嗎？", "每次選一種課程。如已有其他預約，可能需與其他旅客參加相同課程。"],
   }[lang];
+  const info = kohgenDetails[lang];
   const photo = "/images/kohgen-ueno-incense-";
   return {
     slug: "kohgen-ueno-incense", city: "tokyo", category: "incense",
-    status: "preview", bookingType: "request", bookingPaused: true, bookingNotice: "¥9,625 · " + bookingNotice,
+    status: "preview", bookingType: "request", bookingPaused: true, bookingNotice,
     title, area, tagline, duration, group, ages, langTag, galleryNote,
     img: photo + "blending.webp", alt: mixing,
     gallery: [{ img: photo + "materials.webp", alt: jars }, { img: photo + "workshop.webp", alt }],
     price: "¥9,625", priceUnit: "person", taxIncluded: true, partySize: { min: 1, max: 8, default: 1 },
     pricing: { planNoun: "plan", plans: courses.map(([id]) => ({ id, regular: 9625 })) },
-    plansLead,
+    plansLead: info.lead,
     planText: Object.fromEntries(courses.map(([id,name,blurb,time]) => [id, { label: name, name, performers: time + minutes, blurb }])),
     overview: [guide[lang].intro, availabilityNote], whatYoullDo: courses.map(([,name]) => name),
     availabilityNote, cancellation, cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
@@ -468,6 +608,14 @@ export function kohgenWorkshop(lang: Lang): Experience {
       { icon: "chat", title: langTag, body: guide[lang].questions[3].a },
     ],
     faq: [guide[lang].questions[0], guide[lang].questions[1], { q: question, a: answer }, ...guide[lang].questions.slice(2)],
+    map: { query: "Nezu Station, Tokyo, Japan", zoom: 15 }, mapNote: info.mapNote,
+    scheduleNote: info.scheduleNote,
+    schedule: [
+      { time: "16:00", title: start, body: langTag },
+      { time: "①", title: info.welcome, body: info.intro, img: photo + "materials.webp" },
+      { time: "②", title: info.session, body: info.practice, img: photo + "blending.webp" },
+      { time: "17:00–17:30", title: info.finish, body: info.length },
+    ],
     itinerary: ["16:00 — " + start, "17:00–17:30 — " + end],
     goodToKnow: [availabilityNote,langTag], story: { heading: title, body: tagline },
     includedShort: materials, included: [materials], notIncluded: [excluded],
