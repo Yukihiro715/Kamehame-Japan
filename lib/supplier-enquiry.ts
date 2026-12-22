@@ -1,3 +1,4 @@
+import { CONSULTATION_URL, CONSULTATION_LABEL, CONSULTATION_NOTE, EMAIL_OPTION } from "./supplier-consultation";
 import { HELLO, PDF, brochureLink, markBrochureSent } from "./supplier-brochure";
 import { validateSupplierPricing, formatSupplierPricing, type SupplierPricing } from "./supplier-pricing";
 import { parseSupplierAttachments, parseSupplierPhotos, MAX_SUPPLIER_TOTAL_BYTES, type SupplierAttachment } from "./supplier-attachments";
@@ -94,29 +95,33 @@ export function supplierNotification(s: Submission) {
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
 
+function consultationUrl(schedule?: string) {
+  return schedule && /^https:\/\/[^\s<>"']+$/.test(schedule) ? schedule : CONSULTATION_URL;
+}
+
 /** A receipt only: staff separately send the registration link after consultation. */
 export function supplierAcknowledgement(s: Submission, url = PDF, schedule?: string) {
   const reference = `KHS-${s.requestId}`;
+  const calendar = consultationUrl(schedule);
+  const bookingText = CONSULTATION_NOTE + "\n" + CONSULTATION_LABEL + "\n" + calendar;
+  const bookingHtml = `<p>${CONSULTATION_NOTE}</p><a href="${escapeHtml(calendar)}" style="display:inline-block;box-sizing:border-box;max-width:100%;padding:14px 16px;background:#c83d0c;color:#fff;font-size:15px;line-height:1.6;font-weight:bold;text-align:center;text-decoration:none">${CONSULTATION_LABEL}</a>`;
   if (s.kind === "brochure") {
     const greeting = [s.fields.company, s.fields.name + " 様"].join("\n");
     const intro = "このたびは、KAMEHAME JAPANのサービス資料をご請求いただき、誠にありがとうございます。下記のリンクから資料をダウンロードいただけます。";
     const topics = ["多言語の予約サイトに無料で掲載するまでの流れ", "外国人クリエイターの募集から来店・SNS投稿までの流れ", "予約手数料とSNSマッチングの料金、先着10社限定の3ヶ月無料キャンペーン"];
     const heading = "個別相談のご予約（オンライン・30分）";
     const help = "お店や施設に合った掲載方法や、どんなクリエイターを招待するとよいかなど、担当者がご相談を承ります。";
-    const calendar = schedule && /^https:\/\/[^\s<>"']+$/.test(schedule) ? schedule : "";
-    const prompt = calendar ? "下記からご都合のよい日時をお選びください。" : "ご希望の日時を2〜3候補、このメールにご返信ください。担当者が日程を調整します。";
-    const note = "ご登録内容を確認のうえ、担当者からお電話またはメールでご連絡する場合がございます。ご不明な点は、このメールにそのままご返信ください。";
+    const note = EMAIL_OPTION + "このメールにそのままご返信ください。ご登録内容を確認のうえ、担当者からお電話またはメールでご連絡する場合がございます。";
     const footer = "KAMEHAME JAPAN｜株式会社プロセント\n" + HELLO + "\n受付番号：" + reference;
     const lines = (v:string) => escapeHtml(v).replace(/\n/g,"<br>");
     return {
       subject: "【KAMEHAME JAPAN】サービス資料のご案内",
-      text:[greeting,intro,"▼サービス資料（PDF）\n"+url,"資料では以下の内容をご確認いただけます。\n"+topics.map(t=>"・"+t).join("\n"),"▼"+heading+"\n"+help+"\n"+prompt+(calendar?"\n"+calendar:""),note,footer].join("\n\n"),
+      text:[greeting,intro,"▼サービス資料（PDF）\n"+url,"資料では以下の内容をご確認いただけます。\n"+topics.map(t=>"・"+t).join("\n"),"▼"+heading+"\n"+help+"\n"+bookingText,note,footer].join("\n\n"),
       html:`<!doctype html><html lang="ja"><meta charset="utf-8"><body style="color:#24211f;font:16px/1.8 sans-serif"><div style="max-width:580px;margin:auto;padding:16px"><p>${lines(greeting)}</p><p>${intro.replace("下記のリンクから資料をダウンロードいただけます。","下のボタンから資料をご覧いただけます。")}</p>
       <h2 style="font-size:18px">サービス資料</h2>
       <a style="display:inline-block;background:#c83d0c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:28px;font-weight:bold" href="${escapeHtml(url)}">サービス資料を見る（PDF）</a>
       <p>資料では以下の内容をご確認いただけます。</p><ul style="padding-left:22px">${topics.map(t=>"<li>"+t+"</li>").join("")}</ul>
-      <h2 style="font-size:18px">${heading}</h2><p>${help}<br>${prompt}</p>
-      ${calendar ? '<a href="'+escapeHtml(calendar)+'">相談日時を選ぶ</a>' : ""}
+      <h2 style="font-size:18px">${heading}</h2><p>${help}</p>${bookingHtml}
       <p>${note}</p><hr style="border:0;border-top:1px solid #ddd"><p style="font-size:13px">${lines(footer)}</p></div></body></html>`
     };
   }
@@ -125,14 +130,15 @@ export function supplierAcknowledgement(s: Submission, url = PDF, schedule?: str
     "このたびは、KAMEHAME JAPANへ掲載のご相談をいただき、ありがとうございます。",
     "ご相談を受け付けました。担当者が内容を確認し、こちらのメールアドレスへあらためてご連絡いたします。",
     "掲載に向けた詳しい体験情報や条件は、ご相談の後にご案内する登録フォームからお伺いします。",
-    "ご質問や補足したい内容がございましたら、このメールにそのままご返信ください。",
+    bookingText,
+    EMAIL_OPTION + "ご質問や補足は、このメールにそのままご返信ください。",
     `受付番号：${reference}`,
     "KAMEHAME JAPAN\n株式会社プロセント\nhello@kamehame-japan.com",
   ];
   return {
     subject: "【KAMEHAME JAPAN】掲載のご相談ありがとうございます",
     text: paragraphs.join("\n\n"),
-    html: `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#faf8f1;color:#242d29"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fffdf8;border-radius:12px"><tr><td style="padding:32px 28px;font:16px/1.9 Arial,Meiryo,sans-serif;word-break:break-word"><p style="margin:0 0 28px;color:#c95025;font-size:13px;font-weight:bold;letter-spacing:2px">KAMEHAME JAPAN</p><h1 style="font-size:23px;line-height:1.6;margin:0 0 28px">ご相談ありがとうございます。</h1>${paragraphs.map(p => `<p style="margin:0 0 20px">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("")}</td></tr></table></td></tr></table></body></html>`,
+    html: `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#faf8f1;color:#242d29"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fffdf8;border-radius:12px"><tr><td style="padding:32px 28px;font:16px/1.9 Arial,Meiryo,sans-serif;word-break:break-word"><p style="margin:0 0 28px;color:#c95025;font-size:13px;font-weight:bold;letter-spacing:2px">KAMEHAME JAPAN</p><h1 style="font-size:23px;line-height:1.6;margin:0 0 28px">ご相談ありがとうございます。</h1>${paragraphs.map(p => p === bookingText ? bookingHtml : `<p style="margin:0 0 20px">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("")}</td></tr></table></td></tr></table></body></html>`,
   };
 }
 
@@ -215,6 +221,6 @@ export async function handleSupplierSubmission(request: Request, env: SupplierEn
     if (submission.kind === "brochure" && link !== PDF) {
       await markBrochureSent(env, reference, submission.fields.company!).catch(() => console.error("Brochure label unavailable"));
     }
-    return reply({ ok: true, reference });
+    return reply({ ok: true, reference, ...(sendReceipt ? { consultationUrl: consultationUrl(env.SUPPLIER_CALENDAR_URL) } : {}) });
   } catch { return reply({ ok: false, error: "send_failed" }, 502); }
 }
