@@ -264,8 +264,21 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     const path = localPath(english.path);
     // Retain dates for unrelated pages when one translation changes.
     const source = english.key || "";
-    const matchingCopy = Object.entries(koreanCopy).filter(([key]) =>
-      source.includes(key) || source.includes(JSON.stringify(key).slice(1, -1)));
+    // The source keys contain the original quoted copy. Extract those strings once
+    // rather than scanning the full dictionary for each route.
+    const sourceKeys = new Set();
+    for (const m of source.matchAll(/"(?:\\.|[^"\\])*"/g)) {
+      let key;
+      try { key = JSON.parse(m[0]); } catch { continue; }
+      key = key.trim().replace(/\s+/g, " ");
+      sourceKeys.add(key);
+      for (const part of key.split(/(\[[^\]]+\]\([^)]+\))/g)) {
+        const link = /^\[([^\]]+)\]\([^)]+\)$/.exec(part);
+        sourceKeys.add((link ? link[1] : part).trim().replace(/\s+/g, " "));
+      }
+    }
+    const matchingCopy = [...sourceKeys].filter(key => Object.hasOwn(koreanCopy, key))
+      .map(key => [key, koreanCopy[key]]);
     const guide = koreanGuides[suffix.split("/")[2]];
     const alternates = { ...english.alternates, ko: path };
     for (const sibling of entries) {

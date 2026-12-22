@@ -27,8 +27,8 @@ test('approved English-fallback pages have stable source-derived sitemap keys', 
 test('untranslated, unapproved locales are not advertised as sitemap alternates', () => {
   const {entries} = buildEntries(read);
   const slug = 'kyoto-garden-teahouse-tea-ceremony';
-  assert.deepEqual(entries.filter(e=>e.path.includes(slug)).map(e=>e.path), [`/en/kyoto/${slug}/`]);
-  assert.deepEqual(Object.keys(entries.find(e=>e.path===`/en/kyoto/${slug}/`).alternates), ['en']);
+  assert.deepEqual(entries.filter(e=>e.path.includes(slug)).map(e=>e.path), [`/en/kyoto/${slug}/`, `/ko/kyoto/${slug}/`]);
+  assert.deepEqual(Object.keys(entries.find(e=>e.path===`/en/kyoto/${slug}/`).alternates), ['en', 'ko']);
 });
 
 test('shared Bamboo Sky Terrace copy contributes to each locale’s sitemap key', () => {
@@ -46,12 +46,12 @@ test('the production golf pages advertise only their localized editions when ena
   assert.deepEqual(golfEntries(buildEntries(read)), []);
   const live = golfEntries(buildEntries(read, { golfpaqLive: true }));
   assert.deepEqual(live.map(e => e.path), [
-    '/en/golf-bus/', '/ja/golf-bus/', '/en/golf-tours/', '/ja/golf-tours/',
+    '/en/golf-bus/', '/ja/golf-bus/', '/en/golf-tours/', '/ja/golf-tours/', '/ko/golf-bus/', '/ko/golf-tours/',
   ]);
   for (const page of ['golf-bus', 'golf-tours']) {
-    for (const lang of ['en', 'ja']) {
+    for (const lang of ['en', 'ja', 'ko']) {
       const entry = live.find(e => e.path === `/${lang}/${page}/`);
-      assert.deepEqual(entry.alternates, { en: `/en/${page}/`, ja: `/ja/${page}/` });
+      assert.deepEqual(entry.alternates, { en: `/en/${page}/`, ja: `/ja/${page}/`, ko: `/ko/${page}/` });
       assert.equal(typeof entry.key, 'string');
     }
   }

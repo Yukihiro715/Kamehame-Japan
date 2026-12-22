@@ -25,8 +25,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const copy = terraceCopy[lang];
+  const localizedName = lang === "ko" ? "뱀부 스카이 테라스 (Bamboo Sky Terrace)" : terraceName;
   return withAlternates(
-    socialMeta({ lang, title: `${terraceName} · ${copy.kyoto} | ${SITE_NAME}`, description: copy.lead, path: terracePath(lang), image: terracePhotoPaths[0] }),
+    socialMeta({ lang, title: `${localizedName} · ${copy.kyoto} | ${SITE_NAME}`, description: copy.lead, path: terracePath(lang), image: terracePhotoPaths[0] }),
     Object.fromEntries(LANGS.map((locale) => [locale, terracePath(locale)])),
   );
 }
@@ -35,6 +36,7 @@ export default async function BambooSkyTerracePage({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const copy = terraceCopy[lang];
+  const localizedName = lang === "ko" ? "뱀부 스카이 테라스 (Bamboo Sky Terrace)" : terraceName;
   const T = t(lang);
   const D = T.detail;
   const photos = terracePhotoPaths.map((img, index) => ({ img, alt: copy.photoAlt[index] }));
@@ -50,10 +52,10 @@ export default async function BambooSkyTerracePage({ params }: Props) {
       <Breadcrumbs trail={[
         { label: T.home, href: langHome(lang) },
         { label: copy.kyoto, href: `/${lang}/kyoto/` },
-        { label: terraceName },
+        { label: localizedName },
       ]} />
 
-      <header className="xp-head"><h1>{terraceName}</h1></header>
+      <header className="xp-head"><h1>{localizedName}</h1></header>
       <section className="xp-mv" aria-label={D.gallery}>
         <div className="xp-hero-photo"><HeroCarousel photos={photos} lang={lang} /></div>
         <Gallery photos={photos} lang={lang} />
