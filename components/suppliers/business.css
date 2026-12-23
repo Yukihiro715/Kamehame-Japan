@@ -336,3 +336,15 @@ body:has(.biz dialog[open]){overflow:hidden}
 @media(min-width:761px){
   .biz .serviceNumber{left:clamp(0px,calc(50% - 380px),170px);top:-38px}
 }
+
+.biz .serviceNumber + small{
+  display:flex;align-items:center;justify-content:center;
+  font-family:Arial,"Noto Sans JP",sans-serif;font-weight:800;font-size:clamp(17px,4.8vw,23px);
+  line-height:1.4;letter-spacing:.06em;margin-bottom:12px;
+}
+.biz .serviceNumber + small::before,.biz .serviceNumber + small::after{
+  content:"";width:1.15em;height:2px;margin:0 .6em;border-radius:1px;background:currentColor;opacity:.65
+}
+@media(max-width:760px){
+  .biz .serviceNumber + small{margin-bottom:9px}
+}
