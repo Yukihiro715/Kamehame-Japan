@@ -5,7 +5,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -463,6 +463,10 @@ export const cities: City[] = [
   {
     slug: "shiga", title: "Shiga", jp: "滋賀", img: "/images/city-shiga.jpg",
     lead: "Shiga, east of Kyoto, is the lake at the centre of Japan and the pottery town of Shigaraki in the hills behind it, where kilns have fired the local clay for eight hundred years. We begin with a full day at a family kiln, making two tea bowls from design to firing.",
+  },
+  {
+    slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
+    lead: "Niigata, two hours north of Tokyo by Shinkansen, is rice country on the Sea of Japan, and in its middle sit Tsubame and Sanjo, the towns that forge much of Japan's knives and tools. We begin at the anvil in Sanjo, where you hammer glowing iron into a Japanese nail or put the edge on your own knife.",
   },
 ];
 
@@ -5045,6 +5049,125 @@ export const experiences: Experience[] = [
     itinerary: ["0:00 — Arrive at the studio", "0:05 — The greeting and a short performance", "0:15 — Stance, grip and the first strokes", "0:25 — Learn the piece", "0:45 — Play it through together", "0:55 — Group photo", "1:00 — End of the session (Plan B: 1:30)"],
     goodToKnow: ["Groups of 5 or more; up to 40 in the studio, larger groups at your venue on request.", "60 minutes (Plan A) or 90 minutes (Plan B); a plan with a mini live is quoted on request.", "Taught in Japanese and English. Sticks are provided; shoes come off at the door.", "Cancellation charges start 14 days before the date."],
     story: { heading: "Why a drum works for a team", body: "A taiko piece is simple enough to learn in an hour and impossible to fake. Nobody can carry it for the others; the room either lands on the beat together or it does not. That is why companies bring their teams here, and why a group that walked in as colleagues, or as three generations of one family, tends to walk out a little louder than it arrived." },
+  },
+  {
+    // Blacksmithing sessions at the public blacksmith hall in Sanjo, Niigata.
+    // Built 2026-12-24 as a preview from Richard's brief (Slack, 2026-12-23)
+    // and the hall's public pages. The hall is a public facility whose fees
+    // are set by ordinance, so the wholesale price equals its published
+    // out-of-city fee: nail ¥770, letter opener ¥2,200, knife sharpening ¥770
+    // (own knife), knife finishing ¥3,300 plus the blade (¥7,700 / ¥11,000 /
+    // ¥12,100). Selling prices by the standard rule, provisional until
+    // Richard sets them. The trial knife-making session (2–3 hours) has no
+    // confirmed price, capacity or age: offered on request. English-speaking
+    // staff handle up to six guests; larger groups come with an interpreter.
+    // To confirm with the hall before publishing: opening hours, cancellation
+    // terms, our booking deadline, the trial session, and use of its photos.
+    // The hall's name, address and phone stay off the page.
+    slug: "sanjo-blacksmith-workshop", city: "niigata", category: "knife-making", bookingType: "request", status: "preview",
+    title: "Blacksmith Workshop in Sanjo, Niigata: Forge a Nail, a Letter Opener or Finish Your Own Knife",
+    tagline: "Half an hour at the forge in Sanjo, the town that has made Japan's blades and tools for four centuries. Heat iron in the fire and hammer it into a square Japanese nail, draw a nail out into a letter opener, or put the edge on a kitchen knife and take it home. Taught by the hall's own instructors, in English for small groups.",
+    overview: [
+      "Sanjo, in Niigata, is where much of Japan's hardware comes from: kitchen knives, chisels, planes, shears. It began with nails. Farmers along the river took up nail-making in the seventeenth century, and the town's smiths still forge the square-shanked Japanese nails used to restore shrines, temples and castles. The city keeps a working forge hall near the station where anyone can pick up a hammer, with staff and volunteer instructors who know the trade.",
+      "You choose what to make. The Japanese nail is pure forging: iron heated until it glows, then struck on the anvil into a point and a head. The letter opener starts from a long nail and adds twisting, grinding and polishing. Knife finishing is the last step of knife-making: you buy a blade that has been forged and rough-ground, put the edge on it by hand at the whetstones, and leave with a knife for your kitchen. Each takes about half an hour for one person, and what you make is yours to keep.",
+    ],
+    duration: "About 30 minutes each (longer for a group)", price: "¥7,500", priceUnit: "person", group: "1–15 guests (English-speaking staff for up to 6)", ages: "Ages 10 and over", area: "Sanjo, Niigata (3 minutes on foot from Kita-Sanjo station; 10 minutes by car from the Tsubame-Sanjo Shinkansen station)",
+    img: "/images/partner-listings/sanjo-blacksmith/hammering.webp", alt: "Guests in aprons and gloves holding glowing iron on the anvil with tongs",
+    gallery: [
+      { img: "/images/partner-listings/sanjo-blacksmith/forge-fire.webp", alt: "Tongs resting in the coals of the forge, flames rising between the firebricks" },
+      { img: "/images/partner-listings/sanjo-blacksmith/japanese-nail.webp", alt: "A finished square-shanked Japanese nail leaning on a block of timber" },
+      { img: "/images/partner-listings/sanjo-blacksmith/family-at-the-anvil.webp", alt: "A family at the anvil, an instructor guiding a child's hammer beside the forge" },
+      { img: "/images/partner-listings/sanjo-blacksmith/whetstones.webp", alt: "Hands working knives across whetstones at the sharpening benches" },
+      { img: "/images/partner-listings/sanjo-blacksmith/knife-blanks.webp", alt: "Five rough-ground knife blades before their edges are put on" },
+      { img: "/images/partner-listings/sanjo-blacksmith/finished-knives.webp", alt: "Three finished kitchen knives with different wooden handles" },
+    ],
+    galleryNote: "Photos from the hall.",
+    partySize: { min: 1, max: 15, default: 2 },
+    pricing: { plans: [{ id: "nail", regular: 7500 }, { id: "opener", regular: 9000 }, { id: "sharpening", regular: 7500 }, { id: "knife", regular: 20000 }], planNoun: "plan" },
+    planText: {
+      nail: { label: "Japanese nail", name: "Forge a Japanese nail", performers: "About 30 minutes · forging", blurb: "Heat the iron and hammer it into a square-shanked nail of the kind used in shrines and temples. The purest taste of forging, and the place to start." },
+      opener: { label: "Letter opener", name: "Forge a letter opener from a nail", performers: "About 30 minutes · forging, twisting, grinding, polishing", blurb: "Draw a long nail out on the anvil, twist the handle, then grind and polish the blade. More of the smith's trade in one piece." },
+      sharpening: { label: "Knife sharpening", name: "Knife sharpening lesson", performers: "About 30 minutes · bring your own knife", blurb: "Learn to sharpen on Japanese whetstones with a knife you bring, wrapped safely. Useful if you have just bought one in town." },
+      knife: { label: "Knife finishing", name: "Finish your own kitchen knife", performers: "About 30 minutes · the knife is yours", blurb: "Put the edge on a 165 mm santoku that has been forged and rough-ground, and take it home. The price includes the standard blade, white steel with a black forged finish; two other steels are optional extras." },
+    },
+    plansLead: "Choose what to make in the booking box. Prices are per person, tax included. Everyone in your group takes the same plan; tell us in the notes if you would like to mix them.",
+    availability: { daily: false, startTimes: ["09:00", "09:30", "10:00", "10:30", "11:00", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"], defaultTime: "10:00", cutoffDays: 7, cutoffTime: "18:00", closedWeekdays: [1], closed: [{ from: "12-29", to: "01-03" }] },
+    timeLabel: "Preferred start time",
+    availabilityNote: "Closed on Mondays (when a Monday is a public holiday, the hall closes on the next weekday instead) and from 29 December to 3 January. On other days, sessions start between 9:00 and 11:00 or between 13:00 and 15:30. The hall is also used by schools and groups, so we confirm your date and time before the booking is final. Requests close seven days before the date; groups of ten or more need a month.",
+    scheduleNote: "The Japanese nail, about 30 minutes for one person. A group takes turns at the anvils and can take up to two hours.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "English-speaking staff for groups of up to 6",
+    skipSiteFaq: true,
+    map: { lat: 37.6326, lng: 138.9558, zoom: 15 },
+    mapNote: "The pin marks Kita-Sanjo station on the JR Yahiko line; the hall is about three minutes on foot from there. The exact address comes with your confirmation.",
+    cancellation: "Free cancellation until 3 days before your session, Japan time. From 2 days before to the day, including no-shows, the full price is charged. If the hall has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
+    includedShort: "Instruction at the forge · Materials and tools · What you make is yours to keep",
+    highlights: [
+      { icon: "spark", title: "Real fire, real iron", body: "Not a demonstration. You hold the tongs, take the iron from the coals while it glows, and shape it with your own hammer blows." },
+      { icon: "brush", title: "In the town that makes the blades", body: "Sanjo has forged nails, knives and carpenters' tools for four hundred years. The instructors are the hall's staff and local volunteers who keep the nail-making craft alive." },
+      { icon: "chat", title: "Taught in English for small groups", body: "Several of the staff speak English and teach groups of up to six directly. Larger groups come with an interpreter we arrange." },
+    ],
+    included: [
+      "A hands-on session with the hall's instructors (about 30 minutes per person)",
+      "Iron, fuel and the use of the forge, anvils, hammers and whetstones",
+      "An apron and gloves for the session",
+      "What you make: the nail, the letter opener, or the finished knife",
+      "Tax included",
+    ],
+    notIncluded: [
+      "A knife for the sharpening lesson (bring your own, wrapped safely)",
+      "Other blades for knife finishing: blue steel with stainless cladding or SLD steel with a hammered finish (optional extras), and premium handles (ask us)",
+      "An interpreter for groups of 7 or more (required; quoted with your request)",
+      "Transport to Sanjo",
+    ],
+    addOns: [
+      { id: "blade-aogami", name: "Knife finishing: blue steel blade, stainless clad", description: "For the knife finishing plan. A santoku in Aogami blue steel, which holds its edge longer, clad in stainless steel with a pear-skin finish. Per knife.", price: 4500, perGuest: true },
+      { id: "blade-sld", name: "Knife finishing: SLD steel blade, hammered finish", description: "For the knife finishing plan. A santoku in SLD steel, clad in stainless with a hammered finish: resists rust and is easy to sharpen. Per knife.", price: 5500, perGuest: true },
+      { id: "knife-making", name: "Knife-making session, 2–3 hours (trial programme)", description: "A longer session in which you make a knife, run on a trial basis from 9:00 or 13:00 on limited dates. Price and availability are confirmed with your request." },
+      { id: "interpreter", name: "Interpreter for groups of 7 or more", description: "The staff teach up to six guests in English. For seven or more we arrange an interpreter who stays with your group. Quoted with your request." },
+    ],
+    schedule: [
+      { time: "0:00", title: "Arrive at the hall", body: "Apron and gloves on, and a short safety briefing at the forge." },
+      { time: "0:05", title: "Heat the iron", body: "The iron goes into the coals until it glows orange.", img: "/images/partner-listings/sanjo-blacksmith/forge-fire.webp" },
+      { time: "0:10", title: "Hammer on the anvil", body: "Take it out with the tongs and strike it into a tapering square shank, back to the fire whenever it cools.", img: "/images/partner-listings/sanjo-blacksmith/hammering.webp" },
+      { time: "0:20", title: "Form the head", body: "The top is bent and flattened into the nail's head, the part that shows in a finished building." },
+      { time: "0:25", title: "Cool it and it is yours", body: "The nail is quenched and handed to you.", img: "/images/partner-listings/sanjo-blacksmith/japanese-nail.webp" },
+      { time: "0:30", title: "End of the session", body: "The letter opener adds twisting, grinding and polishing in the same half hour; knife finishing and sharpening take place at the whetstones." },
+    ],
+    venue: {
+      known: ["A public blacksmith hall run by the city of Sanjo, Niigata: about three minutes on foot from Kita-Sanjo station on the JR Yahiko line", "About 10 minutes by car from Tsubame-Sanjo station on the Joetsu Shinkansen (about two hours from Tokyo) and from the Sanjo-Tsubame interchange", "A working forge: wear closed shoes and clothes you do not mind marking, in cotton rather than synthetics", "Shared with other visitors, schools and groups on the day"],
+      afterBooking: ["The hall's address", "Directions from Tsubame-Sanjo station and from Niigata", "A contact number for the day"],
+      img: "/images/partner-listings/sanjo-blacksmith/family-at-the-anvil.webp", alt: "The forge floor, with an anvil beside the firebrick hearth", caption: "none",
+    },
+    replyNote: "We reply after the hall confirms your date and time; usually within 48 hours",
+    notesLabel: "What each of you would like to make, ages of children, and anything else (optional)",
+    notesHint: "e.g. two of us the letter opener, one the knife with the blue steel blade; a child of eleven; we are a group of nine",
+    flow: [
+      { title: "Choose what to make, a date and a time", body: "Pick a date at least seven days ahead and a preferred start time, and tell us how many of you there are. Groups of ten or more: a month ahead." },
+      { title: "We check with the hall", body: "The hall also hosts schools and groups, so we confirm your slot and the instructors and reply, usually within 48 hours, with the price for your group." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address and meeting details come with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "Per person, tax included: the Japanese nail ¥7,500, the letter opener ¥9,000, the knife sharpening lesson ¥7,500, and knife finishing ¥20,000 including the standard blade. For knife finishing, the blue steel blade adds ¥4,500 and the SLD steel blade ¥5,500. Groups of 13 or more are quoted individually." },
+      { q: "Which should I choose?", a: "The Japanese nail is the simplest and the most direct: fire, hammer, anvil. The letter opener asks for a little more and gives you something to use at your desk. Knife finishing has no forging; it is patient work at the whetstones, and you leave with a kitchen knife." },
+      { q: "Is it in English?", a: "Yes for small groups. Several of the hall's staff speak English and teach groups of up to six directly. For seven or more guests an interpreter comes with you; we arrange one and quote it with your request." },
+      { q: "Is it safe? I have never done anything like this.", a: "An instructor stands beside you the whole time and sets the work to your strength. You wear an apron and gloves and handle the iron with tongs. The iron and the forge are extremely hot, so children need an adult with them." },
+      { q: "Can children take part?", a: "From age ten (the fourth year of Japanese elementary school). Tell us the ages of any younger children and we check with the hall." },
+      { q: "How many of us can take part?", a: "About 15 at a time for the Japanese nail, 12 for the letter opener and 8 for knife sharpening or knife finishing. A group takes turns at the anvils, so allow up to two hours. For ten or more guests, ask us a month ahead." },
+      { q: "Can I take a knife home on the plane?", a: "Yes, in checked luggage, never in the cabin. Keep it wrapped, and check your own country's rules on bringing a kitchen knife home." },
+      { q: "Can I make a knife from the start?", a: "The hall runs a longer knife-making session of two to three hours on a trial basis, starting at 9:00 or 13:00 on limited dates. Tick the option when you request and we confirm the price and the dates with the hall." },
+      { q: "How do I get there?", a: "Take the Joetsu Shinkansen from Tokyo to Tsubame-Sanjo, about two hours, then a taxi for about ten minutes. The hall is also three minutes on foot from Kita-Sanjo station on the JR Yahiko line. Directions come with your confirmation." },
+      { q: "When is it closed?", a: "Mondays (when a Monday is a public holiday, the next weekday instead) and from 29 December to 3 January. On other days sessions start between 9:00 and 11:00 or between 13:00 and 15:30." },
+      { q: "What is the cancellation policy?", a: "Free until 3 days before your session, Japan time. From 2 days before to the day, including no-shows, the full price." },
+      { q: "How does booking work?", a: "Choose a plan, a date and a time and send a request; it costs nothing. We confirm with the hall and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Take glowing iron from the forge with tongs", "Hammer it on the anvil into a Japanese nail or a letter opener", "Or put the edge on a kitchen knife at the whetstones", "Take what you made home with you"],
+    master: { title: "Your teachers", bio: "The staff of Sanjo's public blacksmith hall and volunteer instructors from a local group that keeps the craft of the Japanese nail alive. The hall was built by the city to pass on the trade that made the town, and teaches schoolchildren, local people and visitors at the same anvils.", quote: "" },
+    itinerary: ["0:00 — Arrive at the hall", "0:05 — Heat the iron", "0:10 — Hammer on the anvil", "0:20 — Form the head", "0:25 — Cool it and it is yours", "0:30 — End of the session"],
+    goodToKnow: ["About 30 minutes for one person; a group takes turns and can take up to two hours.", "Ages 10 and over. English-speaking staff for up to 6 guests; larger groups come with an interpreter.", "Closed Mondays and 29 December to 3 January.", "Wear closed shoes and cotton clothes you do not mind marking."],
+    story: { heading: "A town that began with a nail", body: "A Japanese nail has a square shank, tapered by hand, and no two are quite alike: carpenters restoring a temple order them to fit the timber in front of them. Sanjo's smiths have made them since farmers along the river took up the hammer in the seventeenth century, and the knives, chisels and planes the town is known for all grew from that. Half an hour at the anvil will not make you a smith. It will show you why the work takes ten years to learn." },
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute

@@ -55,6 +55,10 @@ export const citiesFr: City[] = [
     slug: "shiga", title: "Shiga", jp: "滋賀", img: "/images/city-shiga.jpg",
     lead: "Shiga, à l'est de Kyoto, c'est le lac au centre du Japon et, dans les collines derrière, le village potier de Shigaraki, où les fours cuisent l'argile locale depuis huit cents ans. Nous commençons par une journée entière dans un four familial, à façonner deux bols à thé, du dessin à la cuisson.",
   },
+  {
+    slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
+    lead: "Niigata, à deux heures au nord de Tokyo en Shinkansen, est un pays de rizières au bord de la mer du Japon ; en son centre, Tsubame et Sanjo forgent une grande partie des couteaux et des outils du Japon. Nous commençons à l'enclume de Sanjo, où l'on martèle le fer rougi pour en faire un clou japonais, ou l'on donne son tranchant à son propre couteau.",
+  },
 ];
 
 export const categoriesFr: Category[] = [

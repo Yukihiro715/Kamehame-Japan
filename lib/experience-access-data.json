@@ -1919,6 +1919,49 @@
         "en": "Nagai Park",
         "ja": "長居公園"
       }
+    },
+    "kitaSanjo": {
+      "destination": {
+        "en": "Kita-Sanjo Station, Sanjo, Niigata",
+        "ja": "北三条駅"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Tsubame-Sanjo Station, Niigata",
+            "ja": "燕三条駅"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Niigata Station, Niigata",
+            "ja": "新潟駅"
+          },
+          "mode": "transit"
+        },
+        {
+          "place": {
+            "en": "Tokyo Station, Tokyo",
+            "ja": "東京駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Hotel Nikko Niigata",
+            "ja": "ホテル日航新潟"
+          },
+          "mode": "driving"
+        }
+      ],
+      "nearby": {
+        "en": "Tsubame-Sanjo",
+        "ja": "燕三条"
+      }
     }
   },
   "experiences": {
@@ -1978,6 +2021,7 @@
     "hakuba-winter-snowshoe-walk": "hakubaGoryu",
     "shigaraki-pottery-one-day-course": "shigaraki",
     "osaka-original-takoyaki-class": "tamade",
-    "osaka-nagai-taiko-session": "nagai"
+    "osaka-nagai-taiko-session": "nagai",
+    "sanjo-blacksmith-workshop": "kitaSanjo"
   }
 }

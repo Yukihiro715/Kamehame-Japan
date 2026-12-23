@@ -30,9 +30,9 @@ const BUS_CARD: Record<Lang, { title: string; meta: string; alt: string }> = {
 };
 
 /** The manga sound effect on each city card and the place its photo shows. */
-const CITY_SFX: Record<string, { text: string; quiet?: boolean }> = { tokyo: { text: "ドドンッ" }, kyoto: { text: "しん…", quiet: true }, osaka: { text: "ワイワイ" }, nagoya: { text: "ドン" }, okinawa: { text: "ざざーん", quiet: true }, kanazawa: { text: "しとしと", quiet: true }, himeji: { text: "どーん" }, matsuyama: { text: "ほかほか", quiet: true }, yakushima: { text: "ざわ…", quiet: true }, hiroshima: { text: "ゆらり", quiet: true }, hakuba: { text: "しんしん", quiet: true }, shiga: { text: "コトン", quiet: true } };
-const CITY_PLACE: Record<string, string> = { tokyo: "Sensō-ji · Asakusa", kyoto: "Yasaka-dōri · Higashiyama", osaka: "Dōtonbori · Namba", nagoya: "Nagoya Castle · Naka-ku", okinawa: "Cape Manzamo · Onna", kanazawa: "Higashi Chaya · Kanazawa", himeji: "Himeji Castle · Himeji", matsuyama: "Dōgo Onsen · Matsuyama", yakushima: "Shiratani Unsuikyō · Yakushima", hiroshima: "Itsukushima torii · Miyajima", hakuba: "Northern Alps · Hakuba", shiga: "Shigaraki · Koka" };
-const CITY_PLACE_KO: Record<string, string> = { tokyo: "센소지 · 아사쿠사", kyoto: "야사카도리 · 히가시야마", osaka: "도톤보리 · 난바", nagoya: "나고야성 · 나카구", okinawa: "만자모 · 온나", kanazawa: "히가시차야 거리 · 가나자와", himeji: "히메지성 · 히메지", matsuyama: "도고 온천 · 마쓰야마", yakushima: "시라타니 운스이쿄 · 야쿠시마", hiroshima: "이쓰쿠시마 신사 도리이 · 미야지마", hakuba: "북알프스 · 하쿠바", shiga: "시가라키 · 고카" };
+const CITY_SFX: Record<string, { text: string; quiet?: boolean }> = { tokyo: { text: "ドドンッ" }, kyoto: { text: "しん…", quiet: true }, osaka: { text: "ワイワイ" }, nagoya: { text: "ドン" }, okinawa: { text: "ざざーん", quiet: true }, kanazawa: { text: "しとしと", quiet: true }, himeji: { text: "どーん" }, matsuyama: { text: "ほかほか", quiet: true }, yakushima: { text: "ざわ…", quiet: true }, hiroshima: { text: "ゆらり", quiet: true }, hakuba: { text: "しんしん", quiet: true }, shiga: { text: "コトン", quiet: true }, niigata: { text: "カンッ" } };
+const CITY_PLACE: Record<string, string> = { tokyo: "Sensō-ji · Asakusa", kyoto: "Yasaka-dōri · Higashiyama", osaka: "Dōtonbori · Namba", nagoya: "Nagoya Castle · Naka-ku", okinawa: "Cape Manzamo · Onna", kanazawa: "Higashi Chaya · Kanazawa", himeji: "Himeji Castle · Himeji", matsuyama: "Dōgo Onsen · Matsuyama", yakushima: "Shiratani Unsuikyō · Yakushima", hiroshima: "Itsukushima torii · Miyajima", hakuba: "Northern Alps · Hakuba", shiga: "Shigaraki · Koka", niigata: "The forge · Sanjo" };
+const CITY_PLACE_KO: Record<string, string> = { tokyo: "센소지 · 아사쿠사", kyoto: "야사카도리 · 히가시야마", osaka: "도톤보리 · 난바", nagoya: "나고야성 · 나카구", okinawa: "만자모 · 온나", kanazawa: "히가시차야 거리 · 가나자와", himeji: "히메지성 · 히메지", matsuyama: "도고 온천 · 마쓰야마", yakushima: "시라타니 운스이쿄 · 야쿠시마", hiroshima: "이쓰쿠시마 신사 도리이 · 미야지마", hakuba: "북알프스 · 하쿠바", shiga: "시가라키 · 고카", niigata: "대장간 · 산조" };
 
 const COPY = {
   en: {
@@ -60,7 +60,7 @@ const COPY = {
     craftAlt: "Tea ceremony host in kimono placing a tea bowl on tatami before seated guests",
     cityEyebrow: "Choose your city", cityTitle: (n: number) => [`${["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n] ?? n} cities.`, "Countless stories."],
     cityLead: "Begin with where you'll be, then discover the people and practices that give each place its character.",
-    cityTaglines: { tokyo: ["Modern rhythm.", "Enduring craft."], kyoto: ["Quiet rituals.", "Living heritage."], osaka: ["Loud kitchens.", "Open hearts."], nagoya: ["Castle town.", "Working city."], okinawa: ["Island time.", "Another Japan."], kanazawa: ["Gold leaf.", "Garden calm."], himeji: ["The white castle.", "Still standing."], matsuyama: ["Old hot springs.", "Blue and white."], yakushima: ["Ancient cedars.", "Moss and sea."], hiroshima: ["A floating gate.", "Hills and hot springs."], hakuba: ["Deep snow.", "Silent forest."], shiga: ["Ancient kilns.", "Patient hands."] },
+    cityTaglines: { tokyo: ["Modern rhythm.", "Enduring craft."], kyoto: ["Quiet rituals.", "Living heritage."], osaka: ["Loud kitchens.", "Open hearts."], nagoya: ["Castle town.", "Working city."], okinawa: ["Island time.", "Another Japan."], kanazawa: ["Gold leaf.", "Garden calm."], himeji: ["The white castle.", "Still standing."], matsuyama: ["Old hot springs.", "Blue and white."], yakushima: ["Ancient cedars.", "Moss and sea."], hiroshima: ["A floating gate.", "Hills and hot springs."], hakuba: ["Deep snow.", "Silent forest."], shiga: ["Ancient kilns.", "Patient hands."], niigata: ["Glowing iron.", "Four centuries of blades."] },
     cityAlts: {
       tokyo: "Five-storied pagoda of Senso-ji temple illuminated at night, Asakusa, Tokyo",
       kyoto: "Lantern-lined Yasaka-dori street at dawn with the Yasaka pagoda, Higashiyama, Kyoto",
@@ -74,6 +74,7 @@ const COPY = {
       hiroshima: "The great torii of Itsukushima Shrine at sunset, Miyajima, Hiroshima",
       hakuba: "Snow-covered peaks of the Northern Alps above a ski slope at Hakuba Iwatake",
       shiga: "Shigaraki ware tanuki figures on a shop shelf in Shigaraki",
+      niigata: "Tongs resting in the glowing coals of a blacksmith's forge in Sanjo",
     },
     kicker: ["Explore by interest", (n: number) => `${n} ways into Japan`], catTitle: "Follow your curiosity.",
     catTypes: { calligraphy: "Brush & ink", golf: "Sport & scenery", kendo: "Way of the sword", ramen: "Food culture", sushi: "Food culture", sumo: "Living tradition", "tea-ceremony": "Mindful ritual", kimono: "Craft & style", geisha: "Performing arts", swordsmith: "Heritage craft", "anime-nail-art": "Pop culture", idol: "Pop culture" } as Record<string, string>,
@@ -115,7 +116,7 @@ const COPY = {
     craftAlt: "기모노를 입은 다도 진행자가 손님 앞 다다미 위에 찻사발을 놓는 모습",
     cityEyebrow: "여행지 선택", cityTitle: (n: number) => [`${n}개의 도시,`, "수많은 이야기."],
     cityLead: "머무를 곳을 먼저 고른 뒤 그 지역만의 매력을 만들어 온 사람들과 문화를 찾아보세요.",
-    cityTaglines: { tokyo: ["빠르게 움직이는 도시,", "오래 이어진 손기술."], kyoto: ["고요한 의식,", "살아 숨 쉬는 전통."], osaka: ["떠들썩한 주방,", "활짝 열린 마음."], nagoya: ["성곽을 품은 마을,", "오늘도 바쁜 산업 도시."], okinawa: ["섬의 시간으로 만나는", "또 다른 일본."], kanazawa: ["금박의 빛,", "정원의 고요함."], himeji: ["하얀 성은", "지금도 그 자리에."], matsuyama: ["오랜 온천과", "푸른빛과 흰빛의 도자기."], yakushima: ["오래된 삼나무,", "이끼와 바다."], hiroshima: ["물 위에 떠 있는 도리이,", "산과 온천."], hakuba: ["깊이 쌓인 눈.", "고요한 숲."], shiga: ["오래된 가마.", "장인의 손길."] },
+    cityTaglines: { tokyo: ["빠르게 움직이는 도시,", "오래 이어진 손기술."], kyoto: ["고요한 의식,", "살아 숨 쉬는 전통."], osaka: ["떠들썩한 주방,", "활짝 열린 마음."], nagoya: ["성곽을 품은 마을,", "오늘도 바쁜 산업 도시."], okinawa: ["섬의 시간으로 만나는", "또 다른 일본."], kanazawa: ["금박의 빛,", "정원의 고요함."], himeji: ["하얀 성은", "지금도 그 자리에."], matsuyama: ["오랜 온천과", "푸른빛과 흰빛의 도자기."], yakushima: ["오래된 삼나무,", "이끼와 바다."], hiroshima: ["물 위에 떠 있는 도리이,", "산과 온천."], hakuba: ["깊이 쌓인 눈.", "고요한 숲."], shiga: ["오래된 가마.", "장인의 손길."], niigata: ["달궈진 쇠.", "400년의 칼날."] },
     cityAlts: {
       tokyo: "도쿄 아사쿠사 센소지의 야간 조명이 켜진 오층탑",
       kyoto: "새벽 교토 히가시야마의 등불이 늘어선 야사카도리와 야사카탑",
@@ -129,6 +130,7 @@ const COPY = {
       hiroshima: "히로시마 미야지마의 해 질 녘 이쓰쿠시마 신사 대형 도리이",
       hakuba: "하쿠바 이와타케 스키장 너머 눈 덮인 북알프스 봉우리",
       shiga: "시가라키 매장 선반에 놓인 도자기 너구리 인형",
+      niigata: "산조 대장간의 달궈진 숯불에 놓인 집게",
     },
     kicker: ["관심사로 찾기", (n: number) => `${n}가지 일본 체험`], catTitle: "마음이 가는 대로 골라 보세요.",
     catTypes: { calligraphy: "붓과 먹", golf: "스포츠와 풍경", kendo: "검의 길", ramen: "음식 문화", sushi: "음식 문화", sumo: "살아 있는 전통", "tea-ceremony": "마음을 가다듬는 의식", kimono: "공예와 스타일", geisha: "공연 예술", swordsmith: "전통 공예", "anime-nail-art": "대중문화", idol: "대중문화" } as Record<string, string>,
@@ -170,7 +172,7 @@ const COPY = {
     craftAlt: "Anfitriona de la ceremonia del té dejando un cuenco sobre el tatami ante sus invitados",
     cityEyebrow: "Elige tu ciudad", cityTitle: (n: number) => [`${["", "Una", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve", "Diez"][n] ?? n} ciudades.`, "Historias infinitas."],
     cityLead: "Empieza por donde vas a estar, y descubre a las personas y los oficios que dan carácter a cada lugar.",
-    cityTaglines: { tokyo: ["Ritmo moderno.", "Oficio eterno."], kyoto: ["Rituales serenos.", "Herencia viva."], osaka: ["Cocinas ruidosas.", "Corazones abiertos."], nagoya: ["Ciudad castillo.", "Ciudad que trabaja."], okinawa: ["Hora isleña.", "Otro Japón."], kanazawa: ["Pan de oro.", "Calma de jardín."], himeji: ["El castillo blanco.", "Sigue en pie."], matsuyama: ["Aguas termales.", "Azul y blanco."], yakushima: ["Cedros milenarios.", "Musgo y mar."], hiroshima: ["Un torii flotante.", "Colinas y termas."], hakuba: ["Nieve profunda.", "Bosque en silencio."], shiga: ["Hornos antiguos.", "Manos pacientes."] },
+    cityTaglines: { tokyo: ["Ritmo moderno.", "Oficio eterno."], kyoto: ["Rituales serenos.", "Herencia viva."], osaka: ["Cocinas ruidosas.", "Corazones abiertos."], nagoya: ["Ciudad castillo.", "Ciudad que trabaja."], okinawa: ["Hora isleña.", "Otro Japón."], kanazawa: ["Pan de oro.", "Calma de jardín."], himeji: ["El castillo blanco.", "Sigue en pie."], matsuyama: ["Aguas termales.", "Azul y blanco."], yakushima: ["Cedros milenarios.", "Musgo y mar."], hiroshima: ["Un torii flotante.", "Colinas y termas."], hakuba: ["Nieve profunda.", "Bosque en silencio."], shiga: ["Hornos antiguos.", "Manos pacientes."], niigata: ["Hierro al rojo.", "Cuatro siglos de filo."] },
     cityAlts: {
       tokyo: "Pagoda de cinco pisos del templo Senso-ji iluminada de noche, Asakusa, Tokio",
       kyoto: "Calle Yasaka-dori con farolillos y la pagoda de Yasaka al amanecer, Higashiyama, Kioto",
@@ -184,6 +186,7 @@ const COPY = {
       hiroshima: "El gran torii del santuario de Itsukushima al atardecer, Miyajima, Hiroshima",
       hakuba: "Cumbres nevadas de los Alpes japoneses sobre una pista en Hakuba Iwatake",
       shiga: "Figuras de tanuki de cerámica de Shigaraki en el estante de una tienda",
+      niigata: "Tenazas sobre las brasas de una fragua en Sanjo",
     },
     kicker: ["Explora por interés", (n: number) => `${n} puertas a Japón`], catTitle: "Sigue tu curiosidad.",
     catTypes: { calligraphy: "Pincel y tinta", golf: "Deporte y paisaje", kendo: "La vía de la espada", ramen: "Cultura gastronómica", sushi: "Cultura gastronómica", sumo: "Tradición viva", "tea-ceremony": "Ritual consciente", kimono: "Oficio y estilo", geisha: "Artes escénicas", swordsmith: "Oficio ancestral", "anime-nail-art": "Cultura pop", idol: "Cultura pop" } as Record<string, string>,
@@ -225,7 +228,7 @@ const COPY = {
     craftAlt: "客の前の畳に茶碗を置く茶道の亭主",
     cityEyebrow: "都市を選ぶ", cityTitle: (n: number) => [`${["", "一つ", "二つ", "三つ", "四つ", "五つ", "六つ", "七つ", "八つ", "九つ", "十"][n] ?? n}の都市。`, "尽きない物語。"],
     cityLead: "滞在される街から始めてください。その土地の人と技が見えてきます。",
-    cityTaglines: { tokyo: ["今日の速さ。", "変わらぬ手仕事。"], kyoto: ["静かな儀礼。", "生きた継承。"], osaka: ["にぎやかな台所。", "あけっぴろげな人情。"], nagoya: ["城下町。", "ものづくりの街。"], okinawa: ["島の時間。", "もう一つの日本。"], kanazawa: ["金箔。", "庭の静けさ。"], himeji: ["白い城。", "今も立つ。"], matsuyama: ["古い湯。", "青と白。"], yakushima: ["千年の杉。", "苔と海。"], hiroshima: ["海に浮かぶ鳥居。", "山と温泉。"], hakuba: ["深い雪。", "静かな森。"], shiga: ["古の窯。", "急がない手仕事。"] },
+    cityTaglines: { tokyo: ["今日の速さ。", "変わらぬ手仕事。"], kyoto: ["静かな儀礼。", "生きた継承。"], osaka: ["にぎやかな台所。", "あけっぴろげな人情。"], nagoya: ["城下町。", "ものづくりの街。"], okinawa: ["島の時間。", "もう一つの日本。"], kanazawa: ["金箔。", "庭の静けさ。"], himeji: ["白い城。", "今も立つ。"], matsuyama: ["古い湯。", "青と白。"], yakushima: ["千年の杉。", "苔と海。"], hiroshima: ["海に浮かぶ鳥居。", "山と温泉。"], hakuba: ["深い雪。", "静かな森。"], shiga: ["古の窯。", "急がない手仕事。"], niigata: ["赤く焼けた鉄。", "400年の刃物。"] },
     cityAlts: {
       tokyo: "夜間にライトアップされた浅草・浅草寺の五重塔",
       kyoto: "夜明けの東山、八坂通と八坂の塔",
@@ -239,6 +242,7 @@ const COPY = {
       hiroshima: "夕暮れの厳島神社の大鳥居(宮島・広島)",
       hakuba: "白馬岩岳のゲレンデから望む雪の北アルプス",
       shiga: "信楽の店先に並ぶ信楽焼の狸",
+      niigata: "三条の鍛冶場、赤く熾った炭に差したやっとこ",
     },
     kicker: ["関心から探す", (n: number) => `日本への${n}つの扉`], catTitle: "気になるものから。",
     catTypes: { calligraphy: "筆と墨", golf: "スポーツと景色", kendo: "剣の道", ramen: "食文化", sushi: "食文化", sumo: "生きた伝統", "tea-ceremony": "静かな儀礼", kimono: "技と装い", geisha: "舞と芸", swordsmith: "古来の手仕事", "anime-nail-art": "ポップカルチャー", idol: "ポップカルチャー" } as Record<string, string>,
@@ -280,7 +284,7 @@ const COPY = {
     craftAlt: "Hôtesse de cérémonie du thé posant un bol sur le tatami devant ses invités",
     cityEyebrow: "Choisissez votre ville", cityTitle: (n: number) => [`${["", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix"][n] ?? n} villes.`, "Des histoires sans fin."],
     cityLead: "Partez de là où vous serez, et découvrez les personnes et les métiers qui donnent son caractère à chaque lieu.",
-    cityTaglines: { tokyo: ["Rythme moderne.", "Métier éternel."], kyoto: ["Rituels sereins.", "Héritage vivant."], osaka: ["Cuisines bruyantes.", "Cœurs ouverts."], nagoya: ["Ville-château.", "Ville qui travaille."], okinawa: ["Heure insulaire.", "Un autre Japon."], kanazawa: ["Feuille d'or.", "Calme des jardins."], himeji: ["Le château blanc.", "Toujours debout."], matsuyama: ["Vieilles sources.", "Bleu et blanc."], yakushima: ["Cèdres millénaires.", "Mousse et mer."], hiroshima: ["Un torii flottant.", "Collines et sources."], hakuba: ["Neige profonde.", "Forêt silencieuse."], shiga: ["Fours anciens.", "Mains patientes."] },
+    cityTaglines: { tokyo: ["Rythme moderne.", "Métier éternel."], kyoto: ["Rituels sereins.", "Héritage vivant."], osaka: ["Cuisines bruyantes.", "Cœurs ouverts."], nagoya: ["Ville-château.", "Ville qui travaille."], okinawa: ["Heure insulaire.", "Un autre Japon."], kanazawa: ["Feuille d'or.", "Calme des jardins."], himeji: ["Le château blanc.", "Toujours debout."], matsuyama: ["Vieilles sources.", "Bleu et blanc."], yakushima: ["Cèdres millénaires.", "Mousse et mer."], hiroshima: ["Un torii flottant.", "Collines et sources."], hakuba: ["Neige profonde.", "Forêt silencieuse."], shiga: ["Fours anciens.", "Mains patientes."], niigata: ["Fer rougi.", "Quatre siècles de lames."] },
     cityAlts: {
       tokyo: "Pagode à cinq étages du temple Senso-ji illuminée la nuit, Asakusa, Tokyo",
       kyoto: "Rue Yasaka-dori bordée de lanternes avec la pagode de Yasaka à l'aube, Higashiyama, Kyoto",
@@ -294,6 +298,7 @@ const COPY = {
       hiroshima: "Le grand torii du sanctuaire d'Itsukushima au coucher du soleil, Miyajima, Hiroshima",
       hakuba: "Sommets enneigés des Alpes japonaises au-dessus d'une piste à Hakuba Iwatake",
       shiga: "Figurines de tanuki en céramique de Shigaraki sur l'étagère d'une boutique",
+      niigata: "Des pinces posées sur les braises d'une forge à Sanjo",
     },
     kicker: ["Explorer par envie", (n: number) => `${n} portes sur le Japon`], catTitle: "Suivez votre curiosité.",
     catTypes: { calligraphy: "Pinceau et encre", golf: "Sport et paysage", kendo: "La voie du sabre", ramen: "Culture gastronomique", sushi: "Culture gastronomique", sumo: "Tradition vivante", "tea-ceremony": "Rituel attentif", kimono: "Métier et style", geisha: "Arts de la scène", swordsmith: "Métier ancestral", "anime-nail-art": "Pop culture", idol: "Pop culture" } as Record<string, string>,
@@ -335,7 +340,7 @@ const COPY = {
     craftAlt: "茶道主人在客人面前將茶碗放到榻榻米上",
     cityEyebrow: "選擇城市", cityTitle: (n: number) => [`${["", "一", "兩", "三", "四", "五", "六", "七", "八", "九", "十"][n] ?? n}座城市。`, "說不完的故事。"],
     cityLead: "從您將停留的地方開始，認識賦予每個地方性格的人與技藝。",
-    cityTaglines: { tokyo: ["現代的節奏。", "不變的手藝。"], kyoto: ["寧靜的儀式。", "活著的傳承。"], osaka: ["熱鬧的廚房。", "敞開的心。"], nagoya: ["城下町。", "造物之城。"], okinawa: ["島嶼時間。", "另一個日本。"], kanazawa: ["金箔。", "庭園的靜。"], himeji: ["白色的城。", "依然矗立。"], matsuyama: ["古老溫泉。", "青與白。"], yakushima: ["千年杉木。", "苔蘚與海。"], hiroshima: ["海上鳥居。", "山與溫泉。"], hakuba: ["深雪。", "寂靜森林。"], shiga: ["古窯。", "不急的手藝。"] },
+    cityTaglines: { tokyo: ["現代的節奏。", "不變的手藝。"], kyoto: ["寧靜的儀式。", "活著的傳承。"], osaka: ["熱鬧的廚房。", "敞開的心。"], nagoya: ["城下町。", "造物之城。"], okinawa: ["島嶼時間。", "另一個日本。"], kanazawa: ["金箔。", "庭園的靜。"], himeji: ["白色的城。", "依然矗立。"], matsuyama: ["古老溫泉。", "青與白。"], yakushima: ["千年杉木。", "苔蘚與海。"], hiroshima: ["海上鳥居。", "山與溫泉。"], hakuba: ["深雪。", "寂靜森林。"], shiga: ["古窯。", "不急的手藝。"], niigata: ["燒紅的鐵。", "四百年的刀刃。"] },
     cityAlts: {
       tokyo: "夜間點燈的淺草寺五重塔，東京淺草",
       kyoto: "黎明時分掛滿燈籠的八坂通與八坂塔，京都東山",
@@ -349,6 +354,7 @@ const COPY = {
       hiroshima: "夕陽下的嚴島神社大鳥居(宮島・廣島)",
       hakuba: "從白馬岩岳雪道眺望積雪的北阿爾卑斯山",
       shiga: "信樂店內架上的信樂燒狸貓",
+      niigata: "三條鍛冶場中，置於炭火上的鐵鉗",
     },
     kicker: ["依興趣探索", (n: number) => `通往日本的 ${n} 扇門`], catTitle: "跟著好奇心走。",
     catTypes: { calligraphy: "筆與墨", golf: "運動與風景", kendo: "劍之道", ramen: "飲食文化", sushi: "飲食文化", sumo: "活的傳統", "tea-ceremony": "靜心儀式", kimono: "技藝與風格", geisha: "表演藝術", swordsmith: "古老技藝", "anime-nail-art": "流行文化", idol: "流行文化" } as Record<string, string>,

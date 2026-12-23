@@ -55,6 +55,10 @@ export const citiesZh: City[] = [
     slug: "shiga", title: "滋賀", jp: "滋賀", img: "/images/city-shiga.jpg",
     lead: "滋賀在京都以東，有日本中央的大湖，湖後山丘上是陶鄉信樂，八百年來窯火不斷。我們從家族窯場的一整天開始：從設計到燒成，做出兩只茶碗。",
   },
+  {
+    slug: "niigata", title: "新潟", jp: "新潟", img: "/images/city-niigata.jpg",
+    lead: "新潟位於東京以北，搭新幹線約兩小時，是面向日本海的稻米之鄉；中央的燕與三條，打造了日本大部分的菜刀與工具。我們從三條的鐵砧開始：敲打燒紅的鐵做成和釘，或親手為自己的菜刀開刃。",
+  },
 ];
 
 export const categoriesZh: Category[] = [
