@@ -80,7 +80,7 @@ export default async function PartnerListingPreview({ params, searchParams }: Pr
       <header className="xp-head">
         <h1>{copy.title}</h1>
       </header>
-      <section className={`xp-mv${draft.gallery === "photo" || photos.length === 0 ? "" : " listing-artwork-gallery"}`} aria-label={T.detail.gallery}>
+      <section className={`xp-mv${draft.slug === "mukojima-geisha-evening" ? " listing-uncropped-gallery" : draft.gallery === "photo" || photos.length === 0 ? "" : " listing-artwork-gallery"}`} aria-label={T.detail.gallery}>
         {photos.length > 0 ? (
           <>
             <div className="xp-hero-photo"><HeroCarousel photos={photos} lang={locale} /></div>
