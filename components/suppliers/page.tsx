@@ -81,6 +81,17 @@ function ServiceFlow({ social = false }: { social?: boolean }) {
     </li>)}
   </ol>
 }
+function ServiceDiagram({ src, label, alt }: { src: string; label: string; alt: string }) {
+  return (
+    <figure className="serviceDiagram">
+      <a href={src} target="_blank" rel="noopener noreferrer">
+        <img src={src} width={2400} height={1200} loading="lazy" decoding="async" alt={alt} />
+        <span>{label}を拡大する<ExternalLink aria-hidden="true" size={16} /></span>
+      </a>
+    </figure>
+  )
+}
+
 function Logo() {
   return (
     <a className="bmark" href="#home">
@@ -199,6 +210,7 @@ export default function Business() {
               <Languages/><span>多言語ページ・記事<b>掲載・制作費<span><strong>0</strong>円</span></b></span></div>
 <div><Globe2/><span>当サイト経由のみ<b>予約手数料<span><strong>20</strong>%</span></b></span></div>
 <div><Utensils/><span>食事・体験の提供で<b>出演料は原則<span><strong>0</strong>円</span></b></span></div></div></div>
+<ServiceDiagram src="/images/suppliers/facility-services.webp" label="サービス全体図" alt="体験施設・飲食店は6言語の予約ポータルに無料掲載でき、希望する場合は海外クリエイターを招くSNSマッチングも利用できます。" />
 <section className="bsection bwrap" id="about">
           <div className="bheading">
             <small>01　／　無料掲載</small><h2>日本語で登録。<br className="bonly"/>海外からの予約を受付。</h2></div>
@@ -206,7 +218,7 @@ export default function Business() {
 <img src="/images/suppliers/tea-yotsuya-guests.jpg" alt="東京で茶道を楽しむ訪日旅行者" loading="lazy"/>
 <div><h3>旅行者が見つけて、<br/>そのまま予約できるページに</h3>
 <p>写真や料金、体験内容を日本語でお知らせください。KAMEHAME JAPANが多言語の紹介ページと記事を無料で制作します。</p>
-<div className="bline"><b>旅行代理店・観光ガイド・ホテルからもご紹介</b><p>検索やSNSに加え、国内外の旅行代理店が旅程を提案するときや、観光ガイドやホテルが滞在中の相談を受けたときにも、食事や体験を紹介できます。旅行者は専用リンクやQRコードから予約を申し込めます。</p></div>
+<div className="bline"><b>旅行代理店・観光ガイド・ホテルからもご紹介</b><p>検索やSNSに加え、国内外の旅行代理店が旅程を提案するときや、観光ガイドやホテルが滞在中の相談を受けたときにも、食事や体験を紹介できます。旅行者が専用リンクやQRコードから直接申し込むほか、ツアーに組み込む場合などは、パートナーが旅行者に代わって予約できます。</p></div>
 <div className="bline"><b>平日のランチや午後の空き枠を活用</b><p>受け入れたい曜日・時間帯・人数を日本語でお知らせください。外国語での問い合わせ対応や予約調整、オンライン決済はカメハメが担当します。</p></div>
 
 </div></div>
@@ -217,7 +229,9 @@ export default function Business() {
     <span className="btext">旅行者向けの予約サイトを見る <ExternalLink aria-hidden="true" size={16}/></span>
   </a>
 </figure>
-<ServiceFlow/><div className="bactions">{pdf}{cta}</div></section>
+<ServiceFlow/>
+<ServiceDiagram src="/images/suppliers/partner-reservations.webp" label="予約の流れ" alt="旅行代理店・ガイド・ホテルの紹介後、旅行者が直接申し込む方法と、ツアーなどでパートナーが代理予約する方法があります。カメハメが日程を調整し、決済と予約確定を案内します。" />
+<div className="bactions">{pdf}{cta}</div></section>
 <div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金が<b>3か月無料</b></p><span>自動課金なし</span></div></div>
 <div className="bgrid">
             <figure className="creatorScene">

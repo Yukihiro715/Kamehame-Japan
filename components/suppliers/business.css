@@ -305,3 +305,11 @@ body:has(.biz dialog[open]){overflow:hidden}
 
 .biz :is(#consult,.leadDialog) .kh-consult-booking .sp-button{display:flex;box-sizing:border-box;width:100%;min-height:56px;align-items:center;justify-content:center;background:var(--o);color:white;border:0;border-radius:32px;font-size:14px;letter-spacing:normal;white-space:normal;text-decoration:none;padding:14px 10px;margin:8px 0 12px;line-break:strict;overflow-wrap:anywhere}
 .biz :is(#consult,.leadDialog) .kh-consult-booking .sp-button:hover{background:var(--d)}
+
+.biz .serviceDiagram{width:min(100%,1000px);margin:clamp(36px,5vw,68px) auto 0;text-align:center}
+.biz .bband + .serviceDiagram{width:min(92%,1000px)}
+.biz .serviceDiagram a{display:block;text-decoration:none;color:var(--accent);cursor:zoom-in}
+.biz .serviceDiagram img{display:block;width:100%;height:auto;max-width:100%}
+.biz .serviceDiagram span{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.biz .serviceDiagram a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.biz .serviceDiagram svg{margin:0 0 0 5px;flex:none}
