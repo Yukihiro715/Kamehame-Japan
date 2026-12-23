@@ -1,14 +1,15 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { measureBusiness } from './business-events';
+import { Check } from 'lucide-react';
 
 import { CONSULTATION_URL, CONSULTATION_LABEL, CONSULTATION_NOTE, EMAIL_OPTION } from '../../lib/supplier-consultation';
 
 function ConsultationLink({ url }: { url: string }) {
   return <div className="kh-consult-booking">
     <p>{CONSULTATION_NOTE}</p>
-    <a className="sp-button" href={url} target="_blank" rel="noopener noreferrer">{CONSULTATION_LABEL}</a>
+    <a className="sp-button" onClick={() => measureBusiness('business_timerex_click')} href={url} target="_blank" rel="noopener noreferrer">{CONSULTATION_LABEL}</a>
     <p>{EMAIL_OPTION}届いたメールにそのままご返信ください。</p>
   </div>;
 }
@@ -19,6 +20,7 @@ export function ConsultationForm({ brochure = false }: { brochure?: boolean } = 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const request = useRef<{ id: string; content: string } | null>(null);
+  const started = useRef(false);
   const receiptRef = useRef<HTMLDivElement>(null);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,13 +36,18 @@ export function ConsultationForm({ brochure = false }: { brochure?: boolean } = 
       if (!response.ok || !result.ok || !result.reference) throw new Error(response.status === 429 ? '送信が続いています。しばらく時間をおいてお試しください。' : '送信を確認できませんでした。入力内容を残したまま再送するか、hello@kamehame-japan.comへご連絡ください。');
       setBookingUrl(result.consultationUrl || CONSULTATION_URL);
       setComplete(result.reference);
+      measureBusiness(brochure ? 'business_brochure_success' : 'business_consult_success');
       requestAnimationFrame(() => receiptRef.current?.focus());
-    } catch (err) { setError(err instanceof Error && err.name === 'Error' ? err.message : '通信に時間がかかっています。入力内容は残っていますので、再送をお試しください。'); }
+    } catch (err) { measureBusiness(brochure ? 'business_brochure_error' : 'business_consult_error'); setError(err instanceof Error && err.name === 'Error' ? err.message : '通信に時間がかかっています。入力内容は残っていますので、再送をお試しください。'); }
     finally { setBusy(false); }
   }
-  if (complete && brochure) return <div className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><Check size={30}/><h3>資料の送信を受け付けました</h3><p>ご入力のメールアドレスにPDFのリンクをお送りします。届かない場合は迷惑メールフォルダもご確認ください。</p><p>受付番号：{complete}</p><ConsultationLink url={bookingUrl}/></div>;
-  if (complete) return <div className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><Check size={30}/><h3>ご相談を受け付けました。</h3><p>ご入力のメールアドレスへ受付メールをお送りしました。担当者が内容を確認し、あらためてメールでご連絡します。</p><p>掲載をご希望の場合は、そのやり取りの中で体験情報の登録フォームをご案内します。</p><p className="sp-help">受付番号：{complete}</p><ConsultationLink url={bookingUrl}/></div>;
-  return <form className="kh-consult-form" onSubmit={submit}>
+  if (complete && brochure) return <div data-clarity-mask="true" className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><h3 className="receiptTitle"><Check size={22} aria-hidden="true"/>資料の送信を受け付けました</h3><p>ご入力のメールアドレスにPDFのリンクをお送りします。届かない場合は迷惑メールフォルダもご確認ください。</p><p>受付番号：{complete}</p><ConsultationLink url={bookingUrl}/></div>;
+  if (complete) return <div data-clarity-mask="true" className="kh-consult-receipt" ref={receiptRef} tabIndex={-1} role="status"><h3 className="receiptTitle"><Check size={22} aria-hidden="true"/>ご相談を受け付けました。</h3><p>ご入力のメールアドレスへ受付メールをお送りしました。担当者が内容を確認し、あらためてメールでご連絡します。</p><p>掲載をご希望の場合は、そのやり取りの中で体験情報の登録フォームをご案内します。</p><p className="sp-help">受付番号：{complete}</p><ConsultationLink url={bookingUrl}/></div>;
+  return <form data-clarity-mask="true" className="kh-consult-form" onSubmit={submit} onInput={() => {
+    if (started.current) return;
+    started.current = true;
+    measureBusiness(brochure ? 'business_brochure_start' : 'business_consult_start');
+  }}>
     <fieldset disabled={busy}><div className="sp-honey" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     <div className="kh-consult-fields">
       <label className="sp-field"><span>会社・施設名 <small>必須</small></span><input name="company" autoComplete="organization" required maxLength={160} placeholder="例：○○工房"/></label>
@@ -53,6 +60,6 @@ export function ConsultationForm({ brochure = false }: { brochure?: boolean } = 
     </div>
     <label className="kh-consult-consent"><input name="consent" type="checkbox" required/><span><a href="https://kamehame-japan.com/ja/privacy/" target="_blank" rel="noreferrer">プライバシーポリシー</a>を確認し、{brochure ? "資料送付とその後のご案内" : "ご相談への対応"}のための情報利用に同意します。</span></label>
     {error && <p className="sp-error" role="alert">{error}</p>}
-    <button type="submit" className="sp-button">{busy ? "送信中…" : brochure ? "メールで資料を受け取る" : "相談を送信する"}{brochure && <ArrowRight size={18}/>}</button>
+    <button type="submit" className="sp-button">{busy ? "送信中…" : brochure ? "メールで資料を受け取る" : "相談を送信する"}</button>
   </fieldset></form>;
 }

@@ -1,4 +1,5 @@
 'use client'
+import { measureBusiness } from './business-events'
 import { Reels } from './partner-reels'
 import { ConsultationForm } from './consultation-form'
 import { useState, useRef } from 'react'
@@ -89,6 +90,7 @@ function ServiceDiagram({ src, label, alt }: { src: string; label: string; alt: 
       <button type="button" className="diagramTrigger" aria-haspopup="dialog" onClick={() => {
         setZoom(false)
         modal.current?.showModal()
+        measureBusiness(label === 'サービス全体図' ? 'business_overview_zoom' : 'business_flow_zoom')
       }}>
         <img src={src} width={2400} height={1200} loading="lazy" decoding="async" alt={alt} />
         <span>{label}を拡大する<ZoomIn aria-hidden="true" size={16} /></span>
@@ -122,10 +124,10 @@ export default function Business() {
   const [menu, setMenu] = useState(false)
   const brochure = useRef<HTMLDialogElement>(null)
   const cta = (
-    <a className="bb outline" href="#consult"><MessagesSquare size={20}/>無料で相談する</a>
+    <a className="bb outline" href="#consult" onClick={()=>measureBusiness('business_consult_click')}><MessagesSquare size={20}/>無料で相談する</a>
   )
   const pdf = (
-    <button type="button" className="bb" aria-haspopup="dialog" onClick={()=>{setMenu(false);brochure.current?.showModal()}}>
+    <button type="button" className="bb" aria-haspopup="dialog" onClick={()=>{setMenu(false);brochure.current?.showModal();measureBusiness('business_brochure_open')}}>
       <FileDown size={20} />無料資料ダウンロード
     </button>
   )
@@ -146,7 +148,7 @@ export default function Business() {
               </a>
             ))}
           </div>
-          <a className="bb" href="#consult" onClick={()=>setMenu(false)}>無料で相談する</a>
+          <a className="bb" href="#consult" onClick={()=>{setMenu(false);measureBusiness('business_consult_click')}}>無料で相談する</a>
           <button
             className="bmenu"
             aria-label={menu ? '閉じる' : 'メニュー'}
@@ -289,7 +291,7 @@ export default function Business() {
             <li key={id}><img src={'/brands/suppliers/'+id+'.svg'} alt={label} title={label} width="28" height="28" loading="lazy"/></li>
           )}</ul>
         </div>
-        <ServiceFlow social/><div className="bactions"><a className="bb" href="#consult"><MessagesSquare size={20}/>SNSマッチングを相談する</a></div></section></div>
+        <ServiceFlow social/><div className="bactions"><a className="bb" href="#consult" onClick={()=>measureBusiness('business_consult_click')}><MessagesSquare size={20}/>SNSマッチングを相談する</a></div></section></div>
         <div className="bwash">
           <section className="bsection bwrap" id="examples">
             <div className="bheading">

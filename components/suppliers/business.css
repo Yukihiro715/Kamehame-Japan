@@ -348,3 +348,13 @@ body:has(.biz dialog[open]){overflow:hidden}
 @media(max-width:760px){
   .biz .serviceNumber + small{margin-bottom:9px}
 }
+
+.biz .leadDialog .kh-consult-receipt h3.receiptTitle,
+.biz #consult .kh-consult-receipt h3.receiptTitle {
+  display:flex;align-items:center;line-height:1.5;
+  margin:0 0 14px;letter-spacing:normal;font-size:clamp(14px,4.7vw,20px);
+}
+.biz .kh-consult-receipt h3.receiptTitle svg {
+  flex:none;width:1.2em;height:1.2em;margin:0 8px 0 0;color:var(--d);stroke-width:2.6
+}
+.biz .kh-consult-receipt p {overflow-wrap:anywhere}
