@@ -124,3 +124,6 @@ p.reference a{display:inline-flex;align-items:center;padding:5px 0;min-height:32
 .steps li+li {margin-top:.55em}
 .steps li::marker {font-weight:700}
 :global(.detail-gallery.single) img[src*="/journal/kix-cover-"] {object-fit:contain;background:var(--ink)}
+
+/* Moving focus must not shift the return link between touchstart and click. */
+.stableAnchors h2.anchor:target,.stableAnchors h2.anchor:focus{padding:0;box-shadow:-5px 0 #99422c}
