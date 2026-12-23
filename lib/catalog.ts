@@ -5057,8 +5057,9 @@ export const experiences: Experience[] = [
     // are set by ordinance, so the wholesale price equals its published
     // out-of-city fee: nail ¥770, letter opener ¥2,200, knife sharpening ¥770
     // (own knife), knife finishing ¥3,300 plus the blade (¥7,700 / ¥11,000 /
-    // ¥12,100). Selling prices by the standard rule, provisional until
-    // Richard sets them. The trial knife-making session (2–3 hours) has no
+    // ¥12,100). Selling prices leave KAMEHAME 20% of the selling price
+    // (cost ÷ 0.8, the owner's rule of 2026-12-24): ¥1,000 / ¥2,750 / ¥1,000 /
+    // ¥13,750, and +¥4,125 / +¥5,500 for the other two blades. The trial knife-making session (2–3 hours) has no
     // confirmed price, capacity or age: offered on request. English-speaking
     // staff handle up to six guests; larger groups come with an interpreter.
     // To confirm with the hall before publishing: opening hours, cancellation
@@ -5071,7 +5072,7 @@ export const experiences: Experience[] = [
       "Sanjo, in Niigata, is where much of Japan's hardware comes from: kitchen knives, chisels, planes, shears. It began with nails. Farmers along the river took up nail-making in the seventeenth century, and the town's smiths still forge the square-shanked Japanese nails used to restore shrines, temples and castles. The city keeps a working forge hall near the station where anyone can pick up a hammer, with staff and volunteer instructors who know the trade.",
       "You choose what to make. The Japanese nail is pure forging: iron heated until it glows, then struck on the anvil into a point and a head. The letter opener starts from a long nail and adds twisting, grinding and polishing. Knife finishing is the last step of knife-making: you buy a blade that has been forged and rough-ground, put the edge on it by hand at the whetstones, and leave with a knife for your kitchen. Each takes about half an hour for one person, and what you make is yours to keep.",
     ],
-    duration: "About 30 minutes each (longer for a group)", price: "¥7,500", priceUnit: "person", group: "1–15 guests (English-speaking staff for up to 6)", ages: "Ages 10 and over", area: "Sanjo, Niigata (3 minutes on foot from Kita-Sanjo station; 10 minutes by car from the Tsubame-Sanjo Shinkansen station)",
+    duration: "About 30 minutes each (longer for a group)", price: "¥1,000", priceUnit: "person", group: "1–15 guests (English-speaking staff for up to 6)", ages: "Ages 10 and over", area: "Sanjo, Niigata (3 minutes on foot from Kita-Sanjo station; 10 minutes by car from the Tsubame-Sanjo Shinkansen station)",
     img: "/images/partner-listings/sanjo-blacksmith/hammering.webp", alt: "Guests in aprons and gloves holding glowing iron on the anvil with tongs",
     gallery: [
       { img: "/images/partner-listings/sanjo-blacksmith/forge-fire.webp", alt: "Tongs resting in the coals of the forge, flames rising between the firebricks" },
@@ -5083,7 +5084,7 @@ export const experiences: Experience[] = [
     ],
     galleryNote: "Photos from the hall.",
     partySize: { min: 1, max: 15, default: 2 },
-    pricing: { plans: [{ id: "nail", regular: 7500 }, { id: "opener", regular: 9000 }, { id: "sharpening", regular: 7500 }, { id: "knife", regular: 20000 }], planNoun: "plan" },
+    pricing: { plans: [{ id: "nail", regular: 1000 }, { id: "opener", regular: 2750 }, { id: "sharpening", regular: 1000 }, { id: "knife", regular: 13750 }], planNoun: "plan" },
     planText: {
       nail: { label: "Japanese nail", name: "Forge a Japanese nail", performers: "About 30 minutes · forging", blurb: "Heat the iron and hammer it into a square-shanked nail of the kind used in shrines and temples. The purest taste of forging, and the place to start." },
       opener: { label: "Letter opener", name: "Forge a letter opener from a nail", performers: "About 30 minutes · forging, twisting, grinding, polishing", blurb: "Draw a long nail out on the anvil, twist the handle, then grind and polish the blade. More of the smith's trade in one piece." },
@@ -5123,7 +5124,7 @@ export const experiences: Experience[] = [
       "Transport to Sanjo",
     ],
     addOns: [
-      { id: "blade-aogami", name: "Knife finishing: blue steel blade, stainless clad", description: "For the knife finishing plan. A santoku in Aogami blue steel, which holds its edge longer, clad in stainless steel with a pear-skin finish. Per knife.", price: 4500, perGuest: true },
+      { id: "blade-aogami", name: "Knife finishing: blue steel blade, stainless clad", description: "For the knife finishing plan. A santoku in Aogami blue steel, which holds its edge longer, clad in stainless steel with a pear-skin finish. Per knife.", price: 4125, perGuest: true },
       { id: "blade-sld", name: "Knife finishing: SLD steel blade, hammered finish", description: "For the knife finishing plan. A santoku in SLD steel, clad in stainless with a hammered finish: resists rust and is easy to sharpen. Per knife.", price: 5500, perGuest: true },
       { id: "knife-making", name: "Knife-making session, 2–3 hours (trial programme)", description: "A longer session in which you make a knife, run on a trial basis from 9:00 or 13:00 on limited dates. Price and availability are confirmed with your request." },
       { id: "interpreter", name: "Interpreter for groups of 7 or more", description: "The staff teach up to six guests in English. For seven or more we arrange an interpreter who stays with your group. Quoted with your request." },
@@ -5150,7 +5151,7 @@ export const experiences: Experience[] = [
       { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address and meeting details come with your confirmation." },
     ],
     faq: [
-      { q: "How much is it?", a: "Per person, tax included: the Japanese nail ¥7,500, the letter opener ¥9,000, the knife sharpening lesson ¥7,500, and knife finishing ¥20,000 including the standard blade. For knife finishing, the blue steel blade adds ¥4,500 and the SLD steel blade ¥5,500. Groups of 13 or more are quoted individually." },
+      { q: "How much is it?", a: "Per person, tax included: the Japanese nail ¥1,000, the letter opener ¥2,750, the knife sharpening lesson ¥1,000, and knife finishing ¥13,750 including the standard blade. For knife finishing, the blue steel blade adds ¥4,125 and the SLD steel blade ¥5,500. Groups of 13 or more are quoted individually." },
       { q: "Which should I choose?", a: "The Japanese nail is the simplest and the most direct: fire, hammer, anvil. The letter opener asks for a little more and gives you something to use at your desk. Knife finishing has no forging; it is patient work at the whetstones, and you leave with a kitchen knife." },
       { q: "Is it in English?", a: "Yes for small groups. Several of the hall's staff speak English and teach groups of up to six directly. For seven or more guests an interpreter comes with you; we arrange one and quote it with your request." },
       { q: "Is it safe? I have never done anything like this.", a: "An instructor stands beside you the whole time and sets the work to your strength. You wear an apron and gloves and handle the iron with tongs. The iron and the forge are extremely hot, so children need an adult with them." },
