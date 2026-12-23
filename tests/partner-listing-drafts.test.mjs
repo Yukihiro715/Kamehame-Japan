@@ -343,8 +343,9 @@ test('the Sanjo blacksmith workshop is a preview product page with four per-pers
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, ' ');
     assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the hall confirms`);
-    for (const price of ['¥7,500', '¥9,000', '¥20,000']) assert.ok(text.includes(price), `${path} price ${price}`);
-    assert.doesNotMatch(text, /¥770|¥2,200|¥3,300|¥7,700|¥11,000|¥12,100/, `${path} the hall's own fees stay internal`);
+    // 20% of the selling price to KAMEHAME: the hall's fee ÷ 0.8.
+    for (const price of ['¥1,000', '¥2,750', '¥13,750', '¥4,125', '¥5,500']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.doesNotMatch(text, /¥770|¥2,200|¥3,300|¥7,700|¥12,100/, `${path} the hall's own fees stay internal`);
     assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
     for (const plan of ['nail', 'opener', 'sharpening', 'knife']) assert.match(html, new RegExp(`name="bk-plan"[^>]*value="${plan}"`), `${path} plan ${plan}`);
     assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
