@@ -87,13 +87,13 @@ function ServiceDiagram({ src, label, alt }: { src: string; label: string; alt: 
   return (
     <figure className="serviceDiagram">
       <button type="button" className="diagramTrigger" aria-haspopup="dialog" onClick={() => {
-        setZoom(window.innerWidth < 900)
+        setZoom(false)
         modal.current?.showModal()
       }}>
         <img src={src} width={2400} height={1200} loading="lazy" decoding="async" alt={alt} />
         <span>{label}を拡大する<ZoomIn aria-hidden="true" size={16} /></span>
       </button>
-      <dialog className="diagramViewer" ref={modal} aria-label={label} onClick={e => {
+      <dialog className="diagramViewer" ref={modal} onClose={() => setZoom(false)} aria-label={label} onClick={e => {
         if (e.target === e.currentTarget) modal.current?.close()
       }}>
         <div className="diagramTools">
