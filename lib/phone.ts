@@ -81,6 +81,7 @@ export const DIAL_COUNTRIES: DialCountry[] = [
 /** Countries shown at the top of the select for a site language. */
 export const PREFERRED_BY_LANG: Record<string, string[]> = {
   en: ["US", "GB", "AU", "CA", "SG", "HK", "NZ", "IE", "IN", "AE"],
+  ko: ["KR", "JP", "US", "CA", "AU"],
   ja: ["JP", "US", "TW", "HK", "SG", "KR"],
   es: ["ES", "MX", "AR", "CO", "CL", "PE", "US"],
   fr: ["FR", "BE", "CH", "CA", "LU", "MC"],
@@ -88,7 +89,8 @@ export const PREFERRED_BY_LANG: Record<string, string[]> = {
 };
 
 /** The country pre-selected for a site language ("" = let the guest choose). */
-export const DEFAULT_BY_LANG: Record<string, string> = { ja: "JP", es: "ES", fr: "FR", "zh-tw": "TW", en: "" };
+export const DEFAULT_BY_LANG: Record<string, string> = { ja: "JP", es: "ES", fr: "FR", "zh-tw": "TW", en: "",
+  ko: "KR" };
 
 export function countryByIso(iso: string): DialCountry | undefined {
   return DIAL_COUNTRIES.find((c) => c.iso === iso.toUpperCase());

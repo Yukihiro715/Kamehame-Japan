@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 // Read literal cover fields without running the client or importing translated copy.
 const photos = new Map();
-for (const file of ["lib/catalog.ts","lib/articles.ts","lib/idol-earthquake-guides.ts","lib/tea-luggage-guides.ts","lib/island-airport-guides.ts","lib/golf-articles.ts"]) {
+for (const file of ["lib/catalog.ts","lib/articles.ts","lib/winter-guides.ts","lib/bus-guides.ts","lib/idol-earthquake-guides.ts","lib/tea-luggage-guides.ts","lib/island-airport-guides.ts","lib/golf-articles.ts"]) {
   const tree = ts.createSourceFile(file,readFileSync(file,"utf8"),ts.ScriptTarget.Latest);
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
@@ -71,7 +71,7 @@ for (const [key,path] of photos) {
   if (!sitemap.includes("/"+slug+"/</loc>") || !path.startsWith("/images/")) continue;
   if (!existsSync("public"+path)) {console.warn("No cover for",key);continue}
   if (rendered.has(path)) {cards[key]=rendered.get(path);continue}
-  const position = /fuji|rakugo-performer-blue|geiko-dance|kendotour-line|kanji-hero|tate-swords|yotsuya-drink|setagaya-tea-host|shamisen-partner|tea-kyoto-private|tea-kyoto-flower/.test(path) ? "north" : "centre";
+  const position = /fuji|rakugo-performer-blue|geiko-dance|geiko-photo-together|kendotour-line|kanji-hero|tate-swords|yotsuya-drink|setagaya-tea-host|shamisen-partner|tea-kyoto-private|tea-kyoto-flower/.test(path) ? "north" : "centre";
   await render(key,[[path.slice("/images/".length),0,0,1200,630,position]]);
   rendered.set(path,cards[key]);
 }

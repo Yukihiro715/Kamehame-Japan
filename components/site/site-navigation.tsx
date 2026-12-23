@@ -5,6 +5,7 @@ import { t, type Lang } from "@/lib/i18n";
 import styles from "./site-navigation.module.css";
 
 const copy = {
+  ko: ["지역별로 찾기", "체험 파트너 신청"],
   en: ["By destination", "Become a host"],
   ja: ["エリアから探す", "体験パートナー募集"],
   es: ["Por destino", "Ofrece tu experiencia"],

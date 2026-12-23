@@ -138,7 +138,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
 
           {/* 2. The one place to choose the party size and the area */}
           <aside className="xp-side vh-side">
-            <GolfOptions variants={variants} copy={O} lang={lang} ctaLabel={ctaLabel} parties={parties} summary={vc.summary} reviewAggregate={reviewAggregate} />
+            <GolfOptions variants={variants} copy={O} lang={lang} ctaLabel={ctaLabel} parties={parties} reviewAggregate={reviewAggregate} />
           </aside>
 
           <div className="xp-main">

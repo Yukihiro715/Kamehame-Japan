@@ -1,3 +1,4 @@
+import { kohgenCalendar, kohgenDetails } from "@/lib/kohgen-workshop";
 import { ExperienceFacts } from "@/components/site/experience-facts";
 import { experienceJsonLd } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
@@ -60,7 +61,8 @@ import { productJsonLd, socialMeta, withAlternates } from "@/lib/seo";
 
 interface Props { params: Promise<{ lang: string; collection: string; slug: string }> }
 
-const DATE_LOCALES: Record<Lang, string> = { en: "en-GB", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
+const DATE_LOCALES: Record<Lang, string> = { en: "en-GB",
+  ko: "ko-KR", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
 
 export function generateStaticParams() {
   return LANGS.flatMap((lang) => {
@@ -196,6 +198,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   // A page in preview shows the full booking flow so it can be checked end to end.
   const bookingUnavailable = Boolean(exp.pricePending || exp.bookingPaused);
   const live = (isLive(exp) || preview) && !bookingUnavailable;
+  const estimateOnly = preview && exp.bookingPaused && exp.slug === "kohgen-ueno-incense" ? kohgenDetails[lang] : undefined;
   const reading = articlesForExperience(exp.slug, lang);
   const moreInCity = experiences.filter((e) => e.city === exp.city && e.slug !== exp.slug).slice(0, 4);
 
@@ -236,7 +239,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   const flow = provisional ? P.flow : exp.flow ?? D.flow;
   const cancellation = exp.cancellation ?? cancellationFor(lang);
   const ctaLabel = provisional ? P.cta : live ? D.requestAvailability : T.comingSoonCta;
-  const avail = exp.availability;
+  const avail = estimateOnly ? kohgenCalendar() : exp.availability;
   const conditions = [
     { Icon: MapPin, text: city.title },
     { Icon: Clock3, text: exp.duration },
@@ -246,7 +249,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   const booking = {
     slug: exp.slug, title: exp.title,
     provisionalCheckout: provisional, consultationOnly: consultOnly || undefined,
-    ...bookingSchedule(exp, provisional ? EXPERIENCE_PRODUCTS[exp.slug] : undefined),
+    ...bookingSchedule(estimateOnly ? { ...exp, availability: avail } : exp, provisional ? EXPERIENCE_PRODUCTS[exp.slug] : undefined),
     cancellationText: cancellation, cancellationTiers: exp.cancellationTiers,
     minGuests: exp.partySize?.min ?? 1,
     listedMax: provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
@@ -267,11 +270,11 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
         { label: exp.title },
       ]} />
 
-      <BookingProvider experience={booking} pricing={live ? pricing : undefined} lang={lang}>
-        {preview && <p className="xp-preview-banner" role="status">{D.previewBanner}</p>}
+      <BookingProvider experience={booking} pricing={live || estimateOnly ? pricing : undefined} lang={lang}>
+        {preview && <p className="xp-preview-banner" role="status">{D.previewBanner}{estimateOnly && <> · {exp.price} · {exp.bookingNotice} {exp.galleryNote}</>}</p>}
         {/* ① Title block */}
         <header className="xp-head">
-          {!live && <p className="soon-flag">{T.comingSoon}</p>}
+          {!live && !estimateOnly && <p className="soon-flag">{T.comingSoon}</p>}
           <h1>{exp.title}</h1>
           {exp.perk && <p className="xp-perk"><b>{exp.perk.badge}</b><span>{exp.perk.short}</span></p>}
           {hasReviews && <p className="xp-head-rating"><RatingSummary experience={exp.slug} lang={lang} href="#reviews" size={15} /></p>}
@@ -281,11 +284,11 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
         <section className="xp-mv" aria-label={D.gallery}>
           <div className="xp-hero-photo">
             <HeroCarousel photos={photos} lang={lang}>
-              {!live && <span className="soon-badge">{T.comingSoon}</span>}
+              {!live && !estimateOnly && <span className="soon-badge">{T.comingSoon}</span>}
               {live && exp.perk && <span className="perk-badge">{exp.perk.badge}</span>}
             </HeroCarousel>
           </div>
-          <Gallery photos={photos} lang={lang} note={exp.galleryNote} />
+          <Gallery photos={photos} lang={lang} note={estimateOnly ? undefined : exp.galleryNote} />
           {/* the facts (city, length, group, language) sit under the photos, so the title leads straight to them */}
           <ul className="xp-conditions">
             {conditions.map(({ Icon, text }) => <li key={text}><Icon size={14} /> {text}</li>)}
@@ -294,7 +297,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
 
         <div className="xp-cols">
           <aside className="xp-side">
-            {live ? <BookingCard lang={lang} headline={headlinePrice} /> : (
+            {live || estimateOnly ? <BookingCard lang={lang} headline={headlinePrice} estimateOnly={estimateOnly ? { compare: D.plansH, cutoff: estimateOnly.cutoff } : undefined} /> : (
               <div className="bk-card">
                 <p className="soon-flag">{exp.bookingPaused ? exp.bookingNotice : exp.pricePending ? exp.price : T.comingSoon}</p>
                 {!exp.bookingPaused && <p className="xp-note">{T.comingSoonBody}</p>}
@@ -303,7 +306,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
             )}
           </aside>
           <div className="xp-main">
-            <ExperienceFacts exp={exp} lang={lang} />
+            <ExperienceFacts exp={estimateOnly ? { ...exp, bookingNotice: exp.price + " " + T.perPersonUnit } : exp} lang={lang} />
             {/* ③ Overview */}
             <section className="xp-section" id="overview">
               <h2>{D.overviewH}</h2>
@@ -313,7 +316,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
                 {avail && <li><CalendarDays size={15} /><span>{[avail.dates ? D.availSelected : avail.daily ? D.availDaily : "", `${exp.timeLabel ?? D.availStart} ${avail.startTimes.length > 3 ? `${avail.startTimes[0]}–${avail.startTimes[avail.startTimes.length - 1]}` : avail.startTimes.join(" / ")}`].filter(Boolean).join(" · ")}</span></li>}
                 {exp.includedShort && <li><Sparkles size={15} /><span>{exp.includedShort}</span></li>}
                 {exp.taxIncluded && <li><ShieldCheck size={15} /><span>{D.taxIncluded}</span></li>}
-                {avail && <li><Clock3 size={15} /><span>{avail.cutoffHours ? D.availCutoffHours(avail.cutoffHours) : D.availCutoff(avail.cutoffDays, avail.cutoffTime)}</span></li>}
+                {avail && <li><Clock3 size={15} /><span>{estimateOnly?.cutoff ?? (avail.cutoffHours ? D.availCutoffHours(avail.cutoffHours) : D.availCutoff(avail.cutoffDays, avail.cutoffTime))}</span></li>}
                 {plans.length > 0 && !ticketPlans && <li><Users size={15} /><span>{D.performerNote}</span></li>}
               </ul>
               {exp.overviewFigure && (
@@ -535,10 +538,10 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
                         <small className="xp-dates-note">{D.availDatesNote}{exp.availabilityNote && ` ${exp.availabilityNote}`}</small>
                       </dd></div>
                     ) : (
-                      <div><dt>{D.availDays}</dt><dd>{[avail.daily ? D.availDaily : "", exp.availabilityNote ?? ""].filter(Boolean).join(" · ") || "—"}</dd></div>
+                      <div><dt>{D.availDays}</dt><dd>{[avail.daily ? D.availDaily : "", estimateOnly?.days ?? exp.availabilityNote ?? ""].filter(Boolean).join(" · ") || "—"}</dd></div>
                     )}
                     {!avail.dates && <div><dt>{exp.timeLabel ?? D.availStart}</dt><dd className="xp-times">{avail.startTimes.map((st) => <span key={st}>{st}</span>)}</dd></div>}
-                    <div><dt>{D.availCutoffH}</dt><dd>{avail.cutoffHours ? D.availCutoffHours(avail.cutoffHours) : D.availCutoff(avail.cutoffDays, avail.cutoffTime)}</dd></div>
+                    <div><dt>{D.availCutoffH}</dt><dd>{estimateOnly?.cutoff ?? (avail.cutoffHours ? D.availCutoffHours(avail.cutoffHours) : D.availCutoff(avail.cutoffDays, avail.cutoffTime))}</dd></div>
                   </dl>
                 </div>
               </section>
@@ -596,14 +599,14 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
             {/* ⑬ Flow, cancellation, request */}
             <section className="xp-section xp-request" id="request">
               <h2>{D.flowH}</h2>
-              {!exp.bookingPaused && <ol className="xp-flow">
+              {(!exp.bookingPaused || estimateOnly) && <ol className="xp-flow">
                 {flow.map((f, i) => <li key={f.title}><span>{i + 1}</span><div><b>{f.title}</b><p>{f.body}</p></div></li>)}
               </ol>}
               <h3 className="xp-cancel-h">{D.cancellationH}</h3>
               <CancellationTable exp={exp} text={cancellation} lang={lang} />
 
               {exp.perk && <div className="xp-perk-banner"><b>{exp.perk.badge}</b><div><strong>{exp.perk.short}</strong><small>{exp.perk.body}</small></div></div>}
-              {exp.bookingPaused ? <p className="xp-note">{exp.bookingNotice}</p> : <BookingRequestHeading lang={lang} defaultTitle={provisional ? P.heading : live ? exp.cta?.heading ?? D.requestH : T.comingSoonCta} />}
+              {estimateOnly ? <a className="bk-cta" href="#booking">{estimateOnly.estimate}</a> : exp.bookingPaused ? <p className="xp-note">{exp.bookingNotice}</p> : <BookingRequestHeading lang={lang} defaultTitle={provisional ? P.heading : live ? exp.cta?.heading ?? D.requestH : T.comingSoonCta} />}
               {!provisional && !exp.bookingPaused && <p className="xp-note">{live ? exp.cta?.lead ?? D.requestLead : T.comingSoonBody}</p>}
               {!bookingUnavailable && <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} experience={{ slug: exp.slug, title: exp.title }} />}
             </section>
@@ -628,6 +631,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
           </div>
 
         </div>
+        {estimateOnly && <StickyRequestBar price={headlinePrice} condition={headlineCondition} label={estimateOnly.estimate} lang={lang} watchHero="#booking" watchTarget="#booking" />}
         {!bookingUnavailable && <StickyRequestBar price={headlinePrice} condition={headlineCondition} label={provisional ? P.cta : live ? exp.cta?.label ?? D.requestCta : ctaLabel} lang={lang} watchHero="#booking" watchTarget="#request-form" />}
       </BookingProvider>
 

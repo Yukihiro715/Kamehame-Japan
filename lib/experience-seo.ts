@@ -6,6 +6,7 @@ import { productJsonLd } from "@/lib/seo";
 
 export const FACT_COPY = {
   en: { heading: "Before you book", area: "Location", duration: "Duration", group: "Group size", ages: "Age requirements", language: "Language support", price: "Starting price", included: "Included", excluded: "Additional costs / not included", cancellation: "Cancellation", cutoff: "Booking deadline" },
+  ko: { heading: "예약 전 확인 사항", area: "위치", duration: "기간", group: "그룹 크기", ages: "연령 제한", language: "언어 지원", price: "시작 가격", included: "포함", excluded: "추가 비용 / 포함되지 않음", cancellation: "취소 규정", cutoff: "예약 마감 기한" },
   ja: { heading: "予約前に確認したい基本情報", area: "開催エリア", duration: "所要時間", group: "参加人数", ages: "対象年齢", language: "対応言語", price: "基本料金", included: "含まれるもの", excluded: "別料金・含まれないもの", cancellation: "キャンセル条件", cutoff: "予約受付期限" },
   es: { heading: "Antes de reservar", area: "Ubicación", duration: "Duración", group: "Tamaño del grupo", ages: "Edad", language: "Asistencia lingüística", price: "Precio desde", included: "Incluido", excluded: "Costes adicionales / no incluido", cancellation: "Cancelación", cutoff: "Plazo de reserva" },
   fr: { heading: "Avant de réserver", area: "Lieu", duration: "Durée", group: "Taille du groupe", ages: "Âge", language: "Accompagnement linguistique", price: "Tarif à partir de", included: "Inclus", excluded: "Frais supplémentaires / non inclus", cancellation: "Annulation", cutoff: "Date limite de réservation" },

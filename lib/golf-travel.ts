@@ -6,6 +6,7 @@ export const SHARED_BUS_BUDGET_JPY = { min: 30_000, max: 40_000 };
 export type GolfTransferChoice = "introduce" | "none" | "unsure";
 export const GOLF_TRAVEL_UI: Record<Lang, { bus: string; recommendation: string; example: string }> = {
   en: { bus: "Shared bus · for 1–2 golfers", recommendation: "Recommended for 3+ golfers or anyone arranging their own transport", example: "Example for {n} golfers: approx. {price} each" },
+  ko: { bus: "골프 버스 · 1~2인에게 추천", recommendation: "3명 이상 또는 직접 이동하는 분께 추천", example: "{n}명 기준 1인당 약 {price}" },
   ja: { bus: "1〜2名向け・乗合バス", recommendation: "3名以上、または自分で移動したい方におすすめ", example: "{n}名の場合：お一人 約{price}" },
   es: { bus: "Autobús compartido · 1–2 jugadores", recommendation: "Recomendado para 3 o más jugadores o quienes organizan su propio transporte", example: "Ejemplo para {n} jugadores: aprox. {price} por persona" },
   fr: { bus: "Bus partagé · 1–2 joueurs", recommendation: "Recommandé dès 3 joueurs ou si vous organisez votre propre transport", example: "Exemple pour {n} joueurs : env. {price} par personne" },
@@ -66,6 +67,22 @@ export const GOLF_TRAVEL_COPY: Record<Lang, TravelCopy> = {
     busCta: "See dates & total prices", self: "Keep Mt. Fuji and arrange your own journey. Tell us where you are staying so we can consider suitable courses and routes. Travel costs are separate.",
     returnCta: "Back to my Mt. Fuji plan", nearDates: "Nearby available dates", noSeats: "No tour currently has enough seats for your group on this date. Try a nearby date or return to your Mt. Fuji plan.",
     compareTitle: "Planning Mt. Fuji golf from Tokyo?", approx: "Approx.",
+  },
+  ko: {
+    heading: "골프장까지 어떻게 이동하시겠어요?", prompt: "한 가지를 선택하세요",
+    choices: { introduce: "제휴 업체의 전용 차량 이용", none: "직접 이동", unsure: "상담 희망" },
+    privateTitle: "호텔에서 골프장까지 전용 차량으로 이동", route: "도쿄 ↔ 후지산 인근 · 왕복",
+    vehicle: "차량 한 대당 예상 송영 요금", includes: "연료비 및 고속도로 통행료 포함",
+    excludes: "송영 요금만 포함합니다. 골프 비용, 예약 대행료와 장비 대여료는 별도입니다.",
+    quote: "최종 견적은 픽업 장소, 골프장, 날짜에 따라 달라집니다. 도쿄 외 지역 출발은 별도 견적입니다. 운송 업체에 직접 예약하고 결제하세요.",
+    perGolfer: "{n}명 기준 1인당 {price}", transferOnly: "송영 요금만 해당 · 일행끼리 분담",
+    busTag: "1~2인을 위한 경제적인 선택", busTitle: "후지산 이외 지역의 골프장도 괜찮으신가요?",
+    busPrice: "1인당 약 {price}", busIncludes: "예약 수수료, 왕복 버스, 그린피, 카트 및 세금 포함",
+    busTotal: "{n}명 총액 약 {price}", busExtras: "예상 가격이며 날짜와 골프장에 따라 달라집니다. 클럽 대여는 1인당 5,500엔 추가, 골프화는 별도입니다. 점심 포함 여부는 투어마다 다릅니다.",
+    busArea: "지바, 이바라키 또는 도치기에서 공지된 일정에 다른 골퍼들과 함께 라운드합니다. 후지산 지역에는 가지 않습니다.",
+    busCta: "일정 및 총요금 보기", self: "후지산 지역에서 직접 이동하시는 경우 숙소 위치를 알려 주세요. 적절한 골프장과 이동 경로를 검토해 드립니다. 교통비는 별도입니다.",
+    returnCta: "후지산 골프 계획으로 돌아가기", nearDates: "예약 가능한 인접 날짜", noSeats: "이 날짜에는 일행 전원이 이용할 수 있는 투어가 없습니다. 다른 날짜를 선택하거나 후지산 골프 계획으로 돌아가세요.",
+    compareTitle: "도쿄에서 후지산 골프를 계획하시나요?", approx: "약",
   },
   ja: {
     heading: "ゴルフ場までの移動方法", prompt: "1つ選択してください", choices: { introduce: "専用車の送迎を希望", none: "自分で移動する", unsure: "相談して決めたい" },

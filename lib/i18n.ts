@@ -8,9 +8,9 @@ const jst = (t: string) => {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"} JST`;
 };
 
-export type Lang = "en" | "es" | "ja" | "fr" | "zh-tw";
+export type Lang = "en" | "es" | "ja" | "fr" | "zh-tw" | "ko";
 
-export const LANGS: Lang[] = ["en", "es", "ja", "fr", "zh-tw"];
+export const LANGS: Lang[] = ["en", "es", "ja", "fr", "zh-tw", "ko"];
 
 export const isLang = (v: string): v is Lang => (LANGS as string[]).includes(v);
 
@@ -18,7 +18,9 @@ export const isLang = (v: string): v is Lang => (LANGS as string[]).includes(v);
 export const langHome = (lang: Lang) => (lang === "en" ? "/" : `/${lang}/`);
 export const langPath = (lang: Lang, path: string) => `/${lang}${path}`; // path starts with "/"
 
+import { ko } from "./i18n.ko";
 const strings = {
+  ko,
   en: {
     // header / footer
     navTokyo: "Tokyo", navKyoto: "Kyoto", navExperiences: "Experiences", navSupport: "Travel support", navTours: "Private tours", navApproach: "Our approach",

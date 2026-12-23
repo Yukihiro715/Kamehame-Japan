@@ -6,6 +6,12 @@ export const BOOKING_GUIDANCE: Record<Lang, { language: string; transport: strin
     "included": "The selected experience page lists what is included, optional extras and any costs payable separately. Check whether the price is per person or per group and the party size used for the estimate.",
     "cancellation": "Cancellation conditions vary by experience and supplier. Check the conditions on the selected page and in your proposal before payment."
   },
+  ko: {
+    "language": "언어 지원은 체험마다 다릅니다. 진행자가 영어로 직접 가르치거나 통역이 포함된 경우도 있고 통역을 별도 신청해야 할 수도 있습니다. 선택한 체험의 진행 언어와 포함 사항을 확인하고 문의할 때 희망 언어를 알려 주세요.",
+    "transport": "상품에 따라 다릅니다. 문화 체험은 보통 현장에서 만나며 골프 셔틀버스 투어에는 안내된 버스 구간이 포함됩니다. 개별 골프 차량은 별도 견적이 필요합니다. 선택한 페이지에서 집합 장소와 포함 사항을 확인하세요.",
+    "included": "체험 페이지에 포함 사항과 선택 옵션, 별도 부담 비용이 나와 있습니다. 1인 요금인지 팀 전체 요금인지, 견적의 기준 인원은 몇 명인지 확인하세요.",
+    "cancellation": "취소 조건은 체험과 제공업체에 따라 다릅니다. 결제 전에 해당 페이지와 제안서에 기재된 조건을 확인하세요."
+  },
   "ja": {
     "language": "対応言語は体験ごとに異なります。講師が英語で直接案内する体験、通訳付きの体験、通訳を別途手配する体験があります。各ページの対応言語・含まれるものを確認し、ご希望の言語をお問い合わせ時にお知らせください。",
     "transport": "送迎の有無は商品によって異なります。文化体験は原則現地集合、ゴルフの乗合バスツアーは記載のバス移動が含まれます。個別ゴルフの送迎は別途見積もりです。各ページの集合場所・含まれるものをご確認ください。",

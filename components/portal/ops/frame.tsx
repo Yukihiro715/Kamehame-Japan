@@ -7,6 +7,8 @@ import { api } from "../client";
 import type { Me } from "../shell";
 const business = [["overview","事業サマリー",LayoutDashboard],["bookings","案件・原価管理",BriefcaseBusiness],["masters","卸値マスター",Tags],["ads","広告パフォーマンス",Megaphone],["search","SEO・AI検索",Search],["products","商品カタログ",Package],["history","変更履歴",History]] as const;
 const groups = [
+ {label:"施設営業",items:[["inquiries","施設問い合わせ"],["host-accounts","施設アカウント"]]},
+ {label:"クリエイター",items:[["creators","クリエイター管理"]]},
  {label:"予約・手配", items:[["reservations","予約一覧"],["cases","取り次ぎ案件"],["bus-tours","乗合ゴルフ"],["exceptions","要対応"]]},
  {label:"ゴルフ場",items:[["golf-courses","ゴルフ場・料金"]]},
  {label:"提携・精算",items:[["partners","提携パートナー"],["referrals","紹介料サマリー"],["settlement","精算書"],["payouts","支払"],["policies","紹介料率"]]},
@@ -19,7 +21,7 @@ export function OpsFrame({me, children, title}:{me:Me;children:ReactNode;title?:
  const [open,setOpen]=useState(false),[hash,setHash]=useState('overview');
  const finance=me.roles?.some(r=>r==='ops_admin'||r==='ops_finance');
  const path=usePathname()??'/ops/';
- const allowed=(key:string)=>key==="products"?!!me.roles?.some(r=>r==="ops_admin"||r==="ops_booking"):key==='members'?!!me.isMaster:!['settings','policies'].includes(key)||!!me.roles?.includes('ops_admin');
+ const allowed=(key:string)=>(key==="host-accounts"||key==="inquiries"||key==="creators")?!!me.roles?.includes("ops_admin")&&!me.demo:key==="products"?!!me.roles?.some(r=>r==="ops_admin"||r==="ops_booking"):key==='members'?!!me.isMaster:!['settings','policies'].includes(key)||!!me.roles?.includes('ops_admin');
  const visibleGroups=groups.map(g=>({...g,items:g.items.filter(([key])=>allowed(key))})).filter(g=>g.items.length);
  const routeKey=path.split('/')[2];
  const sectionKey=routeKey==="hotels"?"partners":routeKey;

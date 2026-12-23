@@ -41,8 +41,12 @@ The home-page hero uses `public/images/hero-sushi-counter.jpg`, a JPEG re-encode
 
 ## Partner-supplied photographs
 
-`public/images/geiko-*.jpg` (11 files) were supplied by the host of the Kyoto geiko evening from its own
+`public/images/geiko-*.webp` (11 files) were supplied by the host of the Kyoto geiko evening from its own
 public website and social media, with permission to use them on kamehame-japan.com for this listing.
+On 2026-12-23 six of them (photo-together, dance, maiko-fan, dance-from-table, games-table, game-konpira) were
+replaced with photos from the host's own gallery at the owner's request, because the earlier set had a strong
+yellow cast; the five with no equivalent there (conversation, dinner-set, pouring, room-upstairs, room-garden)
+are the earlier photos with the orange-yellow cast toned down.
 They are not under a Creative Commons license and must not be reused elsewhere without the host's consent.
 On 2026-09-29 the host also agreed to their use in KAMEHAME JAPAN's own advertising and social media
 (Meta: Facebook/Instagram ads and page; Google Ads image assets), keeping the venue name and address hidden.

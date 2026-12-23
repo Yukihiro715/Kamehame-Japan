@@ -180,6 +180,7 @@ export const featuredReviews = (limit = 3, listed?: string[]): Review[] =>
   REVIEWS_PUBLISHED ? [...REVIEWS].filter((r) => !listed || listed.includes(r.experience)).sort((a, b) => b.rating - a.rating).slice(0, limit) : [];
 
 /** Locale-aware date for display beneath a review. */
-const DATE_LOCALE: Record<Lang, string> = { en: "en-GB", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
+const DATE_LOCALE: Record<Lang, string> = { en: "en-GB",
+  ko: "ko-KR", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
 export const reviewDate = (iso: string, lang: Lang) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(DATE_LOCALE[lang], { year: "numeric", month: "long", timeZone: "UTC" });

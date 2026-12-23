@@ -13,6 +13,16 @@ const copy = {
     note: "An anonymised example based on a real booking. The route is illustrative. Your booking guide confirms the schedule and costs. Cover artwork is an illustration.",
     alt: "Preview of sample golf guide page",
   },
+  ko: {
+    eyebrow: "당신의 개인 골프 가이드",
+    title: "당신의 골프 일, 분명하게 계획되었습니다.",
+    body: "코스에 도착, 당신의 일정, 렌탈 장비, 그리고 당일 지불할 금액 — 당신의 예약은 당신의安排에 맞게 맞춤 가이드와 함께 제공됩니다.",
+    pages: ["당신의 하루 한 눈에 보기", "逐步 지침", "비용 및 필수 항목"],
+    button: "샘플 가이드 보기",
+    meta: "영어 PDF · 3페이지 · 새 탭에서 열림",
+    note: "실제 예약을 기반으로 한 익명화된 예시입니다. 노선은 일러스트레이션입니다. 예약 가이드에서 일정과 비용을 확인하십시오. 커버 아트워크는 일러스트레이션입니다.",
+    alt: "Preview of sample golf guide page",
+  },
   ja: {
     eyebrow: "ご予約後に届く専用ガイド",
     title: "当日の流れがわかる、あなたのゴルフガイド。",

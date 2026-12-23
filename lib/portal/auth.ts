@@ -165,6 +165,11 @@ export async function canSeeProfile(db: SqlDb, p: Principal, profileId: string):
 // ---- invitations and membership management --------------------------------
 
 /** Issue a single-use link. Only its hash is stored. */
+function portalOrigin(origin: string, prefix: string) {
+  if (!/^https:\/\/(?:www\.)?kamehame-japan\.com$/.test(origin)) return origin;
+  return prefix === "ops" ? "https://console.kamehame-japan.com" : "https://partners.kamehame-japan.com";
+}
+
 export async function createPasswordSetupLink(db: SqlDb, kind: PortalKind, userId: string, origin: string, now: number, ttlMs = 30 * 60000, membershipId?: string) {
   const token = randomId() + randomId();
   const prefix = kind === "ops" ? "ops" : "partner";
@@ -176,7 +181,7 @@ export async function createPasswordSetupLink(db: SqlDb, kind: PortalKind, userI
   } else await db.run(`INSERT INTO ${prefix}_password_tokens (token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)`,
     [await sha256Hex(token), userId, new Date(now + ttlMs).toISOString(), at]);
   // "setup", not "password-token": the wording in the URL fed a phishing heuristic (NordVPN, 2026-12-11); the shell still accepts the old name.
-  return `${origin}/${prefix}/login/#setup=${token}`;
+  return `${portalOrigin(origin, prefix)}/${prefix}/login/#setup=${token}`;
 }
 
 export interface InviteInput { allowReactivation?:boolean; email: unknown; name?: unknown; role: Role; scopeType: "ops" | "hotel"; scopeId: string | null; by: string; loginOrigin: string; scopeLabel: string; lang?: unknown; skipMail?: boolean }
@@ -214,7 +219,7 @@ export async function inviteMember(db: SqlDb, env: PortalMailEnv, input: InviteI
 export async function sendMembershipInvite(db: SqlDb, env: PortalMailEnv, input: InviteInput, userId: string, membershipId: string, now = Date.now()) {
   const partner = input.scopeType === "hotel";
   const lang = mailLangOf(input.lang);
-  const loginUrl = `${input.loginOrigin}/${partner ? "partner" : "ops"}/login/`;
+  const loginUrl = `${portalOrigin(input.loginOrigin, partner ? "partner" : "ops")}/${partner ? "partner" : "ops"}/login/`;
   const hasPassword = partner && !!await db.first("SELECT 1 FROM partner_passwords WHERE user_id=?", [userId]);
   const setupUrl = partner && !hasPassword ? await createPasswordSetupLink(db, "hotel", userId, input.loginOrigin, now, PARTNER_INVITE_HOURS * 3600000, membershipId) : undefined;
   return sendPortalMail(env, { to: normalizeEmail(input.email), ...inviteMail({

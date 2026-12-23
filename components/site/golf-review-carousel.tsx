@@ -10,6 +10,7 @@ export interface GolfReviewSlide {
   excerpt: string; language: string; href: string; photo?: string; translated: boolean;
 }
 const copy = {
+  ko: { heading: "참가자 후기", hint: "옆으로 밀어 더 보기", read: "후기 전체 보기", previous: "이전 후기", next: "다음 후기", verified: "예약 확인 완료", translated: "영어에서 번역" },
   en: { heading: "Guest reviews", hint: "Swipe to explore", read: "Read full review", previous: "Previous review", next: "Next review", verified: "Verified booking", translated: "Translated from English" },
   ja: { heading: "お客様の口コミ", hint: "横にスワイプして見る", read: "口コミ全文を見る", previous: "前の口コミ", next: "次の口コミ", verified: "予約確認済み", translated: "英語からの翻訳" },
   es: { heading: "Opiniones de nuestros clientes", hint: "Desliza para ver más", read: "Leer opinión completa", previous: "Opinión anterior", next: "Siguiente opinión", verified: "Reserva verificada", translated: "Traducido del inglés" },

@@ -10,11 +10,18 @@ const bundle = await build({
     loader: "jsx",
     contents: `
       import { createRoot } from "react-dom/client";
+      import { BookingProvider } from "./components/site/booking-context";
+      import { GolfOptions } from "./components/site/golf-options";
+      import { GolfRequestForm } from "./components/site/golf-request-form";
+      import { experienceBySlug } from "./lib/catalog";
+      import { bookingSchedule } from "./lib/booking-schedule";
+      import golfStyles from "./components/site/golf-page.module.css";
       import { Gallery } from "./components/site/gallery";
       import { GolfGallery } from "./components/site/golf-gallery";
       import { HeroCarousel } from "./components/site/hero-carousel";
       import { SiteNavigation } from "./components/site/site-navigation";
       import { Brand } from "./components/site/brand";
+      import { LanguageSwitcher } from "./components/site/language-switcher";
       import { Enquiry } from "./components/site/bus-tours";
       import { busCopy } from "./lib/golfpaq-copy";
       import { ReviewPhotoGallery } from "./components/site/review-photo-gallery";
@@ -24,7 +31,22 @@ const bundle = await build({
         perPersonYen: 33700, departure: { area: "Shinjuku" } };
       const photos = Array.from({ length: 15 }, (_, i) => ({ img: "/photo-" + i, alt: "Image " + i }));
       const root = createRoot(document.getElementById("root"));
-      if (location.pathname === "/detail") root.render(<>
+      if (location.pathname === "/golf") {
+        const exp = experienceBySlug("mt-fuji-golf-day", lang);
+        const { variants, variantCopy, slug, title, defaultVariant } = exp;
+        const parties = [1,2,3,4,5,6];
+        const booking = { slug, title, variants, defaultVariant, ...bookingSchedule(exp),
+          minGuests: 1, defaultGuests: 2, maxGuests: 6, listedMax: 6, coursePreference: true };
+        root.render(<main className={golfStyles.page}>
+          <BookingProvider experience={booking} lang={lang}>
+            <GolfOptions variants={variants} lang={lang} copy={variantCopy.options} parties={parties} ctaLabel="Continue" />
+            <div id="request-form">
+              <GolfRequestForm lang={lang} experience={exp} variants={variants} copy={variantCopy} parties={parties} addOns={[]} />
+            </div>
+          </BookingProvider>
+        </main>);
+      } else if (location.pathname === "/detail") root.render(<>
+        <LanguageSwitcher lang={lang} />
         <HeroCarousel lang={lang} photos={photos} />
         <Gallery lang={lang} photos={photos} />
         <GolfGallery lang={lang} photos={photos} />
@@ -49,7 +71,7 @@ const bundle = await build({
   plugins: [{
     name: "isolated-booking",
     setup(builder) {
-      builder.onResolve({ filter: /^(next\/link|@\/lib\/(analytics|attribution-client|golf-travel))$/ },
+      builder.onResolve({ filter: /^(next\/link|@\/lib\/(analytics|attribution-client))$/ },
         args => ({ path: args.path, namespace: "mock" }));
       builder.onLoad({ filter: /.*/, namespace: "mock" }, () => ({
         contents: "export default 'a'; export const collectAttribution = async () => ({}), track = () => {}, GOLF_TRAVEL_COPY = {}, golfReturnHref = () => '', readGolfTravelQuery = () => ({});",
@@ -71,8 +93,12 @@ async function check(browser, width, lang) {
   await page.route("**/*", route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path === "/" || path === "/detail") return route.fulfill({ contentType: "text/html", body:
+    if (path === "/" || path === "/detail" || path === "/ko/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
       `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:16px}#root{max-width:960px;margin:auto}</style><div id="root"></div></html>` });
+    if (path === "/api/contact") {
+      sent = request.postDataJSON();
+      return route.fulfill({ json: { ok: false }, status: 503 });
+    }
     if (path === "/api/golfpaq/enquiry") {
       sent = request.postDataJSON();
       return route.fulfill({ json: { ok: true, reference: "mock" } });
@@ -168,6 +194,12 @@ async function check(browser, width, lang) {
     await image.waitFor();
     await page.keyboard.press("Escape");
     await image.waitFor({ state: "hidden" });
+    await press(page.locator(".language-button"));
+    const koOption = page.getByRole("option", {name: "한국어"});
+    assert.ok(await koOption.isVisible());
+    assert.equal(await koOption.getAttribute("aria-selected"), String(lang === "ko"));
+    await page.keyboard.press("Escape");
+    await page.locator(".lang-menu").waitFor({state:"hidden"});
     for (const selector of [".mobile-menu", "footer"]) {
       const menu = page.locator(selector);
       await capture(menu, selector === "footer" ? "footer" : "menu");
@@ -180,6 +212,39 @@ async function check(browser, width, lang) {
     }
     await page.goBack();
     assert.equal(page.url(), "https://booking.invalid/");
+    await page.goto("https://booking.invalid/golf");
+    await page.addStyleTag({ content: globalCSS + asset(".css") });
+    await page.addScriptTag({ content: asset(".js") });
+    const card = page.locator("#golf-options");
+    await press(card.locator("#golf-day"));
+    await press(card.locator('button[aria-label="Next month"]'));
+    await press(card.locator(".dp-day:enabled").first());
+    const day = await card.locator("#golf-day").inputValue();
+    assert.ok(day);
+    await press(card.locator('label:has(input[name=golfers][value="3"])'));
+    await press(card.locator('label:has(input[name=area][value=tokyo])'));
+    assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await capture(card, "golf-options");
+    await press(card.locator(".bk-cta"));
+    const form = page.locator(".golf-form");
+    assert.equal(await form.locator("#enq-date").inputValue(), day);
+    assert.ok(await form.locator('input[name=form-area][value=tokyo]').isChecked());
+    await form.locator("select[name=level]").selectOption({ index: 1 });
+    await form.locator("input[name=name]").fill("Example Player");
+    await form.locator("input[type=email]").fill("example@example.com");
+    await press(form.locator('button[type="submit"]'));
+    await form.locator(".form-error").waitFor();
+    assert.equal(sent.party, "3");
+    assert.equal(sent.area_id, "tokyo");
+    assert.ok(sent.dates.startsWith(day));
+    if (lang === "en" && width === 390) {
+      await page.goto("https://booking.invalid/detail");
+      await page.addStyleTag({ content: globalCSS + asset(".css") });
+      await page.addScriptTag({ content: asset(".js") });
+      await press(page.locator(".language-button"));
+      await press(page.getByRole("option", {name:"한국어"}));
+      await page.waitForURL("https://booking.invalid/ko/detail");
+    }
     assert.deepEqual(errors, []);
     console.log(browser.browserType().name(), width, lang, "passed");
   } finally {
@@ -187,10 +252,64 @@ async function check(browser, width, lang) {
     await page.close();
   }
 }
+const supplierBundle = await build({
+  stdin: { resolveDir: process.cwd(), loader: "jsx", contents: `
+    import { createRoot } from "react-dom/client";
+    import { ConsultationForm } from "./components/suppliers/consultation-form";
+    const brochure = location.pathname === "/brochure";
+    const form = <ConsultationForm brochure={brochure}/>;
+    createRoot(document.querySelector("#app")).render(brochure
+      ? <dialog className="leadDialog" open><div className="sp-page">{form}</div></dialog>
+      : <div className="sp-page"><section className="kh-consult" id="consult"><div className="sp-wrap kh-consult-grid"><div/>{form}</div></section></div>);
+  ` }, bundle: true, write: false, jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }
+});
+const supplierCSS = (await Promise.all(["base","suppliers","editorial","business"].map(name =>
+  readFile("components/suppliers/" + name + ".css", "utf8")))).join("\n");
+async function checkSupplier(browser, width, kind) {
+  const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: true });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  let sent;
+  try {
+    await page.route("**/*", route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== "https://booking.invalid") return route.abort();
+      if (url.pathname === "/" + kind) return route.fulfill({contentType:"text/html",body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><div class="biz" id="app"></div>'});
+      if (url.pathname !== "/api/supplier") return route.abort();
+      sent = route.request().postDataJSON();
+      return route.fulfill({json:{ok:true,reference:"KHS-11111111-2222-4333-8444-555555555555",consultationUrl:"https://timerex.net/s/prosent/d56a1b4f"}});
+    });
+    await page.goto("https://booking.invalid/" + kind);
+    await page.addStyleTag({content:globalCSS + supplierCSS});
+    await page.addScriptTag({content:supplierBundle.outputFiles[0].text});
+    const fields = {company:"工房",name:"山田",email:"test@example.com"};
+    if (kind === "consult") Object.assign(fields,{title:"茶道体験",message:"掲載の相談です。"});
+    for (const [name,value] of Object.entries(fields)) await page.locator('[name="'+name+'"]').fill(value);
+    await page.locator('[name="consent"]').check();
+    await page.locator('button[type="submit"]').tap();
+    const link = page.getByRole("link",{name:"無料オンライン相談を予約する（30分）"});
+    await link.waitFor();
+    assert.equal(sent.kind,kind);
+    assert.equal(sent.consent,true);
+    assert.equal(await link.getAttribute("href"),"https://timerex.net/s/prosent/d56a1b4f");
+    assert.match(await page.locator(".kh-consult-receipt").innerText(),/メールでのご相談も承ります/);
+    await link.evaluate(a=>a.addEventListener("click",e=>{e.preventDefault();a.dataset.tapped="ok"}));
+    await link.tap();
+    assert.equal(await link.getAttribute("data-tapped"),"ok");
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors,[]);
+    await page.screenshot({path:"test-results/booking/supplier-"+kind+"-"+browser.browserType().name()+"-"+width+".png"});
+    console.log("supplier",browser.browserType().name(),width,kind,"passed");
+  } finally { await page.close(); }
+}
+
 for (const engine of [webkit, chromium]) {
   const browser = await engine.launch();
   try {
-    for (const [width, lang] of [[390,"en"], [320,"ja"], [375,"zh-tw"], [430,"es"], [1380,"fr"]]) {
+    for (const width of [320,390,1380]) {
+      for (const kind of ["brochure","consult"]) await checkSupplier(browser,width,kind);
+    }
+    for (const [width, lang] of [[390,"en"], [320,"ja"], [375,"zh-tw"], [430,"es"], [1380,"fr"], [320,"ko"], [390,"ko"], [1380,"ko"]]) {
       await check(browser, width, lang);
     }
   } finally {

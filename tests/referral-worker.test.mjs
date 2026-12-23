@@ -78,8 +78,12 @@ test("staging gate: locked without the secret, 401 without credentials, open wit
 
 test("portal pages: never indexed, nothing hotel-specific in the HTML, sign-in shell served without a database", async () => {
   const w = await worker();
-  for (const path of ["/partner/login/", "/partner/", "/ops/login/", "/ops/reservations/"]) {
-    const res = await w.fetch(new Request(`https://kamehame-japan.com${path}`, { headers: { accept: "text/html" } }), { ASSETS: assets }, ctx);
+  for (const [path, host, target] of [["/partner/login/", "partners.kamehame-japan.com", "/partner/login/"], ["/partner/", "partners.kamehame-japan.com", "/"], ["/ops/login/", "console.kamehame-japan.com", "/ops/login/"], ["/ops/reservations/", "console.kamehame-japan.com", "/ops/reservations/"]]) {
+    const redirected = await w.fetch(new Request(`https://kamehame-japan.com${path}`, { headers: { accept: "text/html" } }), { ASSETS: assets }, ctx);
+    assert.equal(redirected.status, 308, path);
+    assert.equal(redirected.headers.get("location"), `https://${host}${target}`);
+    assert.equal(redirected.headers.get("x-robots-tag"), "noindex, nofollow");
+    const res = await w.fetch(new Request(`https://${host}${target}`, { headers: { accept: "text/html" } }), { ASSETS: assets }, ctx);
     assert.equal(res.status, 200, path);
     const html = await res.text();
     assert.match(html, /<meta name="robots" content="noindex/i, `${path} is noindex`);
@@ -95,7 +99,7 @@ test("legacy hotel URLs redirect to partner pages with queries intact", async ()
   const w = await worker();
   for (const path of ["/hotel", "/hotel/login/", "/hotel/cases/abc/?tab=messages", "/hotel/settlement/statement-1/"]) {
     const res = await w.fetch(new Request(`https://kamehame-japan.com${path}`), { ASSETS: assets }, ctx);
-    const expected = new URL(path.replace(/^\/hotel/, "/partner"), "https://kamehame-japan.com");
+    const expected = new URL(path === "/hotel" ? "/" : path.replace(/^\/hotel/, "/partner"), "https://partners.kamehame-japan.com");
     if (!expected.pathname.endsWith("/")) expected.pathname += "/";
     assert.equal(res.status, 308);
     assert.equal(res.headers.get("location"), expected.toString());

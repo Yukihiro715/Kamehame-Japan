@@ -1,4 +1,5 @@
 "use client";
+import { golfStep } from "@/lib/golf-funnel";
 
 import { useOverlayHistory } from "./use-overlay-history";
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
@@ -95,6 +96,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
   const updatedText = updatedAt ? new Date(updatedAt).toLocaleString(lang === "ja" ? "ja-JP" : "en-GB", { timeZone: "Asia/Tokyo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " JST" : null;
   /** A tap on the calendar: filter, then make the change visible (scroll to the list and flash it). */
   const pick = (d: string, scroll = false) => {
+    if (d && d !== day) golfStep("golf-bus", "date_selected");
     setDay(d);
     if (scroll) { setFlash(Date.now()); listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }
   };
@@ -153,7 +155,8 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                 </section>
               ))}
               {groups.length > visibleDays && <button type="button" className="gb-btn gb-btn-outline" onClick={() => setVisibleDays(n => n + 7)}>
-                {{ en: "Show more dates", ja: "さらに日程を見る", "zh-tw": "查看更多日期", fr: "Voir plus de dates", es: "Ver más fechas" }[lang]}
+                {{ en: "Show more dates",
+  ko: "더 많은 날짜 보기", ja: "さらに日程を見る", "zh-tw": "查看更多日期", fr: "Voir plus de dates", es: "Ver más fechas" }[lang]}
               </button>}
             </div>
           )}
@@ -287,6 +290,7 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
   const [name, setName] = useState(""), [email, setEmail] = useState(""), [hotel, setHotel] = useState(""), [note, setNote] = useState(""), [consent, setConsent] = useState(false), [website, setWebsite] = useState("");
   const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle"), [error, setError] = useState<string | null>(null), [reference, setReference] = useState("");
+  const started = useRef(false);
   const [requestId] = useState(() => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : ""));
   // The party is the first `people` rows; the lead golfer's name is the contact name.
   const party = golfers.slice(0, people).map((g, i) => (i === 0 ? { ...g, name: name } : g));
@@ -309,10 +313,17 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
         golfers: party.map((g) => ({ name: g.name.trim(), clubs: g.clubs, hand: g.hand, shoes: g.shoes, shoeSize: g.shoes ? g.shoeSize.trim() : "" })),
       };
       const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution().catch(() => undefined)}) });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; recovery?: string; error?: string };
-      if (!r.ok || !j.ok) { setError(C.errors[j.error ?? ""] ?? C.errors.default); setStatus("idle"); return; }
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; recovery?: string; duplicate?: boolean; error?: string };
+      if (!r.ok || !j.ok) {
+        golfStep("golf-bus", "form_error");
+        setError(C.errors[j.error ?? ""] ?? C.errors.default);
+        setStatus("idle");
+        return;
+      }
       setReceipt({ email, token: j.recovery });
       setReference(j.reference ?? ""); setStatus("done");
+      if (j.duplicate || website) return;
+      golfStep("golf-bus", "request_received", requestId);
       const event = {
         enquiry_id: requestId, experience: "golf-bus", enquiry_kind: "guest", language: lang,
         tour_id: tour.id, date: tour.date, golfers: people, party_size: people,
@@ -321,7 +332,11 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
       track("bus_tour_enquiry", { ...event, booking_reference: j.reference });
       // The live GTM container uses this shared event for GA4 and the Meta Lead pixel.
       track("enquiry_sent", event);
-    } catch { setError(C.errors.default); setStatus("idle"); }
+    } catch {
+      golfStep("golf-bus", "form_error");
+      setError(C.errors.default);
+      setStatus("idle");
+    }
   }
 
   if (status === "done") {
@@ -337,7 +352,17 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
     );
   }
   return (
-    <form className="gb-form" onSubmit={submit} id="enquiry">
+    <form className="gb-form" onSubmit={submit} id="enquiry"
+      onFocusCapture={() => {
+        if (started.current) return;
+        started.current = true;
+        golfStep("golf-bus", "form_started");
+      }}
+      onInvalidCapture={(e) => {
+        if (e.target === e.currentTarget.querySelector("input:invalid, select:invalid, textarea:invalid")) {
+          golfStep("golf-bus", "form_error");
+        }
+      }}>
       <button type="button" className="gb-btn gb-btn-ghost gb-btn-small gb-back" onClick={onBack}><ChevronLeft size={16} /> {C.back}</button>
       <h3>{C.formH}</h3>
       <p className="gb-chosen"><b>{courseName(tour, lang)}</b> · {dateLabel(tour.date, lang)} · {areaOf(tour.departure.area, C)}{viaOf(tour.departure.via, C)}{tour.departure.time ? ` · ${C.departs} ${tour.departure.time}` : ""}</p>

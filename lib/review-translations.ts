@@ -4,7 +4,7 @@ import type { Lang } from "@/lib/i18n";
 type Translation = { body: string; excerpt: string };
 
 // Translations of the guest's submitted text. The original stays in published-reviews.ts.
-const translations: Record<string, Record<Exclude<Lang, "en">, Translation>> = {
+const translations: Record<string, Partial<Record<Exclude<Lang, "en">, Translation>>> = {
   "tyler-takane-2026-11": {
     ja: {
       body: "今度の日本旅行でゴルフをしようと、自分で予約を試みましたが……うまくいきませんでした。何度試しても希望のティータイムが空いていなかったり、言葉の壁に阻まれたりしていました。\n\nそこで、プロにお願いしてみようと思い、Kamehameに相談しました。ゴルフを予約してくれただけでなく、手続きは迅速で簡単、案内も分かりやすく、素晴らしいコースを手配してくれました！\n\n当日までメールにもすぐに返信してくれて、一つひとつ丁寧にサポートしてくれました。本当に、本当に素晴らしい皆さんです。ぜひお願いしてみてください。きっと後悔しません！！！",

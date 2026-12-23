@@ -31,7 +31,8 @@ export function supportRowsJa(e: Enquiry): [string, string | undefined][] {
   ];
 }
 
-const LANG_JA: Record<string, string> = { en: "英語", ja: "日本語", es: "スペイン語", fr: "フランス語", "zh-tw": "繁体字中国語" };
+const LANG_JA: Record<string, string> = { en: "英語",
+  ko: "韓国語", ja: "日本語", es: "スペイン語", fr: "フランス語", "zh-tw": "繁体字中国語" };
 
 /** The Japanese golf copy, for turning the form's option keys back into words. */
 function golfCopyJa(areaId?: string) {

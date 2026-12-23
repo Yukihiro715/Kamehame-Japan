@@ -1,3 +1,6 @@
+import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
+import { koreanIndexablePath } from "../lib/korean-indexing";
+import { translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import { syncLedger } from "../lib/business/ledger-sync";
@@ -15,6 +18,7 @@ import { expireQuotes } from "../lib/portal/cases";
 import { isSiteGolfReviewPage, isSiteGolfReviewPhoto, SITE_GOLF_REVIEW_HEADER, serveSiteGolfReviewPhoto } from "../lib/site-reviewed-golf";
 
 interface Env extends AdsEnv {
+  SLACK_WEBHOOK_URL?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** D1 (the commission ledger, lib/referral). Absent until the deploy workflow has created the database. */
   DB?: unknown;
@@ -81,7 +85,7 @@ const SECURITY_TXT = [
 
 // Confirmation pages reached from a Stripe payment link or the enquiry form.
 // They already carry a noindex meta tag; the header covers non-HTML readers.
-const PRIVATE_PAGE = /^\/(en|es|ja|fr|zh-tw)\/(booked|thanks)\/?$/;
+const PRIVATE_PAGE = /^\/(en|es|ja|fr|zh-tw|ko)\/(booked|thanks)\/?$/;
 
 const HTML_END = "</body></html>";
 
@@ -91,7 +95,7 @@ async function stagingGate(request: Request, env: Env, url: URL): Promise<Respon
   if (env.KH_ENV !== "staging" || url.pathname.startsWith("/api/webhooks/")) return null;
   // Read-only, explicitly public preview of the new golf page and its JS/CSS assets.
   // All other pages stay behind staging authentication; customer submissions stay disabled.
-  if (/^\/(en|ja|es|fr|zh-tw)\/(golf-bus|golf-tours)\/?$/.test(url.pathname) || url.pathname === "/api/golfpaq/enquiry" || url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") || url.pathname === "/favicon.ico") return null;
+  if (/^\/(en|ja|es|fr|zh-tw|ko)\/(golf-bus|golf-tours)\/?$/.test(url.pathname) || url.pathname === "/api/golfpaq/enquiry" || url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") || url.pathname === "/favicon.ico") return null;
   const raw = env.STAGING_BASIC_AUTH?.trim();
   const challenge = (status: number, text: string) => new Response(text, { status, headers: { "www-authenticate": 'Basic realm="KAMEHAME staging"', "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
   if (!raw) return challenge(503, "staging locked: STAGING_BASIC_AUTH is not set");
@@ -195,6 +199,59 @@ const worker = {
     const gate = await stagingGate(request, env, url);
     if (gate) return withSecurityHeaders(gate);
 
+
+    const guide = /^\/business\/guide\/([a-f0-9-]{36})\/?$/.exec(url.pathname);
+    if (guide && (request.method === "GET" || request.method === "HEAD")) {
+      const event = new Request(request.url, {method:request.method,headers:request.headers});
+      ctx.waitUntil(recordBrochureClick(event, env, guide[1]).catch(() => console.error("Guide click log failed")));
+      return new Response(null, {status:302,headers:{location:PDF,"cache-control":"private, no-store",
+        "referrer-policy":"no-referrer","x-robots-tag":"noindex, nofollow"}});
+    }
+    // Keep API requests and cookies on the browser's origin. Only move document
+    // requests. The original path remains valid for client routing and RSC.
+    if (env.KH_ENV !== "staging" && (request.method === "GET" || request.method === "HEAD")) {
+      const partners = "partners.kamehame-japan.com";
+      const consoleHost = "console.kamehame-japan.com";
+      const isPortal = url.hostname === partners || url.hostname === consoleHost;
+      const onMain = ["kamehame-japan.com","www.kamehame-japan.com"].includes(url.hostname);
+      const match = /^\/(ops|partner|hotel)(\/.*)?$/.exec(url.pathname);
+      if (match && (onMain || isPortal)) {
+        const ops = match[1] === "ops";
+        const host = ops ? consoleHost : partners;
+        if (url.hostname !== host || match[1] === "hotel") {
+          url.hostname = host;
+          url.pathname = !match[2] || match[2] === "/" ? "/" : (ops ? "/ops" : "/partner") + match[2];
+          return withSecurityHeaders(new Response(null, {status:308,headers:{
+            location:url.href,"cache-control":"no-store","x-robots-tag":"noindex, nofollow"
+          }}));
+        }
+      } else if (isPortal && url.pathname === "/") {
+        url.pathname = url.hostname === partners ? "/partner/" : "/ops/";
+        request = new Request(url.href, request);
+      } else if (isPortal && /^\/(en|es|ja|fr|zh-tw|ko|business|partners-lp|partners)(\/|$)/.test(url.pathname)) {
+        url.hostname = "kamehame-japan.com";
+        return Response.redirect(url.href, 308);
+      }
+    }
+    // Public pages must work on both hosts, including on networks that block
+    // the apex. Keep SEO canonical URLs in metadata and move only legacy paths.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const legacy = /^\/partners-lp(\/register)?\/?$/.exec(url.pathname);
+      const formerRecruitment = /^\/partners\/?$/.test(url.pathname);
+      if (legacy || formerRecruitment) {
+        url.pathname = legacy?.[1] ? "/business/register/" : "/business/";
+        return withSecurityHeaders(new Response(null, {
+          status: formerRecruitment ? 302 : 308,
+          headers: { location: url.href, "cache-control": "no-store" },
+        }));
+      }
+    }
+
+    if (url.pathname === "/api/creator-office") {
+      if(env.KH_ENV==="staging" || !isD1Like(env.DB)) return new Response(null,{status:403});
+      return withSecurityHeaders(await creatorOffice(d1Db(env.DB),request,env));
+    }
+
     // Keep existing bookmarks and mailed links working; query strings survive.
     // No fragment is supplied, so browsers retain password-token fragments.
     if (/^\/hotel(?:\/|$)/.test(url.pathname)) {
@@ -236,7 +293,7 @@ const worker = {
 
     // The document language: the app's root layout cannot see the locale
     // segment of the URL, so it reads it from this header (app/layout.tsx).
-    const lang = /^\/partners-lp(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw)(?:\/|$)/)?.[1];
+    const lang = /^\/business(?:\/|$)/.test(url.pathname) ? "ja" : url.pathname.match(/^\/(en|es|ja|fr|zh-tw|ko)(?:\/|$)/)?.[1];
     const portalArea = url.pathname.match(/^\/(partner|ops)(?:\/|\.rsc$|$)/)?.[1];
     const siteGolfPage = isSiteGolfReviewPage(reviewHost, url.pathname, env.KH_ENV);
     let req = request;
@@ -253,7 +310,7 @@ const worker = {
     const res = await handler.fetch(req, env, ctx);
     const out = withSecurityHeaders(closeDocumentLast(res));
     if (portalArea || siteGolfPage) out.headers.set("cache-control", "no-store");
-    if (PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
+    if ((lang === "ko" && !koreanIndexablePath(url.pathname)) || portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
   },
 };
@@ -262,6 +319,11 @@ const scheduled = {
   /** Every five minutes (vite.config.ts triggers): ask the ledger whether
    *  checkout is ready and publish the answer to KV for the page renders. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext) {
+    if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.AI)ctx.waitUntil(translateOffers(d1Db(env.DB),env.AI).catch(()=>console.error("Offer translation unavailable")));
+    if(env.KH_ENV!=="staging" && isD1Like(env.DB))ctx.waitUntil(deliverCreatorMail(d1Db(env.DB),env).catch(()=>console.error("Creator review email failed")));
+    if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.SLACK_WEBHOOK_URL){
+      ctx.waitUntil(notifyCreators(d1Db(env.DB),env.SLACK_WEBHOOK_URL).catch(()=>console.error("Creator notification failed")));
+    }
     ctx.waitUntil((async()=>{if(isD1Like(env.DB)){try{await syncLedger(d1Db(env.DB),env);}catch{console.error('business ledger sync: failed; previous records retained');}}})());
     ctx.waitUntil(publishCheckoutReady(env as unknown as Parameters<typeof publishCheckoutReady>[0]));
     ctx.waitUntil((async () => {

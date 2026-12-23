@@ -27,10 +27,10 @@ test("consultations notify operations and send a thank-you receipt without the r
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://api.resend.com/emails/batch");
   const [mail, ack] = JSON.parse(calls[0].init.body);
-  assert.deepEqual(mail.to, [env.CONTACT_TO]);
+  assert.deepEqual(mail.to, [env.CONTACT_TO, "hello@kamehame-japan.com"]);
   assert.equal(mail.reply_to, good.email);
   assert.match(mail.text, /https:\/\/example.com\/experience/);
-  assert.match(mail.text, /https:\/\/kamehame-japan.com\/partners-lp\/register\//);
+  assert.match(mail.text, /https:\/\/kamehame-japan.com\/business\/register\//);
   assert.equal(calls[0].init.headers["Idempotency-Key"], `supplier/consult-v2/${good.requestId}`);
   assert.match(mail.text, /電話番号: 03-1234-5678/);
   assert.match(mail.text, /体験名: 茶道体験/);
@@ -38,7 +38,7 @@ test("consultations notify operations and send a thank-you receipt without the r
   assert.equal(ack.reply_to, "hello@kamehame-japan.com");
   assert.match(ack.text, /掲載のご相談をいただき、ありがとうございます/);
   assert.match(ack.text, /担当者が内容を確認/);
-  assert.doesNotMatch(ack.text + ack.html, /partners-lp\/register|相談内容:|ご相談内容:/);
+  assert.doesNotMatch(ack.text + ack.html, /business\/register|相談内容:|ご相談内容:/);
   assert.match(ack.html, /<html lang="ja">/);
 });
 
@@ -137,4 +137,73 @@ test("receipt HTML escapes company and name, and never reflects the arbitrary me
   assert.doesNotMatch(ack.html, /<img|<script|onerror="|untrusted\.example/);
   assert.match(ack.html, /&lt;img/);
   assert.match(ack.text, /このメールにそのままご返信/);
+});
+
+test("brochure requests fall back to a fixed PDF link without DB and separate lead notification", async () => {
+  const lead = {kind:"brochure", company:"工房", name:"田中", email:good.email, consent:true, requestId:good.requestId};
+  for (const key of ["company","email","name","consent"]) assert.equal(parse({...lead,[key]:null}),null);
+  let calls=0;
+  const res=await handle(req(lead),env,async(url,init)=>{
+    calls++;
+    assert.match(url,/emails\/batch$/);
+    const [ops,mail]=JSON.parse(init.body);
+    assert.match(ops.subject,/資料請求/);
+    assert.equal(ops.reply_to,lead.email);
+    assert.deepEqual(mail.to,[lead.email]);
+    assert.match(mail.html,/href="https:\/\/kamehame-japan\.com\/kamehame-business\.pdf"/);
+    assert.match(mail.text,/kamehame-business\.pdf/);
+    assert.doesNotMatch(mail.text,/register/);
+    return Response.json({data:[{id:"team"},{id:"delivery"}]});
+  });
+  assert.equal(res.status,200);
+  assert.equal(calls,1);
+});
+
+test("tracked guide links, first click, prefetch, deduplication and calendar fallback", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readFileSync } = await import("node:fs");
+  const { recordBrochureClick } = await vite.ssrLoadModule("/lib/supplier-brochure.ts");
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(root+"/migrations/0044_supplier_brochure_clicks.sql","utf8"));
+  db.exec(readFileSync(root+"/migrations/0045_brochure_company.sql","utf8"));
+  const DB = {batch(){},prepare(sql){const q=db.prepare(sql);return {bind(...x){return {first:()=>q.get(...x),run:()=>({meta:q.run(...x)})}}}}};
+  const mock = {...env, DB,CONTACT_TO:"hello@kamehame-japan.com"};
+  const lead = {...good, kind:"brochure"};
+  const mails=[];
+  const send = async (_,init)=>{mails.push(JSON.parse(init.body));return Response.json({data:[{id:"t"},{id:"r"}]})};
+  for(let i=0;i<2;i++)assert.equal((await handle(req(lead,{"cf-connecting-ip":"192.0.2.12"}),mock,send)).status,200);
+  const [ops,mail]=mails[0];
+  assert.deepEqual(ops.to,[mock.CONTACT_TO]);
+  assert.equal(mail.text,mails[1][1].text);
+  assert.match(mail.text,/体験工房\n山田 様/);
+  assert.ok(mail.html.includes('href="https://timerex.net/s/prosent/d56a1b4f"'));
+  assert.ok(mail.text.includes('https://timerex.net/s/prosent/d56a1b4f'));
+  assert.match(supplierAcknowledgement(parse(lead),undefined,"https://example.com/book").html,/href="https:\/\/example\.com\/book"/);
+  const url=mail.text.match(/https:\/\/kamehame-japan.com\/business\/guide\/[a-f0-9-]{36}/)[0];
+  assert.equal(mail.html.split(url).length,2);
+  assert.ok(mail.html.includes('href="'+url+'"'));
+  assert.equal(db.prepare("select company from supplier_brochure_clicks").get().company,lead.company);
+  const log=init=>recordBrochureClick(new Request(url,init),mock,url.split("/").pop(),send);
+  await log({method:"HEAD"});await log({headers:{purpose:"prefetch"}});await log({headers:{"user-agent":"Slackbot 1.0"}});
+  assert.equal(mails.length,2);
+  await log();await log();
+  assert.equal(mails.length,2);
+  assert.ok(db.prepare("select first_clicked_at,last_clicked_at from supplier_brochure_clicks").get().first_clicked_at);
+  assert.equal(db.prepare("select clicks from supplier_brochure_clicks").get().clicks,2);
+  db.close();
+});
+
+test("both LP receipts provide optional TimeRex scheduling and email replies", () => {
+  for (const kind of ["consult", "brochure"]) {
+    const parsed = parse({ ...good, kind });
+    for (const schedule of [undefined, "", "javascript:alert(1)"]) {
+      const ack = supplierAcknowledgement(parsed, undefined, schedule);
+      for (const body of [ack.html, ack.text]) {
+        assert.equal(body.split("https://timerex.net/s/prosent/d56a1b4f").length, 2);
+        assert.match(body, /無料オンライン相談を予約する（30分）/);
+        assert.match(body, /メールでのご相談も承ります/);
+        assert.doesNotMatch(body, /javascript:|2〜3候補/);
+      }
+    }
+  }
 });

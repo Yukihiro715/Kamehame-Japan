@@ -25,8 +25,8 @@ const headingId = (index: number) => `section-${index}`;
 
 
 // Keep the block indexes stable for bookmarks, even when answers are grouped.
-const faqTitle = /^(?:よくある質問|予約前によくある質問|常見問題|預約前常見問題|FAQ|Frequently asked questions|Questions before booking|Questions fréquentes|Questions avant de réserver|Preguntas frecuentes|Preguntas antes de reservar)$/i;
-const sourceTitle = /^(?:出典|参考資料|資料來源|Sources\b|Fuentes\b|References\b|Références\b)/i;
+const faqTitle = /^(?:자주 묻는 질문|よくある質問|予約前によくある質問|常見問題|預約前常見問題|FAQ|Frequently asked questions|Questions before booking|Questions fréquentes|Questions avant de réserver|Preguntas frecuentes|Preguntas antes de reservar)$/i;
+const sourceTitle = /^(?:출처|出典|参考資料|資料來源|Sources\b|Fuentes\b|References\b|Références\b)/i;
 const titleKey = (title: string) => title.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
 
 // Authored article copy only. Retain inline citations in paragraphs, tables and FAQ answers.
@@ -83,7 +83,8 @@ export default async function ArticlePage({ params }: Props) {
   const relatedReading = suggestions(article, articlesFor(lang), lang);
   const isGolf = article.experiences.includes("mt-fuji-golf-day");
   const author = article.editorial?.author ?? "KAMEHAME JAPAN";
-  const updatedLabel = { ja: "更新", en: "Updated", es: "Actualizado", fr: "Mise à jour", "zh-tw": "更新" }[lang];
+  const updatedLabel = { ja: "更新", en: "Updated",
+  ko: "수정일", es: "Actualizado", fr: "Mise à jour", "zh-tw": "更新" }[lang];
   const teaGuide = article.slug === TEA_COMPARISON_SLUG;
   const rest = teaGuide && lang === "en"
     ? c.body.slice(c.body.findIndex((item) => item === "## Decide what the visit should include"))
@@ -111,11 +112,12 @@ export default async function ArticlePage({ params }: Props) {
       answerIndex = undefined;
     } else if (item.startsWith("### ")) {
       subheading = item.slice(4).trim();
-      answerIndex = faqTitle.test(section) ? i : undefined;
+      answerIndex = (faqTitle.test(section) || article.slug === "tokyo-private-onsen-day-use-nerima") ? i : undefined;
     } else if (answerIndex !== undefined) {
       const group: {question: string; answers: string[]} = questions.get(answerIndex) ?? {question: subheading, answers: []};
       group.answers.push(item);
       questions.set(answerIndex, group);
+      if (article.slug === "kyoto-geisha-dinner-with-kids" || article.slug === "tokyo-private-onsen-day-use-nerima") answerIndex = undefined;
       isAnswer = true;
     } else if (!subheading && faqTitle.test(section)) {
       // Older guides keep a question and an answer in one paragraph.

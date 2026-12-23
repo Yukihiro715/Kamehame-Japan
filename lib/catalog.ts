@@ -1,3 +1,4 @@
+import { koreanCopy } from "./korean";
 import type { ScheduleSeason } from "@/lib/booking-window";
 // Catalog of cities, categories, experiences and guided tours.
 // Prices, durations and operating conditions are placeholders pending
@@ -477,7 +478,7 @@ export const categories: Category[] = [
     lead: "The tea ceremony distils Japanese hospitality into a single bowl. Sit with a practising tea master, learn the gestures, and share a quiet hour where every movement has meaning — translated gently, never interrupted." },
   { slug: "kimono", title: "Kimono", tag: "Traditional", mark: "着", img: "/images/cat-kimono.jpg",
     lead: "A kimono is worn architecture — silk, season and posture in agreement. Be dressed properly by professional stylists in Tokyo or Kyoto, then walk gardens and lantern-lit lanes that were made to be seen from inside one." },
-  { slug: "geisha", title: "Geisha", tag: "Traditional", mark: "芸", img: "/images/geiko-dance.jpg",
+  { slug: "geisha", title: "Geisha", tag: "Traditional", mark: "芸", img: "/images/geiko-dance.webp",
     lead: "An evening with a geiko is Kyoto's most guarded invitation. Share conversation, dance and seasonal cuisine in a private setting, with an interpreter who lets the exchange flow naturally in your language." },
   { slug: "swordsmith", title: "Swordsmith", tag: "Traditional", mark: "刀", img: "/images/cat-sword.jpg",
     lead: "The Japanese sword is a thousand years of metallurgy in a single curve. Visit a working forge, watch a licensed swordsmith fold steel the traditional way, and hold history — guided and translated throughout." },
@@ -4487,9 +4488,9 @@ export const experiences: Experience[] = [
     group: "2–10 guests (charged from 4; interpreter included)",
     ages: "All ages; children with an adult",
     area: "Hiroshima (Yuki Onsen, Saeki-ku)",
-    img: "/images/partner-listings/hiroshima-konnyaku/salamander-konnyaku.webp",
-    alt: "A konnyaku shaped like a giant salamander",
-    gallery: [{"img":"/images/partner-listings/hiroshima-konnyaku/salamander-packs.webp","alt":"Giant-salamander konnyaku in its packaging"},{"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp","alt":"Freshly boiled konnyaku balls lifted from the pot in a strainer"},{"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp","alt":"Guests shaping konnyaku by hand around a bowl"}],
+    img: "/images/partner-listings/hiroshima-konnyaku/salamander-packs.webp",
+    alt: "Giant-salamander konnyaku in its packaging",
+    gallery: [{"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp","alt":"Freshly boiled konnyaku balls lifted from the pot in a strainer"},{"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp","alt":"Guests shaping konnyaku by hand around a bowl"},{"img":"/images/partner-listings/hiroshima-konnyaku/salamander-konnyaku.webp","alt":"A konnyaku shaped like a giant salamander"}],
     galleryNote: "Photos from the centre; more to come.",
     partySize: {"min":2,"max":10,"default":4},
     pricing: {"tiers":[{"party":2,"total":56000},{"party":3,"total":56000},{"party":4,"total":56000},{"party":5,"total":65000},{"party":6,"total":74000},{"party":7,"total":83000},{"party":8,"total":92000},{"party":9,"total":101000},{"party":10,"total":110000}]},
@@ -5313,18 +5314,18 @@ export const experiences: Experience[] = [
     title: "Private Geisha Dining in Kyoto",
     tagline: "Spend two private hours in Kyoto with a geiko or maiko. Share a seasonal Japanese dinner, talk across the table, watch a traditional dance and play ozashiki games together — with an interpreter guide throughout, in English, Spanish or French.",
     duration: "2 hours", price: "¥161,000", priceUnit: "group", group: "Private · 2–40 guests", ages: "All ages", area: "Kyoto (Gion / Higashiyama area)",
-    img: "/images/geiko-photo-together.jpg", alt: "Two guests and a maiko smiling for a commemorative photo in a private Kyoto room",
+    img: "/images/geiko-photo-together.webp", alt: "Two guests and a maiko smiling for a commemorative photo in a private Kyoto room",
     gallery: [
-      { img: "/images/geiko-conversation.jpg", alt: "Conversation over dinner, with your interpreter carrying both sides", caption: "Conversation over dinner, with your interpreter carrying both sides" },
-      { img: "/images/geiko-maiko-seated.jpg", alt: "A maiko settles in beside your table", caption: "A maiko settles in beside your table" },
-      { img: "/images/geiko-dance.jpg", alt: "A dance performed before the gold screen", caption: "A dance performed before the gold screen" },
-      { img: "/images/geiko-dinner-set.jpg", alt: "The multi-course Japanese dinner (the menu changes with the season)", caption: "The multi-course Japanese dinner (the menu changes with the season)" },
-      { img: "/images/geiko-maiko-smile.jpg", alt: "A maiko in the private room", caption: "A maiko in the private room" },
-      { img: "/images/geiko-pouring.jpg", alt: "Your host pours; ask her anything", caption: "Your host pours; ask her anything" },
-      { img: "/images/geiko-games-table.jpg", alt: "Ozashiki parlour games at the table", caption: "Ozashiki parlour games at the table" },
-      { img: "/images/geiko-game-toratora.jpg", alt: "Tora-tora, rock-paper-scissors played with the whole body", caption: "Tora-tora, rock-paper-scissors played with the whole body" },
-      { img: "/images/geiko-room-upstairs.jpg", alt: "An upstairs room built in the style of a Gion teahouse", caption: "An upstairs room built in the style of a Gion teahouse" },
-      { img: "/images/geiko-room-garden.jpg", alt: "A ground-floor room looking onto the inner garden", caption: "A ground-floor room looking onto the inner garden" },
+      { img: "/images/geiko-conversation.webp", alt: "Conversation over dinner, with your interpreter carrying both sides", caption: "Conversation over dinner, with your interpreter carrying both sides" },
+      { img: "/images/geiko-maiko-fan.webp", alt: "A maiko mid-dance, her fan open over the tatami", caption: "A maiko mid-dance, her fan open over the tatami" },
+      { img: "/images/geiko-dance.webp", alt: "A dance performed before the gold screen", caption: "A dance performed before the gold screen" },
+      { img: "/images/geiko-dinner-set.webp", alt: "The multi-course Japanese dinner (the menu changes with the season)", caption: "The multi-course Japanese dinner (the menu changes with the season)" },
+      { img: "/images/geiko-dance-from-table.webp", alt: "The dance seen from your table; cameras are welcome", caption: "The dance seen from your table; cameras are welcome" },
+      { img: "/images/geiko-pouring.webp", alt: "Your host pours; ask her anything", caption: "Your host pours; ask her anything" },
+      { img: "/images/geiko-games-table.webp", alt: "Ozashiki parlour games at the table", caption: "Ozashiki parlour games at the table" },
+      { img: "/images/geiko-game-konpira.webp", alt: "Konpira Funefune, a rhythm game played across a small stand", caption: "Konpira Funefune, a rhythm game played across a small stand" },
+      { img: "/images/geiko-room-upstairs.webp", alt: "An upstairs room built in the style of a Gion teahouse", caption: "An upstairs room built in the style of a Gion teahouse" },
+      { img: "/images/geiko-room-garden.webp", alt: "A ground-floor room looking onto the inner garden", caption: "A ground-floor room looking onto the inner garden" },
     ],
     cancellation: "Days are counted to the date of the experience, Japan time. Date changes follow the same scale, and reducing your party applies the fee to the seats released; refunds go back by the method you paid. If no geiko or maiko can be secured for your date, you receive a full refund whatever the timing.",
     cancellationTiers: [{ until: 14, rate: 0 }, { until: 7, rate: 50 }, { until: 0, rate: 100 }],
@@ -5374,17 +5375,17 @@ export const experiences: Experience[] = [
     ],
     schedule: [
       { time: "17:50", title: "Arrive with your guide", body: "The address is in your confirmation. Your guide meets you nearby and walks you in." },
-      { time: "18:00", title: "Your private room", body: "You are seated on tatami; the first courses and drinks arrive.", img: "/images/geiko-room-upstairs.jpg" },
-      { time: "18:15", title: "Your geiko or maiko arrives", body: "She joins the table straight from the okiya and stays about 1 hour 45 minutes. Conversation over dinner, with your interpreter carrying both sides.", img: "/images/geiko-conversation.jpg" },
-      { time: "19:00", title: "The dance", body: "One or two dances before the gold screen, from about 19:00 to 19:30 — to recorded music on The Evening, to live shamisen on the two plans with a jikata. Cameras are welcome.", img: "/images/geiko-dance.jpg" },
-      { time: "19:30", title: "Ozashiki games", body: "Konpira Funefune, a rhythm game, and Tora-tora, rock-paper-scissors played with the whole body.", img: "/images/geiko-game-toratora.jpg" },
-      { time: "19:50", title: "Photographs", body: "Commemorative photos with your host.", img: "/images/geiko-photo-together.jpg" },
+      { time: "18:00", title: "Your private room", body: "You are seated on tatami; the first courses and drinks arrive.", img: "/images/geiko-room-upstairs.webp" },
+      { time: "18:15", title: "Your geiko or maiko arrives", body: "She joins the table straight from the okiya and stays about 1 hour 45 minutes. Conversation over dinner, with your interpreter carrying both sides.", img: "/images/geiko-conversation.webp" },
+      { time: "19:00", title: "The dance", body: "One or two dances before the gold screen, from about 19:00 to 19:30 — to recorded music on The Evening, to live shamisen on the two plans with a jikata. Cameras are welcome.", img: "/images/geiko-dance.webp" },
+      { time: "19:30", title: "Ozashiki games", body: "Konpira Funefune, a rhythm game, and Tora-tora, rock-paper-scissors played with the whole body.", img: "/images/geiko-game-konpira.webp" },
+      { time: "19:50", title: "Photographs", body: "Commemorative photos with your host.", img: "/images/geiko-photo-together.webp" },
       { time: "20:00", title: "End of the evening" },
     ],
     venue: {
       known: ["Gion / Higashiyama, Kyoto — about 8 minutes on foot from Gion-Shijo Station (Keihan line)", "A private room in a traditional dining house: teahouse-style rooms upstairs, garden-view rooms downstairs", "Seating is on tatami", "Meet on site — no transfers are arranged"],
       afterBooking: ["The house's name and street address", "A map and walking directions from the station", "Your guide's contact for the evening"],
-      img: "/images/geiko-room-garden.jpg", alt: "A ground-floor tatami room looking onto the inner garden",
+      img: "/images/geiko-room-garden.webp", alt: "A ground-floor tatami room looking onto the inner garden",
     },
     faq: [
       { q: "Will it be a geiko or a maiko?", a: "One geiko or maiko is arranged for your date. The house cannot take requests for a particular person, or for a maiko over a geiko; if you have a preference we will pass it on, without promising." },
@@ -5540,7 +5541,12 @@ function withFallback(localized: Experience[]): Experience[] {
   return [...withStructure(localized), ...missing];
 }
 
+import { kohgenWorkshop } from "./kohgen-workshop";
 function fullCatalog(lang: Lang) {
+  const base = baseCatalog(lang);
+  return { ...base, experiences: [...base.experiences, kohgenWorkshop(lang)] };
+}
+function baseCatalog(lang: Lang) {
   const published = <T,>(list: T[]) => (TOURS_PUBLISHED ? list : []);
   if (lang === "es") return { cities: citiesEs, categories: categoriesEs, experiences: withFallback(experiencesEs), tours: published(toursEs) };
   if (lang === "ja") return { cities: citiesJa, categories: categoriesJa, experiences: withFallback(experiencesJa), tours: published(toursJa) };
@@ -5551,7 +5557,7 @@ function fullCatalog(lang: Lang) {
 
 /** The catalog as the site shows it. With PLACEHOLDERS_PUBLISHED off this is
  *  the signed experiences only, plus the cities and categories they belong to. */
-export function catalogFor(lang: Lang) {
+function buildCatalog(lang: Lang) {
   const base = fullCatalog(lang);
   const full = { ...base, experiences: base.experiences.map((e) => golfPage(e, lang)) };
   if (PLACEHOLDERS_PUBLISHED) return full;
@@ -5564,6 +5570,20 @@ export function catalogFor(lang: Lang) {
   };
 }
 
+import koreanTitles from "./ko-titles.json";
+function localizedCatalog() {
+  const result = koreanCopy(buildCatalog("ko"));
+  const titles: Record<string,string> = koreanTitles;
+  for (const row of [...result.cities, ...result.categories]) row.title = titles["/" + row.slug + "/"] ?? row.title;
+  for (const row of result.experiences) row.title = titles[`/${row.city}/${row.slug}/`] ?? row.title;
+  return result;
+}
+let koreanCatalog: ReturnType<typeof buildCatalog> | undefined;
+export function catalogFor(lang: Lang) {
+  if (lang !== "ko") return buildCatalog(lang);
+  return koreanCatalog ??= localizedCatalog();
+}
+
 /** Experiences in "preview": built, reachable by URL for sign-off, never listed. */
 export function previewsFor(lang: Lang) {
   const base = fullCatalog(lang);
@@ -5572,7 +5592,8 @@ export function previewsFor(lang: Lang) {
 }
 
 const CANCELLATIONS: Record<Lang, string> = {
-  en: CANCELLATION, es: CANCELLATION_ES, ja: CANCELLATION_JA, fr: CANCELLATION_FR, "zh-tw": CANCELLATION_ZH,
+  en: CANCELLATION,
+  ko: koreanCopy(CANCELLATION), es: CANCELLATION_ES, ja: CANCELLATION_JA, fr: CANCELLATION_FR, "zh-tw": CANCELLATION_ZH,
 };
 export const cancellationFor = (lang: Lang) => CANCELLATIONS[lang];
 

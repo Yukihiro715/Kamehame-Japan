@@ -1,4 +1,5 @@
 "use client";
+import { golfStep } from "@/lib/golf-funnel";
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 import { golfPlanningCopy, golfPlanningNotes } from "@/lib/golf-planning-copy";
 
@@ -34,7 +35,8 @@ type Handed = "right" | "left" | "unsure";
 const SHOE_SIZES = Array.from({ length: 19 }, (_, i) => (22 + i * 0.5).toFixed(1).replace(/\.0$/, ""));
 type AddOn = NonNullable<Experience["addOns"]>[number];
 
-const DATE_LOCALE: Record<Lang, string> = { en: "en-GB", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
+const DATE_LOCALE: Record<Lang, string> = { en: "en-GB",
+  ko: "ko-KR", es: "es-ES", ja: "ja-JP", fr: "fr-FR", "zh-tw": "zh-TW" };
 const fmtDate = (iso: string, lang: Lang) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(DATE_LOCALE[lang], { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -119,6 +121,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
   const markStarted = () => {
     if (started.current) return;
     started.current = true;
+    golfStep("mt-fuji-golf-day", "form_started");
     track(`${x.eventPrefix ?? "experience"}_booking_form_started`, { experience: experience.slug });
   };
 
@@ -158,7 +161,13 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, request_id: requestId.current.id, attribution: await collectAttribution().catch(() => undefined) }) });
       const json = (await res.json()) as { ok: boolean; recovery?: string };
-      if (!json.ok) { setStatus("failed"); return; }
+      if (!res.ok || !json.ok) {
+        golfStep("mt-fuji-golf-day", "form_error");
+        setStatus("failed");
+        return;
+      }
+      if (data.website) { setStatus("sent"); return; }
+      golfStep("mt-fuji-golf-day", "request_received", requestId.current.id);
       // GTM turns this into the GA4 / Ads conversion once the confirmation page
       // has loaded. The choice, the size and the package amount — no names,
       // hotels or free text.
@@ -201,6 +210,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
         form.reset();
       }
     } catch {
+      golfStep("mt-fuji-golf-day", "form_error");
       setStatus("failed");
     }
   }
@@ -215,7 +225,12 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
   }
 
   return (
-    <form className="enquiry-form golf-form" method="post" action="/api/contact" onSubmit={submit} onFocusCapture={markStarted} data-clarity-mask="True">
+    <form className="enquiry-form golf-form" method="post" action="/api/contact" onSubmit={submit} onFocusCapture={markStarted}
+      onInvalidCapture={(e) => {
+        if (e.target === e.currentTarget.querySelector("input:invalid, select:invalid, textarea:invalid")) {
+          golfStep("mt-fuji-golf-day", "form_error");
+        }
+      }} data-clarity-mask="True">
       {/* The choice, repeated compactly so it can be changed here too (same state as the panel) */}
       <div className="go-summary" aria-live="polite">
         <span className="go-summary-h">{G.summaryH}</span>
@@ -228,17 +243,12 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
         {clubDiscount > 0 && totalWithClubs !== null && <span className="go-summary-discount"><Fx>{ownClubsLine}</Fx> → <b><Fx brief>{yen(totalWithClubs)}</Fx></b> <small>{G.ownClubsTotal}</small></span>}
       </div>
 
-      {arrangement && <>
-        <GolfTravelChoice lang={lang} compact />
-        <input type="hidden" name="transfer" value={b.golfTransfer} />
-      </>}
-
       <fieldset className="form-step">
         <legend>{G.steps.dates}</legend>
         <div className="form-row two">
           <div className="field">
             <label htmlFor="enq-date">{F.preferredDate}</label>
-            <DatePicker id="enq-date" name="date" lang={lang} min={b.minDate} required closed={(d) => !isBookable(d, x)} value={b.date} onChange={(d) => b.set({ date: d })} />
+            <DatePicker id="enq-date" name="date" lang={lang} min={b.minDate} max={b.maxDate} required closed={(d) => !isBookable(d, x)} value={b.date} onChange={(d) => b.set({ date: d })} />
             {b.minDate && <small className="form-hint">{F.earliestDate(fmtDate(b.minDate, lang), x.leadDays, x.cutoffTime)}</small>}
           </div>
           <label>
@@ -250,6 +260,11 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
           </label>
         </div>
       </fieldset>
+
+      {arrangement && <>
+        <GolfTravelChoice lang={lang} compact />
+        <input type="hidden" name="transfer" value={b.golfTransfer} />
+      </>}
 
       <fieldset className="form-step">
         <legend>{G.steps.course}</legend>
@@ -436,7 +451,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
           {designatedCount > 0 && <div><dt>{C.optionShort}</dt><dd>{designatedLine}</dd></div>}
           {chosenAddOns.map((a) => <div key={a.id}><dt>{G.extras}</dt><dd><Fx>{addOnLine(a)}</Fx></dd></div>)}
         </dl>
-        <small>{G.confirmNote}</small>
+        <small>{arrangement ? O.includes : G.confirmNote}</small>
         <FxNote lang={lang} />
       </div>
 

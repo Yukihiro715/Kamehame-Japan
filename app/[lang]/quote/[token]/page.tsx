@@ -9,7 +9,8 @@ import { customerFiles, quoteByToken } from "@/lib/portal/cases";
 import { referralDb } from "@/lib/referral/attach";
 
 interface Props { params: Promise<{ lang: string; token: string }> }
-const H: Record<string, string> = { en: "Your quote", ja: "お見積もり", es: "Su presupuesto", fr: "Votre devis", "zh-tw": "您的報價" };
+const H: Record<string, string> = { en: "Your quote",
+  ko: "Your quote", ja: "お見積もり", es: "Su presupuesto", fr: "Votre devis", "zh-tw": "您的報價" };
 
 /** Reached only from the link a partner or operations hand the customer: never indexed. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

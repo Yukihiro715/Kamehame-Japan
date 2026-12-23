@@ -19,6 +19,20 @@ export const GOLF_BOOKING_COPY = {
     caddieNote: "If requested, we will include the caddie arrangement and total price in your payment proposal.",
     paidH: "Payment received", paid: "Thank you. We have received your payment and our team will take care of the arrangements. We will email your booking confirmation once the arrangements are secured.",
   },
+  ko: {
+    received: "Thank you for your golf day request. We will send your package details, final price and payment instructions.",
+    proposal: "Review your package, included services, final price and cancellation conditions in our email. There is no payment when you send this request.",
+    arrange: "Once you approve the package and complete payment, our team takes care of your course reservation, tee time, private transfers and rental arrangements. We send your confirmed course and tee time within 24 hours of payment.",
+    protection: "Your booking is confirmed when we send the confirmed course and tee time. If we cannot arrange a suitable course, we will discuss an alternative with you or provide a full refund. No extra charge or alternative is accepted on your behalf without your agreement.",
+    steps: ["Send your request", "Review your package and complete payment", "We arrange and confirm your golf day"],
+    photo: "Photos show examples of courses, clubhouses, meals and facilities at different clubs; what is included is confirmed with your proposal. Mt. Fuji views are available only at selected courses in the Mt. Fuji area and depend on the weather.",
+    area: "Tokyo area or Mt. Fuji region; hotel transfers from Tokyo, Saitama or Chiba. Other pick-up locations are reviewed individually.",
+    pickup: "Hotel / pick-up location", region: "Pick-up prefecture", regions: ["선택…", "도쿄", "Saitama", "지바", "Other / not decided"],
+    caddie: "코스 캐디", caddies: ["No caddie (standard package)", "Caddie requested (additional charge)", "고려해 주시기 바랍니다"],
+    clubs: "Rental clubs (¥5,000 per golfer) are included in every package. Golfers who bring their own clubs pay ¥5,000 less each; choose it in the form and the total updates.",
+    caddieNote: "If requested, we will include the caddie arrangement and total price in your payment proposal.",
+    paidH: "Payment received", paid: "Thank you. We have received your payment and our team will take care of the arrangements. We will email your booking confirmation once the arrangements are secured.",
+  },
   ja: {
     received: "ゴルフ体験のリクエストを受け付けました。プラン内容・最終料金・お支払い方法をご案内します。",
     proposal: "メールでプラン内容・含まれるサービス・最終料金・キャンセル条件をご確認ください。リクエスト送信時のお支払いは不要です。",
@@ -91,8 +105,10 @@ export function applyGolfBookingCopy(e: Experience, lang: Lang): Experience {
   if (e.slug !== "mt-fuji-golf-day" || !e.variantCopy) return e;
   const c = golfProcessCopy(lang);
   const v = e.variantCopy;
-  const dress = {en: "Most Japanese clubs ask for smart clothing on arrival and a collared shirt on the course. We send the confirmed course’s rules with your booking details.", ja: "来場時は清潔感のある服装、プレー中は襟付きシャツが基本です。確定したコースの服装規定は予約詳細と一緒にご案内します。", es: "Se recomienda ropa elegante al llegar y una camisa con cuello para jugar. Enviaremos las normas del campo con los detalles confirmados.", fr: "Une tenue soignée à l’arrivée et un polo à col pour jouer sont recommandés. Les règles du parcours accompagneront la confirmation.", "zh-tw": "抵達時請穿著整齊，打球時穿有領上衣。確定球場的服裝規定將隨預約詳情一併寄送。"}[lang];
-  const weekend = {en: "Standard prices include regular weekday and weekend green fees at a recommended course. If no suitable course can be arranged at the agreed price, we will discuss an alternative or provide a full refund.", ja: "標準料金には、おすすめコースの通常の平日・週末のプレー料金を含みます。合意した料金で適切なコースを手配できない場合は、代替案をご相談するか全額返金します。", es: "El precio estándar incluye green fees habituales entre semana y fines de semana. Si no podemos reservar una opción adecuada al precio acordado, consultaremos una alternativa o reembolsaremos el importe completo.", fr: "Le tarif standard comprend les green fees habituels en semaine et le week-end. Si aucun parcours adapté n’est disponible au prix convenu, nous proposons une alternative ou un remboursement intégral.", "zh-tw": "標準價格包含推薦球場平日及一般週末的果嶺費。若無法以約定價格安排適合球場，我們將商討替代方案或全額退款。"}[lang];
+  const dress = {en: "Most Japanese clubs ask for smart clothing on arrival and a collared shirt on the course. We send the confirmed course’s rules with your booking details.",
+  ko: "일본 골프장은 보통 입장 시 단정한 옷차림과 라운드 중 칼라가 있는 셔츠를 권장합니다. 확정된 골프장의 복장 규정은 예약 안내와 함께 보내 드립니다.", ja: "来場時は清潔感のある服装、プレー中は襟付きシャツが基本です。確定したコースの服装規定は予約詳細と一緒にご案内します。", es: "Se recomienda ropa elegante al llegar y una camisa con cuello para jugar. Enviaremos las normas del campo con los detalles confirmados.", fr: "Une tenue soignée à l’arrivée et un polo à col pour jouer sont recommandés. Les règles du parcours accompagneront la confirmation.", "zh-tw": "抵達時請穿著整齊，打球時穿有領上衣。確定球場的服裝規定將隨預約詳情一併寄送。"}[lang];
+  const weekend = {en: "Standard prices include regular weekday and weekend green fees at a recommended course. If no suitable course can be arranged at the agreed price, we will discuss an alternative or provide a full refund.",
+  ko: "기본 요금에는 추천 골프장의 일반 평일 및 주말 그린피가 포함됩니다. 합의된 요금으로 적합한 골프장을 예약할 수 없다면 대안을 협의하거나 전액 환불해 드립니다.", ja: "標準料金には、おすすめコースの通常の平日・週末のプレー料金を含みます。合意した料金で適切なコースを手配できない場合は、代替案をご相談するか全額返金します。", es: "El precio estándar incluye green fees habituales entre semana y fines de semana. Si no podemos reservar una opción adecuada al precio acordado, consultaremos una alternativa o reembolsaremos el importe completo.", fr: "Le tarif standard comprend les green fees habituels en semaine et le week-end. Si aucun parcours adapté n’est disponible au prix convenu, nous proposons une alternative ou un remboursement intégral.", "zh-tw": "標準價格包含推薦球場平日及一般週末的果嶺費。若無法以約定價格安排適合球場，我們將商討替代方案或全額退款。"}[lang];
   return {
     ...e, area: c.area,
     cta: e.cta ? { ...e.cta, lead: c.proposal } : e.cta,

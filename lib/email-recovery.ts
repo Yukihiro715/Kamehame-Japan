@@ -47,6 +47,7 @@ export async function issueReceipt(env: Env, reference: string, email: string, l
 
 const acknowledgement: Record<string, string> = {
   en: "We received your request. We’ll contact you separately to confirm your booking.",
+  ko: "문의가 접수되었습니다. 예약 확정에 관해서는 별도로 연락드리겠습니다.",
   ja: "お申し込みを受け付けました。予約確定については別途ご連絡します。",
   es: "Hemos recibido tu solicitud. Te contactaremos por separado para confirmar la reserva.",
   fr: "Nous avons reçu votre demande. Nous vous contacterons séparément pour confirmer votre réservation.",
