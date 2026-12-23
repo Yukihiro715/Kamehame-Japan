@@ -3,7 +3,7 @@ import { Reels } from './partner-reels'
 import { ConsultationForm } from './consultation-form'
 import { useState, useRef } from 'react'
 import {
-  ExternalLink, Menu, Store, CalendarCheck, ChevronRight,
+  ZoomIn, ExternalLink, Menu, Store, CalendarCheck, ChevronRight,
   X,
   Globe2,
   FileDown,
@@ -82,12 +82,28 @@ function ServiceFlow({ social = false }: { social?: boolean }) {
   </ol>
 }
 function ServiceDiagram({ src, label, alt }: { src: string; label: string; alt: string }) {
+  const modal = useRef<HTMLDialogElement>(null)
+  const [zoom, setZoom] = useState(false)
   return (
     <figure className="serviceDiagram">
-      <a href={src} target="_blank" rel="noopener noreferrer">
+      <button type="button" className="diagramTrigger" aria-haspopup="dialog" onClick={() => {
+        setZoom(window.innerWidth < 900)
+        modal.current?.showModal()
+      }}>
         <img src={src} width={2400} height={1200} loading="lazy" decoding="async" alt={alt} />
-        <span>{label}を拡大する<ExternalLink aria-hidden="true" size={16} /></span>
-      </a>
+        <span>{label}を拡大する<ZoomIn aria-hidden="true" size={16} /></span>
+      </button>
+      <dialog className="diagramViewer" ref={modal} aria-label={label} onClick={e => {
+        if (e.target === e.currentTarget) modal.current?.close()
+      }}>
+        <div className="diagramTools">
+          <button type="button" onClick={() => setZoom(!zoom)}>{zoom ? '全体を表示' : 'さらに拡大'}</button>
+          <button type="button" aria-label="閉じる" onClick={() => modal.current?.close()}><X size={26} /></button>
+        </div>
+        <div key={String(zoom)} className={zoom ? 'diagramPan enlarged' : 'diagramPan'} tabIndex={0}>
+          <img src={src} width={2400} height={1200} loading="lazy" alt={alt} />
+        </div>
+      </dialog>
     </figure>
   )
 }
@@ -232,7 +248,7 @@ export default function Business() {
 <ServiceFlow/>
 <ServiceDiagram src="/images/suppliers/partner-reservations.webp" label="予約の流れ" alt="旅行代理店・ガイド・ホテルの紹介後、旅行者が直接申し込む方法と、ツアーなどでパートナーが代理予約する方法があります。カメハメが日程を調整し、決済と予約確定を案内します。" />
 <div className="bactions">{pdf}{cta}</div></section>
-<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金が<b>3か月無料</b></p><span>自動課金なし</span></div></div>
+<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金<b>3ヶ月無料</b></p><em>（自動課金なし）</em></div></div>
 <div className="bgrid">
             <figure className="creatorScene">
               <img className="scenePhoto" src="/images/kendotour-laugh.jpg" alt="剣道体験で竹刀を交えながら笑顔を見せる参加者" loading="lazy" />
@@ -357,7 +373,7 @@ export default function Business() {
               <div>
                 <div>
                   <b>追加サービス ①</b>
-                  <h3>インフルエンサーマッチング</h3><div className="offerBanner compact"><span>先着10社限定</span><p>月額料金が<b>3か月無料</b></p><span>自動課金なし</span></div>
+                  <h3>インフルエンサーマッチング</h3><div className="offerBanner compact"><span>先着10社限定</span><p>月額料金<b>3ヶ月無料</b></p><em>（自動課金なし）</em></div>
                   <p>
                     無料体験は3か月で終了し、有料プランへの移行には別途お申し込みが必要です。無料掲載はそのまま続けられます。食事・体験の提供費用と予約手数料は無料の対象外です。著名人の指定は別途お見積もりします。
                   </p>
