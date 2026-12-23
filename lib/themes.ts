@@ -41,7 +41,7 @@ export const THEMES: Theme[] = [
     },
   },
   {
-    slug: "tradition", tags: ["Traditional"], img: "/images/geiko-dance.jpg", mark: "芸",
+    slug: "tradition", tags: ["Traditional"], img: "/images/geiko-dance.webp", mark: "芸",
     copy: {
       en: { title: "Tradition & Culture", sub: "Geiko / Tea Ceremony / Kendo / Samurai", h1: "Tradition & culture experiences in Japan", lead: "The living traditions, from the inside: an evening with a geiko, a tea ceremony, kendo in a working dojo, samurai sword choreography, rakugo and the performing arts. Hosted by the people who practise them, in small groups.", heroAlt: "A geiko performing a dance" },
   ko: { title: "전통과 문화", sub: "Geiko / Tea Ceremony / Kendo / Samurai", h1: "전통문화", lead: "게이코와의 저녁 식사, 다도, 실제 도장에서의 검도, 사무라이 검술 연기, 라쿠고와 공연 예술까지. 그 전통을 이어 가는 분들과 소규모로 함께합니다.", heroAlt: "춤을 추는 게이코" },

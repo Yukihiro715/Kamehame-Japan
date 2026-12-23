@@ -413,7 +413,7 @@
     ]
   },
   "/kyoto/evening-with-geiko/": {
-    "img": "/images/geiko-photo-together.jpg",
+    "img": "/images/geiko-photo-together.webp",
     "facts": [
       "교토",
       "2시간",
@@ -514,7 +514,7 @@
     "summary": "다른 참가자와 함께할지 일행끼리만 진행할지 정한 뒤 복장 선택지와 인원 제한을 확인하세요."
   },
   "/journal/booking-a-maiko-evening/": {
-    "img": "/images/geiko-conversation.jpg",
+    "img": "/images/geiko-conversation.webp",
     "summary": "저녁 일정을 미리 예약하고 식사비와 공연료, 통역료에 각각 무엇이 포함되는지 확인하세요."
   },
   "/journal/when-to-visit-seasons/": {

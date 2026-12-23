@@ -2886,7 +2886,7 @@ const ARTICLES: Article[] = [
     updated: "2026-12-14",
     minutes: 6,
     experiences: ["evening-with-geiko"],
-    img: "/images/geiko-conversation.jpg",
+    img: "/images/geiko-conversation.webp",
     alt: "Guests laughing with a maiko over dinner in a private Kyoto room",
     copy: {
       en: {

@@ -41,7 +41,7 @@ const COPY = {
     themes: [
       { t: "Food & Drink", s: "Ramen / Sushi / Sake", img: "/images/ramen-noodle-machine.jpg", mark: "食", href: "food" },
       { t: "Arts & Crafts", s: "Calligraphy / Craftsmanship", img: "/images/kanji-works-table.jpg", mark: "書", href: "arts-crafts" },
-      { t: "Tradition & Culture", s: "Geiko / Tea Ceremony / Kimono", img: "/images/geiko-dance.jpg", mark: "芸", href: "tradition" },
+      { t: "Tradition & Culture", s: "Geiko / Tea Ceremony / Kimono", img: "/images/geiko-dance.webp", mark: "芸", href: "tradition" },
       { t: "Wellness & Beauty", s: "Herbal bath / Nail art", img: "/images/clinic-courtyard.webp", mark: "湯", href: "wellness-beauty" },
       { t: "Sports & Outdoors", s: "Golf / Sumo", img: "/images/cat-sumo.jpg", mark: "武", href: "sports" },
     ], comingSoon: "Coming soon",
@@ -96,7 +96,7 @@ const COPY = {
     themes: [
       { t: "음식과 술", s: "라멘 / 스시 / 사케", img: "/images/ramen-noodle-machine.jpg", mark: "食", href: "food" },
       { t: "예술과 공예", s: "서예 / 장인의 기술", img: "/images/kanji-works-table.jpg", mark: "書", href: "arts-crafts" },
-      { t: "전통과 문화", s: "게이코 / 다도 / 기모노", img: "/images/geiko-dance.jpg", mark: "芸", href: "tradition" },
+      { t: "전통과 문화", s: "게이코 / 다도 / 기모노", img: "/images/geiko-dance.webp", mark: "芸", href: "tradition" },
       { t: "웰니스와 뷰티", s: "약초 목욕 / 네일 아트", img: "/images/clinic-courtyard.webp", mark: "湯", href: "wellness-beauty" },
       { t: "스포츠와 야외 활동", s: "골프 / 스모", img: "/images/cat-sumo.jpg", mark: "武", href: "sports" },
     ], comingSoon: "공개 예정",
@@ -151,7 +151,7 @@ const COPY = {
     themes: [
       { t: "Comida y bebida", s: "Ramen / Sushi / Sake", img: "/images/ramen-noodle-machine.jpg", mark: "食", href: "food" },
       { t: "Arte y oficios", s: "Caligrafía / Artesanía", img: "/images/kanji-works-table.jpg", mark: "書", href: "arts-crafts" },
-      { t: "Tradición y cultura", s: "Geiko / Ceremonia del té / Kimono", img: "/images/geiko-dance.jpg", mark: "芸", href: "tradition" },
+      { t: "Tradición y cultura", s: "Geiko / Ceremonia del té / Kimono", img: "/images/geiko-dance.webp", mark: "芸", href: "tradition" },
       { t: "Bienestar y belleza", s: "Baño de hierbas / Nail art", img: "/images/clinic-courtyard.webp", mark: "湯", href: "wellness-beauty" },
       { t: "Deporte y aire libre", s: "Golf / Sumo", img: "/images/cat-sumo.jpg", mark: "武", href: "sports" },
     ], comingSoon: "Próximamente",
@@ -206,7 +206,7 @@ const COPY = {
     themes: [
       { t: "食と酒", s: "ラーメン / 寿司 / 日本酒", img: "/images/ramen-noodle-machine.jpg", mark: "食", href: "food" },
       { t: "アート・工芸", s: "書道 / 職人の技", img: "/images/kanji-works-table.jpg", mark: "書", href: "arts-crafts" },
-      { t: "伝統と文化", s: "芸妓・舞妓 / 茶道 / 着物", img: "/images/geiko-dance.jpg", mark: "芸", href: "tradition" },
+      { t: "伝統と文化", s: "芸妓・舞妓 / 茶道 / 着物", img: "/images/geiko-dance.webp", mark: "芸", href: "tradition" },
       { t: "ウェルネス・美容", s: "薬草風呂 / ネイルアート", img: "/images/clinic-courtyard.webp", mark: "湯", href: "wellness-beauty" },
       { t: "スポーツ・アウトドア", s: "ゴルフ / 相撲", img: "/images/cat-sumo.jpg", mark: "武", href: "sports" },
     ], comingSoon: "近日公開",
@@ -261,7 +261,7 @@ const COPY = {
     themes: [
       { t: "Cuisine et boissons", s: "Ramen / Sushi / Saké", img: "/images/ramen-noodle-machine.jpg", mark: "食", href: "food" },
       { t: "Arts et artisanat", s: "Calligraphie / Savoir-faire", img: "/images/kanji-works-table.jpg", mark: "書", href: "arts-crafts" },
-      { t: "Tradition et culture", s: "Geiko / Cérémonie du thé / Kimono", img: "/images/geiko-dance.jpg", mark: "芸", href: "tradition" },
+      { t: "Tradition et culture", s: "Geiko / Cérémonie du thé / Kimono", img: "/images/geiko-dance.webp", mark: "芸", href: "tradition" },
       { t: "Bien-être et beauté", s: "Bain aux herbes / Nail art", img: "/images/clinic-courtyard.webp", mark: "湯", href: "wellness-beauty" },
       { t: "Sport et plein air", s: "Golf / Sumo", img: "/images/cat-sumo.jpg", mark: "武", href: "sports" },
     ], comingSoon: "Bientôt",
@@ -316,7 +316,7 @@ const COPY = {
     themes: [
       { t: "美食與酒", s: "拉麵 / 壽司 / 日本酒", img: "/images/ramen-noodle-machine.jpg", mark: "食", href: "food" },
       { t: "藝術與工藝", s: "書道 / 職人技藝", img: "/images/kanji-works-table.jpg", mark: "書", href: "arts-crafts" },
-      { t: "傳統與文化", s: "藝妓 / 茶道 / 和服", img: "/images/geiko-dance.jpg", mark: "芸", href: "tradition" },
+      { t: "傳統與文化", s: "藝妓 / 茶道 / 和服", img: "/images/geiko-dance.webp", mark: "芸", href: "tradition" },
       { t: "療癒與美容", s: "藥草浴 / 美甲", img: "/images/clinic-courtyard.webp", mark: "湯", href: "wellness-beauty" },
       { t: "運動與戶外", s: "高爾夫 / 相撲", img: "/images/cat-sumo.jpg", mark: "武", href: "sports" },
     ], comingSoon: "即將推出",
