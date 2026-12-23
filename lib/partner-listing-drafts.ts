@@ -40,9 +40,10 @@ export const partnerListingDrafts: ListingDraft[] = [
     priceOnRequest: true,
     gallery: "photo",
     images: [
-      { src: "/images/mukojima-geisha-hero.jpg", en: "A geisha performing in a traditional room", ja: "座敷で舞を披露する芸者", width: 800, height: 400 },
-      { src: "/images/mukojima-geisha-dance.jpg", en: "Three performers dancing with fans in a tatami room", ja: "座敷で扇を手に舞う3人", width: 500, height: 500 },
-      { src: "/images/mukojima-geisha-games.jpg", en: "Two participants seated across from each other for a parlour game", ja: "座敷で向かい合いお座敷遊びをする2人", width: 500, height: 500 },
+      { src: "/images/mukojima-geisha-odori.webp", en: "Three performers dancing in a tatami room", ja: "座敷で舞を披露する3人", width: 1000, height: 726 },
+      { src: "/images/mukojima-geisha-konpira.webp", en: "Konpira Fune Fune played across a low table", ja: "台を挟んで遊ぶ「金毘羅船々」", width: 1000, height: 726 },
+      { src: "/images/mukojima-geisha-toratora.webp", en: "Performers demonstrating Tora Tora", ja: "お座敷遊び「とらとら」の実演", width: 1000, height: 726 },
+      { src: "/images/mukojima-geisha-omawarisan.webp", en: "A demonstration of the Omawari-san game", ja: "お座敷遊び「おまわりさん」の実演", width: 1000, height: 726 },
     ],
     en: {
       title: "Geisha Hospitality in Mukojima", area: "Tokyo · Mukojima",
