@@ -415,8 +415,8 @@ test("workshop previews and approved salons preserve publication status and part
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, " ");
     assert.ok(text.includes(title), `title on ${path}`);
-    // The tate session paused on 2026-12-07 when the venue withdrew its December–February dates.
-    const paused = path.includes("/arashiyama-stone-mill-matcha/") || path.includes("/tokyo-tate-samurai-sword-experience/");
+    // The tate session, paused on 2026-12-07 when the venue withdrew its dates, reopened with its 2027 dates on 2026-12-23.
+    const paused = path.includes("/arashiyama-stone-mill-matcha/");
     if (paused) {
       assert.ok(text.includes("Bookings are currently paused"), `paused booking notice on ${path}`);
       assert.ok(!html.includes('<form'), `paused booking has no form on ${path}`);
@@ -748,7 +748,7 @@ test('additional advertising-inclusive prices render with the existing publicati
     const path=`/${lang}/tokyo/${slug}/`;
     const response=await render(path);assert.equal(response.status,200,path);
     const html=await response.text();
-    if(slug==='tokyo-tate-samurai-sword-experience')assert.ok(html.includes('Bookings are currently paused')||html.includes('予約受付を停止'),path+' paused notice');else assert.ok(html.includes(price),path);
+    assert.ok(html.includes(price),path);
     assert.equal(/<meta name="robots" content="noindex/.test(html),!live,path+' publication');
     if(slug==='samurai-street-walk-kitasenju'){assert.ok(html.includes('¥75,000'));assert.ok(html.includes('¥113,000'));assert.ok(!html.includes('¥55,000'),'wholesale solo rate stays internal');}
   }

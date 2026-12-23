@@ -130,3 +130,5 @@ and they are not under a Creative Commons license.
 `public/images/partner-listings/osaka-takoyaki/*.webp` (2026-12-15) are photos from the Tamade takoyaki shop's own website, used for its listing after the shop agreed to be listed (via Richard), pending the shop's review of the preview page.
 
 `public/images/partner-listings/osaka-taiko/*.webp` (2026-12-15) are six of the sixteen session photos supplied by the Osaka taiko troupe through its member for its listing. Guests are identifiable in them: confirm with the troupe that the people shown agreed to publication before the page goes live.
+
+`public/images/partner-listings/sanjo-blacksmith/*.webp` and `public/images/city-niigata.jpg` (2026-12-24) are photos from the Sanjo blacksmith hall's own website, used for its listing after the hall agreed to be listed (via Richard). Use of the photos is still to be confirmed with the hall when it reviews the preview page; the page and the Niigata city card stay unlisted until then.

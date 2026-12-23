@@ -56,6 +56,10 @@ export const citiesEs: City[] = [
     slug: "shiga", title: "Shiga", jp: "滋賀", img: "/images/city-shiga.jpg",
     lead: "Shiga, al este de Kioto, es el lago en el centro de Japón y, en las colinas de detrás, el pueblo alfarero de Shigaraki, donde los hornos cuecen la arcilla local desde hace ochocientos años. Empezamos con un día entero en un horno familiar, haciendo dos cuencos de té del diseño a la cocción.",
   },
+  {
+    slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
+    lead: "Niigata, a dos horas al norte de Tokio en Shinkansen, es tierra de arroz junto al mar del Japón, y en su centro están Tsubame y Sanjo, las ciudades que forjan buena parte de los cuchillos y herramientas de Japón. Empezamos en el yunque de Sanjo, donde se martillea el hierro al rojo para hacer un clavo japonés o se da el filo a un cuchillo propio.",
+  },
 ];
 
 export const categoriesEs: Category[] = [

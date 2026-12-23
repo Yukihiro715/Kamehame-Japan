@@ -7,12 +7,15 @@
   grid-row: auto;
 }
 
+.xp-mv.listing-uncropped-gallery .gallery-item img,
+.xp-mv.listing-uncropped-gallery .hero-slide img,
 .xp-mv.listing-artwork-gallery .gallery-item img,
 .xp-mv.listing-artwork-gallery .hero-slide img {
   background: var(--rice);
   object-fit: contain;
 }
 
+.xp-mv.listing-uncropped-gallery .gallery-item button:hover img,
 .xp-mv.listing-artwork-gallery .gallery-item button:hover img {
   transform: none;
 }

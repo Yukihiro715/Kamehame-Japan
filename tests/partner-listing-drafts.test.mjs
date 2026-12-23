@@ -267,7 +267,7 @@ test('the Hakuba snowshoe walk is a product page in preview with the group price
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, ' ');
     assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the season wording is confirmed`);
-    for (const price of ['¥31,500', '¥45,500', '¥14,000', '¥12,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    for (const price of ['¥25,000', '¥32,500', '¥7,500', '¥5,625']) assert.ok(text.includes(price), `${path} price ${price}`);
     assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
     assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
     assert.ok(html.includes('id="access"'), `${path} access section`);
@@ -305,7 +305,7 @@ test('the Tamade takoyaki class is a product page in preview with the provisiona
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, ' ');
     assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the shop confirms`);
-    for (const price of ['¥10,000', '¥20,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    for (const price of ['¥5,000', '¥20,000']) assert.ok(text.includes(price), `${path} price ${price}`);
     assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
     assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
     assert.ok(html.includes('id="access"'), `${path} access section`);
@@ -322,7 +322,7 @@ test('the Nagai taiko session is a draft product page with two per-person plans 
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, ' ');
     assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the troupe confirms`);
-    for (const price of ['¥17,500', '¥20,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    for (const price of ['¥12,000', '¥15,000']) assert.ok(text.includes(price), `${path} price ${price}`);
     assert.doesNotMatch(text, /¥8,000|¥8,800|¥10,000|¥11,000/, `${path} wholesale prices stay internal`);
     assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
     assert.match(html, /name="bk-plan" value="b"/, `${path} plan choice`);
@@ -332,4 +332,25 @@ test('the Nagai taiko session is a draft product page with two per-person plans 
   }
   const ja = (await (await render('/ja/osaka/osaka-nagai-taiko-session/')).text()).replace(/<[^>]+>/g, ' ');
   assert.ok(!ja.includes('チケットの種類'), 'plans are called plans, not tickets');
+});
+
+test('the Sanjo blacksmith workshop is a preview product page with four per-person plans and no hall identity or wholesale prices', async () => {
+  const hall = /kajidojo|鍛冶道場|Kaji Dojo|Blacksmith Dojo|0256-34-8080|元町11|955-0072|和釘の会|Wakugi no Kai/i;
+  for (const lang of ['en', 'ja', 'es', 'ko']) {
+    const path = `/${lang}/niigata/sanjo-blacksmith-workshop/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the hall confirms`);
+    for (const price of ['¥7,500', '¥9,000', '¥20,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.doesNotMatch(text, /¥770|¥2,200|¥3,300|¥7,700|¥11,000|¥12,100/, `${path} the hall's own fees stay internal`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    for (const plan of ['nail', 'opener', 'sharpening', 'knife']) assert.match(html, new RegExp(`name="bk-plan"[^>]*value="${plan}"`), `${path} plan ${plan}`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, hall, `${path} hall identity stays private`);
+  }
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/niigata/"'), 'Niigata is hidden until the workshop is live');
 });

@@ -5,7 +5,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -463,6 +463,10 @@ export const cities: City[] = [
   {
     slug: "shiga", title: "Shiga", jp: "滋賀", img: "/images/city-shiga.jpg",
     lead: "Shiga, east of Kyoto, is the lake at the centre of Japan and the pottery town of Shigaraki in the hills behind it, where kilns have fired the local clay for eight hundred years. We begin with a full day at a family kiln, making two tea bowls from design to firing.",
+  },
+  {
+    slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
+    lead: "Niigata, two hours north of Tokyo by Shinkansen, is rice country on the Sea of Japan, and in its middle sit Tsubame and Sanjo, the towns that forge much of Japan's knives and tools. We begin at the anvil in Sanjo, where you hammer glowing iron into a Japanese nail or put the edge on your own knife.",
   },
 ];
 
@@ -2379,8 +2383,6 @@ export const experiences: Experience[] = [
     // fee" ¥33,000 — whether per person or per group is still to confirm, as is
     // the booking cutoff; wholesale not agreed. Preview until then.
     slug: "tokyo-tate-samurai-sword-experience", city: "tokyo", category: "samurai", bookingType: "request", status: "live",
-    // 2026-12-07: the venue withdrew every December–February date; bookings pause until new dates arrive (March 2027 at the earliest).
-    bookingPaused: true, bookingNotice: "Bookings are currently paused: the venue has withdrawn the December to February dates. New dates, from March 2027 at the earliest, will be announced here.",
     title: "Private Samurai Experience in Tokyo: Authentic Tate Sword Choreography",
     tagline: "Learn tate, the choreographed sword combat of Japanese stage and film, from a professional performer: costume, posture, timing and a partner duel you perform at the end. With a master's sword-dance performance, a short calligraphy session and matcha with sweets. About 90 minutes, private; the exact finish time is confirmed for your session.",
     overview: [
@@ -2398,8 +2400,51 @@ export const experiences: Experience[] = [
     ],
     galleryNote: "Photos from the operator's own pages.",
     partySize: { min: 2, max: 6 },
-    availability: { daily: false, startTimes: ["13:00", "15:00"], cutoffDays: 7, cutoffTime: "18:00", dates: [] },
-    availabilityNote: "The dates announced for December 2026 to February 2027 have been withdrawn by the venue. New dates, from March 2027 at the earliest, are being arranged and will appear here as soon as they are confirmed; until then no bookings are taken.",
+    availability: { daily: false, startTimes: ["13:00", "15:00"], cutoffDays: 7, cutoffTime: "18:00", dates: [
+      { date: "2027-01-18", times: ["13:00", "15:00"] },
+      { date: "2027-01-19", times: ["13:00", "15:00"] },
+      { date: "2027-01-21", times: ["13:00", "15:00"] },
+      { date: "2027-01-23", times: ["13:00", "15:00"] },
+      { date: "2027-01-25", times: ["13:00", "15:00"] },
+      { date: "2027-01-26", times: ["13:00", "15:00"] },
+      { date: "2027-01-28", times: ["13:00", "15:00"] },
+      { date: "2027-01-30", times: ["13:00", "15:00"] },
+      { date: "2027-02-01", times: ["13:00", "15:00"] },
+      { date: "2027-02-02", times: ["13:00", "15:00"] },
+      { date: "2027-02-04", times: ["13:00", "15:00"] },
+      { date: "2027-02-05", times: ["13:00", "15:00"] },
+      { date: "2027-02-06", times: ["13:00", "15:00"] },
+      { date: "2027-02-08", times: ["13:00", "15:00"] },
+      { date: "2027-02-09", times: ["13:00", "15:00"] },
+      { date: "2027-02-11", times: ["13:00", "15:00"] },
+      { date: "2027-02-13", times: ["13:00", "15:00"] },
+      { date: "2027-02-15", times: ["13:00", "15:00"] },
+      { date: "2027-02-16", times: ["13:00", "15:00"] },
+      { date: "2027-02-18", times: ["13:00", "15:00"] },
+      { date: "2027-02-19", times: ["13:00", "15:00"] },
+      { date: "2027-02-20", times: ["13:00", "15:00"] },
+      { date: "2027-02-22", times: ["13:00", "15:00"] },
+      { date: "2027-02-23", times: ["13:00", "15:00"] },
+      { date: "2027-02-25", times: ["13:00", "15:00"] },
+      { date: "2027-02-27", times: ["13:00", "15:00"] },
+      { date: "2027-03-01", times: ["13:00", "15:00"] },
+      { date: "2027-03-02", times: ["13:00", "15:00"] },
+      { date: "2027-03-04", times: ["13:00", "15:00"] },
+      { date: "2027-03-06", times: ["13:00", "15:00"] },
+      { date: "2027-03-08", times: ["13:00", "15:00"] },
+      { date: "2027-03-09", times: ["13:00", "15:00"] },
+      { date: "2027-03-11", times: ["13:00", "15:00"] },
+      { date: "2027-03-13", times: ["13:00", "15:00"] },
+      { date: "2027-03-15", times: ["13:00", "15:00"] },
+      { date: "2027-03-16", times: ["13:00", "15:00"] },
+      { date: "2027-03-18", times: ["13:00", "15:00"] },
+      { date: "2027-03-20", times: ["13:00", "15:00"] },
+      { date: "2027-03-22", times: ["13:00", "15:00"] },
+      { date: "2027-03-23", times: ["13:00", "15:00"] },
+      { date: "2027-03-25", times: ["13:00", "15:00"] },
+      { date: "2027-03-27", times: ["13:00", "15:00"] },
+    ] },
+    availabilityNote: "On the dates shown in the calendar for January to March 2027, choose 13:00–15:00 or 15:00–17:00. Dates may change.",
     scheduleNote: "The sequence below is a guide. Allow about 90 minutes for the experience; we confirm the meeting and finish times before payment.",
     taxIncluded: true,
     interpreter: false,
@@ -2454,14 +2499,14 @@ export const experiences: Experience[] = [
       { q: "Is it taught in English?", a: "Basic English guidance is provided, with translation tools where needed. A professional English interpreter can be added for a fee; ask when you request." },
       { q: "Can children join?", a: "Guests under 18 must be accompanied by an adult. Children under six may join by prior arrangement; tell us all ages when you request." },
       { q: "How many of us can come?", a: "Two to six guests, as a private group. Larger groups are quoted individually." },
-      { q: "When does it run?", a: "Two sessions a day, at 13:00 and 15:00, on dates set by the venue. The dates announced for December 2026 to February 2027 have been withdrawn; new dates, from March 2027 at the earliest, will be shown here once confirmed. We confirm your meeting and finish times before payment." },
+      { q: "When does it run?", a: "On the dates shown in the calendar for January to March 2027, choose 13:00–15:00 or 15:00–17:00. Dates may change.The experience lasts about 90 minutes. We confirm meeting and finish times before payment." },
       { q: "What is the cancellation policy?", a: "Free until 7 days before the date; from 6 days before, including no-shows, the full price. Days are counted in Japan time." },
       { q: "How does booking work?", a: "Choose a date and send a request; it costs nothing. We reply within 24 hours with the venue, the price and the conditions. Your booking is confirmed when you pay through the link we send." },
     ],
     whatYoullDo: ["Dress in samurai costume", "Learn the movements and timing of a sword fight scene", "Perform a duel with your partner", "Watch a kenbu sword-dance performance", "Try calligraphy, then matcha and sweets"],
     master: { title: "Your instructor", bio: "A professional performer and instructor of tate with a classical sword-performance school, who specialises in authentic samurai sword choreography and has taught many guests from abroad.", quote: "" },
     itinerary: ["Meet at the station", "Costume", "Bushido in five minutes", "Tate workshop", "The duel", "Kenbu performance", "Calligraphy, matcha and sweets", "End of the session"],
-    goodToKnow: ["About 90 minutes; the exact meeting and finish times are confirmed before payment.", "Two sessions at 13:00 and 15:00 on dates set by the venue; the next dates, from March 2027 at the earliest, are to be announced.", "Private, 2–6 guests. Under-18s must be accompanied by an adult; under-sixes by prior arrangement.", "Basic English guidance; a professional interpreter can be added for a fee."],
+    goodToKnow: ["About 90 minutes; the exact meeting and finish times are confirmed before payment.", "Sessions start at 13:00 and 15:00. Please allow two hours.", "Private, 2–6 guests. Under-18s must be accompanied by an adult; under-sixes by prior arrangement.", "Basic English guidance; a professional interpreter can be added for a fee."],
     story: { heading: "Every sword fight you have ever seen", body: "The duels in Japanese film and on the kabuki stage are tate, and the people who perform them train for years. Learning one scene, slowly, with one of them, shows you how much of a fight is really a conversation." },
   },
   {
@@ -4664,7 +4709,7 @@ export const experiences: Experience[] = [
     tagline: "A way into winter Hakuba for people who do not ski or snowboard. A guide fits your snowshoes, shows you how to walk, and leads you for about two hours through silent, snow-covered forest, with a tea break in the snow. Priced as a private walk for one to three; from age 6 (foot size 20 cm or more). Early January to the end of March.",
     overview: ["Hakuba sits at the foot of the Northern Alps and gets some of the deepest snow in Japan. Snowshoes are simply a way to walk on it, and the guide teaches you from the first step: how to strap them on, how to move. Nobody needs to be sporty. You meet in front of Escal Plaza at Hakuba Goryu, drive a few minutes to the forest, and walk among tall cedars looking for animal tracks, with nothing to hear but the snow underfoot.","Halfway, the guide sets out hot drinks for a tea break in the snow. The guide can lead the walk in simple English. Snowshoes and poles are included; snow wear and boots can be rented on the spot for a fee (meet 30 minutes earlier if you need them). Some routes need a gondola ticket, paid separately. The walk can be cancelled when snow or weather conditions do not allow it."],
     duration: "About 2 hours from meeting to finish",
-    price: "¥31,500",
+    price: "¥25,000",
     priceUnit: "group",
     group: "Private · priced from 1–3 guests (runs with 2 or more; up to 8)",
     ages: "Ages 6+ (foot size 20 cm or more); under-18s with a parent or guardian",
@@ -4674,7 +4719,7 @@ export const experiences: Experience[] = [
     gallery: [{"img":"/images/partner-listings/hakuba-snowshoe/walking-cedars.webp","alt":"Walking in single file between tall cedars"},{"img":"/images/partner-listings/hakuba-snowshoe/forest-guide.webp","alt":"Guests listening to the guide in the snowy forest"},{"img":"/images/partner-listings/hakuba-snowshoe/gear.webp","alt":"Snowshoes and poles propped in the snow"}],
     galleryNote: "Photos from the operator.",
     partySize: {"min":2,"max":8,"default":2},
-    pricing: {"tiers":[{"party":1,"total":31500},{"party":2,"total":31500},{"party":3,"total":31500},{"party":4,"total":45500},{"party":5,"total":59500},{"party":6,"total":73500},{"party":7,"total":87500},{"party":8,"total":101500}]},
+    pricing: {"tiers":[{"party":1,"total":25000},{"party":2,"total":25000},{"party":3,"total":25000},{"party":4,"total":32500},{"party":5,"total":40000},{"party":6,"total":47500},{"party":7,"total":55000},{"party":8,"total":62500}]},
     availability: {"daily":true,"startTimes":["09:30","13:30"],"defaultTime":"09:30","cutoffDays":3,"cutoffTime":"18:00","closed":[{"from":"04-01","to":"01-04"}]},
     timeLabel: "Meeting time",
     availabilityNote: "Every day from early January to the end of March: a morning walk meeting at 9:30 and an afternoon walk meeting at 13:30. The season can shift with the snow. Meet 30 minutes earlier if you need rental wear. Requests close three days before the date at 18:00 Japan time.",
@@ -4697,7 +4742,7 @@ export const experiences: Experience[] = [
     notesLabel: "Children's ages and foot sizes, whether you need rental wear, and anything else (optional)",
     notesHint: "e.g. two children (8 and 11); we would like to rent wear and boots",
     flow: [{"title":"Choose a date and a walk and send your request","body":"Pick a date at least three days ahead, morning or afternoon, how many of you there are and the children's ages."},{"title":"We confirm the date","body":"We check with the operator and reply, usually within 24 hours, with the price for your party (children's rates applied) and the conditions."},{"title":"Pay to confirm","body":"Your booking is confirmed when your payment arrives; cancellation terms start then. Meeting details come with your confirmation."}],
-    faq: [{"q":"How is the price worked out?","a":"One to three guests pay the private base price of ¥31,500. From the fourth guest, each adult adds ¥14,000 and each primary-school child ¥12,000. The table assumes adults, so a party with children is quoted lower."},{"q":"Do I need to be fit?","a":"No. It is a slow walk of about an hour, made for first-timers, and the guide teaches you how to strap on the snowshoes and walk in them. Anyone aged 6 or over with a foot size of 20 cm or more can join."},{"q":"What should I wear and bring?","a":"Snow wear (jacket and trousers), snow boots, gloves, goggles or sunglasses and a small backpack. Wear and boots can be rented on the spot for a fee; meet 30 minutes earlier if you need them."},{"q":"Can I come alone?","a":"The walk runs with two or more guests. Ask us if you are travelling alone."},{"q":"Is English spoken?","a":"The guide leads the walk in simple English."},{"q":"What if there is not enough snow?","a":"The walk can be cancelled when snow or weather conditions do not allow it; if the operator cancels, you receive a full refund. The season itself can shift with the snow."},{"q":"What is the cancellation policy?","a":"From confirmation until 7 days before, 10%; from 6 to 2 days before, 30%; the day before and the day itself, including no-shows, the full price. Changes are possible until 15:00 the day before."},{"q":"How does booking work?","a":"Choose a date and a walk and send a request; it costs nothing. We check with the operator and reply, usually within 24 hours, with the price and the conditions. Your booking is confirmed when you pay through the link we send."}],
+    faq: [{"q":"How is the price worked out?","a":"One to three guests pay the private base price of ¥25,000. From the fourth guest, each adult adds ¥7,500 and each primary-school child ¥5,625. The table assumes adults, and we adjust the quote for any primary-school children added beyond the first three guests."},{"q":"Do I need to be fit?","a":"No. It is a slow walk of about an hour, made for first-timers, and the guide teaches you how to strap on the snowshoes and walk in them. Anyone aged 6 or over with a foot size of 20 cm or more can join."},{"q":"What should I wear and bring?","a":"Snow wear (jacket and trousers), snow boots, gloves, goggles or sunglasses and a small backpack. Wear and boots can be rented on the spot for a fee; meet 30 minutes earlier if you need them."},{"q":"Can I come alone?","a":"The walk runs with two or more guests. Ask us if you are travelling alone."},{"q":"Is English spoken?","a":"The guide leads the walk in simple English."},{"q":"What if there is not enough snow?","a":"The walk can be cancelled when snow or weather conditions do not allow it; if the operator cancels, you receive a full refund. The season itself can shift with the snow."},{"q":"What is the cancellation policy?","a":"From confirmation until 7 days before, 10%; from 6 to 2 days before, 30%; the day before and the day itself, including no-shows, the full price. Changes are possible until 15:00 the day before."},{"q":"How does booking work?","a":"Choose a date and a walk and send a request; it costs nothing. We check with the operator and reply, usually within 24 hours, with the price and the conditions. Your booking is confirmed when you pay through the link we send."}],
     whatYoullDo: ["Learn to strap on and walk in snowshoes","Walk about an hour through the cedar forest","Look for animal tracks","Take a tea break in the snow"],
     itinerary: ["9:30 — Meet in front of Escal Plaza, Hakuba Goryu","9:45 — To the forest; the guide fits your snowshoes","10:00–11:00 — The walk, with a tea break halfway","11:30 — Finish"],
     goodToKnow: ["About 2 hours; meet at 9:30 or 13:30, 30 minutes earlier for rentals.","2–8 guests; one to three pay the private price.","Ages 6+, foot size 20 cm or more; under-18s with a parent.","Guided in simple English."],
@@ -4814,7 +4859,7 @@ export const experiences: Experience[] = [
       "Takoyaki is Osaka's street food, but it has a birthplace: a shop in Tamade, in the south of the city, where the founder first put Akashi octopus into a seasoned batter in 1935 after two years of selling its ancestor, the radio-yaki, filled with beef and konnyaku. The shop is still there, on a corner a minute from the station, with a red noren and a griddle in the window, and still serves its takoyaki the original way: the dashi is in the batter, so nothing is poured on top and they are eaten as they come, hot or cold.",
       "The class is the shop's own, taught by the cooks who work the griddles every day, and most of its guests are visitors from abroad. You start with the batter and the ingredients, watch the shop's way of filling the griddle and turning the balls with a pick, then take a griddle yourself: around sixteen takoyaki per person, cooked by you and eaten there and then. It takes about an hour, which fits between a morning in Namba and an afternoon elsewhere, and you leave with the shop's original goods.",
     ],
-    duration: "About 1 hour", price: "¥10,000", priceUnit: "person", group: "1–8 guests", ages: "All ages with an adult (the griddle is very hot: keep small children close)", area: "Tamade, Nishinari-ku, Osaka (a minute from Tamade station on the Yotsubashi line)",
+    duration: "About 1 hour", price: "¥5,000", priceUnit: "person", group: "1–8 guests", ages: "All ages with an adult (the griddle is very hot: keep small children close)", area: "Tamade, Nishinari-ku, Osaka (a minute from Tamade station on the Yotsubashi line)",
     img: "/images/partner-listings/osaka-takoyaki/griddle-lesson.webp", alt: "A cook in white turning rows of takoyaki on the shop's griddle",
     gallery: [
       { img: "/images/partner-listings/osaka-takoyaki/on-the-griddle.webp", alt: "Takoyaki browning in the griddle, a piece of octopus showing in one" },
@@ -4878,7 +4923,7 @@ export const experiences: Experience[] = [
       { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The meeting details come with your confirmation." },
     ],
     faq: [
-      { q: "How much is it?", a: "¥10,000 per person, tax included: the hour's class, ingredients, around sixteen takoyaki eaten at the shop and an original goods set. An English interpreter arranged by us is ¥20,000 per group and is optional." },
+      { q: "How much is it?", a: "¥5,000 per person, tax included: the hour's class, ingredients, around sixteen takoyaki eaten at the shop and an original goods set. An English interpreter arranged by us is ¥20,000 per group and is optional." },
       { q: "Which language is the class in?", a: "The cooks teach in Japanese and English and most of the class's guests come from abroad. If you would like everything interpreted, including the conversation, add the interpreter when you request." },
       { q: "I have never cooked takoyaki. Is that a problem?", a: "No. The cooks show every step and stay beside you at the griddle. Most guests are cooking takoyaki for the first time." },
       { q: "Can we come with an allergy?", a: "The batter contains wheat flour and egg and the shop cannot adapt it. Other allergies and preferences: tell us when you request and we check with the shop." },
@@ -4913,7 +4958,7 @@ export const experiences: Experience[] = [
       "Taiko is the sound of Japanese festivals: barrel drums carved from a single trunk, played with the whole body rather than the wrists. You feel it in your chest before you hear it. This studio, five minutes' walk from Nagai station in the south of Osaka, belongs to a professional troupe founded in 1998 that tours in Japan and abroad, and it is full of drums: rows of the mid-sized nagado-daiko you will play, and the big odaiko on their stands along the walls.",
       "The session is built for groups. It opens the Japanese way, with everyone seated and a bow, and with a short piece by the troupe's players so you know what the instrument can do. Then you stand at a drum each, learn the stance, the grip and the strokes, and put a piece together section by section until the whole room plays it as one. It works as a team activity because it cannot be done alone: the piece only lands when everyone arrives on the beat together. No experience is needed, and the sticks are provided.",
     ],
-    duration: "60 or 90 minutes", price: "¥17,500", priceUnit: "person", group: "5–40 guests at the studio (private for your group; larger groups on request)", ages: "Adults and children; tell us children's ages when you request", area: "Nagai, Sumiyoshi-ku, Osaka (5 minutes on foot from Nagai station, beside Nagai Park)",
+    duration: "60 or 90 minutes", price: "¥12,000", priceUnit: "person", group: "5–40 guests at the studio (private for your group; larger groups on request)", ages: "Adults and children; tell us children's ages when you request", area: "Nagai, Sumiyoshi-ku, Osaka (5 minutes on foot from Nagai station, beside Nagai Park)",
     img: "/images/partner-listings/osaka-taiko/sticks-raised.webp", alt: "A group of visitors at their drums with sticks raised above their heads, mid-piece",
     gallery: [
       { img: "/images/partner-listings/osaka-taiko/studio-greeting.webp", alt: "Guests seated among the drums as two players in black bow to open the session" },
@@ -4923,7 +4968,7 @@ export const experiences: Experience[] = [
     ],
     galleryNote: "Photos from the troupe, taken at sessions in its studio.",
     partySize: { min: 5, max: 40, default: 5 },
-    pricing: { plans: [{ id: "a", regular: 17500 }, { id: "b", regular: 20000 }], planNoun: "plan" },
+    pricing: { plans: [{ id: "a", regular: 12000 }, { id: "b", regular: 15000 }], planNoun: "plan" },
     planText: {
       a: { label: "Plan A · 60 minutes", name: "60-minute taiko session", performers: "60 minutes · two instructors", blurb: "The greeting, the troupe's short performance, the basics, and one piece learned and played through together." },
       b: { label: "Plan B · 90 minutes", name: "90-minute taiko session", performers: "90 minutes · two instructors", blurb: "The same programme with half an hour more: longer on the basics and on the piece, so it sits in your hands before you play it through." },
@@ -4987,7 +5032,7 @@ export const experiences: Experience[] = [
       { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address and meeting point come with your confirmation." },
     ],
     faq: [
-      { q: "How much is it?", a: "Plan A (60 minutes) is ¥17,500 per person and Plan B (90 minutes) is ¥20,000 per person, tax included, for groups of five or more. Groups of 13 or more are quoted individually, with group rates from 15 guests. Plan C, with a mini live, is quoted on request." },
+      { q: "How much is it?", a: "Plan A (60 minutes) is ¥12,000 per person and Plan B (90 minutes) is ¥15,000 per person, tax included, for groups of five or more. Groups of 13 or more are quoted individually, with group rates from 15 guests. Plan C, with a mini live, is quoted on request." },
       { q: "What is the difference between the plans?", a: "Plan A is 60 minutes: the greeting, the troupe's short performance, the basics and one piece played through together. Plan B is the same programme over 90 minutes, with more time on the basics and the piece. Plan C, for groups of 10 or more, is a 75-minute session followed by a 15-minute live performance by three players." },
       { q: "Which language is it in?", a: "Japanese and English. Two instructors lead the session and one of them teaches in English." },
       { q: "We have never played an instrument. Is that a problem?", a: "No. The piece is taught from nothing, section by section, and the instructors set it to the group in front of them. Most guests are holding taiko sticks for the first time." },
@@ -5004,6 +5049,125 @@ export const experiences: Experience[] = [
     itinerary: ["0:00 — Arrive at the studio", "0:05 — The greeting and a short performance", "0:15 — Stance, grip and the first strokes", "0:25 — Learn the piece", "0:45 — Play it through together", "0:55 — Group photo", "1:00 — End of the session (Plan B: 1:30)"],
     goodToKnow: ["Groups of 5 or more; up to 40 in the studio, larger groups at your venue on request.", "60 minutes (Plan A) or 90 minutes (Plan B); a plan with a mini live is quoted on request.", "Taught in Japanese and English. Sticks are provided; shoes come off at the door.", "Cancellation charges start 14 days before the date."],
     story: { heading: "Why a drum works for a team", body: "A taiko piece is simple enough to learn in an hour and impossible to fake. Nobody can carry it for the others; the room either lands on the beat together or it does not. That is why companies bring their teams here, and why a group that walked in as colleagues, or as three generations of one family, tends to walk out a little louder than it arrived." },
+  },
+  {
+    // Blacksmithing sessions at the public blacksmith hall in Sanjo, Niigata.
+    // Built 2026-12-24 as a preview from Richard's brief (Slack, 2026-12-23)
+    // and the hall's public pages. The hall is a public facility whose fees
+    // are set by ordinance, so the wholesale price equals its published
+    // out-of-city fee: nail ¥770, letter opener ¥2,200, knife sharpening ¥770
+    // (own knife), knife finishing ¥3,300 plus the blade (¥7,700 / ¥11,000 /
+    // ¥12,100). Selling prices by the standard rule, provisional until
+    // Richard sets them. The trial knife-making session (2–3 hours) has no
+    // confirmed price, capacity or age: offered on request. English-speaking
+    // staff handle up to six guests; larger groups come with an interpreter.
+    // To confirm with the hall before publishing: opening hours, cancellation
+    // terms, our booking deadline, the trial session, and use of its photos.
+    // The hall's name, address and phone stay off the page.
+    slug: "sanjo-blacksmith-workshop", city: "niigata", category: "knife-making", bookingType: "request", status: "preview",
+    title: "Blacksmith Workshop in Sanjo, Niigata: Forge a Nail, a Letter Opener or Finish Your Own Knife",
+    tagline: "Half an hour at the forge in Sanjo, the town that has made Japan's blades and tools for four centuries. Heat iron in the fire and hammer it into a square Japanese nail, draw a nail out into a letter opener, or put the edge on a kitchen knife and take it home. Taught by the hall's own instructors, in English for small groups.",
+    overview: [
+      "Sanjo, in Niigata, is where much of Japan's hardware comes from: kitchen knives, chisels, planes, shears. It began with nails. Farmers along the river took up nail-making in the seventeenth century, and the town's smiths still forge the square-shanked Japanese nails used to restore shrines, temples and castles. The city keeps a working forge hall near the station where anyone can pick up a hammer, with staff and volunteer instructors who know the trade.",
+      "You choose what to make. The Japanese nail is pure forging: iron heated until it glows, then struck on the anvil into a point and a head. The letter opener starts from a long nail and adds twisting, grinding and polishing. Knife finishing is the last step of knife-making: you buy a blade that has been forged and rough-ground, put the edge on it by hand at the whetstones, and leave with a knife for your kitchen. Each takes about half an hour for one person, and what you make is yours to keep.",
+    ],
+    duration: "About 30 minutes each (longer for a group)", price: "¥7,500", priceUnit: "person", group: "1–15 guests (English-speaking staff for up to 6)", ages: "Ages 10 and over", area: "Sanjo, Niigata (3 minutes on foot from Kita-Sanjo station; 10 minutes by car from the Tsubame-Sanjo Shinkansen station)",
+    img: "/images/partner-listings/sanjo-blacksmith/hammering.webp", alt: "Guests in aprons and gloves holding glowing iron on the anvil with tongs",
+    gallery: [
+      { img: "/images/partner-listings/sanjo-blacksmith/forge-fire.webp", alt: "Tongs resting in the coals of the forge, flames rising between the firebricks" },
+      { img: "/images/partner-listings/sanjo-blacksmith/japanese-nail.webp", alt: "A finished square-shanked Japanese nail leaning on a block of timber" },
+      { img: "/images/partner-listings/sanjo-blacksmith/family-at-the-anvil.webp", alt: "A family at the anvil, an instructor guiding a child's hammer beside the forge" },
+      { img: "/images/partner-listings/sanjo-blacksmith/whetstones.webp", alt: "Hands working knives across whetstones at the sharpening benches" },
+      { img: "/images/partner-listings/sanjo-blacksmith/knife-blanks.webp", alt: "Five rough-ground knife blades before their edges are put on" },
+      { img: "/images/partner-listings/sanjo-blacksmith/finished-knives.webp", alt: "Three finished kitchen knives with different wooden handles" },
+    ],
+    galleryNote: "Photos from the hall.",
+    partySize: { min: 1, max: 15, default: 2 },
+    pricing: { plans: [{ id: "nail", regular: 7500 }, { id: "opener", regular: 9000 }, { id: "sharpening", regular: 7500 }, { id: "knife", regular: 20000 }], planNoun: "plan" },
+    planText: {
+      nail: { label: "Japanese nail", name: "Forge a Japanese nail", performers: "About 30 minutes · forging", blurb: "Heat the iron and hammer it into a square-shanked nail of the kind used in shrines and temples. The purest taste of forging, and the place to start." },
+      opener: { label: "Letter opener", name: "Forge a letter opener from a nail", performers: "About 30 minutes · forging, twisting, grinding, polishing", blurb: "Draw a long nail out on the anvil, twist the handle, then grind and polish the blade. More of the smith's trade in one piece." },
+      sharpening: { label: "Knife sharpening", name: "Knife sharpening lesson", performers: "About 30 minutes · bring your own knife", blurb: "Learn to sharpen on Japanese whetstones with a knife you bring, wrapped safely. Useful if you have just bought one in town." },
+      knife: { label: "Knife finishing", name: "Finish your own kitchen knife", performers: "About 30 minutes · the knife is yours", blurb: "Put the edge on a 165 mm santoku that has been forged and rough-ground, and take it home. The price includes the standard blade, white steel with a black forged finish; two other steels are optional extras." },
+    },
+    plansLead: "Choose what to make in the booking box. Prices are per person, tax included. Everyone in your group takes the same plan; tell us in the notes if you would like to mix them.",
+    availability: { daily: false, startTimes: ["09:00", "09:30", "10:00", "10:30", "11:00", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"], defaultTime: "10:00", cutoffDays: 7, cutoffTime: "18:00", closedWeekdays: [1], closed: [{ from: "12-29", to: "01-03" }] },
+    timeLabel: "Preferred start time",
+    availabilityNote: "Closed on Mondays (when a Monday is a public holiday, the hall closes on the next weekday instead) and from 29 December to 3 January. On other days, sessions start between 9:00 and 11:00 or between 13:00 and 15:30. The hall is also used by schools and groups, so we confirm your date and time before the booking is final. Requests close seven days before the date; groups of ten or more need a month.",
+    scheduleNote: "The Japanese nail, about 30 minutes for one person. A group takes turns at the anvils and can take up to two hours.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "English-speaking staff for groups of up to 6",
+    skipSiteFaq: true,
+    map: { lat: 37.6326, lng: 138.9558, zoom: 15 },
+    mapNote: "The pin marks Kita-Sanjo station on the JR Yahiko line; the hall is about three minutes on foot from there. The exact address comes with your confirmation.",
+    cancellation: "Free cancellation until 3 days before your session, Japan time. From 2 days before to the day, including no-shows, the full price is charged. If the hall has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
+    includedShort: "Instruction at the forge · Materials and tools · What you make is yours to keep",
+    highlights: [
+      { icon: "spark", title: "Real fire, real iron", body: "Not a demonstration. You hold the tongs, take the iron from the coals while it glows, and shape it with your own hammer blows." },
+      { icon: "brush", title: "In the town that makes the blades", body: "Sanjo has forged nails, knives and carpenters' tools for four hundred years. The instructors are the hall's staff and local volunteers who keep the nail-making craft alive." },
+      { icon: "chat", title: "Taught in English for small groups", body: "Several of the staff speak English and teach groups of up to six directly. Larger groups come with an interpreter we arrange." },
+    ],
+    included: [
+      "A hands-on session with the hall's instructors (about 30 minutes per person)",
+      "Iron, fuel and the use of the forge, anvils, hammers and whetstones",
+      "An apron and gloves for the session",
+      "What you make: the nail, the letter opener, or the finished knife",
+      "Tax included",
+    ],
+    notIncluded: [
+      "A knife for the sharpening lesson (bring your own, wrapped safely)",
+      "Other blades for knife finishing: blue steel with stainless cladding or SLD steel with a hammered finish (optional extras), and premium handles (ask us)",
+      "An interpreter for groups of 7 or more (required; quoted with your request)",
+      "Transport to Sanjo",
+    ],
+    addOns: [
+      { id: "blade-aogami", name: "Knife finishing: blue steel blade, stainless clad", description: "For the knife finishing plan. A santoku in Aogami blue steel, which holds its edge longer, clad in stainless steel with a pear-skin finish. Per knife.", price: 4500, perGuest: true },
+      { id: "blade-sld", name: "Knife finishing: SLD steel blade, hammered finish", description: "For the knife finishing plan. A santoku in SLD steel, clad in stainless with a hammered finish: resists rust and is easy to sharpen. Per knife.", price: 5500, perGuest: true },
+      { id: "knife-making", name: "Knife-making session, 2–3 hours (trial programme)", description: "A longer session in which you make a knife, run on a trial basis from 9:00 or 13:00 on limited dates. Price and availability are confirmed with your request." },
+      { id: "interpreter", name: "Interpreter for groups of 7 or more", description: "The staff teach up to six guests in English. For seven or more we arrange an interpreter who stays with your group. Quoted with your request." },
+    ],
+    schedule: [
+      { time: "0:00", title: "Arrive at the hall", body: "Apron and gloves on, and a short safety briefing at the forge." },
+      { time: "0:05", title: "Heat the iron", body: "The iron goes into the coals until it glows orange.", img: "/images/partner-listings/sanjo-blacksmith/forge-fire.webp" },
+      { time: "0:10", title: "Hammer on the anvil", body: "Take it out with the tongs and strike it into a tapering square shank, back to the fire whenever it cools.", img: "/images/partner-listings/sanjo-blacksmith/hammering.webp" },
+      { time: "0:20", title: "Form the head", body: "The top is bent and flattened into the nail's head, the part that shows in a finished building." },
+      { time: "0:25", title: "Cool it and it is yours", body: "The nail is quenched and handed to you.", img: "/images/partner-listings/sanjo-blacksmith/japanese-nail.webp" },
+      { time: "0:30", title: "End of the session", body: "The letter opener adds twisting, grinding and polishing in the same half hour; knife finishing and sharpening take place at the whetstones." },
+    ],
+    venue: {
+      known: ["A public blacksmith hall run by the city of Sanjo, Niigata: about three minutes on foot from Kita-Sanjo station on the JR Yahiko line", "About 10 minutes by car from Tsubame-Sanjo station on the Joetsu Shinkansen (about two hours from Tokyo) and from the Sanjo-Tsubame interchange", "A working forge: wear closed shoes and clothes you do not mind marking, in cotton rather than synthetics", "Shared with other visitors, schools and groups on the day"],
+      afterBooking: ["The hall's address", "Directions from Tsubame-Sanjo station and from Niigata", "A contact number for the day"],
+      img: "/images/partner-listings/sanjo-blacksmith/family-at-the-anvil.webp", alt: "The forge floor, with an anvil beside the firebrick hearth", caption: "none",
+    },
+    replyNote: "We reply after the hall confirms your date and time; usually within 48 hours",
+    notesLabel: "What each of you would like to make, ages of children, and anything else (optional)",
+    notesHint: "e.g. two of us the letter opener, one the knife with the blue steel blade; a child of eleven; we are a group of nine",
+    flow: [
+      { title: "Choose what to make, a date and a time", body: "Pick a date at least seven days ahead and a preferred start time, and tell us how many of you there are. Groups of ten or more: a month ahead." },
+      { title: "We check with the hall", body: "The hall also hosts schools and groups, so we confirm your slot and the instructors and reply, usually within 48 hours, with the price for your group." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address and meeting details come with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "Per person, tax included: the Japanese nail ¥7,500, the letter opener ¥9,000, the knife sharpening lesson ¥7,500, and knife finishing ¥20,000 including the standard blade. For knife finishing, the blue steel blade adds ¥4,500 and the SLD steel blade ¥5,500. Groups of 13 or more are quoted individually." },
+      { q: "Which should I choose?", a: "The Japanese nail is the simplest and the most direct: fire, hammer, anvil. The letter opener asks for a little more and gives you something to use at your desk. Knife finishing has no forging; it is patient work at the whetstones, and you leave with a kitchen knife." },
+      { q: "Is it in English?", a: "Yes for small groups. Several of the hall's staff speak English and teach groups of up to six directly. For seven or more guests an interpreter comes with you; we arrange one and quote it with your request." },
+      { q: "Is it safe? I have never done anything like this.", a: "An instructor stands beside you the whole time and sets the work to your strength. You wear an apron and gloves and handle the iron with tongs. The iron and the forge are extremely hot, so children need an adult with them." },
+      { q: "Can children take part?", a: "From age ten (the fourth year of Japanese elementary school). Tell us the ages of any younger children and we check with the hall." },
+      { q: "How many of us can take part?", a: "About 15 at a time for the Japanese nail, 12 for the letter opener and 8 for knife sharpening or knife finishing. A group takes turns at the anvils, so allow up to two hours. For ten or more guests, ask us a month ahead." },
+      { q: "Can I take a knife home on the plane?", a: "Yes, in checked luggage, never in the cabin. Keep it wrapped, and check your own country's rules on bringing a kitchen knife home." },
+      { q: "Can I make a knife from the start?", a: "The hall runs a longer knife-making session of two to three hours on a trial basis, starting at 9:00 or 13:00 on limited dates. Tick the option when you request and we confirm the price and the dates with the hall." },
+      { q: "How do I get there?", a: "Take the Joetsu Shinkansen from Tokyo to Tsubame-Sanjo, about two hours, then a taxi for about ten minutes. The hall is also three minutes on foot from Kita-Sanjo station on the JR Yahiko line. Directions come with your confirmation." },
+      { q: "When is it closed?", a: "Mondays (when a Monday is a public holiday, the next weekday instead) and from 29 December to 3 January. On other days sessions start between 9:00 and 11:00 or between 13:00 and 15:30." },
+      { q: "What is the cancellation policy?", a: "Free until 3 days before your session, Japan time. From 2 days before to the day, including no-shows, the full price." },
+      { q: "How does booking work?", a: "Choose a plan, a date and a time and send a request; it costs nothing. We confirm with the hall and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Take glowing iron from the forge with tongs", "Hammer it on the anvil into a Japanese nail or a letter opener", "Or put the edge on a kitchen knife at the whetstones", "Take what you made home with you"],
+    master: { title: "Your teachers", bio: "The staff of Sanjo's public blacksmith hall and volunteer instructors from a local group that keeps the craft of the Japanese nail alive. The hall was built by the city to pass on the trade that made the town, and teaches schoolchildren, local people and visitors at the same anvils.", quote: "" },
+    itinerary: ["0:00 — Arrive at the hall", "0:05 — Heat the iron", "0:10 — Hammer on the anvil", "0:20 — Form the head", "0:25 — Cool it and it is yours", "0:30 — End of the session"],
+    goodToKnow: ["About 30 minutes for one person; a group takes turns and can take up to two hours.", "Ages 10 and over. English-speaking staff for up to 6 guests; larger groups come with an interpreter.", "Closed Mondays and 29 December to 3 January.", "Wear closed shoes and cotton clothes you do not mind marking."],
+    story: { heading: "A town that began with a nail", body: "A Japanese nail has a square shank, tapered by hand, and no two are quite alike: carpenters restoring a temple order them to fit the timber in front of them. Sanjo's smiths have made them since farmers along the river took up the hammer in the seventeenth century, and the knives, chisels and planes the town is known for all grew from that. Half an hour at the anvil will not make you a smith. It will show you why the work takes ten years to learn." },
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute
