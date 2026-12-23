@@ -200,6 +200,24 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "osaka-dotonbori-ramen-class-times": {
+    tags: ["food", "osaka"],
+    ja: ["道頓堀のラーメン作りは何時がおすすめ？", "昼食なら11時開始で12時15分ごろ、夕食なら18時30分開始で19時45分ごろに食べ始めます。道頓堀のこの教室では、集合から終了まで約1時間45分を見ておきましょう。"],
+    en: ["When to eat ramen in Dotonbori", "Start at 11 am for lunch around 12:15 pm, or at 6:30 pm for dinner around 7:45 pm. Allow about 1 hour 45 minutes from arrival to the end of this Dotonbori class."],
+    es: ["Ramen en Dotonbori: horarios", "Para almorzar hacia las 12:15, empieza a las 11:00. Para cenar hacia las 19:45, empieza a las 18:30. Reserva aproximadamente 1 hora y 45 minutos desde la llegada hasta el final en esta escuela de Dotonbori."],
+    fr: ["Ramen à Dotonbori, à quelle heure ?", "Commencez à 11 h pour déjeuner vers 12 h 15 ou à 18 h 30 pour dîner vers 19 h 45. Prévoyez environ 1 h 45 entre votre arrivée et la fin de cet atelier de Dotonbori."],
+    "zh-tw": ["道頓堀做拉麵，幾點開吃？", "想吃午餐，選11點開始，約12點15分開吃。想吃晚餐，選18點30分開始，約19點45分開吃。這間道頓堀教室從集合到結束請預留約1小時45分。"],
+    ko: ["도톤보리 라멘 체험 식사 시간", "점심은 11시 수업에서 12시 15분쯤, 저녁은 18시 30분 수업에서 19시 45분쯤 먹기 시작합니다. 이 도톤보리 교실은 집합부터 종료까지 약 1시간 45분을 잡으세요."],
+  },
+  "missed-nozomi-shinkansen-tokyo": {
+    tags: ["travel", "tokyo", "rail"],
+    ja: ["新幹線に乗り遅れたら？", "東京から京都・新大阪へ向かう通常の指定席特急券なら、乗り遅れても当日中は後続の「ひかり」「こだま」の普通車自由席を利用できます。2026年12月25日〜2027年1月5日は「のぞみ」に自由席がないので、まず手元のきっぷの種類を確認してください。"],
+    en: ["Missed your Nozomi?", "With a regular reserved-seat limited express ticket from Tokyo to Kyoto or Shin-Osaka, you can use an ordinary unreserved seat on a later Hikari or Kodama that day. Nozomi trains have no unreserved seats from December 25, 2026 through January 5, 2027. Check your ticket type first."],
+    es: ["¿Perdiste el Nozomi?", "Con un billete normal de suplemento de expreso limitado con asiento reservado de Tokio a Kioto o Shin-Osaka, puedes viajar ese día en clase ordinaria sin reserva en un Hikari o Kodama posterior. Del 25 de diciembre de 2026 al 5 de enero de 2027 el Nozomi no ofrece plazas sin reserva. Comprueba tu billete primero."],
+    fr: ["Nozomi raté à Tokyo", "Avec un billet classique de supplément express limité avec place réservée de Tokyo à Kyoto ou Shin-Osaka, vous pouvez prendre le jour même un Hikari ou Kodama suivant en classe ordinaire sans réservation. Du 25 décembre 2026 au 5 janvier 2027, aucun Nozomi ne propose de place sans réservation. Vérifiez votre billet en premier."],
+    "zh-tw": ["錯過新幹線希望號怎麼辦？", "持東京往京都或新大阪的一般指定席特急券，錯過班次後，當天仍可搭後續光號或回聲號的普通車自由座。2026年12月25日至2027年1月5日希望號沒有自由座，請先確認票種。"],
+    ko: ["노조미를 놓쳤다면?", "도쿄에서 교토나 신오사카로 가는 일반 지정석 특급권이 있다면 열차를 놓쳐도 당일 후속 히카리나 고다마의 보통차 자유석을 이용할 수 있습니다. 2026년 12월 25일부터 2027년 1월 5일까지 노조미에는 자유석이 없으니 먼저 승차권 종류를 확인하세요."],
+  },
   "kyoto-geisha-dinner-with-kids": {
     tags: ["culture", "kyoto"],
     ja: ["子連れ京都のお座敷", "京都のこの貸切プランは年齢制限がなく、2歳以下は食事なしで無料、3〜11歳は子ども料金、12歳から大人料金です。夜は早く眠くなる子なら、舞の後のお座敷遊びまで楽しめるかを目安に開始時刻を選びましょう。"],
