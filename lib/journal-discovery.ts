@@ -200,6 +200,24 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "kyoto-geisha-dinner-with-kids": {
+    tags: ["culture", "kyoto"],
+    ja: ["子連れ京都のお座敷", "京都のこの貸切プランは年齢制限がなく、2歳以下は食事なしで無料、3〜11歳は子ども料金、12歳から大人料金です。夜は早く眠くなる子なら、舞の後のお座敷遊びまで楽しめるかを目安に開始時刻を選びましょう。"],
+    en: ["Kyoto geisha dinners with kids", "This private Kyoto experience has no minimum age. Children aged 2 and under join free without a meal, ages 3–11 pay child rates and ages 12 and up pay adult rates. If your child gets sleepy early, pick a start time that leaves them awake for the games after the dance."],
+    es: ["Kioto con niños y maiko", "Esta experiencia privada de Kioto no tiene edad mínima. Hasta los 2 años es gratuita sin comida, de 3 a 11 se aplica la tarifa infantil y desde los 12 la de adulto. Si tu hijo se duerme pronto, elige una hora que le permita disfrutar de los juegos después del baile."],
+    fr: ["Kyoto avec enfants et maiko", "Cette rencontre privée à Kyoto est accessible dès la naissance. Jusqu’à 2 ans, la participation est gratuite sans repas. Le tarif enfant s’applique de 3 à 11 ans et le tarif adulte dès 12 ans. Si votre enfant s’endort tôt, choisissez un horaire qui lui permette de profiter des jeux après la danse."],
+    "zh-tw": ["親子京都舞妓體驗", "這個京都包場方案不限年齡。2歲以下免費但不供餐，3至11歲適用兒童價，滿12歲按成人計費。孩子若習慣早睡，選時段時可先看看能否玩到舞蹈後的座敷遊戲。"],
+    ko: ["아이와 교토 마이코 체험", "교토의 이 단독 체험은 나이 제한이 없습니다. 만 2세 이하는 식사 없이 무료, 3~11세는 어린이 요금, 12세부터는 성인 요금입니다. 일찍 잠드는 아이라면 춤이 끝난 뒤 놀이까지 즐길 수 있을 시간대를 고르세요."],
+  },
+  "welcome-suica-remaining-balance": {
+    tags: ["travel", "rail"],
+    ja: ["Welcome Suicaの残高を使い切る", "カード型のWelcome Suicaは、帰国時に残高を払い戻せません。まず有効期限と残高を確認し、空港までの交通費を残して、最後の買い物で不足分を現金で払えるか店員に聞きましょう。"],
+    en: ["Welcome Suica balance on departure", "The physical Welcome Suica card has no routine refund when leaving Japan. Check expiry and balance, set aside your airport fare, then ask at your last shop if you can pay the difference in cash."],
+    es: ["Saldo de Welcome Suica al salir de Japón", "La tarjeta física Welcome Suica no admite el reembolso ordinario al salir de Japón. Comprueba caducidad y saldo, reserva el importe del trayecto al aeropuerto y pregunta en la última tienda si puedes pagar la diferencia en efectivo."],
+    fr: ["Solde Welcome Suica avant le départ", "La carte physique Welcome Suica ne donne pas droit à un remboursement ordinaire au départ du Japon. Vérifiez la date limite et le solde, réservez le prix du trajet vers l’aéroport et demandez au dernier magasin si vous pouvez compléter en espèces."],
+    "zh-tw": ["Welcome Suica餘額怎麼用完", "實體Welcome Suica無法在回國時退還餘額。先確認效期及餘額，留好去機場的車資，最後購物再問店員能否用現金補差額。"],
+    ko: ["웰컴 스이카 잔액 소진 방법", "실물 웰컴 스이카는 귀국할 때 잔액을 환불받을 수 없습니다. 유효기간과 잔액부터 확인하고 공항까지 갈 교통비를 남겨 둔 뒤 마지막 쇼핑 때 차액을 현금으로 낼 수 있는지 물어보세요."],
+  },
   "tokyo-private-onsen-day-use-nerima": {"tags": ["culture", "tokyo"], "ja": ["練馬の貸切温泉、昼と夕方どっち？", "夕食を18時に予約しているなら、14時30分ごろに終わる11時の回がおすすめです。昼間を観光に使うなら16時30分の回を選び、食事は持ち込むか、20時ごろの退室後に移動できる時間を見込んでください。"], "en": ["Nerima private onsen, day or evening?", "For a 6 pm dinner reservation, choose 11 am and finish around 2:30 pm. To keep the day free for sightseeing, choose 4:30 pm and bring dinner or allow travel time after leaving around 8 pm."],
   ko: ["네리마 전용 온천, 낮과 저녁 중 언제 갈까?","저녁 6시에 식당을 예약했다면 오후 2시 30분쯤 끝나는 오전 11시 코스가 좋습니다. 낮에 관광하려면 오후 4시 30분 코스를 고르세요. 저녁 도시락을 가져가거나 오후 8시쯤 퇴실한 뒤 식당까지 이동할 시간을 잡아 두세요."], "es": ["Onsen de Nerima ¿Día o tarde?", "Si tienes mesa a las 18:00, elige las 11:00 y saldrás hacia las 14:30. Para dedicar el día al turismo, empieza a las 16:30 y lleva la cena o calcula el traslado al salir hacia las 20:00."], "fr": ["Onsen privé à Nerima, midi ou soir ?", "Pour dîner à 18 h, choisissez 11 h et terminez vers 14 h 30. Pour garder la journée libre, venez à 16 h 30 avec votre dîner ou prévoyez le trajet après la sortie vers 20 h."], "zh-tw": ["練馬私人溫泉選中午還是傍晚？", "若已訂好18點的晚餐，建議選約14點半結束的11點場。想把白天留給觀光，就選16點半場，自備晚餐或預留約20點離場後的交通時間。"]},
   "osaka-metro-one-day-pass-with-kids": {"tags": ["travel", "osaka"], "ja": ["大阪メトロ、3回乗ればお得？", "梅田からなんば、動物園前を回って梅田に戻るなら、大人は平日が都度払い、土日祝は1日券がお得です。小児は同じ3回の移動なら、平日も土日祝も1日券のほうが30円安くなります。"], "en": ["Osaka Metro pass for three rides?", "From Umeda to Namba and Dobutsuen-mae and back to Umeda, adults save by paying per ride on weekdays and buying a pass on weekends and public holidays. Children save ¥30 with the pass on all three rides combined, any day."],
