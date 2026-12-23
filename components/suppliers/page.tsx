@@ -41,7 +41,7 @@ const listingFAQ = [
   ],
 ]
 const socialFAQ = [
-  ['3ヶ月無料の対象は何ですか？','先着10社限定で、SNSマッチングの月額料金が3ヶ月無料になります。食事・体験の提供費用や、カメハメ経由の予約手数料は対象外です。適用条件は無料相談でご案内します。'],
+  ['3か月の無料体験が終わると、自動で課金されますか？','いいえ。先着10社はSNSマッチングの月額料金が3か月無料です。無料期間が終わるとマッチングは自動で終了し、解約手続きは不要です。継続を希望する場合のみ、別途有料プランにお申し込みください。無料掲載は継続できます。食事・体験の提供費用とカメハメ経由の予約手数料は対象外です。'],
   [
     'どんなインフルエンサーが参加しますか？',
     '日本在住の外国人と、訪日予定の海外クリエイターが対象です。登録条件は少なくとも1つのSNSでフォロワー1,000人以上。投稿言語や過去のコンテンツを見て、施設側で招待する方を選べます。',
@@ -149,7 +149,7 @@ export default function Business() {
               <span>世界の旅人</span>へ。
             </h1>
             <p>
-              KAMEHAME JAPANに無料で掲載し、<br/>海外からの予約を受付。<br/>外国人クリエイターとマッチングして、<br/>SNSでも体験の魅力を発信できます。
+              KAMEHAME JAPANに無料で掲載し、<br/>海外からの予約を受付。<br/>旅行代理店やガイド、ホテルからも<br/>訪日客にお店を紹介できます。
             </p>
             <div className="bactions">
               {pdf}
@@ -206,8 +206,8 @@ export default function Business() {
 <img src="/images/suppliers/tea-yotsuya-guests.jpg" alt="東京で茶道を楽しむ訪日旅行者" loading="lazy"/>
 <div><h3>旅行者が見つけて、<br/>そのまま予約できるページに</h3>
 <p>写真や料金、体験内容を日本語でお知らせください。KAMEHAME JAPANが多言語の紹介ページと記事を無料で制作します。</p>
-<div className="bline"><b>出発前の旅行相談から、滞在中のホテルでの紹介まで</b><p>検索やSNSに加え、紹介パートナー制度で、国内外の旅行代理店やホテルなどの宿泊施設、ガイドからも旅行者に体験を提案できます。専用リンクやQRコードから、旅行者がその場で多言語のページを開いて予約を申し込めます。</p></div>
-<div className="bline"><b>外国語の問い合わせ・予約調整をサポート</b><p>旅行者とのやりとりやオンライン決済はカメハメが担当。施設は受け入れ可能な日時を日本語で回答できます。</p></div>
+<div className="bline"><b>旅行代理店・観光ガイド・ホテルからもご紹介</b><p>検索やSNSに加え、国内外の旅行代理店が旅程を提案するときや、観光ガイドやホテルが滞在中の相談を受けたときにも、食事や体験を紹介できます。旅行者は専用リンクやQRコードから予約を申し込めます。</p></div>
+<div className="bline"><b>平日のランチや午後の空き枠を活用</b><p>受け入れたい曜日・時間帯・人数を日本語でお知らせください。外国語での問い合わせ対応や予約調整、オンライン決済はカメハメが担当します。</p></div>
 
 </div></div>
 <figure className="portalPreview">
@@ -218,7 +218,7 @@ export default function Business() {
   </a>
 </figure>
 <ServiceFlow/><div className="bactions">{pdf}{cta}</div></section>
-<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金が<b>3ヶ月無料</b></p></div></div>
+<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金が<b>3か月無料</b></p><span>自動課金なし</span></div></div>
 <div className="bgrid">
             <figure className="creatorScene">
               <img className="scenePhoto" src="/images/kendotour-laugh.jpg" alt="剣道体験で竹刀を交えながら笑顔を見せる参加者" loading="lazy" />
@@ -343,13 +343,13 @@ export default function Business() {
               <div>
                 <div>
                   <b>追加サービス ①</b>
-                  <h3>インフルエンサーマッチング</h3><div className="offerBanner compact"><span>先着10社限定</span><p>月額料金が<b>3ヶ月無料</b></p></div>
+                  <h3>インフルエンサーマッチング</h3><div className="offerBanner compact"><span>先着10社限定</span><p>月額料金が<b>3か月無料</b></p><span>自動課金なし</span></div>
                   <p>
-                    無料期間中も食事・体験の提供費用は施設負担です。適用条件はお問い合わせください。著名人の指定は別途お見積もりします。
+                    無料体験は3か月で終了し、有料プランへの移行には別途お申し込みが必要です。無料掲載はそのまま続けられます。食事・体験の提供費用と予約手数料は無料の対象外です。著名人の指定は別途お見積もりします。
                   </p>
                 </div>
                 <div>
-                  通常月額 <strong>55,000</strong> 円（税込）
+                  継続時の月額 <strong>55,000</strong> 円（税込）
                   <small>
                     12ヶ月契約の場合
                     <br />
