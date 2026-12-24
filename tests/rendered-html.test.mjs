@@ -600,6 +600,37 @@ test("group-priced page: facts under the photos, per-person headline with the gr
   assert.match(listing, /¥80,500\s+\/ person\s+Based on 2 guests · ¥161,000 per group/, "listing card per person with the party size");
 });
 
+test("private geisha cancellation terms are individually disclosed before payment, in every locale", async () => {
+  const cases = {
+    en: [/An availability enquiry is free/, /Before payment, we tell you the exact start/, /Agree the conditions and pay/, /The performer is confirmed separately/],
+    ja: [/空き状況のお問い合わせは無料/, /お支払い前に、取消料の発生時期/, /条件に同意してお支払い/, /出演者の確保は別途ご案内/],
+    ko: [/문의는 무료이며/, /결제 전에 수수료 발생 시점/, /조건에 동의하고 결제한 후/, /출연자 확정은 별도로 안내/],
+    es: [/Consultar la disponibilidad es gratuito/, /Antes del pago indicaremos/, /Acepte las condiciones y pague/, /confirmación de las artistas se comunica por separado/],
+    fr: [/La demande de disponibilité est gratuite/, /Avant le paiement, nous précisons/, /Acceptez les conditions et payez/, /confirmation des artistes est communiquée séparément/],
+    "zh-tw": [/查詢空位免費/, /付款前，我們會個別告知/, /同意條件並付款/, /表演者的確認另行通知/],
+  };
+  for (const [lang, phrases] of Object.entries(cases)) {
+    const response = await render(`/${lang}/kyoto/evening-with-geiko/`);
+    assert.equal(response.status, 200, lang);
+    const html = await response.text();
+    const cancellation = html.match(/<p class="xp-cancel">([\s\S]*?)<\/p>/)?.[1] ?? "";
+    assert.ok(cancellation, lang+" cancellation details");
+    assert.match(cancellation, phrases[0], lang);
+    assert.match(cancellation, phrases[1], lang);
+    assert.doesNotMatch(html, /class="xp-cancel-table"/, lang);
+    for (const phrase of phrases.slice(2)) assert.match(html, phrase, lang);
+    for (const path of ["terms","legal"]) {
+      const legal = await render(`/${lang}/${path}/`);
+      assert.equal(legal.status, 200, lang+" "+path);
+      const text = await legal.text();
+      const policy = lang === "ja" ? /既に個別に合意した(?:取消)?条件は変更しません/
+        : lang === "ko" ? /이미 개별적으로 합의한 취소 조건은 그대로 유효합니다/
+        : /Existing individually agreed cancellation conditions remain valid/;
+      assert.match(text, policy, lang+" "+path);
+    }
+  }
+});
+
 test("the document language follows the locale segment", async () => {
   for (const [path, lang] of [["/ja/kyoto/", "ja"], ["/fr/", "fr"], ["/zh-tw/tokyo/kanji-name-calligraphy/", "zh-tw"], ["/en/about/", "en"], ["/", "en"]]) {
     const html = await (await render(path)).text();

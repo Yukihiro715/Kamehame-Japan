@@ -161,6 +161,16 @@ test('idol checkout charges the selected ticket and excludes the venue drink fee
 
 test('geiko stays enquiry-only and cannot create a provisional checkout',()=>{
   assert.equal(EXPERIENCE_PRODUCTS['evening-with-geiko'],undefined);
+  // Supplier-specific cancellation terms must be accepted before payment.
+  const phrases={en:/Before payment/,ja:/お支払い前に/,ko:/결제 전에/,es:/Antes del pago/,fr:/Avant le paiement/,'zh-tw':/付款前/};
+  assert.equal(checkoutProductConfigured('evening-with-geiko'),false);
+  for(const [lang,phrase] of Object.entries(phrases)) {
+    const exp=catalogFor(lang).experiences.find(x=>x.slug==='evening-with-geiko');
+    assert.ok(exp,lang);
+    assert.equal(exp.bookingType,'request',lang);
+    assert.ok(!exp.cancellationTiers?.length,lang+' must not show fixed cancellation fees');
+    assert.match(exp.cancellation,phrase,lang);
+  }
   for(const date of ['2027-02-02','2026-11-02']) {
     for(const plan of ['select','signature','reserve'])for(let guests=2;guests<=5;guests++) {
       assert.equal(m.parseExperienceOrder({...base,experience:'evening-with-geiko',time:'18:00',date,guests,plan,interpreter:'es',adultOnly:true},now),null);

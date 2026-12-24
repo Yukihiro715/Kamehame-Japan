@@ -14,6 +14,9 @@ const bundle = await build({
       import { GolfOptions } from "./components/site/golf-options";
       import { GolfRequestForm } from "./components/site/golf-request-form";
       import { experienceBySlug } from "./lib/catalog";
+      import { CancellationTable } from "./components/site/cancellation-table";
+      import { GEIKO_CANCELLATION_COPY } from "./lib/geiko-cancellation";
+      import { t } from "./lib/i18n";
       import { bookingSchedule } from "./lib/booking-schedule";
       import golfStyles from "./components/site/golf-page.module.css";
       import { Gallery } from "./components/site/gallery";
@@ -44,6 +47,18 @@ const bundle = await build({
               <GolfRequestForm lang={lang} experience={exp} variants={variants} copy={variantCopy} parties={parties} addOns={[]} />
             </div>
           </BookingProvider>
+        </main>);
+      } else if (location.pathname === "/geiko-policy") {
+        const exp = experienceBySlug("evening-with-geiko", lang);
+        const C = GEIKO_CANCELLATION_COPY[lang];
+        const D = t(lang).detail;
+        root.render(<main className="xp xp2">
+          <section className="xp-section xp-request">
+            <h3 className="xp-cancel-h">{D.cancellationH}</h3>
+            <CancellationTable exp={exp} text={exp.cancellation} lang={lang} />
+            <div className="faq-list"><details><summary>{exp.faq[1].q}</summary><p>{C.booking}</p></details></div>
+            <ol className="xp-flow"><li><span>3</span><div><b>{C.title}</b><p>{C.flow}</p></div></li></ol>
+          </section>
         </main>);
       } else if (location.pathname === "/detail") root.render(<>
         <LanguageSwitcher lang={lang} />
@@ -303,9 +318,36 @@ async function checkSupplier(browser, width, kind) {
   } finally { await page.close(); }
 }
 
+async function checkGeikoPolicy(browser, width, lang) {
+  const mobile = width < 700;
+  const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: mobile, isMobile: mobile });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    await page.route("**/*", route => new URL(route.request().url()).pathname === "/geiko-policy"
+      ? route.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:16px}#root{max-width:960px;margin:auto}</style><div id="root"></div></html>` })
+      : route.fulfill({status:404}));
+    await page.goto("https://booking.invalid/geiko-policy");
+    await page.addStyleTag({content:globalCSS+asset(".css")});
+    await page.addScriptTag({content:asset(".js")});
+    await page.locator(".xp-cancel").waitFor();
+    assert.ok((await page.locator(".xp-cancel").innerText()).length > 80, lang+" rendered cancellation");
+    assert.equal(await page.locator(".xp-cancel-table").count(), 0, lang+" no fixed table");
+    const q = page.locator(".faq-list details summary");
+    if(mobile) await q.tap(); else await q.click();
+    await page.locator(".faq-list details[open] p").waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang+" viewport fits");
+    assert.deepEqual(errors, []);
+    await page.screenshot({path:`test-results/booking/geiko-policy-${browser.browserType().name()}-${width}-${lang}.png`,fullPage:true});
+  } finally { await page.close(); }
+}
+
 for (const engine of [webkit, chromium]) {
   const browser = await engine.launch();
   try {
+    for (const width of [390,1380]) {
+      for (const lang of ["en","ja","ko","es","fr","zh-tw"]) await checkGeikoPolicy(browser,width,lang);
+    }
     for (const width of [320,390,1380]) {
       for (const kind of ["brochure","consult"]) await checkSupplier(browser,width,kind);
     }
