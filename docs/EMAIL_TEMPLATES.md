@@ -18,12 +18,14 @@
 
 ## A. 条件案内(空きあり・支払いリンク付き)
 
+芸妓・舞妓の新規案件は、仕入先の取消条件と正式手配時期を照合し、下記の具体的な取消条件を事前に提示する。条件が未確認のまま決済リンクを送らない。既に案内・合意した条件は一方的に変更しない。
+
 **件名:** `Your date is available — {experience}, {date} at {time}`
 
 ```
 Hello {name},
 
-Good news: the host can take your party of {n} on {date} at {time}.
+Good news: the host currently has a room available for your party of {n} on {date} at {time}. The booking and performers are not yet confirmed.
 
 Here is everything you need to decide.
 
@@ -48,11 +50,11 @@ Gion / Higashiyama, Kyoto, about 8 minutes on foot from Gion-Shijo Station.
 The house's name and street address come with your confirmation, together with a map and your guide's contact.
 
 CANCELLATION
-Your booking is confirmed when your payment arrives, and these terms apply from then (days counted to the date, Japan time):
-- up to 14 days before: free — full refund
-- 13 to 4 days before: 50%
-- 3 days before or later, and no-shows: 100%
-Date changes follow the same scale. If the host cannot provide a geiko or maiko for your date, you receive a full refund.
+The cancellation conditions for your booking are as follows (Japan time):
+- Free cancellation ends: {exact date and time, or no free period after formal arrangements begin}
+- Cancellation fees: {each start date/time and customer-facing amount or rate, including no-shows}
+- Date changes and reductions in party size: {agreed conditions and amounts/rates}
+We will begin formal arrangements at {agreed timing} only after you accept these conditions and pay. If we cannot provide the agreed experience and no suitable alternative is agreed, you receive a full refund. Any cancellation conditions already individually agreed with you remain valid.
 
 TO CONFIRM
 Please pay by {deadline, e.g. Friday 26 September, 17:00 Japan time} through this secure link:
@@ -60,7 +62,7 @@ Please pay by {deadline, e.g. Friday 26 September, 17:00 Japan time} through thi
 Please use the same name and email address as in your request, so we can match your payment straight away.
 (Bank transfer is also possible — reply and we will send the details.)
 
-As soon as the payment is in, we arrange your evening with the house and send you the confirmation with the address, map and your guide's contact — within one business day.
+We will acknowledge your payment and begin formal arrangements at the agreed timing. Once the room and performers are secured, we will send the final confirmation with the address, map and your guide's contact.
 
 Anything we should pass on to the kitchen or the house (allergies, a birthday)? Just reply to this email.
 
@@ -79,14 +81,14 @@ Mimipo for Travel: https://travel.mimipo.jp/
 ```
 
 **日本語対訳(担当者用)**
-> {name} 様 / ご希望の {date} {time}、{n}名様で受け入れ先の空きが取れました。
+> {name} 様 / ご希望の {date} {time}、{n}名様で現時点の個室の空きを確認しました。予約・出演者は未確定です。
 > プランと料金:{プラン名}、{n}名で合計 ¥{total}({通常期/繁忙期}料金。税・サービス料込。当日の追加なし)
 > 含まれるもの:貸切座敷/和食コース/飲み放題(アルコール含む)/プランに応じた出演者(お座敷:芸妓または舞妓1名/生三味線つき:1名+地方の生三味線/出演者2名:2名+地方の生三味線。歓談・舞・お座敷遊び)/通訳ガイド(英・西・仏から選択)/記念撮影
 > 含まれないもの:プラン外のもの。生三味線(+¥70,000)や2名出演(+¥135,000)を希望なら再見積
 > 集合:祇園・東山エリア、祇園四条駅から徒歩約8分。店名・住所・地図・ガイド連絡先は確定通知でお伝えします
-> キャンセル:入金で予約確定、以降は当社規定(14日前まで無料、13〜4日前50%、3日前以降・無連絡100%。日本時間で起算)。正式手配は遅くとも開催14日前までに行う。芸舞妓が手配できなかった場合は全額返金
+> キャンセル:無料期間の終了日時（または正式手配開始後は無料期間なし）、取消料が発生する具体的日時・金額または割合、日程変更・人数減少・無連絡不参加の条件を日本時間で明示。条件の同意・入金後、合意した時期に正式手配を開始。合意した体験を提供できず代替案に同意いただけない場合は全額返金。既に個別に合意した取消条件は変更しない。
 > 確定するには:{期限}までに決済リンクからお支払いください(銀行振込も可)。お問い合わせ時と同じ氏名・メールアドレスで決済してください
-> 入金確認後1営業日以内に、住所・地図・ガイド連絡先を記載した確定通知を送ります
+> 入金確認の連絡後、合意した時期に正式手配を開始。個室・出演者が確定後、住所・地図・ガイド連絡先を記載した確定通知を送ります
 > アレルギー・お祝いなど、伝えておくことがあれば返信してください
 
 ---
@@ -160,7 +162,7 @@ GOOD TO KNOW
 - No dress code. Seating is on tatami.
 - Photos and video are welcome throughout, the dance included — no flash, no tripods.
 - Your host will pour and talk but, by custom, will not eat at the table — please don't press food or drink on her.
-- Cancellation from now: 13 to 4 days before 50%, from 3 days before 100% (free until 14 days before).
+- Cancellation conditions: {repeat exactly the individual terms agreed before payment, including applicable dates/times in Japan time and fees}.
 
 We hope you have a wonderful evening. If anything comes up before then, we are at hello@kamehame-japan.com.
 
@@ -175,7 +177,7 @@ KAMEHAME JAPAN · Prosent Inc.
 > 場所:{店名}{住所}{地図リンク}。祇園四条駅から徒歩約10分、赤提灯が目印
 > ガイド:{名前} が {集合場所} で {開始10分前} にお待ちします。当日連絡先:{番号}
 > 受け入れ先に伝えた内容:{食事制限・お祝いなど}。変更があればすぐ返信を
-> 補足:ドレスコードなし/畳席/撮影可(フラッシュ・三脚不可)/芸舞妓は席で飲食しない慣習/この時点からのキャンセルは13〜4日前50%、3日前以降100%(14日前まで無料)
+> 補足:ドレスコードなし/畳席/撮影可(フラッシュ・三脚不可)/芸舞妓は席で飲食しない慣習/決済前に個別に合意した取消条件を日時・料率・金額まで再掲（新しい条件に置き換えない）
 
 ---
 
@@ -483,12 +485,12 @@ See you tomorrow.
 ## 運用メモ
 
 - **提携先の施設名・運営会社名・住所は、原則すべての体験でページに出さない**(オーナー方針 2026-10-23。条件確認シートで「公開可」でも同じ。住所は予約確定後にお客様へ案内)。
-- **取消規定は KAMEHAME の基本規定(7日前まで無料、以降100%)をベースに、提携先の規定と比べて厳しい方を採用する**(オーナー方針 2026-10-23。例:Kendo Spirit は先方が「24時間前まで無料」なので当社基本の7日前を採用)。2026-10-23 一括適用:当社基本が全時点で厳しいか同等の 14 商品(かんじアート、四谷茶道、Trip in real Japan 3、Amazing Japan Lounge 3、Camellia 4、自休庵)を 7日前まで無料・6日前以降100% に統一(5言語)。先方の方が厳しい時点がある商品(剣道ツアー7都市 15日前/3日前50%、SOBAGIRI 15/8/4日前、忍者禅 30日前、芸妓 14日前/4日前50%、嵐山4体験 30/14日前、ラーメン道場 30/14日前、吉祥寺料理 10日前)は同日オーナー承認で「時点ごとに厳しい方」を適用:剣道ツアー 15日前無料/14〜7日前50%/6日前以降100%、SOBAGIRI 15日前無料/14〜8日前30%/7日前50%/6日前以降100%、忍者禅 30日前無料/29〜7日前30%/6日前以降100%、芸妓 14日前無料/13〜7日前50%/6日前以降100%(直前予約の返金不可は7日前から)。嵐山4体験・ラーメン道場・吉祥寺料理は先方規定が全時点で厳しいか同等のため変更なし。ゴルフは手配モードの独自規定(lib/golf-arrangement-policy.ts)のため対象外。
+- **取消規定は KAMEHAME の基本規定(7日前まで無料、以降100%)をベースに、提携先の規定と比べて厳しい方を採用する**(オーナー方針 2026-10-23。例:Kendo Spirit は先方が「24時間前まで無料」なので当社基本の7日前を採用)。2026-10-23 一括適用:当社基本が全時点で厳しいか同等の 14 商品(かんじアート、四谷茶道、Trip in real Japan 3、Amazing Japan Lounge 3、Camellia 4、自休庵)を 7日前まで無料・6日前以降100% に統一(5言語)。先方の方が厳しい時点がある商品(剣道ツアー7都市 15日前/3日前50%、SOBAGIRI 15/8/4日前、忍者禅 30日前、芸妓 14日前/4日前50%、嵐山4体験 30/14日前、ラーメン道場 30/14日前、吉祥寺料理 10日前)は同日オーナー承認で「時点ごとに厳しい方」を適用:剣道ツアー 15日前無料/14〜7日前50%/6日前以降100%、SOBAGIRI 15日前無料/14〜8日前30%/7日前50%/6日前以降100%、忍者禅 30日前無料/29〜7日前30%/6日前以降100%、芸妓 14日前無料/13〜7日前50%/6日前以降100%（2026-10-23時点の運用。今後の新規見積は下記の個別条件に切り替え、既に案内・合意した条件を維持）。嵐山4体験・ラーメン道場・吉祥寺料理は先方規定が全時点で厳しいか同等のため変更なし。ゴルフは手配モードの独自規定(lib/golf-arrangement-policy.ts)のため対象外。
 - **提供写真・OTA 掲載写真の利用許諾は依頼時に取得済みなので、台帳で再確認しない**(オーナー方針 2026-10-23。確認するのは「写真がまだ無い」場合の提供依頼だけ)。
 - **保険の有無は提携先に確認しない**(オーナー方針 2026-10-23。サービス業のため。台帳の「保険」確認項目は確認不要として閉じる)。
 - **返信は必ず hello@kamehame-japan.com から**(Google グループの「グループとして送信」または担当者の送信元に hello@ を追加)。お客様は自動返信の返信先が hello@ なので、スレッドが1本になります。
-- 条件案内(A)を送ったら、**受け入れ先には「仮押さえ」の連絡**をしておく(正式手配は入金後。芸舞妓の手配開始=受け入れ先の取消料発生なので、入金前に正式手配しない)。
-- **正式手配は入金確認後、遅くとも開催14日前まで**に行う(14日前を切っている予約はすぐに手配)。お客様の無料キャンセル期間(14日前まで)と受け入れ先の取消料発生(正式手配後)を重ねないための基準。都をどり期間(4月)は直前まで出演状況が読めないので、空き返信の時点でその旨を一言添える。
+- 芸妓・舞妓の新規案件：**見積・決済案内の前に個室のみの仮押さえの有無、期限、費用、取消条件、出演者・通訳の正式手配期限、未確保時の条件を仕入先に確認する**。有償の仮押さえ・正式手配は、顧客が具体的な条件に同意し入金した後に限る。
+- **芸妓・舞妓の取消条件は新規案件ごとに個別提示**。仕入先の取消料発生日時と金額、当社の既案内条件を照合し、必要なら正式手配の時期を調整する。顧客向けの取消料は適用法令の範囲内で具体的な日時・金額または割合を事前提示し、同意・入金確認後に合意した時期に手配。既に案内・合意した無料期間を一方的に短縮しない。仕入負担と顧客返金額に差が残る案件は、決済・手配前に責任者の判断を得る。正式確保まで出演者を確約しない。繁忙期は早めに条件照会する。
 - サイトの締切は**7日前17時(日本時間)**。カレンダーもそこで止まる。10〜14日前を推奨と案内している。
 - **料金(2026-10-06 改定)**: 人数別の総額 + プランの定額追加。受け入れ先の定価の10%引き(卸値)に、2名 ¥35,000 / 3名 ¥40,000 / 4名 ¥45,000 / 5名 ¥55,000 を上乗せし千円単位に切り上げ。追加出演者は受け入れ先 各¥60,500(両シーズン同額・10%引き対象)に ¥15,000(三味線)/ ¥25,000(2名+三味線)を上乗せ
 
@@ -527,7 +529,7 @@ See you tomorrow.
 
   (Stripe 側でこれらのリンクを「無効」にしておくこと)
 
-- 入金確認 → 確定通知(C)は**同日中**に(正式手配は上のルールで14日前まで)。この間が空くとお客様が不安になります。
+- 入金確認通知は同日中に送付。芸妓・舞妓は合意した時期に正式手配し、個室・出演者の確保が完了したら確定通知(C)を送る。それまで未確定と伝える。
 - 体験当日の翌日に、お礼+レビュー依頼のメールを送る(文面は `docs/CONTENT.md` の口コミ収集フロー参照。Bókun導入後は自動化)。
 
 ---

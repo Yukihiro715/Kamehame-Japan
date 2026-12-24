@@ -23,6 +23,7 @@ import { HeroCarousel } from "@/components/site/hero-carousel";
 import { VideoFacade } from "@/components/site/video-facade";
 import { StickyRequestBar } from "@/components/site/sticky-request-bar";
 import { CancellationTable } from "@/components/site/cancellation-table";
+import { GEIKO_CANCELLATION_COPY } from "@/lib/geiko-cancellation";
 import { SupportBanner } from "@/components/site/support-banner";
 import { ExperienceAccess } from "@/components/site/experience-access";
 import { VariantDetail } from "@/components/site/variant-detail";
@@ -235,8 +236,10 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   // Locale FAQs preserve the source ordering; identify the booking question
   // through the English source so no language can keep the old pay=confirmed text.
   const bookingFaqIndex = catalogFor("en").experiences.find(v => v.slug === exp.slug)?.faq?.findIndex(f => f.q === "How does booking work?" || f.q === "How long until the date is confirmed?");
-  const faq = [...(exp.faq ?? []).map((f, i) => provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
-  const flow = provisional ? P.flow : exp.flow ?? D.flow;
+  const geikoCancellation = exp.slug === "evening-with-geiko" ? GEIKO_CANCELLATION_COPY[lang] : undefined;
+  const faq = [...(exp.faq ?? []).map((f, i) => provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
+  const defaultFlow = exp.flow ?? D.flow;
+  const flow = provisional ? P.flow : geikoCancellation ? [...defaultFlow.slice(0, -1), { title: geikoCancellation.title, body: geikoCancellation.flow }] : defaultFlow;
   const cancellation = exp.cancellation ?? cancellationFor(lang);
   const ctaLabel = provisional ? P.cta : live ? D.requestAvailability : T.comingSoonCta;
   const avail = estimateOnly ? kohgenCalendar() : exp.availability;
