@@ -68,8 +68,10 @@ export type ArticleBlock = string
   | { type: "link"; text: string; label: string; href: string };
 
 import { FAMILY_BALANCE_GUIDES } from "./family-balance-guides";
+import { DEC25 } from "./dec25-guides";
 import { DEC24 } from "./dec24-guides";
 const ARTICLES: Article[] = [
+  ...DEC25,
   ...DEC24,
   ...FAMILY_BALANCE_GUIDES,
   {
@@ -3197,7 +3199,7 @@ for (const article of ARTICLES) {
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (a.slug === "missed-nozomi-shinkansen-tokyo" || a.slug === "welcome-suica-remaining-balance" || a.slug === "japan-atm-foreign-card-withdrawal-limits" || BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
+    .filter((a) => a.copy[lang] && (a.slug === "japan-plug-adapter-and-100v" || a.slug === "missed-nozomi-shinkansen-tokyo" || a.slug === "welcome-suica-remaining-balance" || a.slug === "japan-atm-foreign-card-withdrawal-limits" || BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
     .map((a) => ({ ...a, img: a.copy[lang]!.img ?? (DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img), alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };

@@ -3,6 +3,7 @@ import type { Article } from "@/lib/articles";
 
 export const labels = {
   "en": {
+    "himeji": "Himeji", "power": "Electricity",
     "all": "All articles",
     "latest": "Latest",
     "popular": "Most read",
@@ -34,7 +35,8 @@ export const labels = {
     "rail": "Shinkansen",
     "fuji": "Mt. Fuji"
   },
-  ko: {
+  "ko": {
+    "himeji": "히메지", "power": "전기",
     "all": "전체 글",
     "latest": "최신순",
     "popular": "많이 읽은 글",
@@ -67,6 +69,7 @@ export const labels = {
     "fuji": "후지산"
   },
   "ja": {
+    "himeji": "姫路", "power": "電源",
     "all": "すべて",
     "latest": "新着",
     "popular": "ランキング",
@@ -99,6 +102,7 @@ export const labels = {
     "fuji": "富士山"
   },
   "es": {
+    "himeji": "Himeji", "power": "Electricidad",
     "all": "Todos",
     "latest": "Novedades",
     "popular": "Más leídos",
@@ -131,6 +135,7 @@ export const labels = {
     "fuji": "Monte Fuji"
   },
   "fr": {
+    "himeji": "Himeji", "power": "Électricité",
     "all": "Tous",
     "latest": "Nouveautés",
     "popular": "Les plus lus",
@@ -163,6 +168,7 @@ export const labels = {
     "fuji": "Mont Fuji"
   },
   "zh-tw": {
+    "himeji": "姬路", "power": "用電",
     "all": "全部文章",
     "latest": "最新文章",
     "popular": "熱門排行",
@@ -196,10 +202,28 @@ export const labels = {
   }
 };
 type Topic = "crafts"|"food"|"culture"|"sports"|"travel"|"golf";
-type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail";
+type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail"|"himeji"|"power";
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "himeji-castle-and-kendo-in-one-day": {
+    tags: ["sports", "himeji"],
+    ja: ["姫路城と剣道を1日で"],
+    en: ["Kendo and Himeji Castle in a day"],
+    es: ["Kendo y castillo en Himeji"],
+    fr: ["Kendo et château à Himeji"],
+    "zh-tw": ["姬路城與劍道一日遊"],
+    ko: ["히메지성과 검도 당일치기"],
+  },
+  "japan-plug-adapter-and-100v": {
+    tags: ["travel", "power"],
+    ja: ["日本のコンセントと変換プラグ"],
+    en: ["Japan’s outlets and plug adapters"],
+    es: ["Enchufes y adaptadores en Japón"],
+    fr: ["Prises et adaptateurs au Japon"],
+    "zh-tw": ["日本插座與轉接頭"],
+    ko: ["일본 콘센트와 돼지코"],
+  },
   "osaka-dotonbori-ramen-class-times": {
     tags: ["food", "osaka"],
     ja: ["道頓堀のラーメン作りは何時がおすすめ？", "昼食なら11時開始で12時15分ごろ、夕食なら18時30分開始で19時45分ごろに食べ始めます。道頓堀のこの教室では、集合から終了まで約1時間45分を見ておきましょう。"],
@@ -427,6 +451,12 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
     if (slot >= 0 && article.slug === "shiratani-unsuikyo-hike-yakushima") preferred[slot] = "shinkansen-luggage-rules";
     if (slot >= 0 && article.slug === "kansai-airport-to-namba-icoca") preferred[slot] = "choosing-tea-ceremony-kyoto";
   }
+  if (!list.some(a => a.slug === "when-to-visit-seasons")) {
+    if (article.slug === "himeji-castle-and-kendo-in-one-day") preferred[2] = "arashiyama-ninja-experience-with-kids";
+    if (article.slug === "japan-plug-adapter-and-100v") preferred[2] = "japan-luggage-forwarding-hotel-to-hotel";
+  }
+  if (article.slug === "choosing-kendo-experience-japan") preferred.unshift("himeji-castle-and-kendo-in-one-day");
+  if (article.slug === "japan-luggage-forwarding-hotel-to-hotel") preferred.unshift("japan-plug-adapter-and-100v");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);

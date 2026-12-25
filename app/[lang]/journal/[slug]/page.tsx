@@ -178,7 +178,7 @@ export default async function ArticlePage({ params }: Props) {
           {article.editorial && <p className="journal-image-note">{article.editorial.imageCaption}</p>}
           {headings.length > 0 && <Contents items={headings} label={J.contents} hint={ui.jump} />}
 
-          <div className={["osaka-dotonbori-ramen-class-times", "missed-nozomi-shinkansen-tokyo"].includes(article.slug) ? `article-body ${styles.stableAnchors}` : "article-body"}>
+          <div className={["himeji-castle-and-kendo-in-one-day", "japan-plug-adapter-and-100v", "osaka-dotonbori-ramen-class-times", "missed-nozomi-shinkansen-tokyo"].includes(article.slug) ? `article-body ${styles.stableAnchors}` : "article-body"}>
             {body.map((block, i) => {
               const { section, subheading, isAnswer } = context[i];
               if (isAnswer) return null;
