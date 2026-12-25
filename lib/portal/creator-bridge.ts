@@ -62,8 +62,91 @@ export async function notifyCreators(db:SqlDb,url:string){
  if(!sent.ok||(await sent.text()).trim()!=="ok")throw Error("delivery");
  if(!(await office(db,{action:"ack",actor:"scheduler",lease})).ok)throw Error("ack");
 }
+type CreatorRegistration = {
+  seq: number;
+  owner: string;
+  email: string;
+  created: string;
+  status: string;
+};
+
+// The earlier intake was welcomed manually. Only process new full registrations.
+const welcomeStart = Date.parse("2026-12-25T10:41:00+09:00");
+const launchWindowEnd = Date.parse("2027-01-15T00:00:00+09:00");
+
+function creatorWelcomeText(early: boolean) {
+  return [
+    "Hi there!",
+    "Thank you for joining the KAMEHAME JAPAN Creator Program! We're excited to have you with us.",
+    early
+      ? "We're currently accepting early registrations and preparing collaborations with restaurants and cultural experiences across Japan. We plan to open applications in stages starting around mid-January 2027. We'll email you when applications open!"
+      : "We're glad you're interested in sharing Japan's restaurants and cultural experiences. We'll email you when new opportunities open for applications.",
+    "If you know other creators who'd love to share their experiences in Japan, we'd be delighted if you passed along our registration page:\nhttps://creators.kamehame-japan.com/",
+    "We look forward to working with you!",
+    "Warm regards,\nKAMEHAME JAPAN Team",
+  ].join("\n\n");
+}
+
+async function welcomeCreators(db: SqlDb, env: PortalMailEnv) {
+  const now = Date.now();
+  // Keep retries within the provider's idempotency window, including lost acknowledgments.
+  const cutoff = Math.max(welcomeStart, now - 23 * 3600000);
+  let cursor = 0;
+  let attempts = 0;
+  const seen = new Set<number>();
+  for (;;) {
+    const page = await office(db, { action: "list", actor: "scheduler", cursor });
+    if (!page.ok) throw Error("creator list unavailable");
+    const { rows } = await page.json() as { rows: CreatorRegistration[] };
+    const recent = rows.filter(row => {
+      const created = Date.parse(row.created.includes("T") ? row.created : row.created.replace(" ", "T") + "Z");
+      return created >= cutoff && created <= now && row.owner && typeof row.email === "string" &&
+        (row.status === "pending" || row.status === "approved") &&
+        /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(row.email);
+    });
+    if (recent.length) {
+      await db.run(`CREATE TABLE IF NOT EXISTS creator_welcome_log (
+        recipient TEXT PRIMARY KEY, early INTEGER NOT NULL, claimed INTEGER NOT NULL, sent INTEGER
+      )`);
+    }
+    for (const row of recent) {
+      const to = row.email.trim().toLowerCase();
+      const key = await sha256Hex("creator-welcome-v1:" + to);
+      const claim = await db.first<{early:number}>(`
+        INSERT INTO creator_welcome_log(recipient,early,claimed) VALUES(?,?,unixepoch())
+        ON CONFLICT(recipient) DO UPDATE SET claimed=unixepoch()
+        WHERE sent IS NULL AND claimed < unixepoch()-600
+        RETURNING early`, [key, now < launchWindowEnd ? 1 : 0]);
+      if (!claim) continue;
+      const result = await sendPortalMail(env, {
+        to,
+        subject: "Welcome to the KAMEHAME JAPAN Creator Program! 🇯🇵",
+        text: creatorWelcomeText(Boolean(claim.early)),
+        idempotencyKey: "kh-creator-welcome-" + key,
+      });
+      if (result === "sent") {
+        await db.run("UPDATE creator_welcome_log SET sent=unixepoch() WHERE recipient=?", [key]);
+      } else {
+        console.error("Creator welcome delivery failed", row.seq, result);
+      }
+      if (++attempts >= 10) return;
+    }
+    if (rows.length < 200) return;
+    cursor = rows[rows.length - 1].seq;
+    if (!cursor || seen.has(cursor)) throw Error("creator cursor did not advance");
+    seen.add(cursor);
+  }
+}
+
+export async function deliverCreatorMail(db: SqlDb, env: PortalMailEnv) {
+  if (env.KH_ENV === "staging" || !env.RESEND_API_KEY) return;
+  const outcomes = await Promise.allSettled([deliverReviewMail(db, env), welcomeCreators(db, env)]);
+  if (outcomes[0].status === "rejected") console.error("Creator review email failed");
+  if (outcomes[1].status === "rejected") console.error("Creator welcome email failed");
+}
+
 /** Only verified creator applications generate these events. Never send internal review notes. */
-export async function deliverCreatorMail(db:SqlDb,env:PortalMailEnv) {
+async function deliverReviewMail(db:SqlDb,env:PortalMailEnv) {
  if(env.KH_ENV==="staging"||!env.RESEND_API_KEY)return;
  const job=await office(db,{action:"mailClaim",actor:"scheduler"});
  if(!job.ok)throw Error("creator mail claim");
