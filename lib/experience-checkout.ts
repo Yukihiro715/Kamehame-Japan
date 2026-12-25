@@ -1,4 +1,4 @@
-import { lastAdvanceBookingDate, scheduleSeason } from "@/lib/booking-window";
+import { lastAdvanceBookingDate, scheduleSeason, isWeeklyClosed } from "@/lib/booking-window";
 import { sanitizeAttribution, type Attribution } from "@/lib/attribution";
 import { catalogFor, type Experience } from "@/lib/catalog";
 import { pricingFor, quote } from "@/lib/pricing";
@@ -183,7 +183,7 @@ export function checkoutSlotAvailable(x: Experience, date: string, time: string,
   if (a?.closed?.some(w => w.from <= w.to ? date.slice(5) >= w.from && date.slice(5) <= w.to : date.slice(5) >= w.from || date.slice(5) <= w.to)) return false;
   const weekday = d.getUTCDay();
   const weekend = weekday === 0 || weekday === 6;
-  if (a?.closedWeekdays?.includes(weekday) || season?.closedWeekdays?.includes(weekday) || (product.adultOnly && weekend) || (a?.weekendsOnly && !weekend) || (a?.openFrom && date < a.openFrom)) return false;
+  if (isWeeklyClosed(date, a?.closedWeekdays, a?.weeklyClosureMoves) || season?.closedWeekdays?.includes(weekday) || (product.adultOnly && weekend) || (a?.weekendsOnly && !weekend) || (a?.openFrom && date < a.openFrom)) return false;
   return true;
 }
 
