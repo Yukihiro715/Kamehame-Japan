@@ -69,3 +69,24 @@
 }
 .ops-workspace .pt-row input[type=checkbox]{width:18px;height:18px;flex:none}
 .ops-workspace .pt-card details p{margin-top:12px;overflow-wrap:anywhere}
+
+/* Keep the public site's slide-out menu width off the operations toolbar. */
+@media (max-width:760px) {
+  .ops-workspace .topbar .icon-button {
+    flex:0 0 44px;
+    width:44px;
+    height:44px;
+    overflow:visible;
+  }
+  .ops-workspace .topbar .top-right { flex:none }
+  .ops-workspace .topbar .breadcrumb {
+    min-width:0;
+    white-space:nowrap;
+    overflow:hidden;
+    font-size:12px;
+  }
+  .ops-workspace .topbar .breadcrumb span {
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+}
