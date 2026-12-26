@@ -161,7 +161,7 @@ test("Existing timer runs YouTube three times per hour and Instagram once, never
       all.push(...JSON.parse(init.body).values);
       appends++;return Response.json({});
     }
-    if(path.includes("開拓候補!A"))return Response.json({values:all.slice(-1)});
+    if(path.includes("開拓候補!A"))return Response.json({values:all.slice(-3)});
     if(init.method==="POST"){
       const body=JSON.parse(init.body);
       assert.ok(body.data.every(b=>b.range.startsWith("登録照合!")));
@@ -175,9 +175,18 @@ test("Existing timer runs YouTube three times per hour and Instagram once, never
     async(_,now,known)=>{
       assert.ok(known.has("youtube.com/UC"+"a".repeat(22)));
       yt++;
-      return [[String(now),"YouTube","sample","sample","1000","video","","",""]];
+      const sample=(link)=>[String(now),"YouTube","sample","sample","1000",link,"","",""];
+      return [sample("https://www.youtube.com/watch?v=12345678901"),
+        sample("https://www.youtube.com/watch?v=12345678902"),
+        sample("https://www.youtube.com/watch?utm_source=sample&v=12345678902"),
+        sample("https://www.instagram.com/reel/XYZ/?utm_source=sample"),
+        sample("https://www.instagram.com/reel/XYZ")];
     });
   const env={CREATOR_SHEET_ID:"fixture_only_1234567890",CREATOR_SHEETS_REFRESH_TOKEN:"dummy",CREATOR_YOUTUBE_KEY:"dummy",CREATOR_IG_USER_ID:"123",CREATOR_IG_TOKEN:"mock"};
   for(let i=0;i<12;i++){await run({},env);stamp+=300000}
   assert.deepEqual([yt,ig,appends],[3,1,1]);
+  assert.equal(all.length,3);
+  assert.ok(all[0][5].endsWith("12345678901"));
+  assert.ok(all[1][5].endsWith("12345678902"));
+  assert.ok(all[2][5].includes("instagram.com/reel/XYZ"));
 });
