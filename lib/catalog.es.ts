@@ -64,6 +64,10 @@ export const citiesEs: City[] = [
     slug: "tokushima", title: "Tokushima", jp: "徳島", img: "/images/city-tokushima.jpg",
     lead: "Tokushima, en la isla de Shikoku, son valles verdes y empinados, el río Yoshino y aldeas que siguen haciendo las cosas despacio. Empezamos en Handa, al pie del monte Tsurugi, donde unos fideeros le enseñan a separar a mano el somen colgado y a probarlo fresco.",
   },
+  {
+    slug: "yamaguchi", title: "Yamaguchi", jp: "山口", img: "/images/city-yamaguchi.jpg",
+    lead: "Yamaguchi ocupa el extremo occidental de Honshu, entre el mar de Japón y el mar Interior de Seto. Empezamos en Tonomi, un antiguo y tranquilo puerto de la costa de Hofu, donde un taller de índigo instalado en una casa casi centenaria le deja teñir tela en tinas fermentadas a la manera tradicional.",
+  },
 ];
 
 export const categoriesEs: Category[] = [
@@ -114,6 +118,8 @@ export const categoriesEs: Category[] = [
     lead: "El arte de reparar cerámica rota con laca y vestir la grieta de oro. Talleres con artesanos de kintsugi, desde una hora sin laca para familias hasta urushi auténtico y polvo de oro." },
   { slug: "metalwork", title: "Orfebrería", tag: "Arte y artesanía", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
     lead: "Kazari-kanagu, los herrajes cincelados y dorados de los templos, santuarios y altares de Japón. Sesiones en el banco de trabajo con los artesanos que los hacen: martillo, punzón y cobre." },
+  { slug: "dyeing", title: "Teñido con índigo", tag: "Arte y artesanía", mark: "藍", img: "/images/partner-listings/yamaguchi-indigo/dye-vat.webp",
+    lead: "Índigo natural, fermentado en la tina a la manera antigua. Talleres en los que tiñe la tela con sus propias manos y se la lleva a casa." },
   { slug: "pottery", title: "Cerámica", tag: "Arte y artesanía", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Cada horno de Japón tiene su propia arcilla, su esmalte y su azul. Siéntate al torno junto a un ceramista en activo, modela y pinta a mano, y recibe en casa lo que hiciste, cocido en ese mismo horno." },
 ];

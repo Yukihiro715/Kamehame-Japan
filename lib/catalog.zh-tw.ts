@@ -63,6 +63,10 @@ export const citiesZh: City[] = [
     slug: "tokushima", title: "德島", jp: "徳島", img: "/images/city-tokushima.jpg",
     lead: "德島位於四國，有陡峭翠綠的山谷、吉野川，以及至今仍慢工製作的山村。我們從劍山腳下的半田開始：在素麵職人身旁，親手分開垂掛的麵條，品嚐剛做好的生素麵。",
   },
+  {
+    slug: "yamaguchi", title: "山口", jp: "山口", img: "/images/city-yamaguchi.jpg",
+    lead: "山口位於本州最西端，夾在日本海與瀨戶內海之間。我們從防府的富海開始：在面向瀨戶內海的寧靜老港町，一間設於近百年老屋的藍染工房，讓您用傳統發酵建藍的染缸親手染布。",
+  },
 ];
 
 export const categoriesZh: Category[] = [
@@ -113,6 +117,8 @@ export const categoriesZh: Category[] = [
     lead: "以漆修補破損陶瓷、再以金裝飾接縫的技藝。與金繼職人共度的工作坊，從不使用漆、適合家庭的一小時，到使用真漆與純金粉的正統課程。" },
   { slug: "metalwork", title: "錺金具", tag: "藝術與工藝", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
     lead: "裝飾日本寺院、神社與佛壇的鏨刻鍍金金具「錺金具」。與製作金具的職人一起坐上工作台：鐵鎚、鏨與銅板。" },
+  { slug: "dyeing", title: "藍染", tag: "藝術與工藝", mark: "藍", img: "/images/partner-listings/yamaguchi-indigo/dye-vat.webp",
+    lead: "以傳統方式發酵建藍的天然藍染。親手染布並帶回家的體驗。" },
   { slug: "pottery", title: "陶藝", tag: "藝術與工藝", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "日本每座窯元都有自己的土、釉與青。在現役陶藝家身旁坐上轆轤，手捏、彩繪，作品在同一座窯燒成後寄到您手中。" },
 ];

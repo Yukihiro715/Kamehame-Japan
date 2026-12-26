@@ -6,7 +6,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata" | "tokushima";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata" | "tokushima" | "yamaguchi";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -474,6 +474,10 @@ export const cities: City[] = [
     slug: "tokushima", title: "Tokushima", jp: "徳島", img: "/images/city-tokushima.jpg",
     lead: "Tokushima, on the island of Shikoku, is steep green valleys, the Yoshino river and villages that still make things the slow way. We begin in Handa, below Mount Tsurugi, where a family of noodle makers has you part the hanging somen by hand and taste it fresh.",
   },
+  {
+    slug: "yamaguchi", title: "Yamaguchi", jp: "山口", img: "/images/city-yamaguchi.jpg",
+    lead: "Yamaguchi sits at the western tip of Honshu, between the Sea of Japan and the Seto Inland Sea. We begin in Tonomi, a quiet old port on the Inland Sea coast of Hofu, where an indigo studio in a house close to a hundred years old has you dye cloth in vats fermented the traditional way.",
+  },
 ];
 
 export const categories: Category[] = [
@@ -524,6 +528,8 @@ export const categories: Category[] = [
     lead: "The craft of mending broken ceramics with lacquer and dressing the seam in gold. Workshops with working kintsugi artisans, from a lacquer-free hour for families to real urushi and gold powder." },
   { slug: "metalwork", title: "Metalwork", tag: "Arts & crafts", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
     lead: "Kazari-kanagu, the chased and gilded metal fittings of Japan's temples, shrines and altars. Bench sessions with the artisans who make them: hammer, punch and copper." },
+  { slug: "dyeing", title: "Indigo dyeing", tag: "Arts & crafts", mark: "藍", img: "/images/partner-listings/yamaguchi-indigo/dye-vat.webp",
+    lead: "Natural indigo, fermented in the vat the old way. Workshops where you dye cloth with your own hands and take it home." },
   { slug: "pottery", title: "Pottery", tag: "Arts & crafts", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Every kiln in Japan has its own clay, its own glaze and its own blue. Sit at the wheel beside a working potter, build and paint by hand, and have what you made fired in that kiln and sent on to you." },
 ];
@@ -5387,6 +5393,113 @@ export const experiences: Experience[] = [
     itinerary: ["13:00 — Arrive at the factory", "13:15 — Through the factory", "13:50 — Part the noodles yourself", "14:20 — Fresh against dried", "15:00 — End of the visit"],
     goodToKnow: ["About 2 hours, weekdays from 13:00.", "Adults ¥5,000, children 3 to 12 ¥2,500, under 3 free.", "16 minutes by car from Awa-Handa station; free parking for five cars.", "Guided in Japanese; an interpreter can be arranged."],
     story: { heading: "Why this somen is thick", body: "By Japan's own standards a noodle this thick should be called hiyamugi, not somen. Handa is allowed the name because it has made it this way since the Edo period. One story says the boatmen of the Yoshino river made it for themselves rather than for sale: less work, and more filling. Whatever the reason, the valley kept it, and the bite is the point." },
+  },
+  {
+    // Indigo-dyeing workshop in Tonomi, Hofu, Yamaguchi. Brief from Richard
+    // (Slack, 2026-12-26); the description and photos come from the studio's
+    // own site, which it agreed we may use. Selling prices leave 20% of the
+    // selling price. The studio's name and address stay off the page, and
+    // the session outline and the interpreter's cost are provisional until
+    // the studio has seen the preview.
+    slug: "hofu-indigo-dyeing-workshop", city: "yamaguchi", category: "dyeing", bookingType: "request", status: "preview",
+    title: "Private Indigo Dyeing Workshop by the Sea in Hofu, Yamaguchi",
+    tagline: "About two hours at an indigo studio in a house close to a hundred years old in Tonomi, a seaside district of Hofu on the Seto Inland Sea. The vats are built the old way, from fermented indigo leaves and wood-ash lye. Work a T-shirt, a cotton scarf or a noren doorway curtain through the dye with your own hands and take it home. One group at a time, up to eight guests.",
+    overview: [
+      "Tonomi faces the Seto Inland Sea on the eastern edge of Hofu. It was once a port and a stop on the old San'yo road, and in the last years of the shogunate men bound for Kyoto left from here for Osaka in tobifune, fast boats developed from fishing craft. What stays with visitors now is the colour of the water: a deep blue with brightness inside it. The studio took that blue as its starting point.",
+      "It works in a house that has stood in Tonomi for close to a hundred years, renovated with its exterior kept and now an inn with an indigo workshop beside it. The dye is made by natural lye fermentation, the way indigo was built in Japan before synthetic dye: sukumo, indigo leaves that have been fermented, is mixed with lye drawn from ash and left to ferment in the vat. The studio describes cloth dyed this way as gentle on the skin and slow to fade, so it supplies only good natural fabrics, meant to be used for years.",
+      "The session is yours alone: the studio takes one group at a time. You lower the cloth into the vat, work the dye through it and watch the colour turn as it meets the air, and how deep the blue goes is your decision. No two pieces come out alike.",
+    ],
+    duration: "About 2 hours", price: "¥9,625", priceUnit: "person", group: "1–8 guests, one group at a time", ages: "Ages 5 and over; children below school age need an adult's hands-on help", area: "Tonomi, Hofu, Yamaguchi (18 minutes on foot from JR Tonomi Station)",
+    img: "/images/partner-listings/yamaguchi-indigo/dyed-shirts.webp", alt: "Indigo-dyed T-shirts on hangers above wrapping cloths and folded pieces in different depths of blue",
+    gallery: [
+      { img: "/images/partner-listings/yamaguchi-indigo/dye-vat.webp", alt: "Hands lowering a bundle of cloth into a dark indigo vat" },
+      { img: "/images/partner-listings/yamaguchi-indigo/drying-cloth.webp", alt: "Bright blue dyed cloth drying on a line, with the hills of Tonomi behind" },
+      { img: "/images/partner-listings/yamaguchi-indigo/sukumo-hands.webp", alt: "Two indigo-stained hands holding sukumo, the fermented indigo leaves the dye is made from" },
+      { img: "/images/partner-listings/yamaguchi-indigo/rinsing-cloth.webp", alt: "Hands rinsing a freshly dyed blue cloth under running water" },
+      { img: "/images/partner-listings/yamaguchi-indigo/dyed-cloths.webp", alt: "Folded cloths dyed from pale to deep indigo beside a bottle wrapped in blue cloth" },
+      { img: "/images/partner-listings/yamaguchi-indigo/old-house.webp", alt: "The tiled-roof house, close to a hundred years old, behind a pine in its gravel garden" },
+      { img: "/images/partner-listings/yamaguchi-indigo/tonomi-sea.webp", alt: "The blue Seto Inland Sea off Tonomi, with a yellow local train passing along the shore" },
+      { img: "/images/partner-listings/yamaguchi-indigo/tonomi-harbour.webp", alt: "Small fishing boats moored in the harbour at Tonomi under wooded hills" },
+    ],
+    galleryNote: "Photos from the studio.",
+    partySize: { min: 1, max: 8, default: 2 },
+    pricing: { plans: [{ id: "tee", regular: 9625 }, { id: "noren", regular: 23375 }], planNoun: "plan" },
+    planText: {
+      tee: { label: "T-shirt or cotton scarf", name: "T-shirt or cotton scarf", performers: "About 2 hours · cloth included", blurb: "Dye a cotton T-shirt or a cotton scarf in the indigo vat. Tell us which one, and the T-shirt size, in the notes. It is yours to take home." },
+      noren: { label: "Noren", name: "Noren (doorway curtain)", performers: "About 2 hours · cloth included", blurb: "Dye a noren, the split cloth curtain that hangs in Japanese doorways. A larger piece, with more cloth to work through the vat. It is yours to take home." },
+    },
+    plansLead: "Choose what to dye in the booking box. Prices are per person, tax included, with the cloth. Everyone in your group takes the same plan; tell us in the notes if you would like to mix them. The studio also keeps stoles, handkerchiefs and other pieces to dye: ask in the notes and we will quote.",
+    availability: { daily: true, startTimes: ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"], defaultTime: "10:00", cutoffDays: 7, cutoffTime: "18:00" },
+    timeLabel: "Preferred start time",
+    availabilityNote: "Open most days of the year, with a start between 10:00 and 16:00. The studio takes one group per session, so we check the day and time you would like with it and confirm in our reply. Requests close seven days before.",
+    scheduleNote: "An outline of the two hours. The dyers set the pace on the day, and the order can change with the piece you choose.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "In Japanese; our interpreter comes with your group",
+    skipSiteFaq: true,
+    map: { lat: 34.0487, lng: 131.6392, zoom: 14 },
+    mapNote: "The pin marks JR Tonomi Station on the Sanyo Main Line. The studio is about 18 minutes on foot from there, and a pick-up from the station can be arranged if you tell us in advance. The exact address comes with your confirmation.",
+    cancellation: "Free cancellation up to 8 days before your session. From 7 to 2 days before, the fee is 20% of the price; on the day before, 50%; on the day and for no-shows, 100%. If the studio has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 8, rate: 0 }, { until: 2, rate: 20 }, { until: 1, rate: 50 }, { until: 0, rate: 100 }],
+    includedShort: "Cloth and natural indigo dye · Use of the studio · What you dye is yours",
+    highlights: [
+      { icon: "brush", title: "A vat built the old way", body: "Fermented indigo leaves and lye from ash, left to ferment in the vat. It is how indigo was dyed in Japan before synthetic dye, and it gives the deep colour known abroad as Japan Blue." },
+      { icon: "spark", title: "Your hands in the dye", body: "You work the cloth through the vat yourself and decide how deep the blue goes. Every piece comes out different." },
+      { icon: "group", title: "One group at a time", body: "The studio takes a single booking per session, from one guest to eight. For two hours the workshop is yours." },
+    ],
+    included: [
+      "The piece you dye: a T-shirt or a cotton scarf, or a noren",
+      "Natural indigo dye and the use of the studio",
+      "Guidance from the studio's dyers",
+      "Tax included",
+    ],
+    notIncluded: [
+      "An interpreter (the dyers speak Japanese; we arrange one who comes with your group and quote it with your request)",
+      "Transport to Tonomi",
+      "Anything you buy from the studio's gallery of dyed work",
+    ],
+    addOns: [
+      { id: "interpreter", name: "English interpreter for your group", description: "The dyers teach in Japanese. We arrange an interpreter who comes to the studio with you and stays for the session. Quoted with your request." },
+    ],
+    schedule: [
+      { time: "0:00", title: "Arrive and meet the indigo", body: "The dyers show you the vat and the sukumo it is made from, and explain how natural lye fermentation works.", img: "/images/partner-listings/yamaguchi-indigo/sukumo-hands.webp" },
+      { time: "0:20", title: "Choose and prepare your piece", body: "Take the T-shirt, scarf or noren you will dye and get it ready for the vat." },
+      { time: "0:30", title: "Dye", body: "Lower the cloth into the indigo and work the dye through it by hand. The colour changes as the cloth meets the air, and you repeat until the blue is as deep as you want.", img: "/images/partner-listings/yamaguchi-indigo/dye-vat.webp" },
+      { time: "1:30", title: "Rinse and finish", body: "Wash the piece in running water and open it out to see what you have made.", img: "/images/partner-listings/yamaguchi-indigo/rinsing-cloth.webp" },
+      { time: "2:00", title: "End of the session", body: "Your piece goes home with you.", img: "/images/partner-listings/yamaguchi-indigo/drying-cloth.webp" },
+    ],
+    venue: {
+      known: ["An indigo studio beside a renovated house close to a hundred years old, in Tonomi on the Seto Inland Sea coast of Hofu, Yamaguchi", "About 18 minutes on foot from JR Tonomi Station on the Sanyo Main Line; a pick-up from the station can be arranged in advance", "Wear clothes you do not mind staining. There is nothing else to bring", "From age 5; children below school age dye with an adult's hands-on help"],
+      afterBooking: ["The studio's address", "Directions from the station, and the pick-up if you asked for one", "A contact number for the day"],
+      img: "/images/partner-listings/yamaguchi-indigo/old-house.webp", alt: "The house in Tonomi where the studio works, behind a pine in its garden", caption: "none",
+    },
+    replyNote: "We reply after the studio confirms your day and time; usually within 48 hours",
+    notesLabel: "What each of you will dye, T-shirt sizes, children's ages (optional)",
+    notesHint: "e.g. two T-shirts (M and L) and one scarf; a child of six comes with us; we would like the interpreter",
+    flow: [
+      { title: "Choose a day and a time", body: "Choose what to dye, pick the day and start time you would like, at least seven days ahead, and tell us how many of you will take part." },
+      { title: "We check with the studio", body: "The studio takes one group per session, so we ask about your slot and reply, usually within 48 hours, with the price including the interpreter if you need one." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address comes with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "Per person, tax included: ¥9,625 to dye a T-shirt or a cotton scarf, and ¥23,375 to dye a noren. Both include the cloth, the dye and the two hours in the studio. The interpreter is quoted separately with your request." },
+      { q: "Do I need an interpreter?", a: "The dyers speak Japanese only. If nobody in your group does, add the interpreter: we arrange one who comes with you for the whole session and quote the cost in our reply." },
+      { q: "What kind of indigo is it?", a: "Natural indigo built by lye fermentation, the traditional Japanese method. Sukumo, fermented indigo leaves, is mixed with lye drawn from ash and fermented in the vat. No synthetic dye is used." },
+      { q: "What do I take home?", a: "The piece you dyed: a T-shirt, a cotton scarf or a noren, depending on your plan." },
+      { q: "Can I dye something else?", a: "The studio also keeps stoles, handkerchiefs and other pieces. Tell us what you have in mind in the notes and we will check and quote." },
+      { q: "Can children take part?", a: "Yes, from age 5, at the same price. Children below school age need an adult working alongside them at the vat." },
+      { q: "How many of us can come?", a: "From one guest to eight. The studio takes one group at a time, so the session is private to you." },
+      { q: "What should I wear?", a: "Clothes you do not mind staining; indigo marks do not wash out easily. There is nothing you need to bring." },
+      { q: "When does it run?", a: "Most days of the year, starting between 10:00 and 16:00. We confirm the day and time with the studio for each request, and requests close seven days before." },
+      { q: "How do I get there?", a: "Tonomi is on the JR Sanyo Main Line, between Hofu and Tokuyama. The studio is about 18 minutes on foot from Tonomi Station, and a pick-up from the station can be arranged if you tell us in advance." },
+      { q: "What is the cancellation policy?", a: "Free up to 8 days before. From 7 to 2 days before, 20% of the price; the day before, 50%; on the day and for no-shows, 100%." },
+      { q: "How does booking work?", a: "Choose a day and a time at least seven days ahead and send a request; it costs nothing. We confirm with the studio and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["See the vat and the fermented indigo leaves the dye is made from", "Work a T-shirt, a scarf or a noren through the indigo with your own hands", "Decide how deep the blue goes", "Rinse it, open it out and take it home"],
+    master: { title: "Your teachers", bio: "The dyers of an indigo studio in Tonomi, on the Seto Inland Sea coast of Hofu. They keep vats of natural indigo built by lye fermentation, dye and sell their own work, and open the studio to one group of visitors at a time.", quote: "" },
+    itinerary: ["0:00 — Arrive and meet the indigo", "0:20 — Choose and prepare your piece", "0:30 — Dye", "1:30 — Rinse and finish", "2:00 — End of the session"],
+    goodToKnow: ["About 2 hours, cloth and dye included.", "1–8 guests, one group at a time. From age 5.", "Most days, starting 10:00–16:00; request at least seven days ahead.", "In Japanese; we arrange an interpreter who comes with you.", "Wear clothes you do not mind staining."],
+    story: { heading: "The blue of this coast", body: "Tonomi is a small place: a harbour of fishing boats, a railway that runs along the water, a beach that fills in summer. People come for the colour of the sea, and the studio dyes with a blue that answers it. Two hours here give you something made by your own hands and a quiet stretch of the Inland Sea that few visitors to Japan reach." },
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute

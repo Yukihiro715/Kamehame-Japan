@@ -15,6 +15,18 @@ export function CancellationTable({ exp, text, lang }: { exp: Pick<Experience, "
           {tiers.map((tier, i, all) => {
             const prev = i > 0 ? all[i - 1].until - 1 : undefined;
             let when = prev === undefined ? D.cancelFreeUntil(tier.until) : tier.until > 0 ? D.cancelBetween(prev, tier.until) : D.cancelFromDays(prev);
+            if (prev !== undefined && prev === tier.until) {
+              // A one-day step ("the day before", "on the day") is not a range.
+              const one: Record<Lang, [string, string, (n: number) => string]> = {
+                en: ["On the day, including no-shows", "The day before", (n) => `${n} days before`],
+                ko: ["당일 및 노쇼", "전날", (n) => `${n}일 전`],
+                ja: ["当日・無連絡不参加", "前日", (n) => `${n}日前`],
+                fr: ["Le jour même, y compris en cas d’absence", "La veille", (n) => `${n} jours avant`],
+                es: ["El mismo día, incluida la no presentación", "El día anterior", (n) => `${n} días antes`],
+                "zh-tw": ["當天，包含未到場", "前一天", (n) => `前 ${n} 天`],
+              };
+              when = prev === 0 ? one[lang][0] : prev === 1 ? one[lang][1] : one[lang][2](prev);
+            }
             if (exp.cancellationCutoffTime && tiers.length === 2) {
               const days = tiers[0].until;
               const time = exp.cancellationCutoffTime;

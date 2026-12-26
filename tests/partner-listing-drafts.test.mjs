@@ -404,18 +404,28 @@ test('the Tokushima somen factory visit is a preview page with adult and child p
   assert.ok(!home.includes('href="/en/tokushima/"'), 'Tokushima is hidden until the visit is live');
 });
 
-test('the Hofu indigo-dyeing draft shows the two proposed course prices and keeps the studio private', async () => {
-  for (const lang of ['en', 'ja']) {
-    const res = await render(`/previews/partner-listings/hofu-indigo-dyeing-workshop/?lang=${lang}`);
-    assert.equal(res.status, 200, lang);
+test('the Hofu indigo-dyeing workshop is a preview page with two plan prices and no studio identity', async () => {
+  const studio = /藍間|AIMA|aima\.tonomi|tonomi\.or\.jp|野田西村|Nishimura|富海９８８|富海988|747-1111|TONOBL/i;
+  for (const lang of ['en', 'ja', 'zh-tw', 'ko']) {
+    const path = `/${lang}/yamaguchi/hofu-indigo-dyeing-workshop/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
     const html = await res.text();
-    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
-    assert.match(html, /noindex/, `${lang} unlisted`);
-    assert.ok(!html.includes('<form'), `${lang} no booking form`);
-    for (const price of ['¥9,625', '¥23,375']) assert.ok(text.includes(price), `${lang} price ${price}`);
-    assert.doesNotMatch(text, /7,700|18,700/, `${lang} the studio's own prices stay internal`);
-    assert.doesNotMatch(text, /藍間|AIMA|aima\.tonomi|tonomi\.or\.jp/i, `${lang} studio identity stays private`);
-    assert.ok(text.includes(lang === 'ja' ? 'コースと料金' : 'Courses and prices'), `${lang} courses, not tickets`);
-    assert.ok(text.includes(lang === 'ja' ? '20％' : '20%'), `${lang} cancellation terms`);
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the studio confirms`);
+    for (const price of ['¥9,625', '¥23,375']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.doesNotMatch(text, /7,700|18,700/, `${path} the studio's own prices stay internal`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    for (const plan of ['tee', 'noren']) assert.match(html, new RegExp(`name="bk-plan"[^>]*value="${plan}"`), `${path} plan ${plan}`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, studio, `${path} studio identity stays private`);
   }
+  const ja = (await (await render('/ja/yamaguchi/hofu-indigo-dyeing-workshop/')).text()).replace(/<[^>]+>/g, ' ');
+  for (const term of ['7日前〜2日前', '前日', '当日・無連絡不参加']) assert.ok(ja.includes(term), `ja cancellation step ${term}`);
+  const en = (await (await render('/en/yamaguchi/hofu-indigo-dyeing-workshop/')).text()).replace(/<[^>]+>/g, ' ');
+  for (const term of ['7 to 2 days before', 'The day before', 'On the day, including no-shows']) assert.ok(en.includes(term), `en cancellation step ${term}`);
+  assert.equal((await render('/previews/partner-listings/hofu-indigo-dyeing-workshop/?lang=ja')).status, 404, 'the interim draft is gone');
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/yamaguchi/"'), 'Yamaguchi is hidden until the workshop is live');
 });
