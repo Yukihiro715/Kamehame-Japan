@@ -89,6 +89,10 @@ export default async function ArticlePage({ params }: Props) {
   const rest = teaGuide && lang === "en"
     ? c.body.slice(c.body.findIndex((item) => item === "## Decide what the visit should include"))
     : c.body;
+  const creditsLabel = article.slug === "haneda-airport-wrong-terminal" ? {
+    ja: "写真クレジット", en: "Photo credits", es: "Créditos de las fotos",
+    fr: "Crédits photo", "zh-tw": "照片來源", ko: "사진 출처",
+  }[lang] : null;
   const body = teaGuide ? [...higashiyamaTeaComparison(lang), ...rest] : rest;
   // Preserve existing deep links when inserting illustrations.
   let figures = 0;
@@ -178,7 +182,7 @@ export default async function ArticlePage({ params }: Props) {
           <h1>{c.title}</h1>
           <aside className={styles.brief}><small>{ui.brief} · {info.tags.join(" / ")}</small>{info.tip}</aside>
           {info.tip !== c.standfirst && <p className="detail-tagline">{c.standfirst}</p>}
-          {article.editorial && <p className="journal-image-note">{inlineLinks(article.editorial.imageCaption)}</p>}
+          {article.editorial && !creditsLabel && <p className="journal-image-note">{inlineLinks(article.editorial.imageCaption)}</p>}
           {headings.length > 0 && <Contents items={headings} label={J.contents} hint={ui.jump} />}
 
           <div className={["kyoto-geisha-maiko-photos", "haneda-airport-wrong-terminal", "himeji-castle-and-kendo-in-one-day", "japan-plug-adapter-and-100v", "osaka-dotonbori-ramen-class-times", "missed-nozomi-shinkansen-tokyo"].includes(article.slug) ? `article-body ${styles.stableAnchors}` : "article-body"}>
@@ -217,13 +221,13 @@ export default async function ArticlePage({ params }: Props) {
               if (block.type === "figure") return (
                 <figure key={i} style={{ margin: "1.7rem auto", maxWidth: block.width === 500 ? 390 : block.width }}>
                   <img src={block.src} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", height: "auto" }} />
-                  <figcaption style={{ fontSize: "0.9rem", lineHeight: 1.65, marginTop: 10 }}>
+                  {!creditsLabel && <figcaption style={{ fontSize: "0.9rem", lineHeight: 1.65, marginTop: 10 }}>
                     {block.caption}
                     <small style={{ display: "block", marginTop: 4, overflowWrap: "anywhere" }}>
                       <a style={{ textDecoration: "underline" }} href={block.source}>{block.credit} · Wikimedia Commons</a>
                       {" · "}{block.license ? <a style={{ textDecoration: "underline" }} href={`https://creativecommons.org/licenses/by-sa/${block.license}/`}>CC BY-SA {block.license}</a> : "Public domain"}
                     </small>
-                  </figcaption>
+                  </figcaption>}
                 </figure>
               );
               if (block.type === "example") {
@@ -272,6 +276,21 @@ export default async function ArticlePage({ params }: Props) {
               );
             })}
           </div>
+
+          {creditsLabel && article.editorial && (
+            <details style={{ fontSize: "0.875rem", lineHeight: 1.6, overflowWrap: "anywhere" }}>
+              <summary style={{ cursor: "pointer", padding: "12px 0" }}>{creditsLabel}</summary>
+              <ul style={{ paddingInlineStart: "1.25rem" }}>
+                <li>{inlineLinks(article.editorial.imageCaption.split(" · ").slice(0, 2).join(" · "))}</li>
+                {body.map(block => typeof block !== "string" && block.type === "figure" && (
+                  <li key={block.src}>
+                    {block.alt} · <a className="underlined-link" href={block.source}>{block.credit} / Wikimedia Commons</a>
+                  </li>
+                ))}
+              </ul>
+              <div>{inlineLinks(article.editorial.imageCaption.split(" · ").slice(2).join(" · "))}</div>
+            </details>
+          )}
 
           {compared.length > 0 && <div className="article-table-scroll" role="region" aria-label={c.title} tabIndex={0}>
             <table className="article-table" aria-label={c.title}><thead><tr><th scope="col">{T.articleRelatedH}</th><th scope="col">{FACT_COPY[lang].area}</th><th scope="col">{FACT_COPY[lang].duration}</th><th scope="col">{FACT_COPY[lang].language}</th><th scope="col">{FACT_COPY[lang].ages}</th><th scope="col">{FACT_COPY[lang].price}</th></tr></thead>
