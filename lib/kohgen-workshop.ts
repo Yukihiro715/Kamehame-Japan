@@ -7,180 +7,180 @@ const copy = {
     "東京・上野桜木",
     "1937年創業のお香専門店、香源の上野店で、香原料を調合したり、香木の香りを聞き分けたり。初めての方もお一人から参加できます。",
     "お香づくり",
-    "香原料とオイルを調合し、線香やコーン、渦巻きなど、お好みの形に仕上げます。",
+    "お線香は白檀や沈香などの天然香料だけで調合するか、約24種類のオイルから選んで作れます。",
     "匂い袋づくり",
     "着物や帯の生地を使った袋に、好みの香りを詰めて2つ作ります。",
     "練香づくり",
     "季節のレシピや戦国武将にちなんだ香りを選び、沈香をベースに練り合わせます。",
     "香木の焚き比べ",
     "「源氏香」の楽しみ方で、伽羅を含む5つの香木の違いを聞き分けます。",
-    "下記から1講座を選択。各講座の税込仮価格は1名9,625円です。",
-    "価格は最終確認前です。現在は予約を受け付けていません。",
-    "水〜土曜の16時開始。ご予約は3日前まで。先約がある場合は同じ講座に相席となることがあります。",
+    "一般9,625円、学生（小学生〜高校生）8,250円。未就学児は事前にご相談ください。",
+    "確認用ページです。現在は予約を受け付けていません。",
+    "水〜土曜16時開始。先約がある場合は同じ講座での相席となることがあります。",
     "英語（一部翻訳機を使用）",
-    "3日前まで無料、以降100％（締切時刻は確認中）。",
+    "予約・無料キャンセルは体験日の3日前の16:00（日本時間）まで。以降のキャンセル料は100％です。",
     "講座と材料費",
     "香炉・香立",
-    "香原料を前に講師の説明を聞く参加者",
-    "小瓶に並ぶ色とりどりの香原料",
-    "器の中で香原料を混ぜる参加者",
-    "写真はイメージです。撮影店舗を確認中です。",
+    "色とりどりの紐と手作りの匂い袋",
+    "乳鉢で香原料を混ぜる様子",
+    "机に香原料と乳鉢が並ぶ教室",
+    "一般9,625円、学生（小学生〜高校生）8,250円。未就学児は事前にご相談ください。",
     "1〜8名",
     "約60〜90分",
     "分",
     "香源 上野店で選んだ講座を体験",
     "講座終了",
-    "年齢条件は確認中"
+    "小学生以上（未就学児は要相談）"
   ],
   "en": [
     "Japanese Incense Workshop at Kohgen in Ueno",
     "Ueno Sakuragi, Tokyo",
     "Blend your own incense or learn to distinguish fragrant woods at Kohgen, an incense specialist founded in 1937. The Ueno shop welcomes beginners and solo visitors.",
     "Incense making",
-    "Mix aromatic ingredients with oils and shape your incense into sticks, cones or coils.",
+    "Make incense sticks using only natural ingredients such as sandalwood and agarwood, or choose from about 24 scented oils.",
     "Scented sachets",
     "Fill two pouches made from kimono or obi fabric with a blend of your own.",
     "Kneaded incense",
     "Knead an agarwood blend using a seasonal recipe or one inspired by a Japanese warlord.",
     "Aromatic wood comparison",
     "Compare five woods including kyara in an exercise inspired by the traditional Genji-kō scent game.",
-    "Choose one workshop. Proposed price per person including tax is ¥9,625.",
-    "Price pending final approval. Bookings are closed.",
-    "Wednesday to Saturday at 4 pm. Request at least three days ahead. If others have already booked, you may join their chosen workshop.",
+    "Standard ¥9,625. Elementary through high school students ¥8,250. Please ask in advance about preschool children.",
+    "Preview only. Bookings are closed.",
+    "Wednesday to Saturday at 4 pm. You may join a group already booked for the same workshop.",
     "English, sometimes with a translation device",
-    "Free until three days before, then 100%. Exact cut-off time pending.",
+    "Book or cancel free of charge by 4 pm Japan time three days before your visit. A 100% cancellation fee applies after that.",
     "Instruction and materials",
     "Incense burners and holders",
-    "Instructor showing participants a tray of incense materials",
-    "A row of glass jars filled with aromatic ingredients",
-    "Participants mixing aromatic ingredients in bowls",
-    "Illustrative photos. Location pending confirmation.",
+    "Handmade sachets and colourful cords",
+    "Blending aromatics in a mortar",
+    "Workshop table with incense ingredients and a mortar",
+    "Standard ¥9,625. Elementary through high school students ¥8,250. Please ask in advance about preschool children.",
     "1–8 guests",
     "60–90 min",
     " min",
     "Join your chosen workshop at Kohgen Ueno",
     "Workshop ends",
-    "Age requirements pending"
+    "Elementary school and up. Ask about younger children."
   ],
   "es": [
     "Taller de incienso japonés en Kohgen, Ueno",
     "Ueno Sakuragi, Tokio",
     "Crea tu propia mezcla o aprende a distinguir maderas aromáticas en la tienda de Ueno de Kohgen, especialista en incienso desde 1937. Puedes venir sin experiencia y en solitario.",
     "Elaboración de incienso",
-    "Combina ingredientes aromáticos y aceites para formar varillas, conos o espirales.",
+    "Para las varillas, usa solo ingredientes naturales como sándalo y madera de agar o elige entre unos 24 aceites.",
     "Saquitos aromáticos",
     "Rellena dos saquitos de tela de kimono u obi con tu propia mezcla.",
     "Incienso amasado",
     "Amasa madera de agar con una receta de temporada o inspirada en un señor feudal japonés.",
     "Comparación de maderas",
     "Distingue cinco maderas, incluida la kyara, siguiendo el juego de aromas Genji-kō.",
-    "Elige un taller. Precio provisional de ¥9,625 por persona con impuestos.",
-    "Precio pendiente de aprobación. Reservas cerradas.",
-    "De miércoles a sábado a las 16 h. Solicita con tres días de antelación. Si hay otra reserva, podrás unirte al taller elegido por ese grupo.",
+    "General ¥9,625. De primaria a bachillerato ¥8,250. Consulta antes si vienes con niños de preescolar.",
+    "Vista previa. Reservas cerradas.",
+    "De miércoles a sábado a las 16:00. Puedes compartir el taller con otro grupo.",
     "Inglés, a veces con traductor electrónico",
-    "Gratis hasta tres días antes. Después, 100 %. Hora límite por confirmar.",
+    "Reserva y cancelación gratuita hasta las 16:00 de Japón tres días antes. Después se cobra el 100 %.",
     "Clase y materiales",
     "Quemador y soporte de incienso",
-    "La instructora explica los ingredientes del incienso",
-    "Frascos de ingredientes aromáticos",
-    "Participantes mezclando aromas en cuencos",
-    "Fotos ilustrativas. Local por confirmar.",
+    "Saquitos y cordones de colores",
+    "Mezcla de aromas en mortero",
+    "Mesa con ingredientes y mortero",
+    "General ¥9,625. De primaria a bachillerato ¥8,250. Consulta antes si vienes con niños de preescolar.",
     "1–8 personas",
     "60–90 min",
     " min",
     "Taller elegido en Kohgen Ueno",
     "Fin del taller",
-    "Edad por confirmar"
+    "Desde primaria. Consultar para preescolar."
   ],
   "fr": [
     "Atelier d’encens japonais chez Kohgen à Ueno",
     "Ueno Sakuragi, Tokyo",
     "Composez un parfum ou apprenez à distinguer les bois odorants chez Kohgen, spécialiste de l’encens depuis 1937. La boutique d’Ueno accueille les débutants et les personnes seules.",
     "Fabrication d’encens",
-    "Mélangez huiles et matières aromatiques puis façonnez bâtonnets, cônes ou spirales.",
+    "Pour les bâtonnets, utilisez uniquement des ingrédients naturels comme le santal et le bois d’agar ou choisissez parmi environ 24 huiles.",
     "Sachets parfumés",
     "Garnissez deux sachets en tissu de kimono ou d’obi avec votre mélange.",
     "Encens pétri",
     "Pétrissez une pâte de bois d’agar selon une recette de saison ou inspirée d’un seigneur japonais.",
     "Bois odorants",
     "Comparez cinq bois dont le kyara selon le jeu olfactif du Genji-kō.",
-    "Choisissez un atelier. Tarif provisoire de 9 625 ¥ TTC par personne.",
-    "Tarif à confirmer. Réservations fermées.",
-    "Du mercredi au samedi à 16 h. Demande au moins trois jours avant. En cas de réservation existante, vous pourrez rejoindre l’atelier déjà choisi.",
+    "Tarif normal 9 625 ¥. Du primaire au lycée 8 250 ¥. Nous consulter pour les enfants en maternelle.",
+    "Aperçu. Réservations fermées.",
+    "Du mercredi au samedi à 16 h. Vous pourrez partager le même atelier avec un autre groupe.",
     "Anglais avec traducteur électronique si besoin",
-    "Sans frais jusqu’à trois jours avant, puis 100 %. Heure limite à confirmer.",
+    "Réservation et annulation gratuite jusqu’à 16 h au Japon trois jours avant la séance. Ensuite, frais de 100 %.",
     "Cours et matériel",
     "Brûle-encens et porte-encens",
-    "L’animatrice présente les ingrédients de l’encens",
-    "Flacons remplis de matières aromatiques",
-    "Participants mélangeant les ingrédients dans des bols",
-    "Photos indicatives. Lieu à confirmer.",
+    "Sachets parfumés et cordons colorés",
+    "Mélange des aromates au mortier",
+    "Table avec ingrédients et mortier",
+    "Tarif normal 9 625 ¥. Du primaire au lycée 8 250 ¥. Nous consulter pour les enfants en maternelle.",
     "1 à 8 personnes",
     "60 à 90 min",
     " min",
     "Atelier choisi chez Kohgen Ueno",
     "Fin de l’atelier",
-    "Âge à confirmer"
+    "Dès le primaire. Sur demande pour les plus jeunes."
   ],
   "zh-tw": [
     "上野香源・日本製香體驗",
     "東京・上野櫻木",
     "在創立於1937年的香源上野店，親手調配香氣，或細辨香木的差異。初學者與獨自旅行的旅客都能參加。",
     "製香",
-    "混合香料與精油，做成線香、錐香或盤香。",
+    "製作線香可只用白檀、沉香等天然香料，也可從約24種香氛油中挑選調配。",
     "製作香包",
     "用和服或腰帶布料製成的小袋，裝入自己調配的香料，做成兩個香包。",
     "製作練香",
     "以沉香為基底，選擇季節配方或以戰國武將為靈感的香氣揉製。",
     "品聞香木",
     "以源氏香的玩法比較包含伽羅在內的五種香木。",
-    "四選一，每人暫定含稅價為9,625日圓。",
-    "價格待最終確認，目前尚未開放預約。",
-    "週三至週六16點開始，請至少提前3天預約。若已有其他預約，可能須參加相同課程。",
+    "一般每人9,625日圓，國小至高中生每人8,250日圓。學齡前兒童請事先洽詢。",
+    "此為預覽頁面，尚未開放預約。",
+    "週三至週六16:00開始，可能與其他旅客一起參加相同課程。",
     "英語，部分使用翻譯機",
-    "3天前可免費取消，之後收取全額。截止時間待確認。",
+    "預約及免費取消期限為體驗日前3天日本時間16:00，逾時取消收取全額費用。",
     "課程與材料",
     "香爐與香座",
-    "講師向學員介紹香料",
-    "玻璃小瓶中的各種香料",
-    "學員用碗調配香料",
-    "照片僅供參考，拍攝分店待確認。",
+    "彩色繫繩和手作香包",
+    "在研缽裡調和香料",
+    "教室桌上的香料與研缽",
+    "一般每人9,625日圓，國小至高中生每人8,250日圓。學齡前兒童請事先洽詢。",
     "1至8人",
     "約60至90分鐘",
     "分鐘",
     "於香源上野店體驗所選課程",
     "課程結束",
-    "年齡限制待確認"
+    "國小以上（學齡前請先洽詢）"
   ],
   "ko": [
     "우에노 고겐에서 즐기는 일본 향 체험",
     "도쿄 우에노사쿠라기",
     "1937년에 문을 연 향 전문점 고겐의 우에노점에서 나만의 향을 조합하거나 향목의 차이를 느껴 보세요. 처음이거나 혼자여도 참여할 수 있습니다.",
     "향 만들기",
-    "향 재료와 오일을 섞어 막대, 원뿔 또는 나선 모양으로 만듭니다.",
+    "선향은 백단과 침향 등 천연 향료만으로 만들거나 약 24종의 오일 중에서 골라 조향할 수 있습니다.",
     "향주머니 만들기",
     "기모노나 오비 원단으로 만든 주머니 두 개에 직접 배합한 향을 담습니다.",
     "반죽 향 만들기",
     "침향을 바탕으로 계절별 조합이나 전국시대 무장에게서 영감을 받은 향을 반죽합니다.",
     "향목 비교",
     "겐지코 놀이 방식으로 가라를 포함한 향목 다섯 가지를 비교합니다.",
-    "한 강좌를 선택하세요. 세금 포함 1인 예정가는 9,625엔입니다.",
-    "가격은 최종 확인 전이며 아직 예약을 받지 않습니다.",
-    "수요일부터 토요일 오후 4시 시작. 3일 전까지 신청해 주세요. 먼저 예약한 팀과 같은 강좌에 참여할 수 있습니다.",
+    "일반 9,625엔, 초등학생부터 고등학생까지 8,250엔입니다. 미취학 아동은 사전에 문의해 주세요.",
+    "미리보기 페이지로 현재 예약은 받지 않습니다.",
+    "수요일부터 토요일까지 16시에 시작합니다. 같은 강좌의 다른 참가자와 함께할 수 있습니다.",
     "영어, 일부 번역기 사용",
-    "3일 전까지 무료, 이후 전액 부과. 마감 시각 확인 중.",
+    "예약 및 무료 취소는 체험 3일 전 일본 시간 16시까지입니다. 이후 취소 수수료는 100%입니다.",
     "강습 및 재료비",
     "향로 및 향꽂이",
-    "향 재료를 설명하는 강사와 참가자들",
-    "유리병에 담긴 향 재료",
-    "그릇에 향 재료를 섞는 참가자들",
-    "예시 사진이며 촬영 지점을 확인 중입니다.",
+    "색색의 끈과 손수 만든 향주머니",
+    "절구에 향 재료를 섞는 모습",
+    "향 재료와 절구가 놓인 강의실",
+    "일반 9,625엔, 초등학생부터 고등학생까지 8,250엔입니다. 미취학 아동은 사전에 문의해 주세요.",
     "1~8명",
     "약 60~90분",
     "분",
     "고겐 우에노점에서 선택한 강좌 체험",
     "강좌 종료",
-    "연령 조건 확인 중"
+    "초등학생 이상 (미취학 아동은 문의)"
   ]
 } as const;
 
@@ -188,7 +188,7 @@ const copy = {
 // Direct-booking discounts, payment and cancellation terms do not apply here.
 const guide = {
   "ja": {
-    "intro": "白檀や沈香の香りを試しながら、どんな香りを持ち帰りたいか考えてみてください。お線香なら約25種類のオイルから選んで調合し、匂い袋なら桂皮や丁子などを組み合わせます。どの講座にも季節の話を交えた短い解説があります。",
+    "intro": "お線香は白檀や沈香などの天然香料だけで調合するか、約24種類のオイルから選んで作れます。 英語の講義では、日本のお香の歴史を学びます。",
     "questions": [
       {
         "q": "お香は初めてです。一人でも参加できますか？",
@@ -216,7 +216,7 @@ const guide = {
       },
       {
         "q": "子どもも参加できますか？",
-        "a": "小学生は保護者と一緒にご参加ください。未就学児の受け入れや学生料金は、年齢と希望講座を添えて事前にご相談ください。"
+        "a": "一般9,625円、学生（小学生〜高校生）8,250円。未就学児は事前にご相談ください。"
       },
       {
         "q": "最寄り駅はどこですか？",
@@ -229,7 +229,7 @@ const guide = {
     ]
   },
   "en": {
-    "intro": "Try the scents of sandalwood and agarwood. For incense, choose from around 25 oils to create your blend. For sachets, explore notes such as cinnamon bark and clove. Every workshop includes a short talk on a seasonal theme.",
+    "intro": "Make incense sticks using only natural ingredients such as sandalwood and agarwood, or choose from about 24 scented oils. The English talk focuses on the history of incense in Japan.",
     "questions": [
       {
         "q": "Can I join alone with no experience?",
@@ -257,7 +257,7 @@ const guide = {
       },
       {
         "q": "Can children take part?",
-        "a": "Elementary school children must join with a parent or guardian. For younger children or student rates, please share the age and preferred workshop in advance."
+        "a": "Standard ¥9,625. Elementary through high school students ¥8,250. Please ask in advance about preschool children."
       },
       {
         "q": "Which station is closest?",
@@ -270,7 +270,7 @@ const guide = {
     ]
   },
   "fr": {
-    "intro": "Découvrez le santal et le bois d’agar. Pour l’encens, choisissez parmi environ 25 huiles. Pour les sachets, explorez la cannelle ou le girofle. Chaque atelier comprend une courte présentation liée à la saison.",
+    "intro": "Pour les bâtonnets, utilisez uniquement des ingrédients naturels comme le santal et le bois d’agar ou choisissez parmi environ 24 huiles. L’exposé en anglais porte sur l’histoire de l’encens au Japon.",
     "questions": [
       {
         "q": "Puis-je venir seul sans expérience ?",
@@ -298,7 +298,7 @@ const guide = {
       },
       {
         "q": "Les enfants peuvent-ils participer ?",
-        "a": "Les élèves du primaire doivent être accompagnés d’un parent ou tuteur. Pour les plus jeunes et les tarifs étudiants, précisez l’âge et l’atelier souhaité à l’avance."
+        "a": "Tarif normal 9 625 ¥. Du primaire au lycée 8 250 ¥. Nous consulter pour les enfants en maternelle."
       },
       {
         "q": "Quelle est la station la plus proche ?",
@@ -311,7 +311,7 @@ const guide = {
     ]
   },
   "es": {
-    "intro": "Descubre el sándalo y la madera de agar. Para elaborar incienso puedes elegir entre unos 25 aceites. Para los saquitos prueba la canela o el clavo. Cada taller incluye una breve charla sobre la estación del año.",
+    "intro": "Para las varillas, usa solo ingredientes naturales como sándalo y madera de agar o elige entre unos 24 aceites. La charla en inglés se centra en la historia del incienso en Japón.",
     "questions": [
       {
         "q": "¿Puedo ir sin compañía ni experiencia?",
@@ -339,7 +339,7 @@ const guide = {
       },
       {
         "q": "¿Pueden participar los niños?",
-        "a": "Los alumnos de primaria deben ir con su madre, padre o tutor. Para niños menores o tarifas de estudiante, consulta antes indicando la edad y el taller elegido."
+        "a": "General ¥9,625. De primaria a bachillerato ¥8,250. Consulta antes si vienes con niños de preescolar."
       },
       {
         "q": "¿Cuál es la estación más cercana?",
@@ -352,7 +352,7 @@ const guide = {
     ]
   },
   "ko": {
-    "intro": "백단과 침향의 향을 비교해 보세요. 향 만들기에서는 약 25가지 오일 중에서 고르고, 향주머니에는 계피와 정향 등을 배합할 수 있습니다. 모든 강좌에 계절에 따른 짧은 강의가 포함됩니다.",
+    "intro": "선향은 백단과 침향 등 천연 향료만으로 만들거나 약 24종의 오일 중에서 골라 조향할 수 있습니다. 영어 강의에서는 일본 향의 역사를 배웁니다.",
     "questions": [
       {
         "q": "초보자도 혼자 참가할 수 있나요?",
@@ -380,7 +380,7 @@ const guide = {
       },
       {
         "q": "어린이도 참여할 수 있나요?",
-        "a": "초등학생은 보호자와 함께 참여해야 합니다. 미취학 아동이나 학생 요금은 나이와 희망 강좌를 알려 주시고 사전에 문의해 주세요."
+        "a": "일반 9,625엔, 초등학생부터 고등학생까지 8,250엔입니다. 미취학 아동은 사전에 문의해 주세요."
       },
       {
         "q": "가장 가까운 역은 어디인가요?",
@@ -393,7 +393,7 @@ const guide = {
     ]
   },
   "zh-tw": {
-    "intro": "試聞白檀與沉香的氣味。製香時可以從約25種香油中挑選，香包則可嘗試桂皮、丁香等材料。每堂課都附有隨季節變化的短講。",
+    "intro": "製作線香可只用白檀、沉香等天然香料，也可從約24種香氛油中挑選調配。 英語講座只介紹日本香文化的歷史。",
     "questions": [
       {
         "q": "沒有經驗也可以一個人參加嗎？",
@@ -421,7 +421,7 @@ const guide = {
       },
       {
         "q": "兒童可以參加嗎？",
-        "a": "小學生須由家長或監護人陪同。學齡前兒童及學生費用請先提供年齡與希望參加的課程洽詢。"
+        "a": "一般每人9,625日圓，國小至高中生每人8,250日圓。學齡前兒童請事先洽詢。"
       },
       {
         "q": "最近的車站在哪裡？",
@@ -438,11 +438,11 @@ const guide = {
 export const kohgenDetails = {
   "ja": {
     "estimate": "料金を試算する",
-    "cutoff": "3日前まで",
+    "cutoff": "3日前の16:00（日本時間）",
     "mapNote": "根津駅1番出口から徒歩約5分です。地図は最寄り駅を示しています。集合場所の詳細は予約確定後にお知らせします。",
     "days": "水曜〜土曜",
-    "welcome": "季節の香りに触れる",
-    "intro": "スタッフが香原料の特徴を紹介します。季節ごとに変わるミニ講義もお楽しみください。",
+    "welcome": "日本のお香の歴史",
+    "intro": "英語の講義では、日本のお香の歴史を学びます。",
     "session": "選んだ講座を体験",
     "practice": "制作講座では、香りを比べて好みの配合を探ります。焚き比べでは、伽羅を含む5つの香木の違いを聞き分けます。",
     "finish": "講座ごとの終了時刻",
@@ -455,15 +455,17 @@ export const kohgenDetails = {
     ],
     "hotel": "現在地・ホテルから根津駅までの経路を調べる",
     "scheduleNote": "体験当日の流れは目安です。講座や制作の進み具合により終了時刻が前後します。",
-    "lead": "4つの講座から、参加者全員で同じ講座を1つお選びください。"
+    "lead": "4つの講座から、参加者全員で同じ講座を1つお選びください。 一般9,625円、学生（小学生〜高校生）8,250円。未就学児は事前にご相談ください。",
+    "studentLabel": "うち小学生〜高校生",
+    "shapesAlt": "箱に並べたさまざまな形のお香"
   },
   "en": {
     "estimate": "Estimate price",
-    "cutoff": "At least 3 days ahead",
+    "cutoff": "4 pm JST, three days before",
     "mapNote": "The map shows Nezu Station. Walk about 5 minutes from Exit 1. Exact meeting details follow confirmation.",
     "days": "Wednesday to Saturday",
-    "welcome": "Discover seasonal scents",
-    "intro": "Meet the aromatic ingredients and hear a short talk on a seasonal theme.",
+    "welcome": "The history of incense in Japan",
+    "intro": "The English talk focuses on the history of incense in Japan.",
     "session": "Try your chosen workshop",
     "practice": "Compare scents and blend your own ingredients, or explore five fragrant woods including kyara in the comparison session.",
     "finish": "Finishing times",
@@ -476,15 +478,17 @@ export const kohgenDetails = {
     ],
     "hotel": "Directions from your hotel or current location to Nezu Station",
     "scheduleNote": "The schedule is approximate. Allow extra time to finish your work.",
-    "lead": "Choose one of the four workshops for your entire party."
+    "lead": "Choose one of the four workshops for your entire party. Standard ¥9,625. Elementary through high school students ¥8,250. Please ask in advance about preschool children.",
+    "studentLabel": "Of these, elementary to high school students",
+    "shapesAlt": "Boxes of incense in different shapes"
   },
   "es": {
     "estimate": "Calcular precio",
-    "cutoff": "Con 3 días de antelación",
+    "cutoff": "Tres días antes a las 16:00 de Japón",
     "mapNote": "El mapa indica la estación de Nezu. Desde la salida 1 hay unos 5 minutos a pie. El punto de encuentro se comunica al confirmar.",
     "days": "De miércoles a sábado",
-    "welcome": "Aromas de temporada",
-    "intro": "Conoce los ingredientes y disfruta de una breve charla de temporada.",
+    "welcome": "Historia del incienso en Japón",
+    "intro": "La charla en inglés se centra en la historia del incienso en Japón.",
     "session": "Taller elegido",
     "practice": "Compara aromas para elaborar tu mezcla o descubre cinco maderas, incluida la kyara, en el taller de comparación.",
     "finish": "Fin del taller",
@@ -497,15 +501,17 @@ export const kohgenDetails = {
     ],
     "hotel": "Ruta desde el hotel o tu ubicación hasta Nezu",
     "scheduleNote": "El horario es orientativo y puede variar según el ritmo del grupo.",
-    "lead": "Elige uno de los cuatro talleres para todo el grupo."
+    "lead": "Elige uno de los cuatro talleres para todo el grupo. General ¥9,625. De primaria a bachillerato ¥8,250. Consulta antes si vienes con niños de preescolar.",
+    "studentLabel": "Estudiantes de primaria a bachillerato del grupo",
+    "shapesAlt": "Cajas con incienso de distintas formas"
   },
   "fr": {
     "estimate": "Estimer le tarif",
-    "cutoff": "Au moins 3 jours avant",
+    "cutoff": "Trois jours avant à 16 h au Japon",
     "mapNote": "La carte indique la station Nezu, à environ 5 min à pied de la boutique par la sortie 1. Le lieu précis est communiqué après confirmation.",
     "days": "Du mercredi au samedi",
-    "welcome": "Parfums de saison",
-    "intro": "Découvrez les matières premières et écoutez une courte présentation sur la saison.",
+    "welcome": "Histoire de l’encens au Japon",
+    "intro": "L’exposé en anglais porte sur l’histoire de l’encens au Japon.",
     "session": "Atelier choisi",
     "practice": "Composez votre mélange ou, pour l’atelier des bois, comparez cinq essences dont le kyara.",
     "finish": "Fin de séance",
@@ -518,15 +524,17 @@ export const kohgenDetails = {
     ],
     "hotel": "Itinéraire depuis votre hôtel ou votre position vers Nezu",
     "scheduleNote": "Les horaires sont indicatifs et varient selon votre rythme.",
-    "lead": "Choisissez un seul atelier parmi les quatre pour tout le groupe."
+    "lead": "Choisissez un seul atelier parmi les quatre pour tout le groupe. Tarif normal 9 625 ¥. Du primaire au lycée 8 250 ¥. Nous consulter pour les enfants en maternelle.",
+    "studentLabel": "Dont élèves du primaire au lycée",
+    "shapesAlt": "Boîtes d’encens de formes variées"
   },
   "ko": {
     "estimate": "예상 금액 보기",
-    "cutoff": "3일 전까지",
+    "cutoff": "3일 전 일본 시간 16시",
     "mapNote": "지도는 네즈역입니다. 1번 출구에서 도보 약 5분이며 정확한 장소는 예약 확정 후 안내합니다.",
     "days": "수요일~토요일",
-    "welcome": "계절의 향기",
-    "intro": "향 재료에 대한 소개와 계절별 짧은 강의를 듣습니다.",
+    "welcome": "일본 향의 역사",
+    "intro": "영어 강의에서는 일본 향의 역사를 배웁니다.",
     "session": "선택한 강좌 체험",
     "practice": "향을 비교하며 재료를 배합하거나 향목 비교 강좌에서 가라를 포함한 다섯 가지 향을 구별합니다.",
     "finish": "강좌 종료",
@@ -539,15 +547,17 @@ export const kohgenDetails = {
     ],
     "hotel": "호텔 또는 현재 위치에서 네즈역까지 길 찾기",
     "scheduleNote": "강좌와 진행 속도에 따라 종료 시각이 달라질 수 있습니다.",
-    "lead": "일행 모두 같은 강좌 하나를 선택하세요."
+    "lead": "일행 모두 같은 강좌 하나를 선택하세요. 일반 9,625엔, 초등학생부터 고등학생까지 8,250엔입니다. 미취학 아동은 사전에 문의해 주세요.",
+    "studentLabel": "전체 인원 중 초·중·고등학생",
+    "shapesAlt": "여러 모양의 향이 담긴 상자"
   },
   "zh-tw": {
     "estimate": "試算費用",
-    "cutoff": "至少提前3天",
+    "cutoff": "體驗日前3天日本時間16:00",
     "mapNote": "地圖標示根津站，從1號出口步行約5分鐘。確切集合地點將於預約確認後通知。",
     "days": "週三至週六",
-    "welcome": "認識季節香氣",
-    "intro": "聽工作人員介紹香料與季節主題短講。",
+    "welcome": "日本香文化的歷史",
+    "intro": "英語講座只介紹日本香文化的歷史。",
     "session": "體驗所選課程",
     "practice": "製作課程可比較並調配香料，品聞香木則會分辨包括伽羅在內的五種香氣。",
     "finish": "課程結束",
@@ -560,22 +570,22 @@ export const kohgenDetails = {
     ],
     "hotel": "查詢從飯店或目前位置前往根津站的路線",
     "scheduleNote": "時間僅供參考，結束時間視課程及進度而定。",
-    "lead": "請全體同行者從四種課程中共同選擇一種。"
+    "lead": "請全體同行者從四種課程中共同選擇一種。 一般每人9,625日圓，國小至高中生每人8,250日圓。學齡前兒童請事先洽詢。",
+    "studentLabel": "其中國小至高中生人數",
+    "shapesAlt": "盒內各種造型的香"
   }
 };
 
-// Calendar for the non-transactional preview only. The supplier specified
-// calendar days, not an exact hour. Do not display a made-up deadline.
 export function kohgenCalendar(): NonNullable<Experience["availability"]> {
   return {
     daily: false, closedWeekdays: [0, 1, 2], startTimes: ["16:00"], defaultTime: "16:00",
-    cutoffDays: 3, cutoffTime: "23:59",
+    cutoffDays: 3, cutoffTime: "16:00",
     closed: Date.now() < Date.parse("2027-01-06T00:00:00+09:00") ? [{ from: "12-28", to: "01-05" }] : [],
   };
 }
 
 export function kohgenWorkshop(lang: Lang): Experience {
-  const [title,area,tagline,n1,b1,n2,b2,n3,b3,n4,b4,,bookingNotice,availabilityNote,langTag,cancellation,materials,excluded,alt,jars,mixing,galleryNote,group,duration,minutes,start,end,ages] = copy[lang];
+  const [title,area,tagline,n1,b1,n2,b2,n3,b3,n4,b4,,bookingNotice,availabilityNote,langTag,cancellation,materials,excluded,sachets,blending,room,galleryNote,group,duration,minutes,start,end,ages] = copy[lang];
   const courses = [
     ["incense", n1, b1, "60–90"], ["sachet", n2, b2, "60"],
     ["kneaded", n3, b3, "60"], ["woods", n4, b4, "60"],
@@ -594,14 +604,18 @@ export function kohgenWorkshop(lang: Lang): Experience {
     slug: "kohgen-ueno-incense", city: "tokyo", category: "incense",
     status: "preview", bookingType: "request", bookingPaused: true, bookingNotice,
     title, area, tagline, duration, group, ages, langTag, galleryNote,
-    img: photo + "blending.webp", alt: mixing,
-    gallery: [{ img: photo + "materials.webp", alt: jars }, { img: photo + "workshop.webp", alt }],
+    img: photo + "room.webp", alt: room,
+    gallery: [
+      { img: photo + "mortar.webp", alt: blending },
+      { img: photo + "sachets.webp", alt: sachets },
+      { img: photo + "shapes.webp", alt: info.shapesAlt },
+    ],
     price: "¥9,625", priceUnit: "person", taxIncluded: true, partySize: { min: 1, max: 8, default: 1 },
     pricing: { planNoun: "plan", plans: courses.map(([id]) => ({ id, regular: 9625 })) },
     plansLead: info.lead,
     planText: Object.fromEntries(courses.map(([id,name,blurb,time]) => [id, { label: name, name, performers: time + minutes, blurb }])),
     overview: [guide[lang].intro, availabilityNote], whatYoullDo: courses.map(([,name]) => name),
-    availabilityNote, cancellation, cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
+    availabilityNote, cancellation,
     highlights: [
       { icon: "brush", title: selection, body: [n1,n2,n3,n4].join(" · ") },
       { icon: "group", title: guidance, body: group + " · " + duration },
@@ -612,8 +626,8 @@ export function kohgenWorkshop(lang: Lang): Experience {
     scheduleNote: info.scheduleNote,
     schedule: [
       { time: "16:00", title: start, body: langTag },
-      { time: "①", title: info.welcome, body: info.intro, img: photo + "materials.webp" },
-      { time: "②", title: info.session, body: info.practice, img: photo + "blending.webp" },
+      { time: "①", title: info.welcome, body: info.intro, img: photo + "room.webp" },
+      { time: "②", title: info.session, body: info.practice, img: photo + "mortar.webp" },
       { time: "17:00–17:30", title: info.finish, body: info.length },
     ],
     itinerary: ["16:00 — " + start, "17:00–17:30 — " + end],

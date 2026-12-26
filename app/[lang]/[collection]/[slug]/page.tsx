@@ -300,7 +300,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
 
         <div className="xp-cols">
           <aside className="xp-side">
-            {live || estimateOnly ? <BookingCard lang={lang} headline={headlinePrice} estimateOnly={estimateOnly ? { compare: D.plansH, cutoff: estimateOnly.cutoff } : undefined} /> : (
+            {live || estimateOnly ? <BookingCard lang={lang} headline={headlinePrice} estimateOnly={estimateOnly ? { compare: D.plansH, cutoff: estimateOnly.cutoff, studentLabel: estimateOnly.studentLabel, studentPrice: 8250 } : undefined} /> : (
               <div className="bk-card">
                 <p className="soon-flag">{exp.bookingPaused ? exp.bookingNotice : exp.pricePending ? exp.price : T.comingSoon}</p>
                 {!exp.bookingPaused && <p className="xp-note">{T.comingSoonBody}</p>}
