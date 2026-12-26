@@ -17,7 +17,7 @@ type Grid=string[][];
 export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
   if (!env.CREATOR_SHEET_ID || !/^[\w-]{20,120}$/.test(env.CREATOR_SHEET_ID)) return;
   if (!env.CREATOR_SHEETS_REFRESH_TOKEN) {
-    console.error("Creator sync inactive: missing dedicated Sheets grant");
+    if(new Date().getUTCMinutes()<5)console.warn("Creator sync inactive: missing dedicated Sheets grant");
     return;
   }
   const now=Date.now();
@@ -72,8 +72,9 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     const leads=links.values;
     if(!leads || leads[0]?.[0]!=="投稿URL")throw Error("Lead index missing");
     const handles:string[]=[], known=new Set<string>();
-    for(const p of [...inputs,...history]){
-      for(const s of socials(p.profile+" "+(p.alt||"")))known.add(s);
+    const identities: Array<{profile?:string,alt?:string}>=[...inputs,...history];
+    for(const p of identities){
+      for(const s of socials((p.profile||"")+" "+(p.alt||"")))known.add(s);
     }
     for(const p of inputs)if(!p.sent && !p.lock && !/対象外|除外|拒否|停止|不達/.test(p.state||"")){
       for(const s of socials(p.profile+" "+p.alt))if(s.startsWith("instagram.com/"))handles.push(s.split("/")[1]);
