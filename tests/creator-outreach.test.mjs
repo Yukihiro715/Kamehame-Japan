@@ -88,3 +88,19 @@ test("Worker writes only the dedicated result range, verifies RAW data, and pres
  await assert.rejects(run({},env));
  assert.equal(writes,1);
 });
+
+test("Unlinked accounts declared at signup suppress outreach without exposing intake answers",async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const {stripTypeScriptTypes}=await import("node:module");
+  const file=new URL("../lib/portal/creator-bridge.ts",import.meta.url);
+  const src=stripTypeScriptTypes(await readFile(file,"utf8"));
+  const loader=new Function("office",src.slice(src.indexOf("export async function readCreatorRoster")).replace("export async function","async function")+"\nreturn readCreatorRoster");
+  const person={...other,owner:"test",seq:1};
+  let answers=JSON.stringify({accounts:[{url:p.profile}],notes:"secret fixture"});
+  const roster=loader(async (_,cmd)=>Response.json(cmd.action==="list"?{rows:[person]}:{person,socials:[],intake:{answers}}));
+  const result=await roster({});
+  assert.equal(status([p],result)[0],"登録済");
+  assert.equal(JSON.stringify(result).includes("secret fixture"),false);
+  answers="invalid";
+  await assert.rejects(roster({}));
+});
