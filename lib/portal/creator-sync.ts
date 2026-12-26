@@ -78,13 +78,25 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     for(const p of inputs)if(!p.sent && !p.lock && !/対象外|除外|拒否|停止|不達/.test(p.state||"")){
       for(const s of socials(p.profile+" "+p.alt))if(s.startsWith("instagram.com/"))handles.push(s.split("/")[1]);
     }
-    const seen=new Set(leads.slice(1).map(r=>r[0]?.split("?")[0]));
+    const postKey=(link:string|undefined)=>{
+      if(!link)return "";
+      try {
+        const u=new URL(link);
+        if(u.hostname==="www.youtube.com" || u.hostname==="youtube.com"){
+          const id=u.searchParams.get("v");
+          if(u.pathname==="/watch" && id)return "yt:"+id;
+        }
+        if(u.hostname==="www.instagram.com" || u.hostname==="instagram.com")return "ig:"+u.pathname.replace(/\/$/,"");
+      }catch{ /* Keep unrecognized inputs distinct. */ }
+      return link;
+    };
+    const seen=new Set(leads.slice(1).map(r=>postKey(r[0])));
     const jobs=await Promise.allSettled([yt?youtube(yt,now,known):[],ig?instagram(env,now,handles):[]]);
     const rows:Grid=[];
     for(const [index,job] of jobs.entries()) {
       if(job.status==="rejected"){console.error(index===0?"Creator YouTube unavailable":"Creator Instagram unavailable");continue}
       for(const r of job.value) {
-        const key=r[5]?.split("?")[0];
+        const key=postKey(r[5]);
         if(!key||seen.has(key))continue;
         seen.add(key);rows.push(r);
       }
