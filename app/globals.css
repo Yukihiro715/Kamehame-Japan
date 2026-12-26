@@ -307,6 +307,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* ---------- experience / tour detail ---------- */
 .detail-gallery { display:grid; grid-template-columns:2fr 1fr; gap:10px; padding:0 clamp(24px,7vw,120px); max-height:480px; overflow:hidden; }
 .detail-gallery.single { grid-template-columns:1fr; }
+.detail-gallery.single:has(+ .prose-layout article) .gallery-main[src="/images/geiko-photo-together.webp"], a[href*="/journal/kyoto-geisha-maiko-photos/"] img { object-position: center top; }
 .detail-gallery img { width:100%; height:100%; object-fit:cover; min-height:0; }
 .detail-gallery .gallery-main { grid-row:1 / -1; height:clamp(300px,38vw,480px); }
 .detail-gallery img:not(.gallery-main) { height:clamp(300px,38vw,480px); }
