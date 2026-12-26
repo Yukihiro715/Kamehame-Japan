@@ -1962,6 +1962,102 @@
         "en": "Tsubame-Sanjo",
         "ja": "燕三条"
       }
+    },
+    "kuinabashi": {
+      "destination": {
+        "en": "Kuinabashi Station, Fushimi-ku, Kyoto",
+        "ja": "くいな橋駅"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Kyoto Station, Kyoto",
+            "ja": "京都駅"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Shijo Station, Kyoto",
+            "ja": "四条駅"
+          },
+          "mode": "transit"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "Hotel Granvia Kyoto",
+            "ja": "ホテルグランヴィア京都"
+          },
+          "mode": "transit",
+          "source": "https://www.granviakyoto.com/map/"
+        },
+        {
+          "place": {
+            "en": "Four Seasons Hotel Kyoto",
+            "ja": "フォーシーズンズホテル京都"
+          },
+          "mode": "driving",
+          "source": "https://www.fourseasons.com/kyoto/getting-here/"
+        },
+        {
+          "place": {
+            "en": "HOTEL THE MITSUI KYOTO",
+            "ja": "HOTEL THE MITSUI KYOTO"
+          },
+          "mode": "driving",
+          "source": "https://www.hotelthemitsui.com/en/kyoto/access/"
+        }
+      ],
+      "nearby": {
+        "en": "Fushimi",
+        "ja": "伏見"
+      }
+    },
+    "awaHanda": {
+      "destination": {
+        "en": "Awa-Handa Station, Tsurugi, Tokushima",
+        "ja": "阿波半田駅"
+      },
+      "scope": "area",
+      "stations": [
+        {
+          "place": {
+            "en": "Tokushima Station, Tokushima",
+            "ja": "徳島駅"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Takamatsu Station, Kagawa",
+            "ja": "高松駅"
+          },
+          "mode": "driving"
+        },
+        {
+          "place": {
+            "en": "Tokushima Awaodori Airport",
+            "ja": "徳島阿波おどり空港"
+          },
+          "mode": "driving"
+        }
+      ],
+      "hotels": [
+        {
+          "place": {
+            "en": "JR Hotel Clement Tokushima",
+            "ja": "JRホテルクレメント徳島"
+          },
+          "mode": "driving"
+        }
+      ],
+      "nearby": {
+        "en": "Iya Valley and Mount Tsurugi",
+        "ja": "祖谷・剣山"
+      }
     }
   },
   "experiences": {
@@ -2022,6 +2118,8 @@
     "shigaraki-pottery-one-day-course": "shigaraki",
     "osaka-original-takoyaki-class": "tamade",
     "osaka-nagai-taiko-session": "nagai",
-    "sanjo-blacksmith-workshop": "kitaSanjo"
+    "sanjo-blacksmith-workshop": "kitaSanjo",
+    "kyoto-buddha-amulet-metal-chasing": "kuinabashi",
+    "tokushima-handa-somen-factory-visit": "awaHanda"
   }
 }

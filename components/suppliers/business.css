@@ -324,3 +324,37 @@ body:has(.biz dialog[open]){overflow:hidden}
 .biz .diagramPan{overflow:auto;overscroll-behavior:contain;max-height:calc(94vh - 54px);max-height:calc(94dvh - 54px)}
 .biz .diagramPan img{margin:auto;max-height:calc(94vh - 54px);object-fit:contain}
 .biz .diagramPan.enlarged img{width:clamp(980px,180vw,2400px);max-width:none;max-height:none}
+
+.biz #about .bheading,.biz #matching .bheading{position:relative;isolation:isolate}
+.biz .serviceNumber{
+  position:absolute;z-index:-1;pointer-events:none;user-select:none;
+  top:clamp(-52px,-8vw,-36px);left:-3%;
+  font:700 clamp(82px,22vw,132px)/1 Arial,sans-serif;
+  letter-spacing:-.075em;color:rgba(227,82,10,.12)
+}
+.biz .brates>div>div>b[lang="en"]{font-family:Arial,sans-serif;letter-spacing:.09em}
+@media(min-width:761px){
+  .biz .serviceNumber{left:clamp(0px,calc(50% - 380px),170px);top:-38px}
+}
+
+.biz .serviceNumber + small{
+  display:flex;align-items:center;justify-content:center;
+  font-family:Arial,"Noto Sans JP",sans-serif;font-weight:800;font-size:clamp(17px,4.8vw,23px);
+  line-height:1.4;letter-spacing:.06em;margin-bottom:12px;
+}
+.biz .serviceNumber + small::before,.biz .serviceNumber + small::after{
+  content:"";width:1.15em;height:2px;margin:0 .6em;border-radius:1px;background:currentColor;opacity:.65
+}
+@media(max-width:760px){
+  .biz .serviceNumber + small{margin-bottom:9px}
+}
+
+.biz .leadDialog .kh-consult-receipt h3.receiptTitle,
+.biz #consult .kh-consult-receipt h3.receiptTitle {
+  display:flex;align-items:center;line-height:1.5;
+  margin:0 0 14px;letter-spacing:normal;font-size:clamp(14px,4.7vw,20px);
+}
+.biz .kh-consult-receipt h3.receiptTitle svg {
+  flex:none;width:1.2em;height:1.2em;margin:0 8px 0 0;color:var(--d);stroke-width:2.6
+}
+.biz .kh-consult-receipt p {overflow-wrap:anywhere}

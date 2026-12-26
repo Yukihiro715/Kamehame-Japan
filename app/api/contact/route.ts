@@ -6,6 +6,7 @@ import { CONTACT_EMAIL, FOLLOW_UP_ENABLED, TRADE_EMAIL, type Enquiry, type Suppo
 import { threadSubject } from "@/lib/mail-copy";
 import { golfCustomerEmail } from "@/lib/golf-customer-email";
 import { catalogFor } from "@/lib/catalog";
+import { availableDate, bookingSchedule, isBookable, timesFor } from "@/lib/booking-schedule";
 import { isLang } from "@/lib/i18n";
 import { sumiEPreviewSlug, sumiEPreviewTitle } from "@/lib/partner-listing-drafts";
 import { notifySlack, slackMessage } from "@/lib/slack";
@@ -304,6 +305,23 @@ export async function POST(request: Request): Promise<Response> {
 
   const enquiry = parse(body);
   if (!enquiry) return Response.json({ ok: false, error: "invalid" }, { status: 400 });
+
+  // Old copies of the two Yuki booking forms may still submit a closed date.
+  if (enquiry.kind === "guest" && /^hiroshima-yuki-(?:salamander-)?konnyaku-making$/.test(enquiry.experience ?? "")) {
+    const date = /^\d{4}-\d{2}-\d{2}(?=\s|$)/.exec(enquiry.dates ?? "")?.[0];
+    const availability = catalogFor("en").experiences.find(x => x.slug === enquiry.experience)?.availability;
+    if (date && availability && !isBookable(date, availability)) {
+      return Response.json({ ok: false, error: "date_unavailable" }, { status: 400 });
+    }
+  }
+
+  if (enquiry.kind === "guest" && enquiry.experience === "kohgen-ueno-incense") {
+    const product = catalogFor("en").experiences.find(x => x.slug === enquiry.experience);
+    const match = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(enquiry.dates ?? "");
+    if (!product || !match || !availableDate(match[1], bookingSchedule(product)) || !timesFor(bookingSchedule(product), match[1]).includes(match[2])) {
+      return Response.json({ ok: false, error: "date_unavailable" }, { status: 400 });
+    }
+  }
 
   // A filled honeypot is a bot. Answer as if it worked so it moves on.
   if (enquiry.website) return Response.json({ ok: true, request_id: enquiry.requestId });

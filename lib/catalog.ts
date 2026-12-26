@@ -1,3 +1,4 @@
+import { YUKI_WEEKLY_CLOSURE_MOVES } from "./booking-window";
 import { koreanCopy } from "./korean";
 import type { ScheduleSeason } from "@/lib/booking-window";
 // Catalog of cities, categories, experiences and guided tours.
@@ -5,7 +6,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata" | "tokushima";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -320,6 +321,7 @@ export interface Experience {
     closed?: { from: string; to: string }[];
     /** Weekly closing days, 0 = Sunday … 6 = Saturday (e.g. [2] for Tuesdays). */
     closedWeekdays?: number[];
+    weeklyClosureMoves?: { from: string; to: string }[];
     /** Runs on Saturdays and Sundays only (the date picker closes weekdays). */
     weekendsOnly?: boolean;
     /** First date that can be requested (ISO), e.g. a partner taking guests from a future month. */
@@ -468,6 +470,10 @@ export const cities: City[] = [
     slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
     lead: "Niigata, two hours north of Tokyo by Shinkansen, is rice country on the Sea of Japan, and in its middle sit Tsubame and Sanjo, the towns that forge much of Japan's knives and tools. We begin at the anvil in Sanjo, where you hammer glowing iron into a Japanese nail or put the edge on your own knife.",
   },
+  {
+    slug: "tokushima", title: "Tokushima", jp: "徳島", img: "/images/city-tokushima.jpg",
+    lead: "Tokushima, on the island of Shikoku, is steep green valleys, the Yoshino river and villages that still make things the slow way. We begin in Handa, below Mount Tsurugi, where a family of noodle makers has you part the hanging somen by hand and taste it fresh.",
+  },
 ];
 
 export const categories: Category[] = [
@@ -516,6 +522,8 @@ export const categories: Category[] = [
     lead: "Clear water, reefs and sea turtles, with a guide in the water beside you. Snorkelling for first-timers and non-swimmers, and discover dives with no licence needed." },
   { slug: "kintsugi", title: "Kintsugi", tag: "Arts & crafts", mark: "継", img: "/images/partner-listings/tokyo-kintsugi/finished-cup.webp",
     lead: "The craft of mending broken ceramics with lacquer and dressing the seam in gold. Workshops with working kintsugi artisans, from a lacquer-free hour for families to real urushi and gold powder." },
+  { slug: "metalwork", title: "Metalwork", tag: "Arts & crafts", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
+    lead: "Kazari-kanagu, the chased and gilded metal fittings of Japan's temples, shrines and altars. Bench sessions with the artisans who make them: hammer, punch and copper." },
   { slug: "pottery", title: "Pottery", tag: "Arts & crafts", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Every kiln in Japan has its own clay, its own glaze and its own blue. Sit at the wheel beside a working potter, build and paint by hand, and have what you made fired in that kiln and sent on to you." },
 ];
@@ -4479,8 +4487,8 @@ export const experiences: Experience[] = [
     // Community activity centre in Yuki Onsen, Saeki-ku, Hiroshima (not named on the page; listing approved via Richard 2026-11-29). Cost ¥1,500 per person → ¥8,500 under the owner's rule; the centre runs for 4 or more, so parties of 2–3 pay for 4; an English interpreter is required (the instructor teaches in Japanese) and ¥20,000 per group is added, so the table shows whole-group totals. Photos from the centre's website; more promised. Preview until the owner releases it; ES/FR/ZH-TW fall back to English until translated.
     slug: "hiroshima-yuki-konnyaku-making", city: "hiroshima", category: "cooking", bookingType: "request", status: "live",
     title: "Konnyaku Making in Yuki, Hiroshima: Two Hours with a Local Master, Interpreter Included",
-    tagline: "About two hours at an activity centre in Yuki Onsen, the hot-spring village in the hills behind Hiroshima, learning country-style konnyaku from a local master. Knead the konjac paste, shape it, boil it and taste it fresh, then take two pieces home. The instructor teaches in Japanese, so an English interpreter comes with your group.",
-    overview: ["Konnyaku is the firm, jelly-like staple made from the konjac corm, found on every Japanese table. Yuki has made it for generations, and in this session a local master teaches the home method: grate and knead the corm, work in the setting agent, shape the balls by hand and boil them in a big pot. The feel of it in your hands and the smell of the fresh batch are nothing like the packaged kind.","You taste it straight from the pot and take two pieces home. The venue is an activity centre in Yuki Onsen, about 50 minutes by car from central Hiroshima. The instructor teaches in Japanese, so a KAMEHAME English interpreter comes with your group, included in the price. The session runs for four guests or more; two or three guests can book by paying for four."],
+    tagline: "About two hours at an activity centre in Yuki Onsen, the hot-spring village in the hills behind Hiroshima, learning country-style konnyaku from a local master. Knead the konjac paste, shape it, boil it and take two pieces home. No on-site tasting is included. The instructor teaches in Japanese, so an English interpreter comes with your group.",
+    overview: ["Konnyaku is the firm, jelly-like staple made from the konjac corm, found on every Japanese table. Yuki has made it for generations, and in this session a local master teaches the home method: grate and knead the corm, work in the setting agent, shape the balls by hand and boil them in a big pot. The feel of it in your hands and the smell of the fresh batch are nothing like the packaged kind.","Once boiled, the two pieces you make are packed to take home. No on-site tasting is included. The venue is an activity centre in Yuki Onsen, about 50 minutes by car from central Hiroshima. The instructor teaches in Japanese, so a KAMEHAME English interpreter comes with your group, included in the price. The session runs for four guests or more; two or three guests can book by paying for four."],
     duration: "About 2 hours",
     price: "¥54,000",
     priceUnit: "group",
@@ -4493,9 +4501,9 @@ export const experiences: Experience[] = [
     galleryNote: "Photos from the centre; more to come.",
     partySize: {"min":2,"max":10,"default":4},
     pricing: {"tiers":[{"party":2,"total":54000},{"party":3,"total":54000},{"party":4,"total":54000},{"party":5,"total":62500},{"party":6,"total":71000},{"party":7,"total":79500},{"party":8,"total":88000},{"party":9,"total":96500},{"party":10,"total":105000}]},
-    availability: {"daily":true,"startTimes":["09:00","10:00","13:00","14:00","15:00"],"defaultTime":"10:00","cutoffDays":3,"cutoffTime":"18:00","closed":[{"from":"12-28","to":"01-04"}]},
+    availability: {"daily":false,"startTimes":["09:00","10:00","13:00","14:00","15:00"],"defaultTime":"10:00","cutoffDays":3,"cutoffTime":"18:00","closedWeekdays":[1],"weeklyClosureMoves": YUKI_WEEKLY_CLOSURE_MOVES,"closed":[{"from":"12-29","to":"01-03"},{"from":"08-06","to":"08-06"}]},
     timeLabel: "Preferred start time",
-    availabilityNote: "Every day except the centre's closing days, a two-hour session between 9:00 and 17:00 (last start 15:00). The instructor is a local konnyaku master whose schedule is checked before a date is confirmed; some dates cannot be taken. Requests close three days before the date at 18:00 Japan time. Closed over the New Year.",
+    availabilityNote: "Closed on Mondays (when Monday is a Japanese public holiday, the next weekday that is not a holiday instead), 29 December–3 January and 6 August. The 2026–2027 closure runs from 28 December through 4 January. On other days, sessions run for two hours between 9:00 and 17:00 (last start 15:00). The instructor’s schedule is checked before confirmation. Requests close three days before at 18:00 Japan time.",
     scheduleNote: "Times counted from the start; about two hours in all.",
     taxIncluded: true,
     langTag: "English interpreter included",
@@ -4505,19 +4513,19 @@ export const experiences: Experience[] = [
     cancellation: "Days are counted to the date of your session, Japan time. Free cancellation until 18:00 two days before; after that and until the day before, 50%; on the day, including no-shows, the full price. If the venue or the instructor has to cancel, you receive a full refund to your original payment method.",
     cancellationTiers: [{"until":2,"rate":0},{"until":1,"rate":50},{"until":0,"rate":100}],
     cancellationCutoffTime: "18:00",
-    includedShort: "English interpreter for your group · All ingredients · Tasting · Two konnyaku to take home",
-    highlights: [{"icon":"chat","title":"A local master, with an interpreter","body":"A konnyaku master from the village teaches the home method; an English interpreter is with you, so ask anything."},{"icon":"meal","title":"Taste it fresh","body":"Konnyaku straight from the pot has a scent and a bite the packaged kind never has."},{"icon":"spark","title":"Two to take home","body":"The pieces you shaped go with you, for your inn or your kitchen."}],
-    included: ["About two hours of konnyaku making with a local master","An English interpreter with your group","All ingredients and tools","A tasting and two konnyaku to take home","Tax included"],
+    includedShort: "English interpreter for your group · All ingredients · Two konnyaku to take home",
+    highlights: [{"icon":"chat","title":"A local master, with an interpreter","body":"A konnyaku master from the village teaches the home method; an English interpreter is with you, so ask anything."},{"icon":"spark","title":"Shape konnyaku by hand","body":"Learn the traditional technique of shaping and boiling the konnyaku."},{"icon":"spark","title":"Two to take home","body":"The pieces you shaped go with you, for your inn or your kitchen."}],
+    included: ["About two hours of konnyaku making with a local master","An English interpreter with your group","All ingredients and tools","Two round konnyaku to take home","Tax included"],
     notIncluded: ["Transport to the venue","Food and drinks"],
-    schedule: [{"time":"0:00","title":"To begin","body":"The konjac corm and Yuki's konnyaku; wash hands, aprons on."},{"time":"0:15","title":"Knead","body":"Work the grated corm and mix in the setting agent."},{"time":"0:45","title":"Shape","body":"Roll the paste into balls by hand.","img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp"},{"time":"1:00","title":"Boil","body":"Into the big pot, then out onto the strainer.","img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp"},{"time":"1:40","title":"Taste","body":"Fresh from the pot."},{"time":"2:00","title":"End","body":"Two pieces go home with you."}],
+    schedule: [{"time":"0:00","title":"To begin","body":"The konjac corm and Yuki's konnyaku; wash hands, aprons on."},{"time":"0:15","title":"Knead","body":"Work the grated corm and mix in the setting agent."},{"time":"0:45","title":"Shape","body":"Roll the paste into balls by hand.","img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp"},{"time":"1:00","title":"Boil","body":"Into the big pot, then out onto the strainer.","img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-balls.webp"},{"time":"1:40","title":"Pack to take home","body":"Cool and pack the two konnyaku."},{"time":"2:00","title":"End","body":"Two pieces go home with you."}],
     venue: {"known":["An activity centre in Yuki Onsen, Saeki-ku, Hiroshima; the address and directions come with your confirmation","The instructor teaches in Japanese; a KAMEHAME English interpreter comes with your group (included)","Bring a bandana and an apron, and wear clothes that can take a splash","One step uses boiling water; children stay with an adult","The session runs for four guests or more; two or three guests can book by paying for four"],"afterBooking":["The venue's address and directions","Your confirmed start time","A phone number for the day"],"img":"/images/partner-listings/hiroshima-konnyaku/konnyaku-hands.webp","alt":"Guests shaping konnyaku by hand around a bowl"},
     replyNote: "We reply after checking the instructor's schedule; usually within 24 hours",
     notesLabel: "Children's ages, how you will travel (car or bus) and anything else (optional)",
     notesHint: "e.g. two children (5 and 9); we come by rental car; we would like to ask about a transfer from Hiroshima station",
     flow: [{"title":"Choose a date and a party size and send your request","body":"Pick a date at least three days ahead, a preferred start between 9:00 and 15:00, how many of you there are and the children's ages."},{"title":"We confirm the session","body":"We check the instructor's schedule and reply, usually within 24 hours, with the price for your party, interpreter included, and the conditions. Some dates cannot be taken."},{"title":"Pay to confirm","body":"Your booking is confirmed when your payment arrives; cancellation terms start then. The venue's address and directions come with your confirmation."}],
     faq: [{"q":"How is this different from the giant-salamander session?","a":"Here you make two round, country-style konnyaku. The session where one of them is shaped like a giant salamander is on [its own page](~/hiroshima/hiroshima-yuki-salamander-konnyaku-making/)."},{"q":"How is the price worked out?","a":"A per-person rate plus the fee for the English interpreter who comes with your group (¥20,000 per group). The centre runs the session for four guests or more, so parties of two or three pay for four. The totals in the table are what you pay."},{"q":"Is English spoken?","a":"The instructor teaches in Japanese. That is why a KAMEHAME English interpreter comes with every group; the interpreter is included in the price."},{"q":"Where is it held?","a":"At an activity centre in the Yuki Onsen area of Saeki-ku, Hiroshima: about 50 minutes by car from central Hiroshima, or about 70 minutes by bus from JR Itsukaichi station. The exact address and directions come with your confirmation."},{"q":"What should I bring?","a":"A bandana or head scarf and an apron. Water and powder can splash, so wear clothes that can take it."},{"q":"Can children take part?","a":"Yes, with an adult. One step involves boiling water, so small children need an adult beside them. Tell us their ages when you request."},{"q":"What is the cancellation policy?","a":"Free until 18:00 two days before; after that and until the day before, 50%; on the day, including no-shows, the full price. Days are counted in Japan time."},{"q":"How does booking work?","a":"Choose a date and a party size and send a request; it costs nothing. We check the instructor's schedule and reply, usually within 24 hours, with the price and the conditions. Your booking is confirmed when you pay through the link we send."}],
-    whatYoullDo: ["Knead konnyaku from the konjac corm","Shape it by hand and boil it","Taste it fresh","Take two pieces home"],
-    itinerary: ["0:00 — To begin","0:15 — Knead","0:45 — Shape","1:00 — Boil","1:40 — Taste","2:00 — End"],
+    whatYoullDo: ["Knead konnyaku from the konjac corm","Shape it by hand and boil it","Pack your konnyaku","Take two pieces home"],
+    itinerary: ["0:00 — To begin","0:15 — Knead","0:45 — Shape","1:00 — Boil","1:40 — Pack to take home","2:00 — End"],
     goodToKnow: ["About 2 hours, between 9:00 and 17:00; last start 15:00.","2–10 guests; charged from four.","An English interpreter comes with your group (included).","Bring a bandana and an apron."],
     story: {"heading":"The village behind the city","body":"Less than an hour from the Peace Memorial, the hills hold a hot spring, a river and konjac fields: the Hiroshima people live in, not the one on the postcards. The two pieces you shape after the master's hands are your proof you were there."},
   },
@@ -4539,9 +4547,9 @@ export const experiences: Experience[] = [
     galleryNote: "Photos from the centre; more to come.",
     partySize: {"min":2,"max":10,"default":4},
     pricing: {"tiers":[{"party":2,"total":56000},{"party":3,"total":56000},{"party":4,"total":56000},{"party":5,"total":65000},{"party":6,"total":74000},{"party":7,"total":83000},{"party":8,"total":92000},{"party":9,"total":101000},{"party":10,"total":110000}]},
-    availability: {"daily":false,"startTimes":["09:00","10:00","13:00","14:00","15:00"],"defaultTime":"10:00","cutoffDays":3,"cutoffTime":"18:00","closedWeekdays":[1],"closed":[{"from":"12-28","to":"01-04"},{"from":"08-06","to":"08-06"}]},
+    availability: {"daily":false,"startTimes":["09:00","10:00","13:00","14:00","15:00"],"defaultTime":"10:00","cutoffDays":3,"cutoffTime":"18:00","closedWeekdays":[1],"weeklyClosureMoves": YUKI_WEEKLY_CLOSURE_MOVES,"closed":[{"from":"12-29","to":"01-03"},{"from":"08-06","to":"08-06"}]},
     timeLabel: "Preferred start time",
-    availabilityNote: "Closed on Mondays (when a Monday is a public holiday, the centre closes on the next weekday instead), over the New Year holiday and on 6 August. On other days, a two-hour session between 9:00 and 17:00 (last start 15:00). The instructor is a local konnyaku master whose schedule is checked before a date is confirmed; some dates cannot be taken. Requests close three days before the date at 18:00 Japan time.",
+    availabilityNote: "Closed on Mondays (when Monday is a Japanese public holiday, the next weekday that is not a holiday instead), 29 December–3 January and 6 August. The 2026–2027 closure runs from 28 December through 4 January. On other days, sessions run for two hours between 9:00 and 17:00 (last start 15:00). The instructor’s schedule is checked before confirmation. Requests close three days before at 18:00 Japan time.",
     scheduleNote: "Times counted from the start; about two hours in all.",
     taxIncluded: true,
     langTag: "English interpreter included",
@@ -5171,6 +5179,215 @@ export const experiences: Experience[] = [
     story: { heading: "A town that began with a nail", body: "A Japanese nail has a square shank, tapered by hand, and no two are quite alike: carpenters restoring a temple order them to fit the timber in front of them. Sanjo's smiths have made them since farmers along the river took up the hammer in the seventeenth century, and the knives, chisels and planes the town is known for all grew from that. Half an hour at the anvil will not make you a smith. It will show you why the work takes ten years to learn." },
   },
   {
+    // Metal chasing at a temple-fittings (kazari-kanagu) workshop in Takeda,
+    // Fushimi, Kyoto. Built 2026-12-26 as a preview from Richard's brief
+    // (Slack, 2026-12-26), the Kyoto city tourism listing and the twenty
+    // photos the workshop supplied with permission to use them. The
+    // workshop's own site refuses automated requests, so nothing was taken
+    // from it. Wholesale ¥5,000 per person, tax included (its direct price);
+    // selling price cost ÷ 0.8 = ¥6,250. Up to four guests; booking and free
+    // cancellation until 15:00 the day before, no refund after. No fixed
+    // dates: weekdays 8:00–17:00, each request checked with the workshop.
+    // The workshop speaks Japanese only; we arrange the interpreter (cost not
+    // given: quoted). The art panel (its direct price ¥8,000, about 2 hours)
+    // is offered on request. The workshop's name, address, phone and brand
+    // stay off the page.
+    slug: "kyoto-buddha-amulet-metal-chasing", city: "kyoto", category: "metalwork", bookingType: "request", status: "preview",
+    title: "Make a Great Buddha Amulet: Metal Chasing at a Temple-Fittings Workshop in Kyoto",
+    tagline: "About an hour and a half in a working Kyoto workshop that makes the gilded metal fittings of temples, shrines and household altars. Hear what the fittings are for, walk through the workshop, then take a hammer and punches to a copper plate bearing the Great Buddha: chase your own pattern into the background, rivet on the ornaments you choose, and take the amulet home. Up to four guests.",
+    overview: [
+      "Look closely at a temple door, a shrine's eaves or a family altar in Japan and you will find kazari-kanagu: small plates of copper and brass, chased with patterns and often gilded, that protect the wood and finish the building. Kyoto, with its temples, is where much of it is made. This workshop in the south of the city started in 1967 making hanging lanterns and now produces fittings for altars, ritual objects and temple and shrine buildings, more than three thousand kinds so far.",
+      "The session begins with the real thing: pieces from the workshop's own production and what each is for, then a walk past the benches where they are made. For the amulet you are given a round copper plate on which the Great Buddha has already been chased. The background is yours. You strike patterns into it with steel punches and a hammer, the same way the artisans work, choose from a tray of small ornaments such as flowers, clouds and lotus leaves, and fix them to the plate with rivets. No two come out alike.",
+    ],
+    duration: "About 1.5 hours", price: "¥6,250", priceUnit: "person", group: "1–4 guests", ages: "Recommended for ages 10 and over; younger children may come along and watch", area: "Takeda, Fushimi-ku, Kyoto (about 8 minutes by taxi from Kyoto Station)",
+    img: "/images/partner-listings/kyoto-metal-chasing/chasing-hammer.webp", alt: "Hands holding a steel punch to a copper disc while a hammer comes down on it",
+    gallery: [
+      { img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp", alt: "A finished copper amulet: the Great Buddha among chased stars with a lotus and other ornaments riveted on" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/chasing-close.webp", alt: "A punch set on the copper plate, the background already covered in small chased marks" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/ornament-parts.webp", alt: "Small copper ornaments laid out around an amulet: flowers, fish, a turtle, clouds" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/fixing-rivet.webp", alt: "Hands fitting an ornament to the amulet with a rivet" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/background-patterns.webp", alt: "Four amulets side by side, each with a different chased background" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/buddha-plate.webp", alt: "The copper plate as you receive it: the Great Buddha chased, the background still plain" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/art-panel-heart.webp", alt: "An art panel: a heart built from dozens of small copper fittings on blue felt" },
+    ],
+    galleryNote: "Photos from the workshop.",
+    partySize: { min: 1, max: 4, default: 2 },
+    availability: { daily: false, startTimes: ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00"], defaultTime: "10:00", cutoffDays: 1, cutoffTime: "15:00", closedWeekdays: [0, 6] },
+    timeLabel: "Preferred start time",
+    availabilityNote: "Weekdays only, with a start between 9:00 and 15:00; the workshop is closed on Saturdays, Sundays and public holidays. There are no fixed dates: we ask the workshop about the day and time you would like and confirm in our reply. Requests close at 15:00 the day before.",
+    scheduleNote: "A guide to the session; the making can run about 30 minutes shorter or longer, so leave time after it.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "In Japanese; we arrange an interpreter for your group",
+    skipSiteFaq: true,
+    map: { lat: 34.9623, lng: 135.757, zoom: 15 },
+    mapNote: "The pin marks Kuinabashi station on the Karasuma subway line; the workshop is about nine minutes on foot from there, or about eight minutes by taxi from Kyoto Station. The exact address comes with your confirmation.",
+    cancellation: "Free cancellation until 15:00 on the day before your session, Japan time. After that, and for no-shows, there is no refund. If the workshop has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 1, rate: 0 }, { until: 0, rate: 100 }],
+    cancellationCutoffTime: "15:00",
+    includedShort: "Talk and workshop tour · Copper plate, ornaments and tools · Your amulet to take home",
+    highlights: [
+      { icon: "brush", title: "The craft behind Kyoto's temples", body: "Kazari-kanagu are the chased metal fittings on temple doors, shrine eaves and family altars. You learn the craft where it is practised, from the people who make them." },
+      { icon: "spark", title: "Hammer and punch, your own pattern", body: "The Great Buddha is already on the plate. The background is yours to chase, mark by mark, and the ornaments are yours to choose and rivet on." },
+      { icon: "group", title: "Four guests at most", body: "A small bench session with the artisans beside you, from one guest to four. It suits a couple, a family with older children or a few friends." },
+    ],
+    included: [
+      "An introduction to kazari-kanagu with real pieces, and a tour of the workshop",
+      "The copper plate, ornaments, rivets and the use of the tools",
+      "Guidance from the workshop's artisans throughout",
+      "The amulet you make",
+      "Tax included",
+    ],
+    notIncluded: [
+      "An interpreter (the artisans speak Japanese; we arrange one for your group and quote it with your request)",
+      "The art panel session, about 2 hours (an alternative to the amulet; quoted on request)",
+      "Anything you buy from the workshop's own range afterwards",
+      "Transport to the workshop",
+    ],
+    addOns: [
+      { id: "interpreter", name: "English interpreter for your group", description: "The artisans teach in Japanese. We arrange an interpreter who meets you at the workshop and stays for the session. Quoted with your request." },
+      { id: "art-panel", name: "Art panel instead of the amulet (about 2 hours)", description: "Arrange around fifty small fittings inside a 30 cm template (circle, heart, torii gate or swan) on a navy or white panel, then fix each with a rivet and a hammer. Price and time confirmed with your request." },
+    ],
+    schedule: [
+      { time: "0:00", title: "What kazari-kanagu are", body: "The history and the purpose of the fittings on temples, shrines and altars, with real pieces to handle." },
+      { time: "0:15", title: "Through the workshop", body: "Past the benches where the fittings are made: the tools, the techniques and the work in progress." },
+      { time: "0:30", title: "Chase the background", body: "With steel punches and a hammer, strike your own pattern into the copper around the Great Buddha.", img: "/images/partner-listings/kyoto-metal-chasing/chasing-close.webp" },
+      { time: "1:00", title: "Choose and rivet the ornaments", body: "Pick the small fittings you like and fix them to the plate.", img: "/images/partner-listings/kyoto-metal-chasing/ornament-parts.webp" },
+      { time: "1:20", title: "Questions and a look at the shop", body: "Time to talk with the artisans. If you wish, the workshop's own pieces, made with the same techniques, are on sale." },
+      { time: "1:30", title: "End of the session", body: "Your amulet goes home with you.", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp" },
+    ],
+    venue: {
+      known: ["A working metal-fittings workshop in Takeda, Fushimi-ku, in the south of Kyoto", "About 8 minutes by taxi from the Hachijo exit of Kyoto Station", "About 9 minutes on foot from Jujo or Kuinabashi station on the Karasuma subway line, or 10 minutes from Kamitobaguchi station on the Kintetsu Kyoto line", "Younger children may come along and watch at no charge; the making is recommended from age 10"],
+      afterBooking: ["The workshop's address", "Directions from Kyoto Station and from the subway", "A contact number for the day"],
+      img: "/images/partner-listings/kyoto-metal-chasing/buddha-plate.webp", alt: "The copper plate bearing the Great Buddha, before the background is chased", caption: "none",
+    },
+    replyNote: "We reply after the workshop confirms your day and time; usually within 48 hours",
+    notesLabel: "Children's ages, whether you need the interpreter, and anything else (optional)",
+    notesHint: "e.g. a child of eleven takes part and a five-year-old watches; we would like the interpreter; we are interested in the art panel",
+    flow: [
+      { title: "Choose a weekday and a time", body: "Pick the day and start time you would like, up to 15:00 the day before, and tell us how many of you will take part." },
+      { title: "We check with the workshop", body: "There are no fixed dates, so we ask the artisans about your slot and reply, usually within 48 hours, with the price including the interpreter if you need one." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address comes with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "¥6,250 per person, tax included: the introduction, the workshop tour, materials and tools, and the amulet you make. The interpreter is quoted separately with your request." },
+      { q: "Do I need an interpreter?", a: "The artisans speak Japanese only. If nobody in your group does, add the interpreter: we arrange one who stays with you for the whole session and quote the cost in our reply." },
+      { q: "Is it difficult? Do I need to be good with my hands?", a: "No. The Great Buddha is already chased into the plate; you work on the background and the ornaments, with an artisan beside you. Each strike leaves a small mark, and the pattern builds from there." },
+      { q: "What do I take home?", a: "A round copper amulet with the Great Buddha at its centre, your own pattern in the background and the ornaments you chose riveted on." },
+      { q: "Can children take part?", a: "The making is recommended from about age 10 (the upper years of elementary school), at the same price as adults. Younger children may come along and watch at no charge, but do not take part." },
+      { q: "How many of us can come?", a: "From one guest to four at a time." },
+      { q: "What is the art panel?", a: "A second project the workshop offers: about fifty small fittings arranged inside a 30 cm template in the shape of a circle, heart, torii gate or swan, on a navy or white panel, each fixed with a rivet. It takes about two hours. Tick the option and we confirm the price with the workshop." },
+      { q: "When does it run?", a: "On weekdays, starting between 9:00 and 15:00. The workshop is closed on Saturdays, Sundays and public holidays. We confirm the day and time with the workshop for each request." },
+      { q: "How do I get there?", a: "About 8 minutes by taxi from the Hachijo exit of Kyoto Station, or about 9 minutes on foot from Jujo or Kuinabashi station on the Karasuma subway line. Directions come with your confirmation." },
+      { q: "What is the cancellation policy?", a: "Free until 15:00 on the day before your session, Japan time. After that, and for no-shows, there is no refund." },
+      { q: "How does booking work?", a: "Choose a day and a time and send a request by 15:00 the day before; it costs nothing. We confirm with the workshop and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Handle real temple and altar fittings and hear what they are for", "Walk through the workshop where they are made", "Chase your own pattern into copper with hammer and punch", "Rivet on the ornaments you choose and take the amulet home"],
+    master: { title: "Your teachers", bio: "The artisans of a Kyoto workshop founded in 1967 as a maker of hanging lanterns. Today it produces metal fittings for Buddhist altars, ritual objects, and temple and shrine buildings, more than three thousand kinds to date, and opens its benches to visitors a few at a time.", quote: "" },
+    itinerary: ["0:00 — What kazari-kanagu are", "0:15 — Through the workshop", "0:30 — Chase the background", "1:00 — Choose and rivet the ornaments", "1:20 — Questions and a look at the shop", "1:30 — End of the session"],
+    goodToKnow: ["About 1.5 hours; the making can run 30 minutes either way.", "1–4 guests. Recommended from age 10; younger children may watch.", "Weekdays only; request by 15:00 the day before.", "In Japanese; we arrange an interpreter on request."],
+    story: { heading: "The metal you have already seen", body: "Visitors to Kyoto photograph kazari-kanagu all day without knowing the word: the gilt plates on a temple's great doors, the caps on the ends of its rafters, the tracery on an altar. Each is cut, chased and finished by hand in workshops like this one, mostly unseen. An hour and a half at the bench does not teach the craft. It changes what you notice at the next temple gate." },
+  },
+  {
+    // Factory visit at a hand-stretched Handa somen maker in Tsurugi,
+    // Tokushima. Built 2026-12-26 as a preview from Richard's brief (Slack,
+    // 2026-12-26) and the maker's public site, whose content and photos it
+    // has agreed we may use. Wholesale (its direct price): adult ¥4,000,
+    // ages 3 to elementary school ¥2,000, under 3 free; not yet finally
+    // confirmed with the maker. Selling price cost ÷ 0.8: ¥5,000 / ¥2,500,
+    // provisional. About two hours, weekdays 13:00–15:00. Not stated in the
+    // brief and provisional here: group size, booking deadline, cancellation
+    // terms and the language of the tour. The maker's name, address and
+    // phone stay off the page. The free places for creators are internal.
+    slug: "tokushima-handa-somen-factory-visit", city: "tokushima", category: "cooking", bookingType: "request", status: "preview",
+    title: "Handa Somen Factory Visit in Tokushima: Separate the Noodles by Hand and Taste Them Fresh",
+    tagline: "Two hours at a hand-stretched noodle maker in the mountains of Tokushima. Walk the factory with a guide, take the long bamboo chopsticks and part the hanging noodles yourself, then sit down to fresh somen that never leaves the factory, side by side with the dried kind. A pack of somen goes home with you.",
+    overview: [
+      "Handa somen is the odd one out among Japan's fine wheat noodles: thicker than any other somen, with a firm bite that survives the pot. It has been made for about three hundred years in Handa, a valley below Mount Tsurugi where cold wind comes down off the Shikoku mountains and the Yoshino river runs clear. The work still takes two days. Dough is kneaded with salt water mixed to the morning's weather, twisted, rested, drawn out a little, rested again, and finally hung in long curtains to dry.",
+      "The visit takes you onto that floor. A guide walks you through the stages, and at the drying racks you do one of them yourself: hashi-ire, sliding a pair of long bamboo chopsticks into the hanging noodles and parting them strand from strand so they dry without sticking. It is a job no machine does. Then comes the tasting. Before it is dried the noodle is soft and springy, and this fresh somen is eaten only at the factory; you try it beside the dried somen made from the same dough, and leave with a pack to cook at home.",
+    ],
+    duration: "About 2 hours", price: "¥5,000", priceUnit: "person", group: "1–10 guests", ages: "All ages; children 3 to 12 at the child price, under 3 free", area: "Handa, Tsurugi, Tokushima (16 minutes by car from Awa-Handa station)",
+    img: "/images/partner-listings/tokushima-somen/separating-noodles.webp", alt: "A noodle maker in cap and mask parting a curtain of hanging somen with long bamboo chopsticks",
+    gallery: [
+      { img: "/images/partner-listings/tokushima-somen/chopsticks-close.webp", alt: "Hands sliding bamboo chopsticks between strands of hanging somen" },
+      { img: "/images/partner-listings/tokushima-somen/drying-aisle.webp", alt: "A worker in the aisle between tall racks of drying somen" },
+      { img: "/images/partner-listings/tokushima-somen/dough.webp", alt: "Dough being lifted from the kneading tub" },
+      { img: "/images/partner-listings/tokushima-somen/resting-on-rods.webp", alt: "Ropes of dough wound in figures of eight between two rods, resting before they are drawn out" },
+      { img: "/images/partner-listings/tokushima-somen/served-somen.webp", alt: "A bowl of thick Handa somen with small dishes around it" },
+    ],
+    galleryNote: "Photos from the maker.",
+    partySize: { min: 1, max: 10, default: 2 },
+    availability: { daily: false, startTimes: ["13:00"], defaultTime: "13:00", cutoffDays: 3, cutoffTime: "18:00", closedWeekdays: [0, 6] },
+    timeLabel: "Start time",
+    availabilityNote: "Weekdays from 13:00 to 15:00. The factory is closed on Saturdays, Sundays and public holidays, and over its summer and New Year breaks; we confirm your date with the maker. Requests close three days before the date.",
+    scheduleNote: "A guide to the two hours; the order follows the day's production.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "Guided in Japanese; an interpreter can be arranged",
+    skipSiteFaq: true,
+    map: { lat: 34.041, lng: 134.0364, zoom: 13 },
+    mapNote: "The pin marks Awa-Handa station on the JR Tokushima line; the factory is 16 minutes from there by car, with free parking for five cars. The exact address comes with your confirmation.",
+    cancellation: "Free cancellation until 3 days before your visit, Japan time. From 2 days before to the day, including no-shows, the full price is charged. If the maker has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
+    includedShort: "Guided factory visit · Parting the noodles yourself · Fresh and dried somen tasting · Somen to take home",
+    highlights: [
+      { icon: "brush", title: "A job no machine does", body: "Hashi-ire: you slide long bamboo chopsticks into a curtain of hanging noodles and part them strand from strand, as the makers do every day." },
+      { icon: "meal", title: "Fresh somen, only here", body: "Before drying, the noodle is soft and springy. It is eaten only at the factory, and you taste it beside the dried somen made from the same dough." },
+      { icon: "spark", title: "Three hundred years in one valley", body: "Thicker and firmer than any other somen, made over two days in a mountain valley of Tokushima by the same hand-stretching method since the Edo period." },
+    ],
+    included: [
+      "A guided visit to the factory floor",
+      "The hashi-ire experience at the drying racks",
+      "A tasting of fresh somen and dried somen, side by side",
+      "A pack of somen to take home",
+      "Tax included",
+    ],
+    notIncluded: [
+      "An interpreter (the visit is guided in Japanese; we can arrange one and quote it with your request)",
+      "Transport to the factory (16 minutes by car from Awa-Handa station; free parking for five cars)",
+    ],
+    addOns: [
+      { id: "interpreter", name: "English interpreter for your group", description: "The visit is guided in Japanese. We can arrange an interpreter who meets you at the factory and stays for the two hours. Quoted with your request." },
+    ],
+    schedule: [
+      { time: "13:00", title: "Arrive at the factory", body: "Meet your guide and hear how Handa somen came to be thicker than every other somen." },
+      { time: "13:15", title: "Through the factory", body: "Follow the noodle through its stages: kneading, twisting, resting and drawing out.", img: "/images/partner-listings/tokushima-somen/dough.webp" },
+      { time: "13:50", title: "Part the noodles yourself", body: "At the drying racks, take the bamboo chopsticks and separate the hanging strands.", img: "/images/partner-listings/tokushima-somen/chopsticks-close.webp" },
+      { time: "14:20", title: "Fresh against dried", body: "Taste the fresh somen served only at the factory, then the dried somen, and compare.", img: "/images/partner-listings/tokushima-somen/served-somen.webp" },
+      { time: "15:00", title: "End of the visit", body: "A pack of somen goes home with you." },
+    ],
+    venue: {
+      known: ["A working somen factory in Handa, Tsurugi, in the mountains of western Tokushima, at the foot of Mount Tsurugi", "16 minutes by car from Awa-Handa station on the JR Tokushima line; a car or taxi is needed", "Free parking for five cars", "A food factory: you may be asked to wear a cap and coat on the floor"],
+      afterBooking: ["The factory's address", "Directions by car and from the station", "A contact number for the day"],
+      img: "/images/partner-listings/tokushima-somen/drying-aisle.webp", alt: "Tall racks of drying somen on the factory floor", caption: "none",
+    },
+    replyNote: "We reply after the maker confirms your date; usually within 48 hours",
+    notesLabel: "Children's ages, allergies, whether you need the interpreter, and anything else (optional)",
+    notesHint: "e.g. two adults and children aged 4 and 9; we come by rental car; we would like the interpreter",
+    flow: [
+      { title: "Choose a weekday and send your request", body: "Pick a date at least three days ahead and tell us how many adults and children will come, with the children's ages." },
+      { title: "We check with the maker", body: "We confirm the date with the factory and reply, usually within 48 hours, with the price for your party." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address comes with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "¥5,000 per adult and ¥2,500 per child aged 3 to 12 (to the end of elementary school), tax included. Children under 3 are free. The estimate in the booking box counts everyone as an adult; we adjust for children in our reply." },
+      { q: "What is hashi-ire?", a: "The step just before drying. The noodles hang in long curtains from rods, and the maker slides a pair of long bamboo chopsticks in from the top and draws them down to part the strands so none stick together. It is done by hand, and you try it yourself." },
+      { q: "What is the fresh somen?", a: "Somen before it is dried: softer and springier than the noodle you buy. It does not keep, so it is eaten only at the factory. You taste it next to the dried somen made from the same dough." },
+      { q: "Which language is the visit in?", a: "The guide speaks Japanese. If you would like everything interpreted, add the interpreter when you request and we quote the cost in our reply." },
+      { q: "Can children come?", a: "Yes, families are welcome. Children aged 3 to 12 pay the child price and those under 3 are free." },
+      { q: "We have allergies. Can we take part?", a: "Somen is made from wheat, and the tasting includes it. Tell us about any allergy when you request and we check with the maker." },
+      { q: "How do I get there?", a: "The factory is in the mountains: 16 minutes by car from Awa-Handa station on the JR Tokushima line, with free parking for five cars. A rental car or taxi is the practical way. Directions come with your confirmation." },
+      { q: "When does it run?", a: "On weekdays from 13:00 to 15:00. The factory is closed on Saturdays, Sundays and public holidays and over its summer and New Year breaks." },
+      { q: "What is the cancellation policy?", a: "Free until 3 days before your visit, Japan time. From 2 days before to the day, including no-shows, the full price." },
+      { q: "How does booking work?", a: "Choose a date and send a request; it costs nothing. We confirm with the maker and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Walk the factory floor with a guide", "Part the hanging noodles with long bamboo chopsticks", "Taste fresh somen beside dried somen", "Take a pack of somen home"],
+    master: { title: "Your hosts", bio: "A maker of hand-stretched Handa somen in Tsurugi, Tokushima, whose craftsmen have worked the noodle for more than thirty years. Every batch takes two days, and the salt water for the dough is mixed each morning to the day's temperature and humidity.", quote: "" },
+    itinerary: ["13:00 — Arrive at the factory", "13:15 — Through the factory", "13:50 — Part the noodles yourself", "14:20 — Fresh against dried", "15:00 — End of the visit"],
+    goodToKnow: ["About 2 hours, weekdays from 13:00.", "Adults ¥5,000, children 3 to 12 ¥2,500, under 3 free.", "16 minutes by car from Awa-Handa station; free parking for five cars.", "Guided in Japanese; an interpreter can be arranged."],
+    story: { heading: "Why this somen is thick", body: "By Japan's own standards a noodle this thick should be called hiyamugi, not somen. Handa is allowed the name because it has made it this way since the Edo period. One story says the boatmen of the Yoshino river made it for themselves rather than for sale: less work, and more filling. Whatever the reason, the valley kept it, and the bite is the point." },
+  },
+  {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute
     // soba-making class (30 min making, 30 min eating) on Kappabashi
     // kitchenware street near Asakusa. Built 2026-10-22 from the partner's
@@ -5492,8 +5709,7 @@ export const experiences: Experience[] = [
       { img: "/images/geiko-room-upstairs.webp", alt: "An upstairs room built in the style of a Gion teahouse", caption: "An upstairs room built in the style of a Gion teahouse" },
       { img: "/images/geiko-room-garden.webp", alt: "A ground-floor room looking onto the inner garden", caption: "A ground-floor room looking onto the inner garden" },
     ],
-    cancellation: "Days are counted to the date of the experience, Japan time. Date changes follow the same scale, and reducing your party applies the fee to the seats released; refunds go back by the method you paid. If no geiko or maiko can be secured for your date, you receive a full refund whatever the timing.",
-    cancellationTiers: [{ until: 14, rate: 0 }, { until: 7, rate: 50 }, { until: 0, rate: 100 }],
+    cancellation: "An availability enquiry is free and does not reserve anything. Cancellation charges may begin once formal arrangements for the room or performer are made, including more than 14 days before the experience. Before payment, we tell you the exact start of any charges (Japan time) and the amounts or rates for cancellations, date changes, reductions in party size and no-shows. We proceed with formal arrangements only after you accept those conditions and pay. The cancellation conditions already agreed with you remain valid. Refunds go back by the method you paid. If we cannot provide the agreed experience and no suitable alternative is agreed, you receive a full refund.",
     dietary: ["standard", "vegetarian", "glutenFree", "steakSet"],
     whatYoullDo: [
       "Settle into your own private banquet room — never shared with other guests.",
@@ -5554,14 +5770,14 @@ export const experiences: Experience[] = [
     },
     faq: [
       { q: "Will it be a geiko or a maiko?", a: "One geiko or maiko is arranged for your date. The house cannot take requests for a particular person, or for a maiko over a geiko; if you have a preference we will pass it on, without promising." },
-      { q: "How long until the date is confirmed?", a: "We reply within 24 hours with whether the room is free, the price and the conditions — that reply is not yet a booking. Your booking is confirmed when you accept those conditions by paying through the link we send; cancellation terms apply from that moment. The house then secures your geiko or maiko: the formal request is placed no later than 14 days before your date (straight away for closer dates). If none can be secured, you receive a full refund." },
+      { q: "How long until the date is confirmed?", a: "We reply within 24 hours with room availability, a price and the cancellation conditions, including when charges begin and their amounts or rates. That reply is not yet a booking. Once you accept the conditions and pay, the house begins formal room and performer arrangements at the agreed timing. The performer is confirmed separately. If we cannot provide the agreed experience and no suitable alternative is agreed, you receive a full refund." },
       { q: "Can we add live shamisen or a second host?", a: "Choose live shamisen or two performers with live accompaniment when requesting your date. For six or more guests, your quote includes the performers you select." },
       { q: "Can we take photographs during the dance?", a: "Yes. Photos and video are welcome at any point, the dance included — without flash or tripods, following the house rules your guide explains — and time is set aside at the end for commemorative photos with your host." },
       { q: "Are drinks included? Is there a dress code?", a: "Drinks are free-flow — beer, sake, shochu, wine, highballs, soft drinks — and included, as are tax and service charge. There is no dress code." },
       { q: "Will our host eat and drink with us?", a: "Usually not. Many maiko are under twenty, and by custom geiko and maiko do not eat at the table: they pour, talk, dance and play. Please do not press food or drink on them — it is the one etiquette point your guide will mention." },
       { q: "Can dietary needs and allergies be catered for?", a: "Yes. Choose from the standard kaiseki course, a vegetarian menu (fish stock can be left out), a gluten-free menu, or a wagyu steak set for guests who eat no fish (salad, steak and rice, served all at once, so its pace differs from the other courses). For allergies or religious restrictions, name the ingredients you cannot eat and the kitchen swaps them within the course; there is no certified halal or kosher menu, and cross-contamination cannot be ruled out entirely. Swaps are for allergies and religious needs, not preferences. Tell us in your request and the kitchen's answer comes back with the conditions, before you pay." },
       { q: "Can children join? What do they pay?", a: "Children aged 2 and under can join free without a meal. Ages 3–11 receive a child quote and the same kaiseki meal as adults. Adult rates apply from age 12. Include every guest and give the children’s ages on the day of the experience." },
-      { q: "How far ahead must we book?", a: "By 5:00 pm JST the day before at the latest. For a date in the next few days we reply as quickly as we can, and can confirm only if a geiko or maiko is free at such short notice; a booking made less than 7 days ahead cannot be refunded once paid, unless none can be secured. 10 to 14 days ahead is the comfortable window, and spring and autumn (March–April, October–November) fill first. During Miyako Odori (April) the house may only be able to confirm close to the date. The final time slot is confirmed with your availability reply." },
+      { q: "How far ahead must we book?", a: "By 5:00 pm JST the day before at the latest, subject to availability. Early enquiries are recommended, particularly during the spring and autumn peak seasons. For close dates we reply as quickly as possible. The house may need to begin performer arrangements well before the experience, so we confirm the arrangement timing and any cancellation terms before you pay. The final time slot is confirmed with your availability reply." },
     ],
   },
   {
@@ -5706,10 +5922,10 @@ function withFallback(localized: Experience[]): Experience[] {
   return [...withStructure(localized), ...missing];
 }
 
-import { kohgenWorkshop } from "./kohgen-workshop";
+import { kohgenCategory, kohgenWorkshop } from "./kohgen-workshop";
 function fullCatalog(lang: Lang) {
   const base = baseCatalog(lang);
-  return { ...base, experiences: [...base.experiences, kohgenWorkshop(lang)] };
+  return { ...base, categories: [...base.categories, kohgenCategory(lang)], experiences: [...base.experiences, kohgenWorkshop(lang)] };
 }
 function baseCatalog(lang: Lang) {
   const published = <T,>(list: T[]) => (TOURS_PUBLISHED ? list : []);

@@ -1,5 +1,5 @@
 import type { Experience } from "./catalog";
-import { lastAdvanceBookingDate, scheduleSeason } from "./booking-window";
+import { lastAdvanceBookingDate, scheduleSeason, isWeeklyClosed } from "./booking-window";
 
 export type BookingSchedule = Partial<NonNullable<Experience["availability"]>> & {
   leadDays: number;
@@ -44,18 +44,18 @@ export function availableDate(date: string, schedule: BookingSchedule, now = Dat
 
 /** True when a guest can pick `iso`: an announced date for dated products,
  *  otherwise any day outside the closed windows. */
-export function isBookable(iso: string, x: Pick<BookingSchedule, "dates" | "closed" | "weekdaysOnly" | "weekendsOnly" | "openFrom" | "closedWeekdays" | "cutoffHours" | "startTimes" | "scheduleSeason">, now = Date.now()) {
+export function isBookable(iso: string, x: Pick<BookingSchedule, "dates" | "closed" | "weekdaysOnly" | "weekendsOnly" | "openFrom" | "closedWeekdays" | "weeklyClosureMoves" | "cutoffHours" | "startTimes" | "scheduleSeason">, now = Date.now()) {
   if (x.openFrom && iso < x.openFrom) return false;
   const day = new Date(`${iso}T00:00:00Z`).getUTCDay();
   if (x.weekdaysOnly && [0,6].includes(day)) return false;
   if (x.weekendsOnly && ![0,6].includes(day)) return false;
-  if (x.closedWeekdays?.includes(day) || scheduleSeason(iso, x.scheduleSeason)?.closedWeekdays?.includes(day)) return false;
+  if (isWeeklyClosed(iso, x.closedWeekdays, x.weeklyClosureMoves) || scheduleSeason(iso, x.scheduleSeason)?.closedWeekdays?.includes(day)) return false;
   if (x.dates ? !x.dates.some((d) => d.date === iso && d.times.length > 0) : isClosed(iso, x.closed)) return false;
   return !x.cutoffHours || timesFor(x, iso, now).length > 0;
 }
 
 /** The first selectable date after the cutoff, respecting weekdays and closures. */
-export function firstOpenDate(x: Pick<BookingSchedule, "dates" | "closed" | "weekdaysOnly" | "weekendsOnly" | "openFrom" | "closedWeekdays" | "cutoffHours" | "startTimes" | "scheduleSeason">, min?: string): string | undefined {
+export function firstOpenDate(x: Pick<BookingSchedule, "dates" | "closed" | "weekdaysOnly" | "weekendsOnly" | "openFrom" | "closedWeekdays" | "weeklyClosureMoves" | "cutoffHours" | "startTimes" | "scheduleSeason">, min?: string): string | undefined {
   if (!min) return undefined;
   if (x.dates) return x.dates.filter(d => d.times.length > 0).map(d => d.date).sort().find(d => d >= min && isBookable(d, x));
   const day = new Date(`${min}T00:00:00Z`);

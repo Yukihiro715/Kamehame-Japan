@@ -23,6 +23,7 @@ import { HeroCarousel } from "@/components/site/hero-carousel";
 import { VideoFacade } from "@/components/site/video-facade";
 import { StickyRequestBar } from "@/components/site/sticky-request-bar";
 import { CancellationTable } from "@/components/site/cancellation-table";
+import { GEIKO_CANCELLATION_COPY } from "@/lib/geiko-cancellation";
 import { SupportBanner } from "@/components/site/support-banner";
 import { ExperienceAccess } from "@/components/site/experience-access";
 import { VariantDetail } from "@/components/site/variant-detail";
@@ -235,8 +236,10 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   // Locale FAQs preserve the source ordering; identify the booking question
   // through the English source so no language can keep the old pay=confirmed text.
   const bookingFaqIndex = catalogFor("en").experiences.find(v => v.slug === exp.slug)?.faq?.findIndex(f => f.q === "How does booking work?" || f.q === "How long until the date is confirmed?");
-  const faq = [...(exp.faq ?? []).map((f, i) => provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
-  const flow = provisional ? P.flow : exp.flow ?? D.flow;
+  const geikoCancellation = exp.slug === "evening-with-geiko" ? GEIKO_CANCELLATION_COPY[lang] : undefined;
+  const faq = [...(exp.faq ?? []).map((f, i) => provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
+  const defaultFlow = exp.flow ?? D.flow;
+  const flow = provisional ? P.flow : geikoCancellation ? [...defaultFlow.slice(0, -1), { title: geikoCancellation.title, body: geikoCancellation.flow }] : defaultFlow;
   const cancellation = exp.cancellation ?? cancellationFor(lang);
   const ctaLabel = provisional ? P.cta : live ? D.requestAvailability : T.comingSoonCta;
   const avail = estimateOnly ? kohgenCalendar() : exp.availability;
@@ -252,9 +255,11 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
     ...bookingSchedule(estimateOnly ? { ...exp, availability: avail } : exp, provisional ? EXPERIENCE_PRODUCTS[exp.slug] : undefined),
     cancellationText: cancellation, cancellationTiers: exp.cancellationTiers,
     minGuests: exp.partySize?.min ?? 1,
+    defaultGuests: exp.slug === "kohgen-ueno-incense" ? 1 : undefined,
     listedMax: provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
     maxGuests: exp.partySize?.max,
     dates: avail?.dates, interpreter: exp.interpreter,
+    studentRate: exp.slug === "kohgen-ueno-incense" ? { label: kohgenDetails[lang].studentLabel, price: 8250 } : undefined,
     notesLabel: exp.notesLabel, notesHint: exp.notesHint, replyNote: exp.replyNote, perk: exp.perk?.short,
     ctaLabel: provisional ? P.cta : exp.cta?.label, ctaNote: provisional ? P.note : exp.cta?.note, timeLabel: exp.timeLabel,
   };
@@ -297,7 +302,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
 
         <div className="xp-cols">
           <aside className="xp-side">
-            {live || estimateOnly ? <BookingCard lang={lang} headline={headlinePrice} estimateOnly={estimateOnly ? { compare: D.plansH, cutoff: estimateOnly.cutoff } : undefined} /> : (
+            {live || estimateOnly ? <BookingCard lang={lang} headline={headlinePrice} estimateOnly={estimateOnly ? { compare: D.plansH, cutoff: estimateOnly.cutoff, studentLabel: estimateOnly.studentLabel, studentPrice: 8250 } : undefined} /> : (
               <div className="bk-card">
                 <p className="soon-flag">{exp.bookingPaused ? exp.bookingNotice : exp.pricePending ? exp.price : T.comingSoon}</p>
                 {!exp.bookingPaused && <p className="xp-note">{T.comingSoonBody}</p>}

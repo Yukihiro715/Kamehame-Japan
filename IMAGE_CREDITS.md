@@ -132,3 +132,7 @@ and they are not under a Creative Commons license.
 `public/images/partner-listings/osaka-taiko/*.webp` (2026-12-15) are six of the sixteen session photos supplied by the Osaka taiko troupe through its member for its listing. Guests are identifiable in them: confirm with the troupe that the people shown agreed to publication before the page goes live.
 
 `public/images/partner-listings/sanjo-blacksmith/*.webp` and `public/images/city-niigata.jpg` (2026-12-24) are photos from the Sanjo blacksmith hall's own website, used for its listing after the hall agreed to be listed (via Richard). Use of the photos is still to be confirmed with the hall when it reviews the preview page; the page and the Niigata city card stay unlisted until then.
+
+`public/images/partner-listings/kyoto-metal-chasing/*.webp` (2026-12-26) are eight of the twenty photos supplied by the Kyoto metal-fittings workshop through Richard, with the workshop's permission to use them for its listing.
+
+`public/images/partner-listings/tokushima-somen/*.webp` and `public/images/city-tokushima.jpg` (2026-12-26) are photos from the Tokushima somen maker's own website, which it agreed we may use for its listing (via Richard). The city card is a crop of its aerial view that leaves the factory out.

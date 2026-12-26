@@ -1,4 +1,5 @@
 'use client'
+import { measureBusiness } from './business-events'
 import { Reels } from './partner-reels'
 import { ConsultationForm } from './consultation-form'
 import { useState, useRef } from 'react'
@@ -89,6 +90,7 @@ function ServiceDiagram({ src, label, alt }: { src: string; label: string; alt: 
       <button type="button" className="diagramTrigger" aria-haspopup="dialog" onClick={() => {
         setZoom(false)
         modal.current?.showModal()
+        measureBusiness(label === 'サービス全体図' ? 'business_overview_zoom' : 'business_flow_zoom')
       }}>
         <img src={src} width={2400} height={1200} loading="lazy" decoding="async" alt={alt} />
         <span>{label}を拡大する<ZoomIn aria-hidden="true" size={16} /></span>
@@ -122,10 +124,10 @@ export default function Business() {
   const [menu, setMenu] = useState(false)
   const brochure = useRef<HTMLDialogElement>(null)
   const cta = (
-    <a className="bb outline" href="#consult"><MessagesSquare size={20}/>無料で相談する</a>
+    <a className="bb outline" href="#consult" onClick={()=>measureBusiness('business_consult_click')}><MessagesSquare size={20}/>無料で相談する</a>
   )
   const pdf = (
-    <button type="button" className="bb" aria-haspopup="dialog" onClick={()=>{setMenu(false);brochure.current?.showModal()}}>
+    <button type="button" className="bb" aria-haspopup="dialog" onClick={()=>{setMenu(false);brochure.current?.showModal();measureBusiness('business_brochure_open')}}>
       <FileDown size={20} />無料資料ダウンロード
     </button>
   )
@@ -146,7 +148,7 @@ export default function Business() {
               </a>
             ))}
           </div>
-          <a className="bb" href="#consult" onClick={()=>setMenu(false)}>無料で相談する</a>
+          <a className="bb" href="#consult" onClick={()=>{setMenu(false);measureBusiness('business_consult_click')}}>無料で相談する</a>
           <button
             className="bmenu"
             aria-label={menu ? '閉じる' : 'メニュー'}
@@ -229,7 +231,7 @@ export default function Business() {
 <ServiceDiagram src="/images/suppliers/facility-services.webp" label="サービス全体図" alt="体験施設・飲食店は6言語の予約ポータルに無料掲載でき、希望する場合は海外クリエイターを招くSNSマッチングも利用できます。" />
 <section className="bsection bwrap" id="about">
           <div className="bheading">
-            <small>01　／　無料掲載</small><h2>日本語で登録。<br className="bonly"/>海外からの予約を受付。</h2></div>
+            <span className="serviceNumber" aria-hidden="true">01</span><small>無料掲載</small><h2>日本語で登録。<br className="bonly"/>海外からの予約を受付。</h2></div>
 <div className="bgrid">
 <img src="/images/suppliers/tea-yotsuya-guests.jpg" alt="東京で茶道を楽しむ訪日旅行者" loading="lazy"/>
 <div><h3>旅行者が見つけて、<br/>そのまま予約できるページに</h3>
@@ -248,7 +250,7 @@ export default function Business() {
 <ServiceFlow/>
 <ServiceDiagram src="/images/suppliers/partner-reservations.webp" label="予約の流れ" alt="旅行代理店・ガイド・ホテルの紹介後、旅行者が直接申し込む方法と、ツアーなどでパートナーが代理予約する方法があります。カメハメが日程を調整し、決済と予約確定を案内します。" />
 <div className="bactions">{pdf}{cta}</div></section>
-<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><small>02　／　SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金<b>3ヶ月無料</b></p><em>（自動課金なし）</em></div></div>
+<div className="snsPanel"><section className="bsection bwrap" id="matching"><div className="bheading"><span className="serviceNumber" aria-hidden="true">02</span><small>SNSマッチング</small><h2>体験した人の言葉で、<br className="bonly"/>海外に広げる。</h2><div className="offerBanner"><span>先着10社限定</span><p>月額料金<b>3ヶ月無料</b></p><em>（自動課金なし）</em></div></div>
 <div className="bgrid">
             <figure className="creatorScene">
               <img className="scenePhoto" src="/images/kendotour-laugh.jpg" alt="剣道体験で竹刀を交えながら笑顔を見せる参加者" loading="lazy" />
@@ -289,7 +291,7 @@ export default function Business() {
             <li key={id}><img src={'/brands/suppliers/'+id+'.svg'} alt={label} title={label} width="28" height="28" loading="lazy"/></li>
           )}</ul>
         </div>
-        <ServiceFlow social/><div className="bactions"><a className="bb" href="#consult"><MessagesSquare size={20}/>SNSマッチングを相談する</a></div></section></div>
+        <ServiceFlow social/><div className="bactions"><a className="bb" href="#consult" onClick={()=>measureBusiness('business_consult_click')}><MessagesSquare size={20}/>SNSマッチングを相談する</a></div></section></div>
         <div className="bwash">
           <section className="bsection bwrap" id="examples">
             <div className="bheading">
@@ -360,7 +362,7 @@ export default function Business() {
             <div className="brates">
               <div>
                 <div>
-                  <b>基本サービス</b>
+                  <b lang="en">SERVICE 01</b>
                   <h3>多言語ページ掲載・記事制作</h3>
                   <p>
                     カメハメ経由の予約手数料は20%。公式サイトや電話での直接予約にはかかりません。
@@ -372,7 +374,7 @@ export default function Business() {
               </div>
               <div>
                 <div>
-                  <b>追加サービス ①</b>
+                  <b lang="en">SERVICE 02</b>
                   <h3>インフルエンサーマッチング</h3><div className="offerBanner compact"><span>先着10社限定</span><p>月額料金<b>3ヶ月無料</b></p><em>（自動課金なし）</em></div>
                   <p>
                     無料体験は3か月で終了し、有料プランへの移行には別途お申し込みが必要です。無料掲載はそのまま続けられます。食事・体験の提供費用と予約手数料は無料の対象外です。著名人の指定は別途お見積もりします。
@@ -389,7 +391,7 @@ export default function Business() {
               </div>
               <div>
                 <div>
-                  <b>追加サービス ②</b>
+                  <b lang="en">OPTION 01</b>
                   <h3>プロモーション動画制作</h3>
                   <p>動画制作だけのご依頼も、マッチングとの併用も可能です。</p>
                 </div>

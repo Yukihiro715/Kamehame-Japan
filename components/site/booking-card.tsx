@@ -21,7 +21,7 @@ const SIDE_BY_SIDE = "(min-width: 981px)";
 
 /** The booking box beside the page (below the photos on phones): plan, date,
  *  head count and a running estimate, then the request itself. */
-export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; headline: string; estimateOnly?: { compare: string; cutoff: string } }) {
+export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; headline: string; estimateOnly?: { compare: string; cutoff: string; studentLabel: string; studentPrice: number } }) {
   const b = useBooking();
   const T = t(lang);
   const D = T.detail;
@@ -34,6 +34,8 @@ export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; head
   // Group-priced plans carry seasons and a group total; per-person ticket types do not.
   const groupPlans = plans.length > 0 && pricing?.planMode !== "perPerson";
   const plan = plans.find((p) => p.id === b.plan);
+  const studentRate = x.studentRate ?? (estimateOnly ? { label: estimateOnly.studentLabel, price: estimateOnly.studentPrice } : undefined);
+  const estimateTotal = b.estimate?.total;
   // Group-priced products: the cheapest plan for the base party, shown per person.
   const groupRow = pricing?.unit === "group" ? pricing.rows[0] : undefined;
   const groupMin = plans.length ? Math.min(...plans.map((p) => p.regular)) : groupRow?.total ?? 0;
@@ -123,6 +125,16 @@ export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; head
           <GuestStepper id="bk-guests" value={b.guests} min={x.minGuests} max={x.maxGuests ?? DEFAULT_MAX_GUESTS} onChange={(g) => b.set({ guests: g })} label={F.guests} decLabel={F.fewerGuests} incLabel={F.moreGuests} />
         </div>
       </div>
+      {studentRate && (
+        <div className="bk-est">
+          <label htmlFor="bk-students">{studentRate.label} · <Yen n={studentRate.price} /></label>
+          <select id="bk-students" value={b.students} onChange={(event) => b.set({ students: Number(event.target.value) })}>
+            {Array.from({ length: b.guestsNumber + 1 }, (_, count) => (
+              <option key={count} value={count}>{count}</option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {x.consultationOnly ? (
         <div className="bk-est bk-consult">
@@ -134,8 +146,8 @@ export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; head
         {b.estimate ? (
           <>
             <span>{[D.estimateH, plan?.label, D.estimateFor(b.guestsNumber), groupPlans && b.date ? (b.estimate.peak ? D.seasonPeak : D.seasonRegular) : ""].filter(Boolean).join(" · ")}</span>
-            <b><Yen n={b.estimate.total} /></b>
-            <JpyRef n={b.estimate.total} lang={lang} />
+            <b><Yen n={estimateTotal ?? b.estimate.total} /></b>
+            <JpyRef n={estimateTotal ?? b.estimate.total} lang={lang} />
             {x.provisionalCheckout ? (b.pricing?.minCharge && b.guestsNumber < b.pricing.minCharge ? <small>{D.minChargeNote(b.pricing.minCharge)}</small> : null) : <small>{groupPlans ? D.priceTotalNote : b.pricing?.minCharge && b.guestsNumber < b.pricing.minCharge ? D.minChargeNote(b.pricing.minCharge) : D.pricePartyNote}. {groupPlans && !b.date ? D.pickDateForSeason : D.estimateNote}</small>}
           </>
         ) : (
