@@ -112,7 +112,10 @@ export default async function ArticlePage({ params }: Props) {
       answerIndex = undefined;
     } else if (item.startsWith("### ")) {
       subheading = item.slice(4).trim();
-      answerIndex = (faqTitle.test(section) || article.slug === "tokyo-private-onsen-day-use-nerima") ? i : undefined;
+      if (sourceTitle.test(subheading)) {
+        section = subheading;
+        answerIndex = undefined;
+      } else answerIndex = (faqTitle.test(section) || article.slug === "tokyo-private-onsen-day-use-nerima") ? i : undefined;
     } else if (answerIndex !== undefined) {
       const group: {question: string; answers: string[]} = questions.get(answerIndex) ?? {question: subheading, answers: []};
       group.answers.push(item);
@@ -175,10 +178,10 @@ export default async function ArticlePage({ params }: Props) {
           <h1>{c.title}</h1>
           <aside className={styles.brief}><small>{ui.brief} · {info.tags.join(" / ")}</small>{info.tip}</aside>
           {info.tip !== c.standfirst && <p className="detail-tagline">{c.standfirst}</p>}
-          {article.editorial && <p className="journal-image-note">{article.editorial.imageCaption}</p>}
+          {article.editorial && <p className="journal-image-note">{inlineLinks(article.editorial.imageCaption)}</p>}
           {headings.length > 0 && <Contents items={headings} label={J.contents} hint={ui.jump} />}
 
-          <div className={["himeji-castle-and-kendo-in-one-day", "japan-plug-adapter-and-100v", "osaka-dotonbori-ramen-class-times", "missed-nozomi-shinkansen-tokyo"].includes(article.slug) ? `article-body ${styles.stableAnchors}` : "article-body"}>
+          <div className={["kyoto-geisha-maiko-photos", "haneda-airport-wrong-terminal", "himeji-castle-and-kendo-in-one-day", "japan-plug-adapter-and-100v", "osaka-dotonbori-ramen-class-times", "missed-nozomi-shinkansen-tokyo"].includes(article.slug) ? `article-body ${styles.stableAnchors}` : "article-body"}>
             {body.map((block, i) => {
               const { section, subheading, isAnswer } = context[i];
               if (isAnswer) return null;
