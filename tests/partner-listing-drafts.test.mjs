@@ -403,3 +403,19 @@ test('the Tokushima somen factory visit is a preview page with adult and child p
   const home = await (await render('/en/')).text();
   assert.ok(!home.includes('href="/en/tokushima/"'), 'Tokushima is hidden until the visit is live');
 });
+
+test('the Hofu indigo-dyeing draft shows the two proposed course prices and keeps the studio private', async () => {
+  for (const lang of ['en', 'ja']) {
+    const res = await render(`/previews/partner-listings/hofu-indigo-dyeing-workshop/?lang=${lang}`);
+    assert.equal(res.status, 200, lang);
+    const html = await res.text();
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+    assert.match(html, /noindex/, `${lang} unlisted`);
+    assert.ok(!html.includes('<form'), `${lang} no booking form`);
+    for (const price of ['¥9,625', '¥23,375']) assert.ok(text.includes(price), `${lang} price ${price}`);
+    assert.doesNotMatch(text, /7,700|18,700/, `${lang} the studio's own prices stay internal`);
+    assert.doesNotMatch(text, /藍間|AIMA|aima\.tonomi|tonomi\.or\.jp/i, `${lang} studio identity stays private`);
+    assert.ok(text.includes(lang === 'ja' ? 'コースと料金' : 'Courses and prices'), `${lang} courses, not tickets`);
+    assert.ok(text.includes(lang === 'ja' ? '20％' : '20%'), `${lang} cancellation terms`);
+  }
+});

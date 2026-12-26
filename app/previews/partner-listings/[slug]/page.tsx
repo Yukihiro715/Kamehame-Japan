@@ -40,12 +40,14 @@ export default async function PartnerListingPreview({ params, searchParams }: Pr
   const copy = draft[locale];
   const T = t(locale);
   const isSumiE = draft.slug === sumiEPreviewSlug;
+  // Courses rather than tickets: the sumi-e draft, and any draft that says so.
+  const courseStyle = isSumiE || draft.priceNoun === "course";
   const photos = (draft.images ?? []).map(photo => ({ img: photo.src, alt: photo[locale] }));
   const prices = draft.prices ?? [];
   const hasPrices = prices.length > 0;
   const hasSoloPrices = prices.some(price => price.solo !== undefined);
   const cityName = draft.city === "kyoto" ? (ja ? "京都" : "Kyoto") : (ja ? "東京" : "Tokyo");
-  const priceLabel = isSumiE
+  const priceLabel = courseStyle
     ? (ja ? "販売価格案（税込）" : "Proposed retail prices (tax included)")
     : (ja ? "チケット料金（税込）" : "Ticket prices (tax included)");
   const bookingStatus = isSumiE
@@ -137,14 +139,14 @@ export default async function PartnerListingPreview({ params, searchParams }: Pr
           </section>
           {hasPrices && (
             <section className="xp-section" id="pricing">
-              <h2>{isSumiE ? (ja ? "コースと料金" : "Courses and prices") : (ja ? "チケットと料金" : "Tickets and prices")}</h2>
+              <h2>{courseStyle ? (ja ? "コースと料金" : "Courses and prices") : (ja ? "チケットと料金" : "Tickets and prices")}</h2>
               {isSumiE && <p className="plan-compare-lead">
                 {ja ? "2027年1月1日以降を想定した税込価格案です。現在販売していません。" : "Proposed prices for sessions from 1 January 2027. Tax included. Not available for sale."}
               </p>}
               <table className="xp-pricing compact preview-pricing">
                 <thead>
                   <tr>
-                    <th scope="col">{isSumiE ? (ja ? "コース" : "Course") : (ja ? "チケット" : "Ticket")}</th>
+                    <th scope="col">{courseStyle ? (ja ? "コース" : "Course") : (ja ? "チケット" : "Ticket")}</th>
                     {hasSoloPrices && <th scope="col">{ja ? "1名参加（総額）" : "1 guest (total)"}</th>}
                     <th scope="col">{hasSoloPrices
                       ? (ja ? "2〜6名参加（1名あたり）" : "2–6 guests (per person)")

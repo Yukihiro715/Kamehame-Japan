@@ -14,6 +14,8 @@ export interface ListingDraft {
   city?: "tokyo" | "kyoto";
   priceOnRequest?: boolean;
   prices?: { name: { ja: string; en: string }; perGuest: number; solo?: number }[];
+  /** The price rows are courses (what the guest makes), not tickets. */
+  priceNoun?: "course";
   /** Event photography uses the standard photo grid. Artwork is shown in full. */
   gallery?: "artwork" | "photo";
   images?: { src: string; en: string; ja: string; width: number; height: number }[];
@@ -71,6 +73,55 @@ export const partnerListingDrafts: ListingDraft[] = [
       ],
       highlights: ["隅田川周辺の街を歩く", "季節の日本料理を味わう", "演舞やお座敷遊びに触れる"],
       pending: ["最終行程・予約条件", "含まれる内容"],
+    },
+  },
+  {
+    // Indigo-dyeing workshop in Tonomi, Hofu, Yamaguchi. Drafted 2026-12-26
+    // from Richard's brief (Slack, 2026-12-26) alone: the studio's own site
+    // could not be reached from the build environment, so its description
+    // and photos are still to come. Wholesale (the studio's published
+    // prices, confirmed by it): T-shirt or cotton scarf ¥7,700, noren
+    // ¥18,700. Proposed selling prices leave 20% of the selling price
+    // (cost ÷ 0.8). The studio's name and address stay off the page.
+    slug: "hofu-indigo-dyeing-workshop",
+    priceNoun: "course",
+    prices: [
+      { name: { ja: "Tシャツ または コットンマフラー", en: "T-shirt or cotton scarf" }, perGuest: 9_625 },
+      { name: { ja: "のれん", en: "Noren (doorway curtain)" }, perGuest: 23_375 },
+    ],
+    en: {
+      title: "Indigo Dyeing Workshop by the Sea in Hofu, Yamaguchi", area: "Yamaguchi · Tonomi, Hofu",
+      lead: "About two hours at an indigo-dyeing studio in Tonomi, a seaside district of Hofu in Yamaguchi. The studio takes one group at a time, so the vats and the teacher are yours: dye a T-shirt or a cotton scarf, or a noren doorway curtain, and take it home. Materials are included, and we bring an interpreter.",
+      details: [
+        ["What you dye", "A T-shirt or a cotton scarf, or a noren (doorway curtain); materials included"],
+        ["Duration", "About 2 hours"],
+        ["Group", "1–8 guests, one group per session (private)"],
+        ["Ages", "From age 5; children below elementary-school age need an adult's hands-on help"],
+        ["When", "Open all year in principle; sessions start between 10:00 and 16:00"],
+        ["Language", "The studio teaches in Japanese; an interpreter arranged by KAMEHAME JAPAN accompanies your group"],
+        ["What to wear", "Nothing to bring. Clothes you do not mind staining are recommended"],
+        ["Booking deadline", "7 days before the date"],
+        ["Cancellation", "From 7 to 2 days before: 20%. The day before: 50%. On the day and for no-shows: 100%"],
+      ],
+      highlights: ["One group at a time: the studio is yours for the session", "Choose a T-shirt, a cotton scarf or a noren, and take home what you dyed", "Interpreter with you throughout"],
+      pending: ["Photos and the studio's own description of the workshop and its indigo (its website could not be reached while this draft was built)", "The interpreter's cost and whether it is inside the price or added", "The exact meeting place and access from the nearest stations", "The studio's review of this page and of the proposed prices"],
+    },
+    ja: {
+      title: "山口・防府 富海の藍染めワークショップ", area: "山口・防府市富海",
+      lead: "山口県防府市、海辺の富海(とのみ)にある藍染め工房で過ごす約2時間。1回1組限定なので、工房も先生も貸切です。Tシャツまたはコットンマフラー、あるいはのれんを染めて持ち帰ります。材料代込み。通訳が同行します。",
+      details: [
+        ["染めるもの", "Tシャツ または コットンマフラー、もしくは のれん(材料代込み)"],
+        ["所要時間", "約2時間"],
+        ["人数", "1〜8名、1回1組限定(貸切)"],
+        ["対象年齢", "5歳以上。小学生未満のお子さまは保護者の身体的なサポートが必要です"],
+        ["開催日時", "基本的に年中無休。開始時間は10:00〜16:00の間"],
+        ["対応言語", "工房は日本語で対応します。KAMEHAME JAPANが手配する通訳が同行します"],
+        ["服装・持ち物", "持ち物の指定はありません。汚れてもよい服装をおすすめします"],
+        ["予約締切", "体験日の7日前"],
+        ["キャンセル", "7日前〜2日前:20％、前日:50％、当日・無断キャンセル:100％"],
+      ],
+      highlights: ["1回1組限定。工房を貸切で使えます", "Tシャツ・コットンマフラー・のれんから選び、染めたものを持ち帰り", "通訳が最初から最後まで同行"],
+      pending: ["写真と、ワークショップ・藍についての工房自身の説明(下書き作成時、公式サイトに接続できませんでした)", "通訳の費用と、料金に含めるか別途とするか", "正確な集合場所と、最寄り駅からのアクセス", "このページの内容と販売価格案についての先方確認"],
     },
   },
   {
