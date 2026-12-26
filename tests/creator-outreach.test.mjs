@@ -28,6 +28,7 @@ test("All tabs and old Gmail IDs are respected without management numbers",()=>{
   const source=[header,["same","保留","a","",p.profile,"","","","",p.email]];
   const {inputs,history}=parseTabs({"残り590":source,"追加開拓1225":source,"照合410":[["","プロフィール","","","","Gmail送信記録"],["x",other.profile,"",other.email,"送信済","sent"]],"送信履歴":[["GmailメッセージID"],["a","","",p.email,p.profile]]});
   assert.equal(inputs.length,3);
+  assert.deepEqual(inputs.map(row=>row.state),["保留","保留","送信済"]);
   assert.equal(status(inputs,[other],history)[1],"再送禁止");
 });
 test("Public API discovery with mocks: time filter, duplicates, cap and scoped destinations",async(t)=>{
@@ -103,4 +104,80 @@ test("Unlinked accounts declared at signup suppress outreach without exposing in
   assert.equal(JSON.stringify(result).includes("secret fixture"),false);
   answers="invalid";
   await assert.rejects(roster({}));
+});
+
+test("Rotating searches cover every slot of the day without repeating a topic",async()=>{
+  const {discoveryQuery}=await import("../lib/portal/creator-discovery.mjs");
+  const base=Date.UTC(2026,11,26);
+  const queries=Array.from({length:72},(_,i)=>discoveryQuery(base+i*1200000));
+  assert.equal(new Set(queries.map(x=>x.q)).size,72);
+  for(const language of ["en","ko","zh-Hant","th"])assert.equal(queries.filter(x=>x.language===language).length,18);
+});
+
+test("Skip known identities, isolate playlist failures and cap expansion and retained posts",async t=>{
+  const now=Date.UTC(2026,11,26);
+  const at=new Date(now-60000).toISOString();
+  const calls=[];
+  const channels=Array.from({length:27},(_,i)=>({id:"ch"+i,snippet:{customUrl:"@Test"+i,title:"C"+i},
+    statistics:{subscriberCount:i<5?105000:1050,hiddenSubscriberCount:false},contentDetails:{relatedPlaylists:{uploads:"PL"+i}}}));
+  t.mock.method(globalThis,"fetch",async url=>{
+    const path=url.pathname.split("/").pop();
+    if(path==="search")return Response.json({items:channels.map((c,i)=>({id:{videoId:String(i).padStart(11,"0")},snippet:{channelId:c.id,title:"Kyoto food tour",publishedAt:at}}))});
+    if(path==="channels")return Response.json({items:channels});
+    assert.equal(path,"playlistItems");
+    const pl=url.searchParams.get("playlistId");
+    calls.push(pl);
+    if(pl==="PL7")throw Error("test failure");
+    return Response.json({items:[1,2,3,4].map(i=>({snippet:{title:"Osaka restaurant"},contentDetails:{videoId:(pl+"-"+i).padEnd(11,"x"),videoPublishedAt:at}}))});
+  });
+  const rows=await youtube("mock",now,new Set(["youtube.com/ch5","youtube.com/test6"]));
+  assert.equal(calls.length,20);
+  assert.ok(!calls.some(x=>["PL0","PL5","PL6"].includes(x)));
+  assert.equal(new Set(rows.map(r=>r[2])).size,25);
+  assert.equal(new Set(rows.map(r=>r[5])).size,rows.length);
+  assert.equal(rows[0][2],rows[1][2]);
+  assert.ok(rows.every(r=>r.length===9&&!/\/ch[56]$/.test(r[2])));
+  assert.equal(rows.filter(r=>r[2].endsWith("/ch7")).length,1);
+  assert.equal(rows.filter(r=>r[2].endsWith("/ch8")).length,3);
+});
+
+test("Existing timer runs YouTube three times per hour and Instagram once, never mails or writes outreach tabs",async t=>{
+  const {readFile}=await import("node:fs/promises");
+  const {stripTypeScriptTypes}=await import("node:module");
+  const file=new URL("../lib/portal/creator-sync.ts",import.meta.url);
+  const src=stripTypeScriptTypes(await readFile(file,"utf8")).replace(/^import .*$/gm,"").replace("export async function","async function");
+  const factory=new Function("googleAccessToken","readCreatorRoster","parseTabs","reconcile","socials","instagram","youtube",src+"\nreturn runOutreach");
+  const pages=[[],[],[],[],[["照合日時（UTC）","","","","","","","","照合根拠"]],[["","","","","","投稿URL"]]];
+  let stamp=Date.UTC(2026,11,26), yt=0,ig=0,snapshot=[],appends=0;
+  t.mock.method(Date,"now",()=>stamp);
+  const all=[];
+  t.mock.method(globalThis,"fetch",async (url,init)=>{
+    assert.equal(new URL(url).hostname,"sheets.googleapis.com");
+    const path=decodeURIComponent(new URL(url).pathname);
+    if(path.endsWith(":batchGet"))return Response.json({valueRanges:pages.map(values=>({values}))});
+    if(url.includes("?fields="))return Response.json({sheets:["登録照合","開拓候補"].map(title=>({properties:{title,gridProperties:{rowCount:500}}}))});
+    if(path.endsWith("開拓候補!F1:F"))return Response.json({values:[["投稿URL"],...all.map(r=>[r[5]])]});
+    if(path.endsWith("開拓候補!A1:I:append")){
+      all.push(...JSON.parse(init.body).values);
+      appends++;return Response.json({});
+    }
+    if(path.includes("開拓候補!A"))return Response.json({values:all.slice(-1)});
+    if(init.method==="POST"){
+      const body=JSON.parse(init.body);
+      assert.ok(body.data.every(b=>b.range.startsWith("登録照合!")));
+      snapshot=body.data[0].values;
+    }
+    return Response.json({values:snapshot});
+  });
+  const input={...p,profile:"https://www.youtube.com/channel/UC"+"a".repeat(22)};
+  const run=factory(async()=>"dummy",async()=>[other],()=>({inputs:[input],history:[other]}),reconcile,socials,
+    async()=>{ig++;throw Error("simulated provider failure")},
+    async(_,now,known)=>{
+      assert.ok(known.has("youtube.com/UC"+"a".repeat(22)));
+      yt++;
+      return [[String(now),"YouTube","sample","sample","1000","video","","",""]];
+    });
+  const env={CREATOR_SHEET_ID:"fixture_only_1234567890",CREATOR_SHEETS_REFRESH_TOKEN:"dummy",CREATOR_YOUTUBE_KEY:"dummy",CREATOR_IG_USER_ID:"123",CREATOR_IG_TOKEN:"mock"};
+  for(let i=0;i<12;i++){await run({},env);stamp+=300000}
+  assert.deepEqual([yt,ig,appends],[3,1,1]);
 });
