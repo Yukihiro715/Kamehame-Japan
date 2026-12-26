@@ -372,7 +372,8 @@ test('the Kyoto metal-chasing amulet session is a preview page at 20% of the sel
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, ' ');
     assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the workshop confirms`);
-    assert.ok(text.includes('¥6,250'), `${path} price`);
+    for (const price of ['¥6,250', '¥10,000']) assert.ok(text.includes(price), `${path} price ${price}`);
+    for (const plan of ['amulet', 'panel']) assert.match(html, new RegExp(`name="bk-plan"[^>]*value="${plan}"`), `${path} plan ${plan}`);
     assert.doesNotMatch(text, /¥5,000|¥8,000/, `${path} the workshop's own prices stay internal`);
     assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
     assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
