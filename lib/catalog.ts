@@ -5179,9 +5179,9 @@ export const experiences: Experience[] = [
     // Metal chasing at a temple-fittings (kazari-kanagu) workshop in Takeda,
     // Fushimi, Kyoto. Built 2026-12-26 as a preview from Richard's brief
     // (Slack, 2026-12-26), the Kyoto city tourism listing and the twenty
-    // photos the workshop supplied with permission to use them. The
-    // workshop's own site refuses automated requests, so nothing was taken
-    // from it. Wholesale ¥5,000 per person, tax included (its direct price);
+    // photos the workshop supplied with permission to use them, checked
+    // against the workshop's own site (its regular sessions are Tuesdays
+    // and Fridays at 10:00; other days by arrangement). Wholesale ¥5,000 per person, tax included (its direct price);
     // selling price cost ÷ 0.8 = ¥6,250. Up to four guests; booking and free
     // cancellation until 15:00 the day before, no refund after. No fixed
     // dates: weekdays 8:00–17:00, each request checked with the workshop.
@@ -5194,7 +5194,7 @@ export const experiences: Experience[] = [
     tagline: "About an hour and a half in a working Kyoto workshop that makes the gilded metal fittings of temples, shrines and household altars. Hear what the fittings are for, walk through the workshop, then take a hammer and punches to a copper plate bearing the Great Buddha: chase your own pattern into the background, rivet on the ornaments you choose, and take the amulet home. Up to four guests.",
     overview: [
       "Look closely at a temple door, a shrine's eaves or a family altar in Japan and you will find kazari-kanagu: small plates of copper and brass, chased with patterns and often gilded, that protect the wood and finish the building. Kyoto, with its temples, is where much of it is made. This workshop in the south of the city started in 1967 making hanging lanterns and now produces fittings for altars, ritual objects and temple and shrine buildings, more than three thousand kinds so far.",
-      "The session begins with the real thing: pieces from the workshop's own production and what each is for, then a walk past the benches where they are made. For the amulet you are given a round copper plate on which the Great Buddha has already been chased. The background is yours. You strike patterns into it with steel punches and a hammer, the same way the artisans work, choose from a tray of small ornaments such as flowers, clouds and lotus leaves, and fix them to the plate with rivets. No two come out alike.",
+      "The session begins with the real thing: pieces from the workshop's own production and what each is for, then a walk past the benches where they are made. For the amulet you are given a round copper plate on which the Great Buddha has already been chased. The background is yours. You strike patterns into it with steel punches and a hammer, the same way the artisans work, choose small ornaments for the Buddha's head and the pedestal, such as flowers, clouds and lotus leaves, and fix them to the plate with rivets. No two come out alike.",
     ],
     duration: "About 1.5 hours", price: "¥6,250", priceUnit: "person", group: "1–4 guests", ages: "Recommended for ages 10 and over; younger children may come along and watch", area: "Takeda, Fushimi-ku, Kyoto (about 8 minutes by taxi from Kyoto Station)",
     img: "/images/partner-listings/kyoto-metal-chasing/chasing-hammer.webp", alt: "Hands holding a steel punch to a copper disc while a hammer comes down on it",
@@ -5209,9 +5209,9 @@ export const experiences: Experience[] = [
     ],
     galleryNote: "Photos from the workshop.",
     partySize: { min: 1, max: 4, default: 2 },
-    availability: { daily: false, startTimes: ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00"], defaultTime: "10:00", cutoffDays: 1, cutoffTime: "15:00", closedWeekdays: [0, 6] },
+    availability: { daily: false, startTimes: ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00"], defaultTime: "10:00", cutoffDays: 1, cutoffTime: "15:00", closedWeekdays: [0, 6], closed: [{ from: "12-29", to: "01-05" }] },
     timeLabel: "Preferred start time",
-    availabilityNote: "Weekdays only, with a start between 9:00 and 15:00; the workshop is closed on Saturdays, Sundays and public holidays. There are no fixed dates: we ask the workshop about the day and time you would like and confirm in our reply. Requests close at 15:00 the day before.",
+    availabilityNote: "Weekdays only, with a start between 9:00 and 15:00; the workshop is closed on Saturdays, Sundays and public holidays, and over the New Year holiday (29 December to 5 January). There are no fixed dates: we ask the workshop about the day and time you would like and confirm in our reply. Requests close at 15:00 the day before.",
     scheduleNote: "A guide to the session; the making can run about 30 minutes shorter or longer, so leave time after it.",
     taxIncluded: true,
     interpreter: false,
@@ -5249,7 +5249,7 @@ export const experiences: Experience[] = [
       { time: "0:00", title: "What kazari-kanagu are", body: "The history and the purpose of the fittings on temples, shrines and altars, with real pieces to handle." },
       { time: "0:15", title: "Through the workshop", body: "Past the benches where the fittings are made: the tools, the techniques and the work in progress." },
       { time: "0:30", title: "Chase the background", body: "With steel punches and a hammer, strike your own pattern into the copper around the Great Buddha.", img: "/images/partner-listings/kyoto-metal-chasing/chasing-close.webp" },
-      { time: "1:00", title: "Choose and rivet the ornaments", body: "Pick the small fittings you like and fix them to the plate.", img: "/images/partner-listings/kyoto-metal-chasing/ornament-parts.webp" },
+      { time: "1:00", title: "Choose and rivet the ornaments", body: "Pick the small fittings you like for the Buddha's head and the pedestal, and fix them to the plate.", img: "/images/partner-listings/kyoto-metal-chasing/ornament-parts.webp" },
       { time: "1:20", title: "Questions and a look at the shop", body: "Time to talk with the artisans. If you wish, the workshop's own pieces, made with the same techniques, are on sale." },
       { time: "1:30", title: "End of the session", body: "Your amulet goes home with you.", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp" },
     ],
@@ -5274,7 +5274,7 @@ export const experiences: Experience[] = [
       { q: "Can children take part?", a: "The making is recommended from about age 10 (the upper years of elementary school), at the same price as adults. Younger children may come along and watch at no charge, but do not take part." },
       { q: "How many of us can come?", a: "From one guest to four at a time." },
       { q: "What is the art panel?", a: "A second project the workshop offers: about fifty small fittings arranged inside a 30 cm template in the shape of a circle, heart, torii gate or swan, on a navy or white panel, each fixed with a rivet. It takes about two hours. Tick the option and we confirm the price with the workshop." },
-      { q: "When does it run?", a: "On weekdays, starting between 9:00 and 15:00. The workshop is closed on Saturdays, Sundays and public holidays. We confirm the day and time with the workshop for each request." },
+      { q: "When does it run?", a: "On weekdays, starting between 9:00 and 15:00. The workshop is closed on Saturdays, Sundays and public holidays, and from 29 December to 5 January. We confirm the day and time with the workshop for each request." },
       { q: "How do I get there?", a: "About 8 minutes by taxi from the Hachijo exit of Kyoto Station, or about 9 minutes on foot from Jujo or Kuinabashi station on the Karasuma subway line. Directions come with your confirmation." },
       { q: "What is the cancellation policy?", a: "Free until 15:00 on the day before your session, Japan time. After that, and for no-shows, there is no refund." },
       { q: "How does booking work?", a: "Choose a day and a time and send a request by 15:00 the day before; it costs nothing. We confirm with the workshop and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
