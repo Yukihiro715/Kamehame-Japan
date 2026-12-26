@@ -12,10 +12,14 @@ export interface OutreachEnv {
   CREATOR_IG_USER_ID?:string;
 }
 
-const ranges=["残り590!A1:P","追加開拓1225!A1:P","照合410!A1:G","送信履歴!A1:G","登録照合!A1:I","開拓候補!A1:I"];
+const ranges=["残り590!A1:P","追加開拓1225!A1:P","照合410!A1:G","送信履歴!A1:G","登録照合!A1:I","開拓候補!A1:I1"];
 type Grid=string[][];
 export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
-  if (!env.CREATOR_SHEET_ID || !/^[\w-]{20,120}$/.test(env.CREATOR_SHEET_ID) || !env.CREATOR_SHEETS_REFRESH_TOKEN) return;
+  if (!env.CREATOR_SHEET_ID || !/^[\w-]{20,120}$/.test(env.CREATOR_SHEET_ID)) return;
+  if (!env.CREATOR_SHEETS_REFRESH_TOKEN) {
+    console.error("Creator sync inactive: missing dedicated Sheets grant");
+    return;
+  }
   const now=Date.now();
   const token=await googleAccessToken({...env,GOOGLE_ADS_REFRESH_TOKEN:env.CREATOR_SHEETS_REFRESH_TOKEN});
   const base="https://sheets.googleapis.com/v4/spreadsheets/"+env.CREATOR_SHEET_ID;
@@ -31,8 +35,8 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
   if(data?.length!==ranges.length) throw Error("Incomplete sheets");
   const tabs:Record<string,Grid>={};
   data.forEach((v,i)=>{tabs[ranges[i].split("!")[0]]=v.values});
-  const old=tabs["登録照合"], leads=tabs["開拓候補"];
-  if(old?.[0]?.[0]!=="照合日時（UTC）" || old[0][8]!=="照合根拠" || leads?.[0]?.[5]!=="投稿URL")throw Error("Output schema");
+  const old=tabs["登録照合"], leadHeader=tabs["開拓候補"];
+  if(old?.[0]?.[0]!=="照合日時（UTC）" || old[0][8]!=="照合根拠" || leadHeader?.[0]?.[5]!=="投稿URL")throw Error("Output schema");
   const {inputs,history}=parseTabs(tabs);
   const grow=async(name:string,needed:number)=>{
     const {sheets}=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)))");
@@ -55,26 +59,40 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     if(!back||JSON.stringify(back)!==JSON.stringify(result))throw Error("Verify failed");
   }
   async function discover() {
-    // Run at the top of the hour on the existing five-minute cron.
-    if(new Date(now).getUTCMinutes()>=5)return;
-    const handles:string[]=[];
-    for(const p of inputs)if(!p.sent && !p.lock){
+    const minute=new Date(now).getUTCMinutes();
+    if(minute%20>=5)return;
+    const yt=env.CREATOR_YOUTUBE_KEY;
+    const ig=minute<5 && Boolean(env.CREATOR_IG_USER_ID && env.CREATOR_IG_TOKEN);
+    if(!yt && !ig) {
+      if(minute<5)console.warn("Creator discovery inactive: no configured provider");
+      return;
+    }
+    // Read only the permalink column, once per discovery pass.
+    const links=await call("/values/"+encodeURIComponent("開拓候補!F1:F"));
+    const leads=links.values;
+    if(!leads || leads[0]?.[0]!=="投稿URL")throw Error("Lead index missing");
+    const handles:string[]=[], known=new Set<string>();
+    for(const p of [...inputs,...history]){
+      for(const s of socials(p.profile+" "+(p.alt||"")))known.add(s);
+    }
+    for(const p of inputs)if(!p.sent && !p.lock && !/対象外|除外|拒否|停止|不達/.test(p.state||"")){
       for(const s of socials(p.profile+" "+p.alt))if(s.startsWith("instagram.com/"))handles.push(s.split("/")[1]);
     }
-    const seen=new Set(leads.slice(1).map(r=>r[5]?.split("?utm_")[0]));
-    const jobs=await Promise.allSettled([youtube(env.CREATOR_YOUTUBE_KEY,now),instagram(env,now,handles)]);
+    const seen=new Set(leads.slice(1).map(r=>r[0]?.split("?")[0]));
+    const jobs=await Promise.allSettled([yt?youtube(yt,now,known):[],ig?instagram(env,now,handles):[]]);
     const rows:Grid=[];
-    for(const job of jobs) {
-      if(job.status==="rejected"){console.error("Creator discovery source unavailable");continue}
+    for(const [index,job] of jobs.entries()) {
+      if(job.status==="rejected"){console.error(index===0?"Creator YouTube unavailable":"Creator Instagram unavailable");continue}
       for(const r of job.value) {
-        if(!r[5]||seen.has(r[5]))continue;
-        seen.add(r[5]);rows.push(r);
+        const key=r[5]?.split("?")[0];
+        if(!key||seen.has(key))continue;
+        seen.add(key);rows.push(r);
       }
     }
     if(!rows.length)return;
     await grow("開拓候補",leads.length+rows.length);
     await call("/values/"+encodeURIComponent("開拓候補!A1:I")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{values:rows});
-    const added=(await call("/values/"+encodeURIComponent("開拓候補!A"+(leads.length+1)+":I"))).values;
+    const added=(await call("/values/"+encodeURIComponent("開拓候補!A"+(leads.length+1)+":I"+(leads.length+rows.length)))).values;
     if(!added||!rows.every(r=>added.some(a=>a[5]===r[5] && a[0]===r[0]))) throw Error("Lead verification failed");
   }
   const tasks=await Promise.allSettled([match(),discover()]);
