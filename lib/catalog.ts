@@ -5186,8 +5186,8 @@ export const experiences: Experience[] = [
     // cancellation until 15:00 the day before, no refund after. No fixed
     // dates: weekdays 8:00–17:00, each request checked with the workshop.
     // The workshop speaks Japanese only; we arrange the interpreter (cost not
-    // given: quoted). The art panel (its direct price ¥8,000, about 2 hours)
-    // is offered on request. The workshop's name, address, phone and brand
+    // given: quoted). The art panel is the second plan: wholesale ¥8,000
+    // (Richard, 2026-12-26), selling ¥10,000, about 2 hours. The workshop's name, address, phone and brand
     // stay off the page.
     slug: "kyoto-buddha-amulet-metal-chasing", city: "kyoto", category: "metalwork", bookingType: "request", status: "preview",
     title: "Make a Great Buddha Amulet: Metal Chasing at a Temple-Fittings Workshop in Kyoto",
@@ -5196,7 +5196,7 @@ export const experiences: Experience[] = [
       "Look closely at a temple door, a shrine's eaves or a family altar in Japan and you will find kazari-kanagu: small plates of copper and brass, chased with patterns and often gilded, that protect the wood and finish the building. Kyoto, with its temples, is where much of it is made. This workshop in the south of the city started in 1967 making hanging lanterns and now produces fittings for altars, ritual objects and temple and shrine buildings, more than three thousand kinds so far.",
       "The session begins with the real thing: pieces from the workshop's own production and what each is for, then a walk past the benches where they are made. For the amulet you are given a round copper plate on which the Great Buddha has already been chased. The background is yours. You strike patterns into it with steel punches and a hammer, the same way the artisans work, choose small ornaments for the Buddha's head and the pedestal, such as flowers, clouds and lotus leaves, and fix them to the plate with rivets. No two come out alike.",
     ],
-    duration: "About 1.5 hours", price: "¥6,250", priceUnit: "person", group: "1–4 guests", ages: "Recommended for ages 10 and over; younger children may come along and watch", area: "Takeda, Fushimi-ku, Kyoto (about 8 minutes by taxi from Kyoto Station)",
+    duration: "About 1.5 hours (amulet) or 2 hours (art panel)", price: "¥6,250", priceUnit: "person", group: "1–4 guests", ages: "Recommended for ages 10 and over; younger children may come along and watch", area: "Takeda, Fushimi-ku, Kyoto (about 8 minutes by taxi from Kyoto Station)",
     img: "/images/partner-listings/kyoto-metal-chasing/chasing-hammer.webp", alt: "Hands holding a steel punch to a copper disc while a hammer comes down on it",
     gallery: [
       { img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp", alt: "A finished copper amulet: the Great Buddha among chased stars with a lotus and other ornaments riveted on" },
@@ -5209,10 +5209,16 @@ export const experiences: Experience[] = [
     ],
     galleryNote: "Photos from the workshop.",
     partySize: { min: 1, max: 4, default: 2 },
+    pricing: { plans: [{ id: "amulet", regular: 6250 }, { id: "panel", regular: 10000 }], planNoun: "plan" },
+    planText: {
+      amulet: { label: "Great Buddha amulet", name: "Great Buddha amulet (metal chasing)", performers: "About 1.5 hours · chasing and riveting", blurb: "Chase your own pattern into the background of a copper plate bearing the Great Buddha, then rivet on the ornaments you choose. The amulet goes home with you." },
+      panel: { label: "Art panel", name: "Art panel of metal fittings", performers: "About 2 hours · arranging and riveting", blurb: "Arrange around fifty small fittings inside a 30 cm template (circle, heart, torii gate or swan) on a navy or white panel, then fix each one with a rivet and a hammer. The panel goes home with you." },
+    },
+    plansLead: "Choose what to make in the booking box. Prices are per person, tax included; everyone in your group takes the same plan. Both begin with the introduction and the workshop tour.",
     availability: { daily: false, startTimes: ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00"], defaultTime: "10:00", cutoffDays: 1, cutoffTime: "15:00", closedWeekdays: [0, 6], closed: [{ from: "12-29", to: "01-05" }] },
     timeLabel: "Preferred start time",
     availabilityNote: "Weekdays only, with a start between 9:00 and 15:00; the workshop is closed on Saturdays, Sundays and public holidays, and over the New Year holiday (29 December to 5 January). There are no fixed dates: we ask the workshop about the day and time you would like and confirm in our reply. Requests close at 15:00 the day before.",
-    scheduleNote: "A guide to the session; the making can run about 30 minutes shorter or longer, so leave time after it.",
+    scheduleNote: "The Great Buddha amulet, about 1.5 hours. The art panel follows the same order and takes about 2 hours. The making can run about 30 minutes shorter or longer, so leave time after it.",
     taxIncluded: true,
     interpreter: false,
     langTag: "In Japanese; we arrange an interpreter for your group",
@@ -5222,7 +5228,7 @@ export const experiences: Experience[] = [
     cancellation: "Free cancellation until 15:00 on the day before your session, Japan time. After that, and for no-shows, there is no refund. If the workshop has to cancel, you receive a full refund to your original payment method.",
     cancellationTiers: [{ until: 1, rate: 0 }, { until: 0, rate: 100 }],
     cancellationCutoffTime: "15:00",
-    includedShort: "Talk and workshop tour · Copper plate, ornaments and tools · Your amulet to take home",
+    includedShort: "Talk and workshop tour · Materials and tools · What you make is yours to take home",
     highlights: [
       { icon: "brush", title: "The craft behind Kyoto's temples", body: "Kazari-kanagu are the chased metal fittings on temple doors, shrine eaves and family altars. You learn the craft where it is practised, from the people who make them." },
       { icon: "spark", title: "Hammer and punch, your own pattern", body: "The Great Buddha is already on the plate. The background is yours to chase, mark by mark, and the ornaments are yours to choose and rivet on." },
@@ -5230,20 +5236,18 @@ export const experiences: Experience[] = [
     ],
     included: [
       "An introduction to kazari-kanagu with real pieces, and a tour of the workshop",
-      "The copper plate, ornaments, rivets and the use of the tools",
+      "The copper plate or panel, ornaments, rivets and the use of the tools",
       "Guidance from the workshop's artisans throughout",
-      "The amulet you make",
+      "What you make: the amulet or the art panel",
       "Tax included",
     ],
     notIncluded: [
       "An interpreter (the artisans speak Japanese; we arrange one for your group and quote it with your request)",
-      "The art panel session, about 2 hours (an alternative to the amulet; quoted on request)",
       "Anything you buy from the workshop's own range afterwards",
       "Transport to the workshop",
     ],
     addOns: [
       { id: "interpreter", name: "English interpreter for your group", description: "The artisans teach in Japanese. We arrange an interpreter who meets you at the workshop and stays for the session. Quoted with your request." },
-      { id: "art-panel", name: "Art panel instead of the amulet (about 2 hours)", description: "Arrange around fifty small fittings inside a 30 cm template (circle, heart, torii gate or swan) on a navy or white panel, then fix each with a rivet and a hammer. Price and time confirmed with your request." },
     ],
     schedule: [
       { time: "0:00", title: "What kazari-kanagu are", body: "The history and the purpose of the fittings on temples, shrines and altars, with real pieces to handle." },
@@ -5260,20 +5264,20 @@ export const experiences: Experience[] = [
     },
     replyNote: "We reply after the workshop confirms your day and time; usually within 48 hours",
     notesLabel: "Children's ages, whether you need the interpreter, and anything else (optional)",
-    notesHint: "e.g. a child of eleven takes part and a five-year-old watches; we would like the interpreter; we are interested in the art panel",
+    notesHint: "e.g. a child of eleven takes part and a five-year-old watches; we would like the interpreter; a swan on a navy panel",
     flow: [
-      { title: "Choose a weekday and a time", body: "Pick the day and start time you would like, up to 15:00 the day before, and tell us how many of you will take part." },
+      { title: "Choose a weekday and a time", body: "Choose the amulet or the art panel, pick the day and start time you would like, up to 15:00 the day before, and tell us how many of you will take part." },
       { title: "We check with the workshop", body: "There are no fixed dates, so we ask the artisans about your slot and reply, usually within 48 hours, with the price including the interpreter if you need one." },
       { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address comes with your confirmation." },
     ],
     faq: [
-      { q: "How much is it?", a: "¥6,250 per person, tax included: the introduction, the workshop tour, materials and tools, and the amulet you make. The interpreter is quoted separately with your request." },
+      { q: "How much is it?", a: "Per person, tax included: the Great Buddha amulet ¥6,250 and the art panel ¥10,000. Both include the introduction, the workshop tour, materials and tools, and what you make. The interpreter is quoted separately with your request." },
       { q: "Do I need an interpreter?", a: "The artisans speak Japanese only. If nobody in your group does, add the interpreter: we arrange one who stays with you for the whole session and quote the cost in our reply." },
       { q: "Is it difficult? Do I need to be good with my hands?", a: "No. The Great Buddha is already chased into the plate; you work on the background and the ornaments, with an artisan beside you. Each strike leaves a small mark, and the pattern builds from there." },
       { q: "What do I take home?", a: "A round copper amulet with the Great Buddha at its centre, your own pattern in the background and the ornaments you chose riveted on." },
       { q: "Can children take part?", a: "The making is recommended from about age 10 (the upper years of elementary school), at the same price as adults. Younger children may come along and watch at no charge, but do not take part." },
       { q: "How many of us can come?", a: "From one guest to four at a time." },
-      { q: "What is the art panel?", a: "A second project the workshop offers: about fifty small fittings arranged inside a 30 cm template in the shape of a circle, heart, torii gate or swan, on a navy or white panel, each fixed with a rivet. It takes about two hours. Tick the option and we confirm the price with the workshop." },
+      { q: "What is the art panel?", a: "A second project the workshop offers: about fifty small fittings arranged inside a 30 cm template in the shape of a circle, heart, torii gate or swan, on a navy or white panel, each fixed with a rivet. It takes about two hours and costs ¥10,000 per person; choose it as your plan in the booking box." },
       { q: "When does it run?", a: "On weekdays, starting between 9:00 and 15:00. The workshop is closed on Saturdays, Sundays and public holidays, and from 29 December to 5 January. We confirm the day and time with the workshop for each request." },
       { q: "How do I get there?", a: "About 8 minutes by taxi from the Hachijo exit of Kyoto Station, or about 9 minutes on foot from Jujo or Kuinabashi station on the Karasuma subway line. Directions come with your confirmation." },
       { q: "What is the cancellation policy?", a: "Free until 15:00 on the day before your session, Japan time. After that, and for no-shows, there is no refund." },
@@ -5282,7 +5286,7 @@ export const experiences: Experience[] = [
     whatYoullDo: ["Handle real temple and altar fittings and hear what they are for", "Walk through the workshop where they are made", "Chase your own pattern into copper with hammer and punch", "Rivet on the ornaments you choose and take the amulet home"],
     master: { title: "Your teachers", bio: "The artisans of a Kyoto workshop founded in 1967 as a maker of hanging lanterns. Today it produces metal fittings for Buddhist altars, ritual objects, and temple and shrine buildings, more than three thousand kinds to date, and opens its benches to visitors a few at a time.", quote: "" },
     itinerary: ["0:00 — What kazari-kanagu are", "0:15 — Through the workshop", "0:30 — Chase the background", "1:00 — Choose and rivet the ornaments", "1:20 — Questions and a look at the shop", "1:30 — End of the session"],
-    goodToKnow: ["About 1.5 hours; the making can run 30 minutes either way.", "1–4 guests. Recommended from age 10; younger children may watch.", "Weekdays only; request by 15:00 the day before.", "In Japanese; we arrange an interpreter on request."],
+    goodToKnow: ["Amulet about 1.5 hours, art panel about 2 hours; the making can run 30 minutes either way.", "1–4 guests. Recommended from age 10; younger children may watch.", "Weekdays only; request by 15:00 the day before.", "In Japanese; we arrange an interpreter on request."],
     story: { heading: "The metal you have already seen", body: "Visitors to Kyoto photograph kazari-kanagu all day without knowing the word: the gilt plates on a temple's great doors, the caps on the ends of its rafters, the tracery on an altar. Each is cut, chased and finished by hand in workshops like this one, mostly unseen. An hour and a half at the bench does not teach the craft. It changes what you notice at the next temple gate." },
   },
   {
