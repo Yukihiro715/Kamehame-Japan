@@ -87,12 +87,12 @@ def card(photo, title, meta, out):
 catalog = (ROOT / "lib" / "catalog.ts").read_text()
 
 experiences = re.findall(
-    r'slug:\s*"([a-z0-9-]+)",\s*city:\s*"(tokyo|kyoto|osaka|nagoya|okinawa|kanazawa|himeji|matsuyama|yakushima|hiroshima|hakuba|shiga|niigata)",\s*category:.*?\n\s*title:\s*"([^"]+)",'
+    r'slug:\s*"([a-z0-9-]+)",\s*city:\s*"(tokyo|kyoto|osaka|nagoya|okinawa|kanazawa|himeji|matsuyama|yakushima|hiroshima|hakuba|shiga|niigata|tokushima)",\s*category:.*?\n\s*title:\s*"([^"]+)",'
     r'.*?duration:\s*"([^"]+)",\s*price:\s*"([^"]+)".*?img:\s*"([^"]+)"',
     catalog, re.S)
 
 tours = re.findall(
-    r'slug:\s*"([a-z-]+-private-day-tour)",\s*city:\s*"(tokyo|kyoto|osaka|nagoya|okinawa|kanazawa|himeji|matsuyama|yakushima|hiroshima|hakuba|shiga|niigata)".*?title:\s*"([^"]+)",'
+    r'slug:\s*"([a-z-]+-private-day-tour)",\s*city:\s*"(tokyo|kyoto|osaka|nagoya|okinawa|kanazawa|himeji|matsuyama|yakushima|hiroshima|hakuba|shiga|niigata|tokushima)".*?title:\s*"([^"]+)",'
     r'.*?duration:\s*"([^"]+)",\s*price:\s*"([^"]+)".*?img:\s*"([^"]+)"',
     catalog, re.S)
 

@@ -60,6 +60,10 @@ export const citiesEs: City[] = [
     slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
     lead: "Niigata, a dos horas al norte de Tokio en Shinkansen, es tierra de arroz junto al mar del Japón, y en su centro están Tsubame y Sanjo, las ciudades que forjan buena parte de los cuchillos y herramientas de Japón. Empezamos en el yunque de Sanjo, donde se martillea el hierro al rojo para hacer un clavo japonés o se da el filo a un cuchillo propio.",
   },
+  {
+    slug: "tokushima", title: "Tokushima", jp: "徳島", img: "/images/city-tokushima.jpg",
+    lead: "Tokushima, en la isla de Shikoku, son valles verdes y empinados, el río Yoshino y aldeas que siguen haciendo las cosas despacio. Empezamos en Handa, al pie del monte Tsurugi, donde unos fideeros le enseñan a separar a mano el somen colgado y a probarlo fresco.",
+  },
 ];
 
 export const categoriesEs: Category[] = [
@@ -108,6 +112,8 @@ export const categoriesEs: Category[] = [
     lead: "Agua clara, arrecifes y tortugas marinas, con un guía en el agua a tu lado. Esnórquel para principiantes y no nadadores, y bautismos de buceo sin necesidad de licencia." },
   { slug: "kintsugi", title: "Kintsugi", tag: "Arte y artesanía", mark: "継", img: "/images/partner-listings/tokyo-kintsugi/finished-cup.webp",
     lead: "El arte de reparar cerámica rota con laca y vestir la grieta de oro. Talleres con artesanos de kintsugi, desde una hora sin laca para familias hasta urushi auténtico y polvo de oro." },
+  { slug: "metalwork", title: "Orfebrería", tag: "Arte y artesanía", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
+    lead: "Kazari-kanagu, los herrajes cincelados y dorados de los templos, santuarios y altares de Japón. Sesiones en el banco de trabajo con los artesanos que los hacen: martillo, punzón y cobre." },
   { slug: "pottery", title: "Cerámica", tag: "Arte y artesanía", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Cada horno de Japón tiene su propia arcilla, su esmalte y su azul. Siéntate al torno junto a un ceramista en activo, modela y pinta a mano, y recibe en casa lo que hiciste, cocido en ese mismo horno." },
 ];

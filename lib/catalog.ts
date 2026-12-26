@@ -6,7 +6,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata" | "tokushima";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -470,6 +470,10 @@ export const cities: City[] = [
     slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
     lead: "Niigata, two hours north of Tokyo by Shinkansen, is rice country on the Sea of Japan, and in its middle sit Tsubame and Sanjo, the towns that forge much of Japan's knives and tools. We begin at the anvil in Sanjo, where you hammer glowing iron into a Japanese nail or put the edge on your own knife.",
   },
+  {
+    slug: "tokushima", title: "Tokushima", jp: "徳島", img: "/images/city-tokushima.jpg",
+    lead: "Tokushima, on the island of Shikoku, is steep green valleys, the Yoshino river and villages that still make things the slow way. We begin in Handa, below Mount Tsurugi, where a family of noodle makers has you part the hanging somen by hand and taste it fresh.",
+  },
 ];
 
 export const categories: Category[] = [
@@ -518,6 +522,8 @@ export const categories: Category[] = [
     lead: "Clear water, reefs and sea turtles, with a guide in the water beside you. Snorkelling for first-timers and non-swimmers, and discover dives with no licence needed." },
   { slug: "kintsugi", title: "Kintsugi", tag: "Arts & crafts", mark: "継", img: "/images/partner-listings/tokyo-kintsugi/finished-cup.webp",
     lead: "The craft of mending broken ceramics with lacquer and dressing the seam in gold. Workshops with working kintsugi artisans, from a lacquer-free hour for families to real urushi and gold powder." },
+  { slug: "metalwork", title: "Metalwork", tag: "Arts & crafts", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
+    lead: "Kazari-kanagu, the chased and gilded metal fittings of Japan's temples, shrines and altars. Bench sessions with the artisans who make them: hammer, punch and copper." },
   { slug: "pottery", title: "Pottery", tag: "Arts & crafts", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Every kiln in Japan has its own clay, its own glaze and its own blue. Sit at the wheel beside a working potter, build and paint by hand, and have what you made fired in that kiln and sent on to you." },
 ];
@@ -5171,6 +5177,215 @@ export const experiences: Experience[] = [
     itinerary: ["0:00 — Arrive at the hall", "0:05 — Heat the iron", "0:10 — Hammer on the anvil", "0:20 — Form the head", "0:25 — Cool it and it is yours", "0:30 — End of the session"],
     goodToKnow: ["About 30 minutes for one person; a group takes turns and can take up to two hours.", "Ages 10 and over. English-speaking staff for up to 6 guests; larger groups come with an interpreter.", "Closed Mondays and 29 December to 3 January.", "Wear closed shoes and cotton clothes you do not mind marking."],
     story: { heading: "A town that began with a nail", body: "A Japanese nail has a square shank, tapered by hand, and no two are quite alike: carpenters restoring a temple order them to fit the timber in front of them. Sanjo's smiths have made them since farmers along the river took up the hammer in the seventeenth century, and the knives, chisels and planes the town is known for all grew from that. Half an hour at the anvil will not make you a smith. It will show you why the work takes ten years to learn." },
+  },
+  {
+    // Metal chasing at a temple-fittings (kazari-kanagu) workshop in Takeda,
+    // Fushimi, Kyoto. Built 2026-12-26 as a preview from Richard's brief
+    // (Slack, 2026-12-26), the Kyoto city tourism listing and the twenty
+    // photos the workshop supplied with permission to use them. The
+    // workshop's own site refuses automated requests, so nothing was taken
+    // from it. Wholesale ¥5,000 per person, tax included (its direct price);
+    // selling price cost ÷ 0.8 = ¥6,250. Up to four guests; booking and free
+    // cancellation until 15:00 the day before, no refund after. No fixed
+    // dates: weekdays 8:00–17:00, each request checked with the workshop.
+    // The workshop speaks Japanese only; we arrange the interpreter (cost not
+    // given: quoted). The art panel (its direct price ¥8,000, about 2 hours)
+    // is offered on request. The workshop's name, address, phone and brand
+    // stay off the page.
+    slug: "kyoto-buddha-amulet-metal-chasing", city: "kyoto", category: "metalwork", bookingType: "request", status: "preview",
+    title: "Make a Great Buddha Amulet: Metal Chasing at a Temple-Fittings Workshop in Kyoto",
+    tagline: "About an hour and a half in a working Kyoto workshop that makes the gilded metal fittings of temples, shrines and household altars. Hear what the fittings are for, walk through the workshop, then take a hammer and punches to a copper plate bearing the Great Buddha: chase your own pattern into the background, rivet on the ornaments you choose, and take the amulet home. Up to four guests.",
+    overview: [
+      "Look closely at a temple door, a shrine's eaves or a family altar in Japan and you will find kazari-kanagu: small plates of copper and brass, chased with patterns and often gilded, that protect the wood and finish the building. Kyoto, with its temples, is where much of it is made. This workshop in the south of the city started in 1967 making hanging lanterns and now produces fittings for altars, ritual objects and temple and shrine buildings, more than three thousand kinds so far.",
+      "The session begins with the real thing: pieces from the workshop's own production and what each is for, then a walk past the benches where they are made. For the amulet you are given a round copper plate on which the Great Buddha has already been chased. The background is yours. You strike patterns into it with steel punches and a hammer, the same way the artisans work, choose from a tray of small ornaments such as flowers, clouds and lotus leaves, and fix them to the plate with rivets. No two come out alike.",
+    ],
+    duration: "About 1.5 hours", price: "¥6,250", priceUnit: "person", group: "1–4 guests", ages: "Recommended for ages 10 and over; younger children may come along and watch", area: "Takeda, Fushimi-ku, Kyoto (about 8 minutes by taxi from Kyoto Station)",
+    img: "/images/partner-listings/kyoto-metal-chasing/chasing-hammer.webp", alt: "Hands holding a steel punch to a copper disc while a hammer comes down on it",
+    gallery: [
+      { img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp", alt: "A finished copper amulet: the Great Buddha among chased stars with a lotus and other ornaments riveted on" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/chasing-close.webp", alt: "A punch set on the copper plate, the background already covered in small chased marks" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/ornament-parts.webp", alt: "Small copper ornaments laid out around an amulet: flowers, fish, a turtle, clouds" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/fixing-rivet.webp", alt: "Hands fitting an ornament to the amulet with a rivet" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/background-patterns.webp", alt: "Four amulets side by side, each with a different chased background" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/buddha-plate.webp", alt: "The copper plate as you receive it: the Great Buddha chased, the background still plain" },
+      { img: "/images/partner-listings/kyoto-metal-chasing/art-panel-heart.webp", alt: "An art panel: a heart built from dozens of small copper fittings on blue felt" },
+    ],
+    galleryNote: "Photos from the workshop.",
+    partySize: { min: 1, max: 4, default: 2 },
+    availability: { daily: false, startTimes: ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00"], defaultTime: "10:00", cutoffDays: 1, cutoffTime: "15:00", closedWeekdays: [0, 6] },
+    timeLabel: "Preferred start time",
+    availabilityNote: "Weekdays only, with a start between 9:00 and 15:00; the workshop is closed on Saturdays, Sundays and public holidays. There are no fixed dates: we ask the workshop about the day and time you would like and confirm in our reply. Requests close at 15:00 the day before.",
+    scheduleNote: "A guide to the session; the making can run about 30 minutes shorter or longer, so leave time after it.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "In Japanese; we arrange an interpreter for your group",
+    skipSiteFaq: true,
+    map: { lat: 34.9623, lng: 135.757, zoom: 15 },
+    mapNote: "The pin marks Kuinabashi station on the Karasuma subway line; the workshop is about nine minutes on foot from there, or about eight minutes by taxi from Kyoto Station. The exact address comes with your confirmation.",
+    cancellation: "Free cancellation until 15:00 on the day before your session, Japan time. After that, and for no-shows, there is no refund. If the workshop has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 1, rate: 0 }, { until: 0, rate: 100 }],
+    cancellationCutoffTime: "15:00",
+    includedShort: "Talk and workshop tour · Copper plate, ornaments and tools · Your amulet to take home",
+    highlights: [
+      { icon: "brush", title: "The craft behind Kyoto's temples", body: "Kazari-kanagu are the chased metal fittings on temple doors, shrine eaves and family altars. You learn the craft where it is practised, from the people who make them." },
+      { icon: "spark", title: "Hammer and punch, your own pattern", body: "The Great Buddha is already on the plate. The background is yours to chase, mark by mark, and the ornaments are yours to choose and rivet on." },
+      { icon: "group", title: "Four guests at most", body: "A small bench session with the artisans beside you, from one guest to four. It suits a couple, a family with older children or a few friends." },
+    ],
+    included: [
+      "An introduction to kazari-kanagu with real pieces, and a tour of the workshop",
+      "The copper plate, ornaments, rivets and the use of the tools",
+      "Guidance from the workshop's artisans throughout",
+      "The amulet you make",
+      "Tax included",
+    ],
+    notIncluded: [
+      "An interpreter (the artisans speak Japanese; we arrange one for your group and quote it with your request)",
+      "The art panel session, about 2 hours (an alternative to the amulet; quoted on request)",
+      "Anything you buy from the workshop's own range afterwards",
+      "Transport to the workshop",
+    ],
+    addOns: [
+      { id: "interpreter", name: "English interpreter for your group", description: "The artisans teach in Japanese. We arrange an interpreter who meets you at the workshop and stays for the session. Quoted with your request." },
+      { id: "art-panel", name: "Art panel instead of the amulet (about 2 hours)", description: "Arrange around fifty small fittings inside a 30 cm template (circle, heart, torii gate or swan) on a navy or white panel, then fix each with a rivet and a hammer. Price and time confirmed with your request." },
+    ],
+    schedule: [
+      { time: "0:00", title: "What kazari-kanagu are", body: "The history and the purpose of the fittings on temples, shrines and altars, with real pieces to handle." },
+      { time: "0:15", title: "Through the workshop", body: "Past the benches where the fittings are made: the tools, the techniques and the work in progress." },
+      { time: "0:30", title: "Chase the background", body: "With steel punches and a hammer, strike your own pattern into the copper around the Great Buddha.", img: "/images/partner-listings/kyoto-metal-chasing/chasing-close.webp" },
+      { time: "1:00", title: "Choose and rivet the ornaments", body: "Pick the small fittings you like and fix them to the plate.", img: "/images/partner-listings/kyoto-metal-chasing/ornament-parts.webp" },
+      { time: "1:20", title: "Questions and a look at the shop", body: "Time to talk with the artisans. If you wish, the workshop's own pieces, made with the same techniques, are on sale." },
+      { time: "1:30", title: "End of the session", body: "Your amulet goes home with you.", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp" },
+    ],
+    venue: {
+      known: ["A working metal-fittings workshop in Takeda, Fushimi-ku, in the south of Kyoto", "About 8 minutes by taxi from the Hachijo exit of Kyoto Station", "About 9 minutes on foot from Jujo or Kuinabashi station on the Karasuma subway line, or 10 minutes from Kamitobaguchi station on the Kintetsu Kyoto line", "Younger children may come along and watch at no charge; the making is recommended from age 10"],
+      afterBooking: ["The workshop's address", "Directions from Kyoto Station and from the subway", "A contact number for the day"],
+      img: "/images/partner-listings/kyoto-metal-chasing/buddha-plate.webp", alt: "The copper plate bearing the Great Buddha, before the background is chased", caption: "none",
+    },
+    replyNote: "We reply after the workshop confirms your day and time; usually within 48 hours",
+    notesLabel: "Children's ages, whether you need the interpreter, and anything else (optional)",
+    notesHint: "e.g. a child of eleven takes part and a five-year-old watches; we would like the interpreter; we are interested in the art panel",
+    flow: [
+      { title: "Choose a weekday and a time", body: "Pick the day and start time you would like, up to 15:00 the day before, and tell us how many of you will take part." },
+      { title: "We check with the workshop", body: "There are no fixed dates, so we ask the artisans about your slot and reply, usually within 48 hours, with the price including the interpreter if you need one." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address comes with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "¥6,250 per person, tax included: the introduction, the workshop tour, materials and tools, and the amulet you make. The interpreter is quoted separately with your request." },
+      { q: "Do I need an interpreter?", a: "The artisans speak Japanese only. If nobody in your group does, add the interpreter: we arrange one who stays with you for the whole session and quote the cost in our reply." },
+      { q: "Is it difficult? Do I need to be good with my hands?", a: "No. The Great Buddha is already chased into the plate; you work on the background and the ornaments, with an artisan beside you. Each strike leaves a small mark, and the pattern builds from there." },
+      { q: "What do I take home?", a: "A round copper amulet with the Great Buddha at its centre, your own pattern in the background and the ornaments you chose riveted on." },
+      { q: "Can children take part?", a: "The making is recommended from about age 10 (the upper years of elementary school), at the same price as adults. Younger children may come along and watch at no charge, but do not take part." },
+      { q: "How many of us can come?", a: "From one guest to four at a time." },
+      { q: "What is the art panel?", a: "A second project the workshop offers: about fifty small fittings arranged inside a 30 cm template in the shape of a circle, heart, torii gate or swan, on a navy or white panel, each fixed with a rivet. It takes about two hours. Tick the option and we confirm the price with the workshop." },
+      { q: "When does it run?", a: "On weekdays, starting between 9:00 and 15:00. The workshop is closed on Saturdays, Sundays and public holidays. We confirm the day and time with the workshop for each request." },
+      { q: "How do I get there?", a: "About 8 minutes by taxi from the Hachijo exit of Kyoto Station, or about 9 minutes on foot from Jujo or Kuinabashi station on the Karasuma subway line. Directions come with your confirmation." },
+      { q: "What is the cancellation policy?", a: "Free until 15:00 on the day before your session, Japan time. After that, and for no-shows, there is no refund." },
+      { q: "How does booking work?", a: "Choose a day and a time and send a request by 15:00 the day before; it costs nothing. We confirm with the workshop and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Handle real temple and altar fittings and hear what they are for", "Walk through the workshop where they are made", "Chase your own pattern into copper with hammer and punch", "Rivet on the ornaments you choose and take the amulet home"],
+    master: { title: "Your teachers", bio: "The artisans of a Kyoto workshop founded in 1967 as a maker of hanging lanterns. Today it produces metal fittings for Buddhist altars, ritual objects, and temple and shrine buildings, more than three thousand kinds to date, and opens its benches to visitors a few at a time.", quote: "" },
+    itinerary: ["0:00 — What kazari-kanagu are", "0:15 — Through the workshop", "0:30 — Chase the background", "1:00 — Choose and rivet the ornaments", "1:20 — Questions and a look at the shop", "1:30 — End of the session"],
+    goodToKnow: ["About 1.5 hours; the making can run 30 minutes either way.", "1–4 guests. Recommended from age 10; younger children may watch.", "Weekdays only; request by 15:00 the day before.", "In Japanese; we arrange an interpreter on request."],
+    story: { heading: "The metal you have already seen", body: "Visitors to Kyoto photograph kazari-kanagu all day without knowing the word: the gilt plates on a temple's great doors, the caps on the ends of its rafters, the tracery on an altar. Each is cut, chased and finished by hand in workshops like this one, mostly unseen. An hour and a half at the bench does not teach the craft. It changes what you notice at the next temple gate." },
+  },
+  {
+    // Factory visit at a hand-stretched Handa somen maker in Tsurugi,
+    // Tokushima. Built 2026-12-26 as a preview from Richard's brief (Slack,
+    // 2026-12-26) and the maker's public site, whose content and photos it
+    // has agreed we may use. Wholesale (its direct price): adult ¥4,000,
+    // ages 3 to elementary school ¥2,000, under 3 free; not yet finally
+    // confirmed with the maker. Selling price cost ÷ 0.8: ¥5,000 / ¥2,500,
+    // provisional. About two hours, weekdays 13:00–15:00. Not stated in the
+    // brief and provisional here: group size, booking deadline, cancellation
+    // terms and the language of the tour. The maker's name, address and
+    // phone stay off the page. The free places for creators are internal.
+    slug: "tokushima-handa-somen-factory-visit", city: "tokushima", category: "cooking", bookingType: "request", status: "preview",
+    title: "Handa Somen Factory Visit in Tokushima: Separate the Noodles by Hand and Taste Them Fresh",
+    tagline: "Two hours at a hand-stretched noodle maker in the mountains of Tokushima. Walk the factory with a guide, take the long bamboo chopsticks and part the hanging noodles yourself, then sit down to fresh somen that never leaves the factory, side by side with the dried kind. A pack of somen goes home with you.",
+    overview: [
+      "Handa somen is the odd one out among Japan's fine wheat noodles: thicker than any other somen, with a firm bite that survives the pot. It has been made for about three hundred years in Handa, a valley below Mount Tsurugi where cold wind comes down off the Shikoku mountains and the Yoshino river runs clear. The work still takes two days. Dough is kneaded with salt water mixed to the morning's weather, twisted, rested, drawn out a little, rested again, and finally hung in long curtains to dry.",
+      "The visit takes you onto that floor. A guide walks you through the stages, and at the drying racks you do one of them yourself: hashi-ire, sliding a pair of long bamboo chopsticks into the hanging noodles and parting them strand from strand so they dry without sticking. It is a job no machine does. Then comes the tasting. Before it is dried the noodle is soft and springy, and this fresh somen is eaten only at the factory; you try it beside the dried somen made from the same dough, and leave with a pack to cook at home.",
+    ],
+    duration: "About 2 hours", price: "¥5,000", priceUnit: "person", group: "1–10 guests", ages: "All ages; children 3 to 12 at the child price, under 3 free", area: "Handa, Tsurugi, Tokushima (16 minutes by car from Awa-Handa station)",
+    img: "/images/partner-listings/tokushima-somen/separating-noodles.webp", alt: "A noodle maker in cap and mask parting a curtain of hanging somen with long bamboo chopsticks",
+    gallery: [
+      { img: "/images/partner-listings/tokushima-somen/chopsticks-close.webp", alt: "Hands sliding bamboo chopsticks between strands of hanging somen" },
+      { img: "/images/partner-listings/tokushima-somen/drying-aisle.webp", alt: "A worker in the aisle between tall racks of drying somen" },
+      { img: "/images/partner-listings/tokushima-somen/dough.webp", alt: "Dough being lifted from the kneading tub" },
+      { img: "/images/partner-listings/tokushima-somen/resting-on-rods.webp", alt: "Ropes of dough wound in figures of eight between two rods, resting before they are drawn out" },
+      { img: "/images/partner-listings/tokushima-somen/served-somen.webp", alt: "A bowl of thick Handa somen with small dishes around it" },
+    ],
+    galleryNote: "Photos from the maker.",
+    partySize: { min: 1, max: 10, default: 2 },
+    availability: { daily: false, startTimes: ["13:00"], defaultTime: "13:00", cutoffDays: 3, cutoffTime: "18:00", closedWeekdays: [0, 6] },
+    timeLabel: "Start time",
+    availabilityNote: "Weekdays from 13:00 to 15:00. The factory is closed on Saturdays, Sundays and public holidays, and over its summer and New Year breaks; we confirm your date with the maker. Requests close three days before the date.",
+    scheduleNote: "A guide to the two hours; the order follows the day's production.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "Guided in Japanese; an interpreter can be arranged",
+    skipSiteFaq: true,
+    map: { lat: 34.041, lng: 134.0364, zoom: 13 },
+    mapNote: "The pin marks Awa-Handa station on the JR Tokushima line; the factory is 16 minutes from there by car, with free parking for five cars. The exact address comes with your confirmation.",
+    cancellation: "Free cancellation until 3 days before your visit, Japan time. From 2 days before to the day, including no-shows, the full price is charged. If the maker has to cancel, you receive a full refund to your original payment method.",
+    cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }],
+    includedShort: "Guided factory visit · Parting the noodles yourself · Fresh and dried somen tasting · Somen to take home",
+    highlights: [
+      { icon: "brush", title: "A job no machine does", body: "Hashi-ire: you slide long bamboo chopsticks into a curtain of hanging noodles and part them strand from strand, as the makers do every day." },
+      { icon: "meal", title: "Fresh somen, only here", body: "Before drying, the noodle is soft and springy. It is eaten only at the factory, and you taste it beside the dried somen made from the same dough." },
+      { icon: "spark", title: "Three hundred years in one valley", body: "Thicker and firmer than any other somen, made over two days in a mountain valley of Tokushima by the same hand-stretching method since the Edo period." },
+    ],
+    included: [
+      "A guided visit to the factory floor",
+      "The hashi-ire experience at the drying racks",
+      "A tasting of fresh somen and dried somen, side by side",
+      "A pack of somen to take home",
+      "Tax included",
+    ],
+    notIncluded: [
+      "An interpreter (the visit is guided in Japanese; we can arrange one and quote it with your request)",
+      "Transport to the factory (16 minutes by car from Awa-Handa station; free parking for five cars)",
+    ],
+    addOns: [
+      { id: "interpreter", name: "English interpreter for your group", description: "The visit is guided in Japanese. We can arrange an interpreter who meets you at the factory and stays for the two hours. Quoted with your request." },
+    ],
+    schedule: [
+      { time: "13:00", title: "Arrive at the factory", body: "Meet your guide and hear how Handa somen came to be thicker than every other somen." },
+      { time: "13:15", title: "Through the factory", body: "Follow the noodle through its stages: kneading, twisting, resting and drawing out.", img: "/images/partner-listings/tokushima-somen/dough.webp" },
+      { time: "13:50", title: "Part the noodles yourself", body: "At the drying racks, take the bamboo chopsticks and separate the hanging strands.", img: "/images/partner-listings/tokushima-somen/chopsticks-close.webp" },
+      { time: "14:20", title: "Fresh against dried", body: "Taste the fresh somen served only at the factory, then the dried somen, and compare.", img: "/images/partner-listings/tokushima-somen/served-somen.webp" },
+      { time: "15:00", title: "End of the visit", body: "A pack of somen goes home with you." },
+    ],
+    venue: {
+      known: ["A working somen factory in Handa, Tsurugi, in the mountains of western Tokushima, at the foot of Mount Tsurugi", "16 minutes by car from Awa-Handa station on the JR Tokushima line; a car or taxi is needed", "Free parking for five cars", "A food factory: you may be asked to wear a cap and coat on the floor"],
+      afterBooking: ["The factory's address", "Directions by car and from the station", "A contact number for the day"],
+      img: "/images/partner-listings/tokushima-somen/drying-aisle.webp", alt: "Tall racks of drying somen on the factory floor", caption: "none",
+    },
+    replyNote: "We reply after the maker confirms your date; usually within 48 hours",
+    notesLabel: "Children's ages, allergies, whether you need the interpreter, and anything else (optional)",
+    notesHint: "e.g. two adults and children aged 4 and 9; we come by rental car; we would like the interpreter",
+    flow: [
+      { title: "Choose a weekday and send your request", body: "Pick a date at least three days ahead and tell us how many adults and children will come, with the children's ages." },
+      { title: "We check with the maker", body: "We confirm the date with the factory and reply, usually within 48 hours, with the price for your party." },
+      { title: "Pay to confirm", body: "Your booking is confirmed when your payment arrives; cancellation terms start then. The address comes with your confirmation." },
+    ],
+    faq: [
+      { q: "How much is it?", a: "¥5,000 per adult and ¥2,500 per child aged 3 to 12 (to the end of elementary school), tax included. Children under 3 are free. The estimate in the booking box counts everyone as an adult; we adjust for children in our reply." },
+      { q: "What is hashi-ire?", a: "The step just before drying. The noodles hang in long curtains from rods, and the maker slides a pair of long bamboo chopsticks in from the top and draws them down to part the strands so none stick together. It is done by hand, and you try it yourself." },
+      { q: "What is the fresh somen?", a: "Somen before it is dried: softer and springier than the noodle you buy. It does not keep, so it is eaten only at the factory. You taste it next to the dried somen made from the same dough." },
+      { q: "Which language is the visit in?", a: "The guide speaks Japanese. If you would like everything interpreted, add the interpreter when you request and we quote the cost in our reply." },
+      { q: "Can children come?", a: "Yes, families are welcome. Children aged 3 to 12 pay the child price and those under 3 are free." },
+      { q: "We have allergies. Can we take part?", a: "Somen is made from wheat, and the tasting includes it. Tell us about any allergy when you request and we check with the maker." },
+      { q: "How do I get there?", a: "The factory is in the mountains: 16 minutes by car from Awa-Handa station on the JR Tokushima line, with free parking for five cars. A rental car or taxi is the practical way. Directions come with your confirmation." },
+      { q: "When does it run?", a: "On weekdays from 13:00 to 15:00. The factory is closed on Saturdays, Sundays and public holidays and over its summer and New Year breaks." },
+      { q: "What is the cancellation policy?", a: "Free until 3 days before your visit, Japan time. From 2 days before to the day, including no-shows, the full price." },
+      { q: "How does booking work?", a: "Choose a date and send a request; it costs nothing. We confirm with the maker and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then." },
+    ],
+    whatYoullDo: ["Walk the factory floor with a guide", "Part the hanging noodles with long bamboo chopsticks", "Taste fresh somen beside dried somen", "Take a pack of somen home"],
+    master: { title: "Your hosts", bio: "A maker of hand-stretched Handa somen in Tsurugi, Tokushima, whose craftsmen have worked the noodle for more than thirty years. Every batch takes two days, and the salt water for the dough is mixed each morning to the day's temperature and humidity.", quote: "" },
+    itinerary: ["13:00 — Arrive at the factory", "13:15 — Through the factory", "13:50 — Part the noodles yourself", "14:20 — Fresh against dried", "15:00 — End of the visit"],
+    goodToKnow: ["About 2 hours, weekdays from 13:00.", "Adults ¥5,000, children 3 to 12 ¥2,500, under 3 free.", "16 minutes by car from Awa-Handa station; free parking for five cars.", "Guided in Japanese; an interpreter can be arranged."],
+    story: { heading: "Why this somen is thick", body: "By Japan's own standards a noodle this thick should be called hiyamugi, not somen. Handa is allowed the name because it has made it this way since the Edo period. One story says the boatmen of the Yoshino river made it for themselves rather than for sale: less work, and more filling. Whatever the reason, the valley kept it, and the bite is the point." },
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute

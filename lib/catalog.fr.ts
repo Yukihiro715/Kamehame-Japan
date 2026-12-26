@@ -59,6 +59,10 @@ export const citiesFr: City[] = [
     slug: "niigata", title: "Niigata", jp: "新潟", img: "/images/city-niigata.jpg",
     lead: "Niigata, à deux heures au nord de Tokyo en Shinkansen, est un pays de rizières au bord de la mer du Japon ; en son centre, Tsubame et Sanjo forgent une grande partie des couteaux et des outils du Japon. Nous commençons à l'enclume de Sanjo, où l'on martèle le fer rougi pour en faire un clou japonais, ou l'on donne son tranchant à son propre couteau.",
   },
+  {
+    slug: "tokushima", title: "Tokushima", jp: "徳島", img: "/images/city-tokushima.jpg",
+    lead: "Tokushima, sur l'île de Shikoku, ce sont des vallées vertes et abruptes, la rivière Yoshino et des villages où l'on fabrique encore lentement. Nous commençons à Handa, au pied du mont Tsurugi, où des fabricants de nouilles vous font séparer à la main les somen suspendus et les goûter frais.",
+  },
 ];
 
 export const categoriesFr: Category[] = [
@@ -107,6 +111,8 @@ export const categoriesFr: Category[] = [
     lead: "Eau claire, récifs et tortues marines, avec un guide dans l'eau à vos côtés. Du snorkeling pour les débutants et les non-nageurs, et des baptêmes de plongée sans brevet." },
   { slug: "kintsugi", title: "Kintsugi", tag: "Arts et artisanat", mark: "継", img: "/images/partner-listings/tokyo-kintsugi/finished-cup.webp",
     lead: "L'art de réparer la céramique brisée à la laque et d'habiller la fêlure d'or. Des ateliers avec des artisans du kintsugi, d'une heure sans laque pour les familles au véritable urushi et à la poudre d'or." },
+  { slug: "metalwork", title: "Travail du métal", tag: "Arts et artisanat", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
+    lead: "Les kazari-kanagu, ces ferrures ciselées et dorées des temples, sanctuaires et autels du Japon. Des séances à l'établi avec les artisans qui les fabriquent : marteau, poinçon et cuivre." },
   { slug: "pottery", title: "Poterie", tag: "Arts et artisanat", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Chaque four du Japon a sa terre, son émail et son bleu. Installez-vous au tour aux côtés d'un potier en activité, modelez et peignez à la main, puis recevez vos pièces, cuites dans ce même four." },
 ];

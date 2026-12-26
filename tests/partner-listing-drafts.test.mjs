@@ -355,3 +355,43 @@ test('the Sanjo blacksmith workshop is a preview product page with four per-pers
   const home = await (await render('/en/')).text();
   assert.ok(!home.includes('href="/en/niigata/"'), 'Niigata is hidden until the workshop is live');
 });
+
+test('the Kyoto metal-chasing amulet session is a preview page at 20% of the selling price with no workshop identity', async () => {
+  const workshop = /竹内|Takeuchi|kazaritakeuchi|KAZARINO|錺之|075-681-3245|向代町|Mukaidai/i;
+  for (const lang of ['en', 'ja', 'fr', 'ko']) {
+    const path = `/${lang}/kyoto/kyoto-buddha-amulet-metal-chasing/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the workshop confirms`);
+    assert.ok(text.includes('¥6,250'), `${path} price`);
+    assert.doesNotMatch(text, /¥5,000|¥8,000/, `${path} the workshop's own prices stay internal`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, workshop, `${path} workshop identity stays private`);
+  }
+  const en = (await (await render('/en/kyoto/kyoto-buddha-amulet-metal-chasing/')).text()).replace(/<[^>]+>/g, ' ');
+  assert.ok(en.includes('15:00 on the day before'), 'the 15:00 day-before deadline is stated');
+});
+
+test('the Tokushima somen factory visit is a preview page with adult and child prices and no maker identity', async () => {
+  const maker = /八千代|Yachiyo|tenobemen|0883-68-8300|上蓮|779-4404/i;
+  for (const lang of ['en', 'ja', 'zh-tw', 'ko']) {
+    const path = `/${lang}/tokushima/tokushima-handa-somen-factory-visit/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the maker confirms`);
+    for (const price of ['¥5,000', '¥2,500']) assert.ok(text.includes(price), `${path} price ${price}`);
+    assert.doesNotMatch(text, /¥4,000|¥2,000/, `${path} the maker's own prices stay internal`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, maker, `${path} maker identity stays private`);
+  }
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/tokushima/"'), 'Tokushima is hidden until the visit is live');
+});
