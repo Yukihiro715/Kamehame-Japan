@@ -206,6 +206,24 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "kyoto-geisha-maiko-photos": {
+    tags: ["culture", "kyoto"],
+    ja: ["京都で舞妓さんと写真を撮る方法"],
+    en: ["Photos with a maiko in Kyoto"],
+    es: ["Fotos con una maiko en Kioto"],
+    fr: ["Poser avec une maiko à Kyoto"],
+    "zh-tw": ["京都祇園與舞妓合照"],
+    ko: ["교토 마이코와 사진 찍기"],
+  },
+  "haneda-airport-wrong-terminal": {
+    tags: ["travel", "tokyo"],
+    ja: ["羽田空港でターミナルを間違えたら"],
+    en: ["Wrong terminal at Haneda?"],
+    es: ["¿Terminal equivocada en Haneda?"],
+    fr: ["Mauvais terminal à Haneda ?"],
+    "zh-tw": ["羽田機場走錯航廈怎麼辦？"],
+    ko: ["하네다공항 터미널을 잘못 찾았다면?"],
+  },
   "himeji-castle-and-kendo-in-one-day": {
     tags: ["sports", "himeji"],
     ja: ["姫路城と剣道を1日で"],
@@ -457,6 +475,8 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   }
   if (article.slug === "choosing-kendo-experience-japan") preferred.unshift("himeji-castle-and-kendo-in-one-day");
   if (article.slug === "japan-luggage-forwarding-hotel-to-hotel") preferred.unshift("japan-plug-adapter-and-100v");
+  if (article.slug === "kyoto-geisha-dinner-with-kids") preferred.unshift("kyoto-geisha-maiko-photos");
+  if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("haneda-airport-wrong-terminal");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);

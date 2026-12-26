@@ -161,7 +161,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   // Articles render only in the locales they have been written for, and only
   // while one of the experiences they are tagged with is on the site
   // (lib/articles.ts articlesFor).
-  const articles = src("lib/dec25-guides.ts") + "\n" + src("lib/dec24-guides.ts") + "\n" + src("lib/family-balance-guides.ts") + "\n" + src("lib/winter-guides.ts") + "\n" + src("lib/bus-guides.ts") + "\n" + src("lib/idol-earthquake-guides.ts") + "\n" + src("lib/tea-luggage-guides.ts") + "\n" + src("lib/island-airport-guides.ts") + "\n" + src("lib/december-guides.ts") + "\n" + src("lib/articles.ts") + "\n" + src("lib/golf-articles.ts");
+  const articles = src("lib/dec26-guides.ts") + "\n" + src("lib/dec25-guides.ts") + "\n" + src("lib/dec24-guides.ts") + "\n" + src("lib/family-balance-guides.ts") + "\n" + src("lib/winter-guides.ts") + "\n" + src("lib/bus-guides.ts") + "\n" + src("lib/idol-earthquake-guides.ts") + "\n" + src("lib/tea-luggage-guides.ts") + "\n" + src("lib/island-airport-guides.ts") + "\n" + src("lib/december-guides.ts") + "\n" + src("lib/articles.ts") + "\n" + src("lib/golf-articles.ts");
   const golfTranslations = Object.fromEntries(LANGS.filter((lang) => lang !== "en").map((lang) => {
     const text = src(`lib/golf-articles.${lang}.json`);
     return [lang, text ? JSON.parse(text) : {}];
@@ -173,7 +173,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     const slug = m[1];
     const block = entryBlock(articles, slug) ?? "";
     const tags = [...(block.match(/experiences:\s*\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([a-z0-9-]+)"/g)].map((t) => t[1]);
-    if (!["japan-plug-adapter-and-100v", "missed-nozomi-shinkansen-tokyo", "welcome-suica-remaining-balance", "osaka-metro-one-day-pass-with-kids", "japan-atm-foreign-card-withdrawal-limits", "kyoto-station-to-kiyomizudera-bus", "tokyo-golf-bus-shinjuku-oimachi"].includes(slug) && slug !== "earthquake-in-japan-for-travelers" && slug !== "shinkansen-luggage-rules" && slug !== "lost-and-found-tokyo" && slug !== "japan-luggage-forwarding-hotel-to-hotel" && slug !== "kansai-airport-to-namba-icoca" && !tags.some((t) => listed.has(t))) continue;
+    if (!["haneda-airport-wrong-terminal", "japan-plug-adapter-and-100v", "missed-nozomi-shinkansen-tokyo", "welcome-suica-remaining-balance", "osaka-metro-one-day-pass-with-kids", "japan-atm-foreign-card-withdrawal-limits", "kyoto-station-to-kiyomizudera-bus", "tokyo-golf-bus-shinjuku-oimachi"].includes(slug) && slug !== "earthquake-in-japan-for-travelers" && slug !== "shinkansen-luggage-rules" && slug !== "lost-and-found-tokyo" && slug !== "japan-luggage-forwarding-hotel-to-hotel" && slug !== "kansai-airport-to-namba-icoca" && !tags.some((t) => listed.has(t))) continue;
     const head = block.slice(0, block.indexOf("copy:"));
     const copyFor = (lang) => golfSlugs.has(slug) && golfTranslations[lang]?.[slug]
       ? JSON.stringify(golfTranslations[lang][slug])

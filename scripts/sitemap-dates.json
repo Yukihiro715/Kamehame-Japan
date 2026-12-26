@@ -2366,5 +2366,53 @@
   "/zh-tw/journal/japan-plug-adapter-and-100v/": {
     "hash": "e3d585503e21",
     "lastmod": "2026-12-25"
+  },
+  "/en/journal/haneda-airport-wrong-terminal/": {
+    "hash": "88a55585ef09",
+    "lastmod": "2026-12-26"
+  },
+  "/en/journal/kyoto-geisha-maiko-photos/": {
+    "hash": "772d747a3d09",
+    "lastmod": "2026-12-26"
+  },
+  "/es/journal/haneda-airport-wrong-terminal/": {
+    "hash": "5e4a248ba512",
+    "lastmod": "2026-12-26"
+  },
+  "/es/journal/kyoto-geisha-maiko-photos/": {
+    "hash": "38ca68080cdd",
+    "lastmod": "2026-12-26"
+  },
+  "/fr/journal/haneda-airport-wrong-terminal/": {
+    "hash": "2a3d16724981",
+    "lastmod": "2026-12-26"
+  },
+  "/fr/journal/kyoto-geisha-maiko-photos/": {
+    "hash": "3e5f0308a8bf",
+    "lastmod": "2026-12-26"
+  },
+  "/ja/journal/haneda-airport-wrong-terminal/": {
+    "hash": "344ff823fe5b",
+    "lastmod": "2026-12-26"
+  },
+  "/ja/journal/kyoto-geisha-maiko-photos/": {
+    "hash": "2fb41b63fade",
+    "lastmod": "2026-12-26"
+  },
+  "/ko/journal/haneda-airport-wrong-terminal/": {
+    "hash": "eafc0ecec7fb",
+    "lastmod": "2026-12-26"
+  },
+  "/ko/journal/kyoto-geisha-maiko-photos/": {
+    "hash": "41e019bcbf42",
+    "lastmod": "2026-12-26"
+  },
+  "/zh-tw/journal/haneda-airport-wrong-terminal/": {
+    "hash": "1491c39b17c6",
+    "lastmod": "2026-12-26"
+  },
+  "/zh-tw/journal/kyoto-geisha-maiko-photos/": {
+    "hash": "d7db6aa2b75e",
+    "lastmod": "2026-12-26"
   }
 }
