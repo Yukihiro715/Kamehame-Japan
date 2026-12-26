@@ -37,7 +37,6 @@ export const partnerListingDrafts: ListingDraft[] = [
   {
     slug: "mukojima-geisha-evening",
     city: "tokyo",
-    priceOnRequest: true,
     gallery: "photo",
     images: [
       { src: "/images/mukojima-geisha-odori.webp", en: "Three performers dancing in a tatami room", ja: "座敷で舞を披露する3人", width: 1000, height: 726 },
@@ -53,10 +52,11 @@ export const partnerListingDrafts: ListingDraft[] = [
         ["Date request", "Send your first, second and third choices. We arrange one date based on availability."],
         ["Participants", "For 5–10 guests, at least four performers across dance and music, including an apprentice geisha. Groups of fewer than five are arranged separately."],
         ["Language", "An English-speaking guide joins the riverside walk. At dinner, accompanying staff can help using a translation app. Request a professional interpreter in advance if needed."],
-        ["Interpreter", "If you would like an interpreter to accompany the evening, ¥65,000 per interpreter is charged in addition to the experience price."],
+        ["Price", "¥100,000 per person"],
+        ["Optional interpreter", "Add ¥110,000 per group, shared among the participants."],
       ],
       highlights: ["Explore the Sumida River neighbourhood", "Enjoy seasonal Japanese cuisine", "Discover geisha performance and parlour games"],
-      pending: ["Final itinerary and booking terms", "Selling price and inclusions"],
+      pending: ["Final itinerary and booking terms", "Inclusions"],
     },
     ja: {
       title: "向島・芸者のおもてなし体験", area: "東京 · 向島",
@@ -66,10 +66,11 @@ export const partnerListingDrafts: ListingDraft[] = [
         ["希望日", "第1〜第3希望日をお知らせください。手配可能な日を1日調整します。"],
         ["参加人数", "参加者5〜10名の場合、半玉を含め、立方・地方合わせて4名以上。参加者5名未満の場合は個別にご案内します。"],
         ["対応言語", "墨堤散策には英語ガイドが同行します。料亭では同行スタッフが必要に応じて翻訳アプリでサポートします。通訳の同席を希望する場合は事前にお知らせください。"],
-        ["通訳の同席", "通訳の同席を希望される場合は、通訳1名につき65,000円が別途かかります（体験料金とは別です）。"],
+        ["料金", "1名あたり¥100,000"],
+        ["通訳の同席（任意）", "体験料金に加えて1組あたり¥110,000です。参加人数で割った金額が1名あたりの通訳料です。"],
       ],
       highlights: ["隅田川周辺の街を歩く", "季節の日本料理を味わう", "演舞やお座敷遊びに触れる"],
-      pending: ["最終行程・予約条件", "販売価格・含まれる内容"],
+      pending: ["最終行程・予約条件", "含まれる内容"],
     },
   },
   {
