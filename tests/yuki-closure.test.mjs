@@ -30,9 +30,10 @@ test("Yuki product dates are consistent across all six locales, with annual and 
   const en = catalogFor("en").experiences.find(x=>x.slug===slugs[0]);
   const ja = catalogFor("ja").experiences.find(x=>x.slug===slugs[0]);
   const ko = catalogFor("ko").experiences.find(x=>x.slug===slugs[0]);
-  assert.match(en.tagline,/No on-site tasting/);
-  assert.match(ja.tagline,/現地での試食はありません/);
-  assert.match(ko.tagline,/현장 시식은 포함되지 않습니다/);
+  for (const item of [en,ja,ko]) {
+    assert.doesNotMatch(JSON.stringify(item),/tasting|試食|시식|hiroshima-yuki-salamander/i);
+  }
+  assert.match(ja.tagline,/2玉/);
 });
 test("Yuki article removes tasting promises in each published source locale and Korean copy",()=>{
  const article = DECEMBER_GUIDES.find(a=>a.slug==="yuki-onsen-day-trip-from-hiroshima");
@@ -66,5 +67,15 @@ test("production bundle renders both products and the journal with the corrected
     const response = await worker.fetch(new Request("http://localhost/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"guest",lang:"en",name:"Synthetic Test",email:"test@example.invalid",experience,dates:"2027-01-04 10:00",party:"4"})}),env,ctx);
     assert.equal(response.status,400);
     assert.equal((await response.json()).error,"date_unavailable");
+  }
+});
+
+test('Tate keeps both sessions on 39 dates and excludes three February closures', () => {
+  for (const lang of ["en", "ja", "es", "fr", "zh-tw", "ko"]) {
+    const { availability } = catalogFor(lang).experiences.find(e => e.slug === "tokyo-tate-samurai-sword-experience");
+    assert.equal(availability.dates.length, 39);
+    for (const day of availability.dates) assert.deepEqual(day.times, ["13:00","15:00"]);
+    for (const date of ["2027-02-05","2027-02-08","2027-02-19"]) assert.equal(isBookable(date, availability), false);
+    assert.equal(isBookable("2027-02-06", availability), true);
   }
 });

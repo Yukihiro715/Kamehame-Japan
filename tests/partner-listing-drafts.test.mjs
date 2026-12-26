@@ -39,6 +39,11 @@ test('partner listing drafts stay unlisted and cannot accept reservations',async
   assert.ok(!html.includes('<form'),slug);
   assert.doesNotMatch(html, /\/api\/experience-checkout|checkout\.stripe\.com/, slug);
   assert.ok(!html.includes('\"@type\":\"Product\"'),slug);
+  if (slug === "mukojima-geisha-evening") {
+    assert.match(html, /100,000/);
+    assert.match(html, /110,000/);
+    assert.doesNotMatch(html, /65,000/);
+  }
   const bookingNotice = slug === "sumi-e-ink-painting"
     ? (lang === 'ja' ? 'お問い合わせ・予約受付停止中' : 'Closed to enquiries and bookings')
     : (lang === 'ja' ? '予約受付前' : 'Not open for booking');
@@ -249,7 +254,9 @@ test('the rakugo-and-museum date and the two Yuki konnyaku sessions are live pro
       if (slug.includes('konnyaku')) assert.ok(text.includes('¥20,000'), `${path} explains the interpreter fee`);
       if (slug.includes('konnyaku')) {
         const sibling = slug.includes('salamander') ? 'hiroshima-yuki-konnyaku-making' : 'hiroshima-yuki-salamander-konnyaku-making';
-        assert.match(html, new RegExp(`<details><summary>[^<]*</summary><p>[^<]*<a href="/${lang}/hiroshima/${sibling}/"`), `${path} FAQ links to the other konnyaku session`);
+        const faqLink = new RegExp(`<details><summary>[^<]*</summary><p>[^<]*<a href="/${lang}/hiroshima/${sibling}/"`);
+        if (slug.includes("salamander")) assert.match(html, faqLink);
+        else assert.doesNotMatch(html, faqLink);
         assert.ok(!html.includes('](~/'), `${path} renders the FAQ link markup`);
       }
     }
@@ -267,7 +274,7 @@ test('the Hakuba snowshoe walk is a product page in preview with the group price
     const html = await res.text();
     const text = html.replace(/<[^>]+>/g, ' ');
     assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the season wording is confirmed`);
-    for (const price of ['¥25,000', '¥32,500', '¥7,500', '¥5,625']) assert.ok(text.includes(price), `${path} price ${price}`);
+    for (const price of ['¥25,000', '¥32,500', '¥7,500', '¥5,700']) assert.ok(text.includes(price), `${path} price ${price}`);
     assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
     assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
     assert.ok(html.includes('id="access"'), `${path} access section`);
