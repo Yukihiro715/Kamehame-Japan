@@ -1,3 +1,4 @@
+import { runOutreach, type OutreachEnv } from "../lib/portal/creator-sync";
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
 import { koreanIndexablePath } from "../lib/korean-indexing";
 import { translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
@@ -17,7 +18,7 @@ import { autoAcknowledge } from "../lib/portal/settlement";
 import { expireQuotes } from "../lib/portal/cases";
 import { isSiteGolfReviewPage, isSiteGolfReviewPhoto, SITE_GOLF_REVIEW_HEADER, serveSiteGolfReviewPhoto } from "../lib/site-reviewed-golf";
 
-interface Env extends AdsEnv {
+interface Env extends AdsEnv, OutreachEnv {
   SLACK_WEBHOOK_URL?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** D1 (the commission ledger, lib/referral). Absent until the deploy workflow has created the database. */
@@ -319,6 +320,9 @@ const scheduled = {
   /** Every five minutes (vite.config.ts triggers): ask the ledger whether
    *  checkout is ready and publish the answer to KV for the page renders. */
   async scheduled(_event: unknown, env: Env, ctx: ExecutionContext) {
+    if (env.KH_ENV!=="staging" && isD1Like(env.DB) && env.CREATOR_SHEET_ID) {
+      ctx.waitUntil(runOutreach(d1Db(env.DB),env).catch(()=>console.error("Creator sheet sync unavailable")));
+    }
     if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.AI)ctx.waitUntil(translateOffers(d1Db(env.DB),env.AI).catch(()=>console.error("Offer translation unavailable")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB))ctx.waitUntil(deliverCreatorMail(d1Db(env.DB),env).catch(()=>console.error("Creator review email failed")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.SLACK_WEBHOOK_URL){

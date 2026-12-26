@@ -116,3 +116,51 @@ export async function translateOffers(db:SqlDb,ai:OfferAI){
   }catch{console.error("Offer translation deferred")}
  }));
 }
+
+/** Scheduled read uses the same short-lived, scoped office tickets as the console. */
+export async function readCreatorRoster(db: SqlDb) {
+  type Person = {owner:string;seq:number;email:string;profile:string;name:string};
+  type Detail = {person:Person;socials:{provider:string;username:string}[];intake?:{answers:string}|null};
+  const rows:Person[]=[];
+  const owners=new Set<string>();
+  let cursor=0;
+  for (;;) {
+    const res=await office(db,{action:"list",actor:"scheduler",cursor});
+    if (!res.ok) throw Error("Creator registry unavailable");
+    const part=(await res.json() as {rows:Person[]}).rows;
+    if (!Array.isArray(part) || part.length>200) throw Error("Creator list format");
+    for (const p of part) {
+      if (!p.owner || owners.has(p.owner) || !Number.isSafeInteger(p.seq) || p.seq<=cursor) throw Error("Creator cursor");
+      owners.add(p.owner);
+      cursor=p.seq;
+      rows.push(p);
+    }
+    if (part.length<200) break;
+  }
+  const roster=[];
+  for(let i=0;i<rows.length;i+=4) {
+    const page=await Promise.all(rows.slice(i,i+4).map(async p=>{
+      const detail=await office(db,{action:"detail",actor:"scheduler",owner:p.owner});
+      if (!detail.ok) throw Error("Creator detail unavailable");
+      const {person,socials,intake}=await detail.json() as Detail;
+      if(person.owner!==p.owner || !person.email || !person.profile || !Array.isArray(socials)) throw Error("Creator record incomplete");
+      const accounts:unknown=intake==null ? [] : JSON.parse(intake.answers).accounts;
+      if(!Array.isArray(accounts)) throw Error("Creator application incomplete");
+      const submitted=accounts.map(account=>{
+        if(typeof account?.url!=="string" || !account.url.trim()) throw Error("Missing application profile");
+        return account.url.trim();
+      });
+      const alt=socials.map(s=>{
+        const host=({instagram:"instagram.com/",youtube:"youtube.com/@",tiktok:"tiktok.com/@",twitter:"x.com/",x:"x.com/"} as Record<string,string>)[s.provider.toLowerCase()];
+        if(!s.username)throw Error("Missing social handle");
+        if(s.username.startsWith("https://"))return s.username;
+        if(!host)throw Error("Unknown social provider");
+        const user=s.username.replace(/^@/,"");
+        return "https://"+(host==="youtube.com/@"&&/^UC[\w-]{22}$/.test(user)?"youtube.com/channel/":host)+user;
+      }).concat(submitted).join(" ");
+      return {email:person.email,profile:person.profile,name:person.name,alt};
+    }));
+    roster.push(...page);
+  }
+  return roster;
+}
