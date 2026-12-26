@@ -136,3 +136,5 @@ and they are not under a Creative Commons license.
 `public/images/partner-listings/kyoto-metal-chasing/*.webp` (2026-12-26) are eight of the twenty photos supplied by the Kyoto metal-fittings workshop through Richard, with the workshop's permission to use them for its listing.
 
 `public/images/partner-listings/tokushima-somen/*.webp` and `public/images/city-tokushima.jpg` (2026-12-26) are photos from the Tokushima somen maker's own website, which it agreed we may use for its listing (via Richard). The city card is a crop of its aerial view that leaves the factory out.
+
+`public/images/partner-listings/yamaguchi-indigo/*.webp` and `public/images/city-yamaguchi.jpg` (2026-12-26) are photos from the Yamaguchi indigo studio's own website, which it agreed we may use for its listing (via Richard). They were taken from the owner's saved copy of that site; the city card is a crop of its view of the sea at Tonomi.

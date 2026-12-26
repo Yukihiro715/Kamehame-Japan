@@ -63,6 +63,10 @@ export const citiesFr: City[] = [
     slug: "tokushima", title: "Tokushima", jp: "徳島", img: "/images/city-tokushima.jpg",
     lead: "Tokushima, sur l'île de Shikoku, ce sont des vallées vertes et abruptes, la rivière Yoshino et des villages où l'on fabrique encore lentement. Nous commençons à Handa, au pied du mont Tsurugi, où des fabricants de nouilles vous font séparer à la main les somen suspendus et les goûter frais.",
   },
+  {
+    slug: "yamaguchi", title: "Yamaguchi", jp: "山口", img: "/images/city-yamaguchi.jpg",
+    lead: "Yamaguchi occupe la pointe ouest de Honshu, entre la mer du Japon et la mer intérieure de Seto. Nous commençons à Tonomi, ancien port tranquille de la côte de Hofu, où un atelier d'indigo installé dans une maison presque centenaire vous fait teindre le tissu dans des cuves fermentées selon la tradition.",
+  },
 ];
 
 export const categoriesFr: Category[] = [
@@ -113,6 +117,8 @@ export const categoriesFr: Category[] = [
     lead: "L'art de réparer la céramique brisée à la laque et d'habiller la fêlure d'or. Des ateliers avec des artisans du kintsugi, d'une heure sans laque pour les familles au véritable urushi et à la poudre d'or." },
   { slug: "metalwork", title: "Travail du métal", tag: "Arts et artisanat", mark: "錺", img: "/images/partner-listings/kyoto-metal-chasing/finished-amulet.webp",
     lead: "Les kazari-kanagu, ces ferrures ciselées et dorées des temples, sanctuaires et autels du Japon. Des séances à l'établi avec les artisans qui les fabriquent : marteau, poinçon et cuivre." },
+  { slug: "dyeing", title: "Teinture à l'indigo", tag: "Arts et artisanat", mark: "藍", img: "/images/partner-listings/yamaguchi-indigo/dye-vat.webp",
+    lead: "L'indigo naturel, fermenté en cuve à l'ancienne. Des ateliers où vous teignez le tissu de vos propres mains et l'emportez." },
   { slug: "pottery", title: "Poterie", tag: "Arts et artisanat", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Chaque four du Japon a sa terre, son émail et son bleu. Installez-vous au tour aux côtés d'un potier en activité, modelez et peignez à la main, puis recevez vos pièces, cuites dans ce même four." },
 ];
