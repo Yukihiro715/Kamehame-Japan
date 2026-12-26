@@ -5707,10 +5707,10 @@ function withFallback(localized: Experience[]): Experience[] {
   return [...withStructure(localized), ...missing];
 }
 
-import { kohgenWorkshop } from "./kohgen-workshop";
+import { kohgenCategory, kohgenWorkshop } from "./kohgen-workshop";
 function fullCatalog(lang: Lang) {
   const base = baseCatalog(lang);
-  return { ...base, experiences: [...base.experiences, kohgenWorkshop(lang)] };
+  return { ...base, categories: [...base.categories, kohgenCategory(lang)], experiences: [...base.experiences, kohgenWorkshop(lang)] };
 }
 function baseCatalog(lang: Lang) {
   const published = <T,>(list: T[]) => (TOURS_PUBLISHED ? list : []);
