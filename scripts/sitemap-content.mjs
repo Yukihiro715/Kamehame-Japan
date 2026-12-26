@@ -78,8 +78,9 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   const slugs = (re) => [...catalog.matchAll(re)].map((m) => m[1]);
 
   const allCities = slugs(new RegExp(`slug:\\s*"(${CITY_SLUGS})",\\s*title:`, "g"));
-  const allCategories = slugs(/\{\s*slug:\s*"([a-z-]+)",\s*title:[^}]*?tag:/g);
-  const allExperiences = [...catalog.matchAll(new RegExp(`slug:\\s*"([a-z-]+)",\\s*city:\\s*"(${CITY_SLUGS})",\\s*category:\\s*"([a-z-]+)"([^\\n]*)`, "g"))]
+  const workshop = src("lib/kohgen-workshop.ts");
+  const allCategories = [...(catalog + "\n" + workshop).matchAll(/\{\s*slug:\s*"([a-z-]+)",\s*title:[^}]*?tag:/g)].map(m => m[1]);
+  const allExperiences = [...(catalog + "\n" + workshop).matchAll(new RegExp(`slug:\\s*"([a-z-]+)",\\s*city:\\s*"(${CITY_SLUGS})",\\s*category:\\s*"([a-z-]+)"([^\\n]*)`, "g"))]
     .map((m) => ({ slug: m[1], city: m[2], category: m[3], live: /status:\s*"live"/.test(m[4]) }));
   const tours = slugs(/slug:\s*"([a-z-]+-private-day-tour)",\s*city:/g);
 
@@ -93,7 +94,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   const cities = allCities.filter((c) => placeholdersPublished || experiences.some((e) => e.city === c));
   const categories = allCategories.filter((c) => placeholdersPublished || experiences.some((e) => e.category === c));
   // Themes (lib/themes.ts) group categories by their English tag; a theme has a page while one published category sits in it.
-  const tagOf = Object.fromEntries([...catalog.matchAll(/\{\s*slug:\s*"([a-z-]+)",\s*title:[^}]*?tag:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  const tagOf = Object.fromEntries([...(catalog + "\n" + workshop).matchAll(/\{\s*slug:\s*"([a-z-]+)",\s*title:[^}]*?tag:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
   const themesSrc = src("lib/themes.ts");
   const themeDefs = [...themesSrc.matchAll(/slug:\s*"([a-z-]+)",\s*tags:\s*\[([^\]]*)\]/g)].map((m) => ({ slug: m[1], tags: [...m[2].matchAll(/"([^"]+)"/g)].map((t) => t[1]) }));
   const themeCategories = (th) => categories.filter((c) => th.tags.includes(tagOf[c]));
@@ -113,7 +114,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   // also control lastmod rather than falling back to the date of every build.
   const fallbackBlock = catalog.match(/const APPROVED_ENGLISH_FALLBACK = new Set\(\[([\s\S]*?)\]\)/)?.[1] ?? "";
   const englishFallback = new Set([...fallbackBlock.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]));
-  const expKey = (lang, slug) => join(entryBlock(cat.en, slug), lang === "en" ? "" : (entryBlock(cat[lang], slug) ?? (englishFallback.has(slug) ? "" : null)));
+  const expKey = (lang, slug) => slug === "kohgen-ueno-incense" ? workshop : join(entryBlock(cat.en, slug), lang === "en" ? "" : (entryBlock(cat[lang], slug) ?? (englishFallback.has(slug) ? "" : null)));
   const inCity = (c) => experiences.filter((e) => e.city === c);
   const inCategory = (c) => experiences.filter((e) => e.category === c);
   const collectionsCopy = src("lib/collections.ts");

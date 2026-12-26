@@ -84,6 +84,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
       const slot = (d?: string, t?: string) => d ? [d, t].filter(Boolean).join(" ") : "";
       data.dates = slot(b.date, b.time);
       data.party = b.guests;
+      if (x?.studentRate) data.message = `[Students (elementary–high school): ${b.students}; standard guests: ${b.guestsNumber - b.students}]\n${data.message ?? ""}`;
       const plan = plans.find((p) => p.id === b.plan);
       if (plan) data.plan = `${plan.label} — ${plan.name}`;
       if (b.addOns.length) data.addons = addOns.filter((a) => b.addOns.includes(a.id)).map((a) => a.name).join(", ");
@@ -244,6 +245,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
               </label>
             ) : !card && <span />}
           </div>
+          {!card && x.studentRate && <label className="form-row"><span>{x.studentRate.label} · <Yen n={x.studentRate.price} /></span><select id="enq-students" value={b.students} onChange={e => b.set({ students: Number(e.target.value) })}>{Array.from({ length: b.guestsNumber + 1 }, (_, count) => <option key={count} value={count}>{count}</option>)}</select></label>}
           <div className={card ? "form-row" : "form-row two"}>
             {addOns.length > 0 && (
               <fieldset className="form-addons">

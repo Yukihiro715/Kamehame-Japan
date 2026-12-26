@@ -6,7 +6,7 @@ import { CONTACT_EMAIL, FOLLOW_UP_ENABLED, TRADE_EMAIL, type Enquiry, type Suppo
 import { threadSubject } from "@/lib/mail-copy";
 import { golfCustomerEmail } from "@/lib/golf-customer-email";
 import { catalogFor } from "@/lib/catalog";
-import { isBookable } from "@/lib/booking-schedule";
+import { availableDate, bookingSchedule, isBookable, timesFor } from "@/lib/booking-schedule";
 import { isLang } from "@/lib/i18n";
 import { sumiEPreviewSlug, sumiEPreviewTitle } from "@/lib/partner-listing-drafts";
 import { notifySlack, slackMessage } from "@/lib/slack";
@@ -311,6 +311,14 @@ export async function POST(request: Request): Promise<Response> {
     const date = /^\d{4}-\d{2}-\d{2}(?=\s|$)/.exec(enquiry.dates ?? "")?.[0];
     const availability = catalogFor("en").experiences.find(x => x.slug === enquiry.experience)?.availability;
     if (date && availability && !isBookable(date, availability)) {
+      return Response.json({ ok: false, error: "date_unavailable" }, { status: 400 });
+    }
+  }
+
+  if (enquiry.kind === "guest" && enquiry.experience === "kohgen-ueno-incense") {
+    const product = catalogFor("en").experiences.find(x => x.slug === enquiry.experience);
+    const match = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(enquiry.dates ?? "");
+    if (!product || !match || !availableDate(match[1], bookingSchedule(product)) || !timesFor(bookingSchedule(product), match[1]).includes(match[2])) {
       return Response.json({ ok: false, error: "date_unavailable" }, { status: 400 });
     }
   }

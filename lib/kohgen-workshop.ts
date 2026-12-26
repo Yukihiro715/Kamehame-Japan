@@ -1,5 +1,19 @@
-import type { Experience } from "./catalog";
+import type { Category, Experience } from "./catalog";
 import type { Lang } from "./i18n";
+
+export function kohgenCategory(lang: Lang): Category {
+  const labels = {
+    en: { slug: "incense", title: "Incense", tag: "Traditional", mark: "香", img: "/images/kohgen-ueno-incense-room.webp", lead: "Explore Japan’s incense culture through hands-on workshops." },
+    ja: ["お香", "伝統", "日本のお香文化を、香りを調合する体験で楽しみましょう。"],
+    es: ["Incienso", "Tradición", "Descubre la cultura japonesa del incienso en talleres prácticos."],
+    fr: ["Encens", "Tradition", "Découvrez la culture japonaise de l’encens lors d’ateliers pratiques."],
+    "zh-tw": ["香文化", "傳統", "透過親手製香體驗探索日本香文化。"],
+    ko: ["향 체험", "전통", "직접 향을 만드는 체험을 통해 일본의 향 문화를 만나 보세요."],
+  } as const;
+  if (lang === "en") return { ...labels.en };
+  const [title, tag, lead] = labels[lang];
+  return { ...labels.en, title, tag, lead };
+}
 
 const copy = {
   "ja": [
@@ -16,7 +30,7 @@ const copy = {
     "「源氏香」の楽しみ方で、伽羅を含む5つの香木の違いを聞き分けます。",
     "一般9,625円、学生（小学生〜高校生）8,250円。未就学児は事前にご相談ください。",
     "確認用ページです。現在は予約を受け付けていません。",
-    "水〜土曜16時開始。先約がある場合は同じ講座での相席となることがあります。",
+    "水〜日曜16時開始。先約がある場合は同じ講座での相席となることがあります。",
     "英語（一部翻訳機を使用）",
     "予約・無料キャンセルは体験日の3日前の16:00（日本時間）まで。以降のキャンセル料は100％です。",
     "講座と材料費",
@@ -46,7 +60,7 @@ const copy = {
     "Compare five woods including kyara in an exercise inspired by the traditional Genji-kō scent game.",
     "Standard ¥9,625. Elementary through high school students ¥8,250. Please ask in advance about preschool children.",
     "Preview only. Bookings are closed.",
-    "Wednesday to Saturday at 4 pm. You may join a group already booked for the same workshop.",
+    "Wednesday to Sunday at 4 pm. You may join a group already booked for the same workshop.",
     "English, sometimes with a translation device",
     "Book or cancel free of charge by 4 pm Japan time three days before your visit. A 100% cancellation fee applies after that.",
     "Instruction and materials",
@@ -76,7 +90,7 @@ const copy = {
     "Distingue cinco maderas, incluida la kyara, siguiendo el juego de aromas Genji-kō.",
     "General ¥9,625. De primaria a bachillerato ¥8,250. Consulta antes si vienes con niños de preescolar.",
     "Vista previa. Reservas cerradas.",
-    "De miércoles a sábado a las 16:00. Puedes compartir el taller con otro grupo.",
+    "De miércoles a domingo a las 16:00. Puedes compartir el taller con otro grupo.",
     "Inglés, a veces con traductor electrónico",
     "Reserva y cancelación gratuita hasta las 16:00 de Japón tres días antes. Después se cobra el 100 %.",
     "Clase y materiales",
@@ -106,7 +120,7 @@ const copy = {
     "Comparez cinq bois dont le kyara selon le jeu olfactif du Genji-kō.",
     "Tarif normal 9 625 ¥. Du primaire au lycée 8 250 ¥. Nous consulter pour les enfants en maternelle.",
     "Aperçu. Réservations fermées.",
-    "Du mercredi au samedi à 16 h. Vous pourrez partager le même atelier avec un autre groupe.",
+    "Du mercredi au dimanche à 16 h. Vous pourrez partager le même atelier avec un autre groupe.",
     "Anglais avec traducteur électronique si besoin",
     "Réservation et annulation gratuite jusqu’à 16 h au Japon trois jours avant la séance. Ensuite, frais de 100 %.",
     "Cours et matériel",
@@ -136,7 +150,7 @@ const copy = {
     "以源氏香的玩法比較包含伽羅在內的五種香木。",
     "一般每人9,625日圓，國小至高中生每人8,250日圓。學齡前兒童請事先洽詢。",
     "此為預覽頁面，尚未開放預約。",
-    "週三至週六16:00開始，可能與其他旅客一起參加相同課程。",
+    "週三至週日16:00開始，可能與其他旅客一起參加相同課程。",
     "英語，部分使用翻譯機",
     "預約及免費取消期限為體驗日前3天日本時間16:00，逾時取消收取全額費用。",
     "課程與材料",
@@ -166,7 +180,7 @@ const copy = {
     "겐지코 놀이 방식으로 가라를 포함한 향목 다섯 가지를 비교합니다.",
     "일반 9,625엔, 초등학생부터 고등학생까지 8,250엔입니다. 미취학 아동은 사전에 문의해 주세요.",
     "미리보기 페이지로 현재 예약은 받지 않습니다.",
-    "수요일부터 토요일까지 16시에 시작합니다. 같은 강좌의 다른 참가자와 함께할 수 있습니다.",
+    "수요일부터 일요일까지 16시에 시작합니다. 같은 강좌의 다른 참가자와 함께할 수 있습니다.",
     "영어, 일부 번역기 사용",
     "예약 및 무료 취소는 체험 3일 전 일본 시간 16시까지입니다. 이후 취소 수수료는 100%입니다.",
     "강습 및 재료비",
@@ -224,7 +238,7 @@ const guide = {
       },
       {
         "q": "料金に何が含まれますか？",
-        "a": "1名につき選んだ1講座の受講料と材料費を含みます。ご自宅で使う香炉や香立は含まれません。"
+        "a": "1名につき選んだ1講座の受講料と材料費を含みます。ご自宅で使う香炉や香立は含まれませんが、店内でお買い求めいただけます。"
       }
     ]
   },
@@ -265,7 +279,7 @@ const guide = {
       },
       {
         "q": "What does the price cover?",
-        "a": "The price includes one workshop and materials per guest. Incense burners and holders for use at home are not included."
+        "a": "The price includes one workshop and materials per guest. Incense burners and holders for use at home are not included, but can be purchased in the shop."
       }
     ]
   },
@@ -306,7 +320,7 @@ const guide = {
       },
       {
         "q": "Que comprend le tarif ?",
-        "a": "Un atelier et les matières premières par personne. Le brûle-encens et le porte-encens ne sont pas inclus."
+        "a": "Un atelier et les matières premières par personne. Le brûle-encens et le porte-encens ne sont pas inclus, mais sont disponibles à l’achat en boutique."
       }
     ]
   },
@@ -347,7 +361,7 @@ const guide = {
       },
       {
         "q": "¿Qué incluye el precio?",
-        "a": "Un taller y sus materiales por persona. No incluye quemadores ni soportes para incienso."
+        "a": "Un taller y sus materiales por persona. No incluye quemadores ni soportes para incienso, pero se pueden comprar en la tienda."
       }
     ]
   },
@@ -388,7 +402,7 @@ const guide = {
       },
       {
         "q": "요금에는 무엇이 포함되나요?",
-        "a": "1인당 강좌 하나와 재료비가 포함됩니다. 향로와 향꽂이는 포함되지 않습니다."
+        "a": "1인당 강좌 하나와 재료비가 포함됩니다. 향로와 향꽂이는 포함되지 않지만 매장에서 구매하실 수 있습니다."
       }
     ]
   },
@@ -429,7 +443,7 @@ const guide = {
       },
       {
         "q": "費用包含什麼？",
-        "a": "每人一堂課及所需材料，不包含香爐或香座。"
+        "a": "每人一堂課及所需材料，不包含香爐或香座，但可在店內購買。"
       }
     ]
   }
@@ -440,7 +454,7 @@ export const kohgenDetails = {
     "estimate": "料金を試算する",
     "cutoff": "3日前の16:00（日本時間）",
     "mapNote": "根津駅1番出口から徒歩約5分です。地図は最寄り駅を示しています。集合場所の詳細は予約確定後にお知らせします。",
-    "days": "水曜〜土曜",
+    "days": "水曜〜日曜",
     "welcome": "日本のお香の歴史",
     "intro": "英語の講義では、日本のお香の歴史を学びます。",
     "session": "選んだ講座を体験",
@@ -463,7 +477,7 @@ export const kohgenDetails = {
     "estimate": "Estimate price",
     "cutoff": "4 pm JST, three days before",
     "mapNote": "The map shows Nezu Station. Walk about 5 minutes from Exit 1. Exact meeting details follow confirmation.",
-    "days": "Wednesday to Saturday",
+    "days": "Wednesday to Sunday",
     "welcome": "The history of incense in Japan",
     "intro": "The English talk focuses on the history of incense in Japan.",
     "session": "Try your chosen workshop",
@@ -486,7 +500,7 @@ export const kohgenDetails = {
     "estimate": "Calcular precio",
     "cutoff": "Tres días antes a las 16:00 de Japón",
     "mapNote": "El mapa indica la estación de Nezu. Desde la salida 1 hay unos 5 minutos a pie. El punto de encuentro se comunica al confirmar.",
-    "days": "De miércoles a sábado",
+    "days": "De miércoles a domingo",
     "welcome": "Historia del incienso en Japón",
     "intro": "La charla en inglés se centra en la historia del incienso en Japón.",
     "session": "Taller elegido",
@@ -509,7 +523,7 @@ export const kohgenDetails = {
     "estimate": "Estimer le tarif",
     "cutoff": "Trois jours avant à 16 h au Japon",
     "mapNote": "La carte indique la station Nezu, à environ 5 min à pied de la boutique par la sortie 1. Le lieu précis est communiqué après confirmation.",
-    "days": "Du mercredi au samedi",
+    "days": "Du mercredi au dimanche",
     "welcome": "Histoire de l’encens au Japon",
     "intro": "L’exposé en anglais porte sur l’histoire de l’encens au Japon.",
     "session": "Atelier choisi",
@@ -532,7 +546,7 @@ export const kohgenDetails = {
     "estimate": "예상 금액 보기",
     "cutoff": "3일 전 일본 시간 16시",
     "mapNote": "지도는 네즈역입니다. 1번 출구에서 도보 약 5분이며 정확한 장소는 예약 확정 후 안내합니다.",
-    "days": "수요일~토요일",
+    "days": "수요일~일요일",
     "welcome": "일본 향의 역사",
     "intro": "영어 강의에서는 일본 향의 역사를 배웁니다.",
     "session": "선택한 강좌 체험",
@@ -555,7 +569,7 @@ export const kohgenDetails = {
     "estimate": "試算費用",
     "cutoff": "體驗日前3天日本時間16:00",
     "mapNote": "地圖標示根津站，從1號出口步行約5分鐘。確切集合地點將於預約確認後通知。",
-    "days": "週三至週六",
+    "days": "週三至週日",
     "welcome": "日本香文化的歷史",
     "intro": "英語講座只介紹日本香文化的歷史。",
     "session": "體驗所選課程",
@@ -576,16 +590,49 @@ export const kohgenDetails = {
   }
 };
 
+const publicCopy = {
+  ja: { shop: "香源上野店の店内", request: "空き状況を問い合わせる", reply: "施設に空き状況を確認し、料金とお支払い方法をご案内します。", notes: "未就学のお子様の年齢など（該当する場合）", flow: [
+    { title: "希望日時・講座・人数を送る", body: "この時点で予約・決済は成立しません。" },
+    { title: "施設に空き状況を確認", body: "施設からの回答後、料金とお支払い方法をご案内します。" },
+    { title: "事前カード決済・予約確定", body: "お受け入れ可能と確認できた後、事前カード決済をご案内し、予約確定をお知らせします。" }
+  ] },
+  en: { shop: "Inside the Kohgen Ueno store", request: "Request availability", reply: "We check availability with the venue, then send the price and payment instructions.", notes: "Ages of preschool children, if applicable", flow: [
+    { title: "Send your preferred date, workshop and party size", body: "No booking or payment is made at this stage." },
+    { title: "We check with the venue", body: "Once the venue responds, we send the price and payment instructions." },
+    { title: "Pay by card in advance and receive confirmation", body: "After the venue confirms availability, we arrange advance card payment and send your booking confirmation." }
+  ] },
+  es: { shop: "Interior de la tienda Kohgen de Ueno", request: "Consultar disponibilidad", reply: "Consultamos la disponibilidad con el establecimiento y te enviamos el precio y las instrucciones de pago.", notes: "Edad de los niños de preescolar, si corresponde", flow: [
+    { title: "Envía tu fecha, taller y número de personas", body: "Todavía no se reserva ni se cobra nada." },
+    { title: "Consultamos al establecimiento", body: "Tras su respuesta, te enviamos el precio y las instrucciones de pago." },
+    { title: "Paga con tarjeta por adelantado y recibe la confirmación", body: "Tras comprobar la disponibilidad, gestionamos el pago anticipado y confirmamos tu reserva." }
+  ] },
+  fr: { shop: "Intérieur de la boutique Kohgen à Ueno", request: "Demander les disponibilités", reply: "Nous vérifions les disponibilités auprès de la boutique puis vous transmettons le prix et les modalités de paiement.", notes: "Âge des enfants en maternelle, le cas échéant", flow: [
+    { title: "Indiquez la date, l’atelier et le nombre de personnes", body: "Aucune réservation ni aucun paiement à ce stade." },
+    { title: "Nous consultons la boutique", body: "Après sa réponse, nous vous envoyons le prix et les modalités de paiement." },
+    { title: "Payez par carte à l’avance et recevez la confirmation", body: "Une fois la disponibilité confirmée, nous organisons le paiement anticipé et confirmons votre réservation." }
+  ] },
+  "zh-tw": { shop: "香源上野店內部", request: "詢問空檔", reply: "我們向店家確認空檔後，提供費用與付款方式。", notes: "如有學齡前兒童，請告知年齡", flow: [
+    { title: "送出希望日期、課程及人數", body: "此階段尚未完成預約或付款。" },
+    { title: "向店家確認空檔", body: "收到店家回覆後，我們提供費用與付款方式。" },
+    { title: "事先刷卡付款並取得預約確認", body: "確認店家可接待後，安排事先刷卡付款並通知預約確認。" }
+  ] },
+  ko: { shop: "고겐 우에노점 내부", request: "예약 가능 여부 문의", reply: "매장에 예약 가능 여부를 확인한 후 요금과 결제 방법을 안내합니다.", notes: "미취학 아동이 있다면 나이를 알려 주세요.", flow: [
+    { title: "희망 날짜, 강좌, 인원을 보내 주세요", body: "이 단계에서는 예약이나 결제가 확정되지 않습니다." },
+    { title: "매장에 예약 가능 여부 확인", body: "매장의 회신 후 요금과 결제 방법을 안내합니다." },
+    { title: "사전 카드 결제 후 예약 확인", body: "매장의 예약 가능 여부가 확인되면 사전 카드 결제를 안내하고 예약 확정 내용을 보내 드립니다." }
+  ] }
+};
+
 export function kohgenCalendar(): NonNullable<Experience["availability"]> {
   return {
-    daily: false, closedWeekdays: [0, 1, 2], startTimes: ["16:00"], defaultTime: "16:00",
+    daily: false, closedWeekdays: [1, 2], startTimes: ["16:00"], defaultTime: "16:00",
     cutoffDays: 3, cutoffTime: "16:00",
     closed: Date.now() < Date.parse("2027-01-06T00:00:00+09:00") ? [{ from: "12-28", to: "01-05" }] : [],
   };
 }
 
 export function kohgenWorkshop(lang: Lang): Experience {
-  const [title,area,tagline,n1,b1,n2,b2,n3,b3,n4,b4,,bookingNotice,availabilityNote,langTag,cancellation,materials,excluded,sachets,blending,room,galleryNote,group,duration,minutes,start,end,ages] = copy[lang];
+  const [title,area,tagline,n1,b1,n2,b2,n3,b3,n4,b4,,,availabilityNote,langTag,cancellation,materials,excluded,sachets,blending,room,galleryNote,group,duration,minutes,start,end,ages] = copy[lang];
   const courses = [
     ["incense", n1, b1, "60–90"], ["sachet", n2, b2, "60"],
     ["kneaded", n3, b3, "60"], ["woods", n4, b4, "60"],
@@ -601,14 +648,16 @@ export function kohgenWorkshop(lang: Lang): Experience {
   const info = kohgenDetails[lang];
   const photo = "/images/kohgen-ueno-incense-";
   return {
-    slug: "kohgen-ueno-incense", city: "tokyo", category: "incense",
-    status: "preview", bookingType: "request", bookingPaused: true, bookingNotice,
+    slug: "kohgen-ueno-incense", city: "tokyo", category: "incense", status: "live", bookingType: "request",
+    availability: kohgenCalendar(), cancellationTiers: [{ until: 3, rate: 0 }, { until: 0, rate: 100 }], cancellationCutoffTime: "16:00",
+    flow: publicCopy[lang].flow, replyNote: publicCopy[lang].reply, notesHint: publicCopy[lang].notes, cta: { label: publicCopy[lang].request, lead: publicCopy[lang].reply },
     title, area, tagline, duration, group, ages, langTag, galleryNote,
     img: photo + "room.webp", alt: room,
     gallery: [
       { img: photo + "mortar.webp", alt: blending },
       { img: photo + "sachets.webp", alt: sachets },
       { img: photo + "shapes.webp", alt: info.shapesAlt },
+      { img: photo + "shop.webp", alt: publicCopy[lang].shop },
     ],
     price: "¥9,625", priceUnit: "person", taxIncluded: true, partySize: { min: 1, max: 8, default: 1 },
     pricing: { planNoun: "plan", plans: courses.map(([id]) => ({ id, regular: 9625 })) },

@@ -23,7 +23,6 @@ const SIDE_BY_SIDE = "(min-width: 981px)";
  *  head count and a running estimate, then the request itself. */
 export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; headline: string; estimateOnly?: { compare: string; cutoff: string; studentLabel: string; studentPrice: number } }) {
   const b = useBooking();
-  const [students, setStudents] = useState(0);
   const T = t(lang);
   const D = T.detail;
   const F = T.form;
@@ -35,10 +34,8 @@ export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; head
   // Group-priced plans carry seasons and a group total; per-person ticket types do not.
   const groupPlans = plans.length > 0 && pricing?.planMode !== "perPerson";
   const plan = plans.find((p) => p.id === b.plan);
-  const studentCount = Math.min(students, b.guestsNumber);
-  const estimateTotal = estimateOnly && plan
-    ? plan.regular * (b.guestsNumber - studentCount) + estimateOnly.studentPrice * studentCount
-    : b.estimate?.total;
+  const studentRate = x.studentRate ?? (estimateOnly ? { label: estimateOnly.studentLabel, price: estimateOnly.studentPrice } : undefined);
+  const estimateTotal = b.estimate?.total;
   // Group-priced products: the cheapest plan for the base party, shown per person.
   const groupRow = pricing?.unit === "group" ? pricing.rows[0] : undefined;
   const groupMin = plans.length ? Math.min(...plans.map((p) => p.regular)) : groupRow?.total ?? 0;
@@ -125,16 +122,13 @@ export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; head
         )}
         <div className="field">
           <label htmlFor="bk-guests">{F.partyN}</label>
-          <GuestStepper id="bk-guests" value={b.guests} min={x.minGuests} max={x.maxGuests ?? DEFAULT_MAX_GUESTS} onChange={(g) => {
-            b.set({ guests: g });
-            if (estimateOnly) setStudents((count) => Math.min(count, Number(g) || 0));
-          }} label={F.guests} decLabel={F.fewerGuests} incLabel={F.moreGuests} />
+          <GuestStepper id="bk-guests" value={b.guests} min={x.minGuests} max={x.maxGuests ?? DEFAULT_MAX_GUESTS} onChange={(g) => b.set({ guests: g })} label={F.guests} decLabel={F.fewerGuests} incLabel={F.moreGuests} />
         </div>
       </div>
-      {estimateOnly && (
+      {studentRate && (
         <div className="bk-est">
-          <label htmlFor="bk-students">{estimateOnly.studentLabel} · <Yen n={estimateOnly.studentPrice} /></label>
-          <select id="bk-students" value={studentCount} onChange={(event) => setStudents(Number(event.target.value))}>
+          <label htmlFor="bk-students">{studentRate.label} · <Yen n={studentRate.price} /></label>
+          <select id="bk-students" value={b.students} onChange={(event) => b.set({ students: Number(event.target.value) })}>
             {Array.from({ length: b.guestsNumber + 1 }, (_, count) => (
               <option key={count} value={count}>{count}</option>
             ))}

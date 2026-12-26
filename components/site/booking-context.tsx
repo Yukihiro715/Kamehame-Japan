@@ -58,6 +58,7 @@ export interface BookingExperience {
   /** False when no interpreter guide comes with the product. */
   interpreter?: boolean;
   /** Request-form notes field copy, when the product needs something specific. */
+  studentRate?: { label: string; price: number };
   notesLabel?: string;
   replyNote?: string;
   /** One-line benefit of booking through us, shown in the card (e.g. a coupon). */
@@ -87,6 +88,7 @@ export interface BookingState {
   plan: string;
   date: string; time: string;
   guests: string;
+  students: number;
   addOns: string[];
   /** Interpreter guide language: "en" | "es" | "fr" | "none". Included in the price. */
   interpreter: string;
@@ -141,7 +143,7 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
     plan: firstPricing?.plans?.find((p) => p.recommended)?.id ?? firstPricing?.plans?.[0]?.id ?? "",
     date: "", time: pickDefault(variantTime(initialVariant)),
     // Start at two (the usual party) even where one guest may book, unless the product says otherwise.
-    guests: String(Math.min(Math.max(experience.minGuests, experience.defaultGuests ?? 2), maxGuests)), addOns: [],
+    guests: String(Math.min(Math.max(experience.minGuests, experience.defaultGuests ?? 2), maxGuests)), students: 0, addOns: [],
     interpreter: lang === "es" || lang === "fr" ? lang : "en",
     variant: initialVariant, coursePref: "recommended", courseName: "", courseUrl: "",
     clubRentals: 0, golfTransfer: "introduce",
@@ -225,6 +227,7 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
         if (patch.time !== undefined) setTimeTouched(true);
         setState((s) => {
           const next = { ...s, ...patch };
+          next.students = Math.min(Math.max(0, next.students), Number(next.guests) || 0);
           // On dated products a date carries its own start times: keep the chosen
           // time when that date offers it, otherwise move to the date's first slot.
           if (experience.dates || experience.cutoffHours || experience.scheduleSeason) {
@@ -247,7 +250,10 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
         if (!activePricing || largeParty || customQuote || quoteRequested || experience.consultationOnly) return null;
         const q = quote(activePricing, state.plan, guestsNumber, state.date || undefined);
         // Fixed-price extras (e.g. the front-area ticket) count towards the estimate.
-        return q ? { ...q, total: q.total + addOnTotal(activePricing, state.addOns, guestsNumber) } : null;
+        if (!q) return null;
+        const studentDiscount = experience.studentRate && activePricing.planMode === "perPerson"
+          ? (activePricing.plans?.find(p => p.id === state.plan)?.regular ?? 0) - experience.studentRate.price : 0;
+        return { ...q, total: q.total + addOnTotal(activePricing, state.addOns, guestsNumber) - Math.max(0, studentDiscount) * state.students };
       })(),
       guestsNumber, largeParty, variantView, customQuote,
     };

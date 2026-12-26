@@ -255,9 +255,11 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
     ...bookingSchedule(estimateOnly ? { ...exp, availability: avail } : exp, provisional ? EXPERIENCE_PRODUCTS[exp.slug] : undefined),
     cancellationText: cancellation, cancellationTiers: exp.cancellationTiers,
     minGuests: exp.partySize?.min ?? 1,
+    defaultGuests: exp.slug === "kohgen-ueno-incense" ? 1 : undefined,
     listedMax: provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
     maxGuests: exp.partySize?.max,
     dates: avail?.dates, interpreter: exp.interpreter,
+    studentRate: exp.slug === "kohgen-ueno-incense" ? { label: kohgenDetails[lang].studentLabel, price: 8250 } : undefined,
     notesLabel: exp.notesLabel, notesHint: exp.notesHint, replyNote: exp.replyNote, perk: exp.perk?.short,
     ctaLabel: provisional ? P.cta : exp.cta?.label, ctaNote: provisional ? P.note : exp.cta?.note, timeLabel: exp.timeLabel,
   };
