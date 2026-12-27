@@ -37,9 +37,9 @@ test('unrelated partner-only experiences and unknown experiences retain their be
 
 
 test('shared-bus feedback stays separate from Mt. Fuji golf ratings', () => {
-  assert.deepEqual(ratingReviewsFor('golf-bus').map(r => r.author), ['Neil', 'Mitch', 'Lisa', 'Lisa']);
-  assert.deepEqual(ownAggregateFor('golf-bus'), { average: 5, count: 4 });
-  assert.ok(!reviewsFor(golf).some(r => ['Neil', 'Mitch', 'Lisa'].includes(r.author)));
+  assert.deepEqual(ratingReviewsFor('golf-bus').map(r => r.author), ['Adrian', 'Neil', 'Mitch', 'Lisa', 'Lisa']);
+  assert.deepEqual(ownAggregateFor('golf-bus'), { average: 5, count: 5 });
+  assert.ok(!reviewsFor(golf).some(r => ['Adrian', 'Neil', 'Mitch', 'Lisa'].includes(r.author)));
   const lisa = ownReviewsFor('golf-bus').find(r => r.author === 'Lisa');
   assert.equal(lisa.body, 'Quick response to enquiry, well organized');
   assert.equal(lisa.date, '2026-12-18');
@@ -50,5 +50,9 @@ test('shared-bus feedback stays separate from Mt. Fuji golf ratings', () => {
   assert.equal(mashiko.date, '2026-12-20');
   assert.equal(mashiko.verified, true);
   assert.equal(mashiko.photos, undefined);
-  assert.equal(reviewsFor('golf-bus')[0].date, '2026-11-10');
+  const adrian = ownReviewsFor('golf-bus').find(r => r.id === 'adrian-golf-bus-2026-12');
+  assert.equal(adrian.verified, true);
+  assert.equal(adrian.date, '2026-12-26');
+  assert.deepEqual(adrian.photos, ['/images/reviews/adrian-2026-12/course.webp']);
+  assert.equal(reviewsFor('golf-bus')[0].date, '2026-12-26');
 });
