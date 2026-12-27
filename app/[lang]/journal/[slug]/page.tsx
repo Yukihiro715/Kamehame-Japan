@@ -119,7 +119,7 @@ export default async function ArticlePage({ params }: Props) {
       if (sourceTitle.test(subheading)) {
         section = subheading;
         answerIndex = undefined;
-      } else answerIndex = (faqTitle.test(section) || article.slug === "tokyo-private-onsen-day-use-nerima") ? i : undefined;
+      } else answerIndex = (faqTitle.test(section) || ((article.slug === "incense-making-workshop-tokyo" || article.slug === "osaka-to-kyoto-special-rapid-icoca") && section.endsWith("よくある質問")) || article.slug === "tokyo-private-onsen-day-use-nerima") ? i : undefined;
     } else if (answerIndex !== undefined) {
       const group: {question: string; answers: string[]} = questions.get(answerIndex) ?? {question: subheading, answers: []};
       group.answers.push(item);
