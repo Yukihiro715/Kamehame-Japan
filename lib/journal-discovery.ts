@@ -206,6 +206,24 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "incense-making-workshop-tokyo": {
+    tags: ["crafts", tokyo"],
+    ja: ["上野のお香作り、どの講座を選ぶ？"],
+    en: ["Ueno incense: sachets or sticks?"],
+    es: ["Incienso en Ueno: ¿qué taller?"],
+    fr: ["Encens à Ueno : quel atelier ?"],
+    "zh-tw": ["上野香包或線香怎麼選？"],
+    ko: ["우에노 향낭과 선향 체험"],
+  },
+  "osaka-to-kyoto-special-rapid-icoca": {
+    tags: ["travel", osaka", kyoto"],
+    ja: ["大阪→京都、新快速は580円？"],
+    en: ["Osaka to Kyoto for ¥580"],
+    es: ["Osaka–Kioto por 580 yenes"],
+    fr: ["Osaka–Kyoto pour 580 yens"],
+    "zh-tw": ["大阪到京都新快速580日圓"],
+    ko: ["오사카→교토 신쾌속 580엔"],
+  },
   "kyoto-geisha-maiko-photos": {
     tags: ["culture", "kyoto"],
     ja: ["京都で舞妓さんと写真を撮る方法"],
