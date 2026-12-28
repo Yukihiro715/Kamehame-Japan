@@ -1,3 +1,4 @@
+import {pairs} from "./venue-format"
 import type { Experience } from "./catalog"
 import type { ListingItem } from "./collections"
 export type Publication={path:string;paused?:boolean;fields:Record<string,string>;revision:number;design:string;changed:string[]}
@@ -30,6 +31,7 @@ export function applyListing(e:Experience,r?:Publication):Experience{
  if(has('area'))next.area=f.area
  if(has('durationText')||has('duration'))next.duration=dateText(f)
  if(has('languages'))next.langTag=f.languages
+ if(has('faq'))next.faq=pairs(f.faq)
  if(has('description'))next.overview=f.description.split(/\n+/)
  if(has('includes'))next.included=f.includes.split('\n')
  if(has('excludes'))next.notIncluded=f.excludes.split('\n')
