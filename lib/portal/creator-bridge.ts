@@ -27,7 +27,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","hostAccounts","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>((body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
+ if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","hostAccounts","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
  if(body.action==="brochureStats"){
    const query=String(body.query??"").trim().slice(0,160);
    const offset=Number(body.offset??0);
