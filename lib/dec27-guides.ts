@@ -58,7 +58,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[香源上野店の4講座から希望日と空きを問い合わせる](https://kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/)",
+          "[香源上野店の4講座から希望日と空きを問い合わせる](https://www.kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/)",
           "2026年12月27日確認。表は同じ上野店で水〜日曜の16時に始まる英語講座について、2027年1月6日以降の所要時間を足した目安です。線香はそれ以前の約60分から約90分に変わります。作業の進み具合で終了時刻は前後します。",
           {
             type: "gallery",
@@ -97,7 +97,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[会場までの徒歩時間と講座の進行を確認する](https://kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/)",
+          "[会場までの徒歩時間と講座の進行を確認する](https://www.kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/)",
           "講座終了後すぐに出発し、往路と同じ時間で歩くと仮定した編集部の試算です。買い物、道に迷った時間、公園口から飲食店までの移動は含みません。",
           "例えば、講座のあとに店内で香立を15分選ぶと、線香の回では公園口への到着が18時1分になります。18時にレストランの席を予約しているなら、買い物は講座の前に済ませるか、夕食を少し遅くすると安心です。",
           "地下鉄を使う場合は、[東京メトロ千代田線の根津駅1番出口](https://okoh.co.jp/shop/ueno)から店まで徒歩約5分です。行きは根津駅から、帰りは上野公園を抜けて公園口へ、と歩く道を変えることもできます。",
@@ -126,11 +126,11 @@ export const DEC27: Article[] = [
           {
             type: "link",
             text: "",
-            href: "https://kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/",
+            href: "https://www.kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/",
             label: "希望の講座・日付・人数を伝えて空き状況を確認する"
           },
           "### 出典",
-          "[香源のお香講座](https://www.kohgen.com/column/topics_okoh-workshop/) ／ [上野店へのアクセス](https://okoh.co.jp/shop/ueno) ／ [年末年始の休業](https://okoh.co.jp/column/nenmatsu-nenshi-2026) ／ [KAMEHAME JAPANの料金・予約条件](https://kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/)"
+          "[香源のお香講座](https://www.kohgen.com/column/topics_okoh-workshop/) ／ [上野店へのアクセス](https://okoh.co.jp/shop/ueno) ／ [年末年始の休業](https://okoh.co.jp/column/nenmatsu-nenshi-2026) ／ [KAMEHAME JAPANの料金・予約条件](https://www.kamehame-japan.com/ja/tokyo/kohgen-ueno-incense/)"
         ]
       },
       en: {
@@ -175,7 +175,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[Check dates and availability for the four Kohgen Ueno classes](https://kamehame-japan.com/en/tokyo/kohgen-ueno-incense/)",
+          "[Check dates and availability for the four Kohgen Ueno classes](https://www.kamehame-japan.com/en/tokyo/kohgen-ueno-incense/)",
           "Checked December 27, 2026. We added the durations effective January 6, 2027 to the 4 pm English start time, Wednesday through Sunday at this shop. The stick class increases from about 60 to 90 minutes. Finish times depend on your progress.",
           {
             type: "gallery",
@@ -214,7 +214,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[Check the walk to the shop and class schedule](https://kamehame-japan.com/en/tokyo/kohgen-ueno-incense/)",
+          "[Check the walk to the shop and class schedule](https://www.kamehame-japan.com/en/tokyo/kohgen-ueno-incense/)",
           "Our estimate assumes you leave immediately and walk back as quickly as on the way in. It excludes shopping, wrong turns and the walk from the gate to dinner.",
           "Spend 15 minutes choosing a holder after the stick class and you’ll arrive at 6:01 pm. For a 6 pm restaurant booking, shop before class or move dinner a little later.",
           "By subway, the shop is about five minutes from [Exit 1 of Nezu Station on the Tokyo Metro Chiyoda Line](https://okoh.co.jp/shop/ueno). Arrive via Nezu and walk back through Ueno Park to the Park Gate for a change of scenery.",
@@ -243,11 +243,11 @@ export const DEC27: Article[] = [
           {
             type: "link",
             text: "",
-            href: "https://kamehame-japan.com/en/tokyo/kohgen-ueno-incense/",
+            href: "https://www.kamehame-japan.com/en/tokyo/kohgen-ueno-incense/",
             label: "Send your class, date and group size to check availability"
           },
           "### Sources",
-          "[Kohgen classes](https://www.kohgen.com/column/topics_okoh-workshop/) / [Ueno directions](https://okoh.co.jp/shop/ueno) / [Holiday closure](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [KAMEHAME JAPAN prices and booking terms](https://kamehame-japan.com/en/tokyo/kohgen-ueno-incense/)"
+          "[Kohgen classes](https://www.kohgen.com/column/topics_okoh-workshop/) / [Ueno directions](https://okoh.co.jp/shop/ueno) / [Holiday closure](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [KAMEHAME JAPAN prices and booking terms](https://www.kamehame-japan.com/en/tokyo/kohgen-ueno-incense/)"
         ],
         description: "Compare four incense workshops in Ueno, Tokyo. Discover what you can make, prices, English availability and how to plan dinner after your workshop."
       },
@@ -293,7 +293,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[고겐 우에노점 수업 4종의 희망일 예약 가능 여부 문의](https://kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/)",
+          "[고겐 우에노점 수업 4종의 희망일 예약 가능 여부 문의](https://www.kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/)",
           "2026년 12월 27일 확인. 같은 우에노점에서 수~일요일 오후 4시에 시작하는 영어 수업에 2027년 1월 6일부터 적용되는 소요 시간을 더했습니다. 선향은 약 60분에서 약 90분으로 늘어납니다. 진행 속도에 따라 종료 시각은 달라집니다.",
           {
             type: "gallery",
@@ -332,7 +332,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[매장까지 걷는 시간과 수업 진행 확인](https://kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/)",
+          "[매장까지 걷는 시간과 수업 진행 확인](https://www.kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/)",
           "수업 후 바로 출발해 올 때와 같은 시간이 걸린다고 가정한 편집부 계산입니다. 쇼핑, 길을 헤매는 시간, 출구에서 식당까지 이동 시간은 제외했습니다.",
           "선향 수업 후 매장에서 향꽂이를 15분간 고르면 공원 출구에 18시 1분에 도착합니다. 저녁 6시 식당 예약이라면 수업 전에 쇼핑하거나 저녁을 조금 늦추세요.",
           "지하철은 [도쿄 메트로 지요다선 네즈역 1번 출구](https://okoh.co.jp/shop/ueno)에서 매장까지 도보 약 5분입니다. 갈 때는 네즈역에서 출발하고 돌아올 때는 우에노 공원을 지나 공원 출구로 가도 좋습니다.",
@@ -361,11 +361,11 @@ export const DEC27: Article[] = [
           {
             type: "link",
             text: "",
-            href: "https://kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/",
+            href: "https://www.kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/",
             label: "희망 수업·날짜·인원으로 예약 가능 여부 확인"
           },
           "### 출처",
-          "[고겐 향 수업](https://www.kohgen.com/column/topics_okoh-workshop/) / [우에노점 오시는 길](https://okoh.co.jp/shop/ueno) / [연말연시 휴무](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [KAMEHAME JAPAN 요금·예약 조건](https://kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/)"
+          "[고겐 향 수업](https://www.kohgen.com/column/topics_okoh-workshop/) / [우에노점 오시는 길](https://okoh.co.jp/shop/ueno) / [연말연시 휴무](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [KAMEHAME JAPAN 요금·예약 조건](https://www.kamehame-japan.com/ko/tokyo/kohgen-ueno-incense/)"
         ]
       },
       "zh-tw": {
@@ -410,7 +410,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[查詢香源上野店四種課程的日期與名額](https://kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/)",
+          "[查詢香源上野店四種課程的日期與名額](https://www.kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/)",
           "2026年12月27日確認。以同一家上野店週三至週日下午4點的英語課，加上2027年1月6日起適用的課程時間估算。線香課由約60分鐘延長至約90分鐘，實際結束時間依進度而異。",
           {
             type: "gallery",
@@ -449,7 +449,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[確認步行時間與上課流程](https://kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/)",
+          "[確認步行時間與上課流程](https://www.kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/)",
           "編輯部假設下課後立刻出發，回程與去程步行時間相同。未計入購物、迷路和從公園口走到餐廳的時間。",
           "例如線香課後在店裡花15分鐘選香立，抵達公園口已是18時1分。若餐廳訂了晚上6點，建議課前購物，或把晚餐訂晚一點。",
           "搭地鐵的話，從[東京Metro千代田線根津站1號出口](https://okoh.co.jp/shop/ueno)步行約5分鐘到店。也可以去程從根津站出發，回程穿過上野公園到公園口，沿途欣賞不同景色。",
@@ -478,11 +478,11 @@ export const DEC27: Article[] = [
           {
             type: "link",
             text: "",
-            href: "https://kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/",
+            href: "https://www.kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/",
             label: "提供課程、日期及人數查詢名額"
           },
           "### 資料來源",
-          "[香源製香課程](https://www.kohgen.com/column/topics_okoh-workshop/) ／ [上野店交通](https://okoh.co.jp/shop/ueno) ／ [年末年初休假](https://okoh.co.jp/column/nenmatsu-nenshi-2026) ／ [KAMEHAME JAPAN費用與預約條件](https://kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/)"
+          "[香源製香課程](https://www.kohgen.com/column/topics_okoh-workshop/) ／ [上野店交通](https://okoh.co.jp/shop/ueno) ／ [年末年初休假](https://okoh.co.jp/column/nenmatsu-nenshi-2026) ／ [KAMEHAME JAPAN費用與預約條件](https://www.kamehame-japan.com/zh-tw/tokyo/kohgen-ueno-incense/)"
         ]
       },
       es: {
@@ -527,7 +527,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[Consulta fechas y plazas en los cuatro talleres de Kohgen Ueno](https://kamehame-japan.com/es/tokyo/kohgen-ueno-incense/)",
+          "[Consulta fechas y plazas en los cuatro talleres de Kohgen Ueno](https://www.kamehame-japan.com/es/tokyo/kohgen-ueno-incense/)",
           "Verificado el 27 de diciembre de 2026. Sumamos a las 16 h de inicio de las sesiones en inglés de miércoles a domingo en esta tienda las duraciones vigentes desde el 6 de enero de 2027. El taller de varillas pasa de unos 60 a unos 90 minutos. La hora de salida depende del ritmo del grupo.",
           {
             type: "gallery",
@@ -566,7 +566,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[Comprueba el trayecto a pie y el programa del taller](https://kamehame-japan.com/es/tokyo/kohgen-ueno-incense/)",
+          "[Comprueba el trayecto a pie y el programa del taller](https://www.kamehame-japan.com/es/tokyo/kohgen-ueno-incense/)",
           "Nuestra estimación supone que sales enseguida y tardas lo mismo que a la ida. Excluye compras, desvíos por despiste y el camino de la salida al restaurante.",
           "Si dedicas 15 minutos a elegir un soporte en la tienda tras el taller de varillas, llegarás a las 18:01. Para una reserva a las 18 h, compra antes del taller o retrasa un poco la cena.",
           "En metro, la tienda está a unos cinco minutos a pie de la [salida 1 de Nezu, línea Chiyoda de Tokyo Metro](https://okoh.co.jp/shop/ueno). Puedes llegar por Nezu y volver por el parque de Ueno hasta la salida del parque para variar el recorrido.",
@@ -595,11 +595,11 @@ export const DEC27: Article[] = [
           {
             type: "link",
             text: "",
-            href: "https://kamehame-japan.com/es/tokyo/kohgen-ueno-incense/",
+            href: "https://www.kamehame-japan.com/es/tokyo/kohgen-ueno-incense/",
             label: "Indica taller, fecha y número de personas para consultar plazas"
           },
           "### Fuentes",
-          "[Talleres de Kohgen](https://www.kohgen.com/column/topics_okoh-workshop/) / [Cómo llegar a Ueno](https://okoh.co.jp/shop/ueno) / [Cierre de Año Nuevo](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [Precios y reservas de KAMEHAME JAPAN](https://kamehame-japan.com/es/tokyo/kohgen-ueno-incense/)"
+          "[Talleres de Kohgen](https://www.kohgen.com/column/topics_okoh-workshop/) / [Cómo llegar a Ueno](https://okoh.co.jp/shop/ueno) / [Cierre de Año Nuevo](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [Precios y reservas de KAMEHAME JAPAN](https://www.kamehame-japan.com/es/tokyo/kohgen-ueno-incense/)"
         ]
       },
       fr: {
@@ -644,7 +644,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[Demander les disponibilités pour les quatre ateliers de Kohgen Ueno](https://kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/)",
+          "[Demander les disponibilités pour les quatre ateliers de Kohgen Ueno](https://www.kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/)",
           "Vérifié le 27 décembre 2026. Nous avons ajouté les durées applicables dès le 6 janvier 2027 à l’heure de début des ateliers en anglais de cette boutique, à 16 h du mercredi au dimanche. Les bâtonnets passent d’environ 60 à 90 minutes. La fin dépend du rythme de travail.",
           {
             type: "gallery",
@@ -683,7 +683,7 @@ export const DEC27: Article[] = [
             ],
             rowHeader: false
           },
-          "[Vérifier le trajet à pied et le déroulement des cours](https://kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/)",
+          "[Vérifier le trajet à pied et le déroulement des cours](https://www.kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/)",
           "Notre calcul suppose un départ immédiat et la même durée de marche qu’à l’aller. Il exclut les achats, les détours involontaires et le trajet entre la sortie et le restaurant.",
           "Si vous passez 15 minutes à choisir un porte-encens après le cours de bâtonnets, vous arriverez à la sortie à 18 h 01. Pour une table réservée à 18 h, faites vos achats avant le cours ou décalez légèrement le dîner.",
           "En métro, la boutique est à environ cinq minutes à pied de la [sortie 1 de Nezu sur la ligne Chiyoda de Tokyo Metro](https://okoh.co.jp/shop/ueno). Pour varier le parcours, arrivez par Nezu et repartez à travers le parc d’Ueno vers la sortie du parc.",
@@ -712,11 +712,11 @@ export const DEC27: Article[] = [
           {
             type: "link",
             text: "",
-            href: "https://kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/",
+            href: "https://www.kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/",
             label: "Indiquer l’atelier, la date et le nombre de personnes pour connaître les disponibilités"
           },
           "### Sources",
-          "[Ateliers de Kohgen](https://www.kohgen.com/column/topics_okoh-workshop/) / [Accès à Ueno](https://okoh.co.jp/shop/ueno) / [Fermeture du Nouvel An](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [Tarifs et conditions de KAMEHAME JAPAN](https://kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/)"
+          "[Ateliers de Kohgen](https://www.kohgen.com/column/topics_okoh-workshop/) / [Accès à Ueno](https://okoh.co.jp/shop/ueno) / [Fermeture du Nouvel An](https://okoh.co.jp/column/nenmatsu-nenshi-2026) / [Tarifs et conditions de KAMEHAME JAPAN](https://www.kamehame-japan.com/fr/tokyo/kohgen-ueno-incense/)"
         ]
       },
     }
