@@ -154,6 +154,7 @@ export default async function ArticlePage({ params }: Props) {
                     <span className="article-cta-copy">
                       <b>{e.title}</b>
                       <small>{e.duration} · {e.area}</small>
+                      {e.slug === "arashiyama-japanese-knife-workshop" && <small>{e.ages} · {{ja:"初心者可",en:"Beginners welcome",ko:"초보자 가능",es:"Apto para principiantes",fr:"Débutants bienvenus","zh-tw":"初學者可參加"}[lang]} · {e.langTag}</small>}
                       <em>{T.from} {price.price} {price.unit === "group" ? T.perGroupShort : T.perPerson}{price.party ? ` · ${price.party}` : ""}</em>
                       {rating && <small>★ {rating.average} / 5 ({rating.count})</small>}
                       <span className="underlined-link" style={{display:"block",marginTop:6,fontSize:14}}>{label}</span>
