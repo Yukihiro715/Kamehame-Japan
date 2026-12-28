@@ -27,7 +27,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","hostAccounts","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
+ if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","hostAccounts","hostLaunch","hostSetup","hostAudit","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
  if(body.action==="brochureStats"){
    const query=String(body.query??"").trim().slice(0,160);
    const offset=Number(body.offset??0);
@@ -55,7 +55,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  }
  if(!res.ok||(body.action!=="hostIssue"&&body.action!=="hostResend"))return res;
  const account=await res.json() as {id:number,email:string,facility:string};
- const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面へのご招待",text:[account.facility+" ご担当者様","","KAMEHAME JAPANの施設管理画面をご利用いただけます。","https://admin.kamehame-japan.com/","","このメールを受け取ったアドレスでGoogleログイン、または「初回登録」からパスワードの設定とメール確認をお願いします。","すでに同じアドレスでご登録の場合は、そのアカウントでログインできます。","メニューの「旅行者向けの無料掲載」で、体験ごとに新規登録や代理入稿内容の確認・修正ができます。インフルエンサー向けの無料体験募集は別メニューです。","","お心当たりがない場合やご不明な点は hello@kamehame-japan.com までお知らせください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
+ const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面へのご招待",text:[account.facility+" ご担当者様","","KAMEHAME JAPANの施設管理画面をご利用いただけます。","https://admin.kamehame-japan.com/","","このメールを受け取ったアドレスでGoogleログイン、または「初回登録」からパスワードの設定とメール確認をお願いします。","仮パスワードを別途受け取った場合は、48時間以内にログイン画面でメールアドレスと仮パスワードを入力し、新しいパスワードを設定してください。","すでに同じアドレスでご登録の場合は、そのアカウントでログインできます。","メニューの「サイト掲載」で、体験ごとに新規登録や代理入稿内容の確認・修正ができます。無料体験の募集は「インフルエンサーマッチング」をお使いください。","","お心当たりがない場合やご不明な点は hello@kamehame-japan.com までお知らせください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
  return reply({id:account.id,mail});
  }catch{return reply({},502)}
 }
