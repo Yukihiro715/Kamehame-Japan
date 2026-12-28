@@ -1,0 +1,15 @@
+.kh-travel{max-width:760px;margin:24px auto;overflow-wrap:anywhere}
+.kh-travel fieldset{min-width:0;border:0;padding:0;margin:20px 0}
+.kh-travel section{padding:clamp(12px,3vw,28px);background:white;border:1px solid #ddd;border-radius:12px}
+.kh-travel article{border-top:1px solid #ddd;padding:20px 0;margin-top:20px}
+.kh-travel label{display:block;margin:18px 0;font-weight:600}
+.kh-travel :is(input,textarea,select){display:block;width:100%;min-width:0;min-height:46px;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #999;border-radius:8px;font:inherit;font-weight:400;background:white;color:inherit}
+.kh-travel .kt-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.kh-travel button{min-height:44px;padding:10px 14px;border:1px solid currentColor;border-radius:8px;cursor:pointer;white-space:normal}
+.kh-travel button:disabled{opacity:.5;cursor:default}
+.kh-travel p{margin:10px 0;line-height:1.65;white-space:pre-wrap}
+.kh-travel h1{font-size:clamp(20px,4vw,28px);margin:16px 0}
+.kh-travel h2{font-size:19px;margin-top:20px}
+.kh-travel [role=alert]{border-left:4px solid #ee7c18;padding:10px}
+
+.kh-travel button.hprimary{background:#171a21;color:white}
