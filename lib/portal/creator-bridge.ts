@@ -70,7 +70,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const issued=await office(db,{action:'hostSetup',id:account.id,actor:'ops:'+p.userId})
  if(!issued.ok)return reply({id:account.id,mail:'failed'})
  const {code}=await issued.json() as {code:string}
- if(!/^KH-[0-9a-f]{24}$/.test(code))return reply({id:account.id,mail:'failed'})
+ if(!/^(?:KH-[0-9a-f]{24}|[A-Za-z0-9]{12})$/.test(code))return reply({id:account.id,mail:'failed'})
  const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面のログインID・仮パスワード（48時間有効）",text:[account.facility+" ご担当者様","","以下の専用ページから施設管理画面をご利用ください。","","1. ログインIDと仮パスワードを入力","https://admin.kamehame-japan.com/?invite=1","","ログインID："+account.email,"仮パスワード："+code,"発行から48時間、初回設定に1回だけ使えます。再発行前の仮パスワードは使えません。","","2. 本パスワードを設定してログイン","以前に登録を試した方は、そのとき設定したパスワードを入力してください。追加の確認メールや新規登録は不要です。","","次回からは https://admin.kamehame-japan.com/ でログインできます。","このメールは転送せず、心当たりがない場合や期限切れの場合は hello@kamehame-japan.com へご連絡ください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
  return reply({id:account.id,mail});
  }catch{return reply({},502)}
