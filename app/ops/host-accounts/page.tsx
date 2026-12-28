@@ -24,7 +24,7 @@ function Accounts(){
  if(busy)return
  const row=list.find(r=>r.id===id)
  if(action==='hostIssue'&&!confirm(name+' 宛てのアカウントを発行し、'+email+' に招待を送信しますか？'))return
- if(action==='hostResend'&&!confirm(row?.email+' に招待メールを送信しますか？'))return
+ if(action==='hostResend'&&!confirm(row?.email+' に新しい仮パスワード付きの招待を送信しますか？以前の仮パスワードは無効になります。'))return
  if(action==='plan'&&!confirm(row?.facility+(row?.matching?' の募集申請を停止して無料に戻しますか？':' の契約を確認し、募集申請を許可しますか？')+' 自動課金や請求は行いません。'))return
  if(action==='hostToggle'&&!confirm(row?.facility+' の利用を'+(row?.enabled?'停止':'再開')+'しますか？'))return
  if(action==='hostSetup'&&!confirm(row?.facility+'（'+row?.email+'）用の初回設定専用の仮パスワードを発行しますか？48時間以内に1度だけ使用できます。再発行すると前のものは無効になります。'))return
@@ -55,7 +55,7 @@ function Accounts(){
  useEffect(()=>{void run('hostAccounts')},[])
  const shown=list.filter(x=>(x.facility+x.email+(x.source==='self'?'自己登録':'招待')+(x.matching?'契約中':'無料')).toLowerCase().includes(query.trim().toLowerCase()))
  return <div className="kh-hosts"><form className="panel" onSubmit={e=>{e.preventDefault();void run('hostIssue')}}>
- <h2>施設を招待</h2><p>施設は自分でも無料登録できます。招待後、施設一覧から代理ログインや初回設定専用の仮パスワード発行ができます。契約確認後に施設一覧で募集申請を許可してください。</p>
+ <h2>施設を招待</h2><p>施設は自分でも無料登録できます。招待メールにはログインIDと48時間有効の仮パスワードが入ります。再送すると以前の仮パスワードは無効になります。契約確認後に施設一覧で募集申請を許可してください。</p>
  <label>店舗・施設名<input value={name} required maxLength={80} onChange={e=>N(e.target.value)}/></label>
  <label>担当者のメールアドレス<input type="email" required maxLength={254} value={email} onChange={e=>E(e.target.value)}/></label>
  <button className="ha-primary" disabled={busy||!name.trim()}>発行して招待メールを送る</button></form>

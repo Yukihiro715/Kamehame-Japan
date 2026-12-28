@@ -1,14 +1,25 @@
 import {bookingSchedule} from '../booking-schedule'
-import {experienceBySlug} from '../catalog'
-export const groups:string[][]=[["mt-fuji-golf-day"],["nerima-herbal-bath-private-spa"],["kyoto-ryokan-beauty-clinic"],["kanji-name-calligraphy"],["shibuya-ramen-class","dotonbori-ramen-class","arashiyama-ninja-experience","arashiyama-japanese-knife-workshop","arashiyama-shuriken-casting"],["tokyo-idol-live-night"],["nihonbashi-kendo-experience","nihonbashi-bushido-experience"],["yotsuya-tea-ceremony"],["tokyo-kendo-experience-tour","osaka-kendo-experience-tour","kyoto-kendo-experience-tour","nagoya-kendo-experience-tour","okinawa-kendo-experience-tour","kanazawa-kendo-experience-tour","himeji-kendo-experience-tour"],["samurai-street-walk-kitasenju","tokyo-tate-samurai-sword-experience","kichijoji-japanese-cuisine-class","asakusa-english-rakugo-walk","tokyo-english-rakugo-edo-tokyo-museum"],["nihonbashi-japanese-dance-salon","nihonbashi-english-rakugo-salon","nihonbashi-shamisen-salon"],["kyoto-garden-teahouse-tea-ceremony","kyoto-higashiyama-shared-tea-ceremony","kyoto-higashiyama-private-tea-ceremony","kyoto-higashiyama-annex-tea-ceremony"],["setagaya-omotesenke-tea-ceremony"],["matsuyama-tobe-pottery-full-course"],["yakushima-jomonsugi-trekking","yakushima-shiratani-moss-forest","yakushima-shiratani-taikoiwa","yakushima-shiratani-taikoiwa-old-growth","yakushima-sea-turtle-snorkeling","yakushima-discover-scuba-one-dive","yakushima-discover-scuba-extended-dive","yakushima-discover-scuba-two-dives"],["tokyo-ninja-zen-night-walk"],["tokyo-matcha-cultural-experience"],["hiroshima-yuki-konnyaku-making","hiroshima-yuki-salamander-konnyaku-making"],["kohgen-ueno-incense"],["evening-with-geiko"]]
+import {partnerListingDrafts} from '../partner-listing-drafts'
+import {OFUKURO,OFUKURO_MENUS,OFUKURO_PRICE_ROWS} from '../ofukuro-dinner'
+import {experienceBySlug,previewsFor} from '../catalog'
+export const groups:string[][]=[["mt-fuji-golf-day"],["nerima-herbal-bath-private-spa"],["kyoto-ryokan-beauty-clinic"],["kanji-name-calligraphy"],["shibuya-ramen-class","dotonbori-ramen-class","arashiyama-ninja-experience","arashiyama-japanese-knife-workshop","arashiyama-shuriken-casting"],["tokyo-idol-live-night"],["nihonbashi-kendo-experience","nihonbashi-bushido-experience"],["yotsuya-tea-ceremony"],["tokyo-kendo-experience-tour","osaka-kendo-experience-tour","kyoto-kendo-experience-tour","nagoya-kendo-experience-tour","okinawa-kendo-experience-tour","kanazawa-kendo-experience-tour","himeji-kendo-experience-tour"],["samurai-street-walk-kitasenju","tokyo-tate-samurai-sword-experience","kichijoji-japanese-cuisine-class","asakusa-english-rakugo-walk","tokyo-english-rakugo-edo-tokyo-museum"],["nihonbashi-japanese-dance-salon","nihonbashi-english-rakugo-salon","nihonbashi-shamisen-salon"],["kyoto-garden-teahouse-tea-ceremony","kyoto-higashiyama-shared-tea-ceremony","kyoto-higashiyama-private-tea-ceremony","kyoto-higashiyama-annex-tea-ceremony"],["setagaya-omotesenke-tea-ceremony"],["matsuyama-tobe-pottery-full-course"],["yakushima-sea-turtle-snorkeling","yakushima-discover-scuba-one-dive","yakushima-discover-scuba-extended-dive","yakushima-discover-scuba-two-dives"],["tokyo-ninja-zen-night-walk"],["tokyo-matcha-cultural-experience"],["hiroshima-yuki-konnyaku-making","hiroshima-yuki-salamander-konnyaku-making"],["kohgen-ueno-incense"],["evening-with-geiko"],["tokyo-ninja-zen-meditation"],["arashiyama-stone-mill-matcha","arashiyama-private-terrace-gathering"],["tokyo-traditional-kintsugi-workshop","tokyo-kintsugi-style-accessory-workshop","kyoto-traditional-kintsugi-workshop"],["hakuba-winter-snowshoe-walk"],["shigaraki-pottery-one-day-course"],["osaka-original-takoyaki-class"],["osaka-nagai-taiko-session"],["sanjo-blacksmith-workshop"],["kyoto-buddha-amulet-metal-chasing"],["tokushima-handa-somen-factory-visit"],["hofu-indigo-dyeing-workshop"],["asakusa-soba-making-class","asakusa-ramen-making-class"],["mukojima-geisha-evening"],["japanese-home-cooking-class"],["sumi-e-ink-painting"],["ofukuro-standard"]]
 export const pilot=groups.flat()
 const join=(...lines:(string|undefined|false)[])=>lines.filter(Boolean).join('\n')
 const tiers=(rows?:{party:number,total:number}[])=>rows?.map(r=>r.party+'名 '+r.total.toLocaleString('ja-JP')+'円').join(' ／ ')
 const weekdays=(days?:number[])=>days?.map(n=>'日月火水木金土'[n]).join('・')
 export function existingClass(slug:string){
  if(!pilot.includes(slug))throw Error('unsupported listing')
- const ja=experienceBySlug(slug,'ja'),e=ja||experienceBySlug(slug,'en')
- if(!e||e.status!=='live'||e.pricePending||e.bookingPaused||!e.partySize||e.gallery.length>14)throw Error('check product')
+ const draft=groups.slice(20).flat().includes(slug)
+ const copy=partnerListingDrafts.find(d=>d.slug===slug)
+ if(draft&&(copy||slug==='ofukuro-standard')){
+   const j=copy?.ja
+   const f:Record<string,string>=j?{title:j.title,area:j.area,description:j.lead,highlights:j.highlights.join('\n'),notes:j.details.map(d=>d.join('　')).join('\n'),remarks:j.pending.join('\n')}:{title:OFUKURO.title,area:'東京23区・大阪市',description:OFUKURO.lede,notes:OFUKURO.note,durationText:'約2時間',includes:'食材',min:'1',label0:'2名まで',unit0:'group',amount0:String(OFUKURO_PRICE_ROWS[1].total),price:OFUKURO_PRICE_ROWS.map(r=>r.party+'名 合計'+r.total+'円').join('\n')}
+   copy?.prices?.slice(0,5).forEach((r,i)=>{f['label'+i]=r.name.ja;f['unit'+i]='person';f['amount'+i]=String(r.perGuest);if(r.solo)f.price=(f.price||'')+r.name.ja+' 1名参加 '+r.solo+'円\n'})
+   ;(copy?(copy.images||[]).map(v=>v.src):OFUKURO_MENUS.map(v=>v.img)).slice(0,15).forEach((v,i)=>{f['image'+i]='https://kamehame-japan.com'+v})
+   return {draftSlug:slug,fields:f}
+ }
+ const ja=experienceBySlug(slug,'ja'),e=draft?previewsFor('ja').experiences.find(x=>x.slug===slug):ja||experienceBySlug(slug,'en')
+ if(!e||(!draft&&(e.status!=='live'||e.pricePending||e.bookingPaused))||!e.partySize||e.gallery.length>14)throw Error('check product')
  const window=bookingSchedule(e)
  const a=e.availability,p=e.pricing,known=e.venue?.known||[],faq=e.faq||[],season=a?.scheduleSeason
  const match=(pattern:RegExp)=>faq.find(x=>pattern.test(x.q))?.a
@@ -49,5 +60,6 @@ export function existingClass(slug:string){
  }
  }
  ;[e.img,...e.gallery.map(x=>x.img)].forEach((img,i)=>{f['image'+i]='https://kamehame-japan.com'+img})
+ if(draft)return {draftSlug:slug,fields:f}
  return {url:'https://kamehame-japan.com/'+(ja?'ja':'en')+'/'+e.city+'/'+slug+'/',fields:f}
 }
