@@ -4,7 +4,7 @@ import './travel.css'
 type Fields=Record<string,string>
 type Row={id:string;host:number;facility:string;email:string;title:string;stage:string;url?:string;enabled:number}
 type Detail={fields:Fields;revision:number;stage:string;note:string;published?:Fields;url?:string}
-type Result=Detail & {items:Row[];more:boolean;rows:{id:number;facility:string;email:string;enabled:number}[]}
+type Result=Detail & {mail?:string;items:Row[];more:boolean;rows:{id:number;facility:string;email:string;enabled:number}[]}
 type Props={api:(action:string,args?:object)=>Promise<unknown>;ops?:boolean;en?:boolean;changed?:(dirty:boolean)=>void;back?:()=>void}
 const labels=[
  ['title','体験・プラン名','Experience or plan name',100],
@@ -63,13 +63,14 @@ export default function Travel({api,ops=false,en=false,changed,back}:Props){
  }
  async function write(action:string){
   if(!row||!item)return
-  if(action==='travelSubmit'&&!confirm(ops?'この原稿を施設の管理画面で確認待ちにしますか？':t('この内容を確認し、掲載審査を申請しますか？','Confirm this content and submit for review?')))return
+  if(action==='travelSubmit'&&!confirm(ops?'この原稿を施設確認待ちにして、登録担当者に確認メールを送信しますか？':t('この内容を確認し、掲載審査を申請しますか？','Confirm this content and submit for review?')))return
   if(action==='travelApprove'&&!confirm('施設が確認したこの版を承認しますか？ 公開サイトへの反映は別途必要です。'))return
   await run(async()=>{
    const result=await call(action,{host:row.host,entry:row.id,revision:item.revision,fields,note,url})
    change(false);setRow(undefined);setItem(undefined)
    await list()
-   message(status[result.stage]+t('として保存しました。',' · Saved.'))
+   if(result.stage==='confirm')message(result.mail==='sent'?'施設確認待ちにしました。確認メールの送信を受け付けました。':'施設確認待ちで保存しましたが、メールを送信できませんでした。詳細から再送してください。')
+   else message(status[result.stage]+t('として保存しました。',' · Saved.'))
    window.scrollTo(0,0)
   })
  }
@@ -77,7 +78,7 @@ export default function Travel({api,ops=false,en=false,changed,back}:Props){
  const ready=!!fields.title?.trim()&&(ops||!!(fields.area?.trim()&&fields.description?.trim()&&fields.price?.trim()))
  return <div className="kh-travel hsetup">
   <h1>{ops?'無料掲載の代理入稿・公開審査':t('旅行者向けの無料掲載','Free travel listings')}</h1>
-  <p>{ops?'代理入稿や運営による変更後は、施設に管理画面で確認を依頼してください。承認後に多言語ページを制作・公開し、公開URLを記録します。':' '}{!ops&&t('KAMEHAME JAPANで旅行者に販売する体験を登録します。掲載無料、予約成立時の手数料は20%です。インフルエンサー募集の契約は不要です。','List experiences for travelers on KAMEHAME JAPAN. Listings are free with a 20% commission on confirmed bookings. No creator plan required.')}</p>
+  <p>{ops?'施設確認待ちにしてメールを送信と、登録担当者に確認用リンクをメールで送ります。承認後に多言語ページを制作・公開し、公開URLを記録します。':' '}{!ops&&t('KAMEHAME JAPANで旅行者に販売する体験を登録します。掲載無料、予約成立時の手数料は20%です。インフルエンサー募集の契約は不要です。','List experiences for travelers on KAMEHAME JAPAN. Listings are free with a 20% commission on confirmed bookings. No creator plan required.')}</p>
   <fieldset disabled={busy}>
   {!row||!item?<section className="panel">
    {ops&&<label>代理入稿する施設<select value={selected} onChange={e=>select(Number(e.target.value))}><option value={0}>施設を選択</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.facility}（{a.email}）</option>)}</select></label>}
@@ -103,8 +104,12 @@ export default function Travel({api,ops=false,en=false,changed,back}:Props){
    })}
    {!locked&&<div className="kt-actions">
     <button disabled={!fields.title?.trim()||!dirty} onClick={()=>write('travelSave')}>{t('下書き保存','Save draft')}</button>
-    <button className="hprimary" disabled={!ready||(!dirty&&['approved','live'].includes(item.stage))} onClick={()=>write('travelSubmit')}>{ops?'施設確認待ちにする':t('内容を確認して審査申請','Confirm and submit')}</button>
+    <button className="hprimary" disabled={!ready||(!dirty&&['confirm','approved','live'].includes(item.stage))} onClick={()=>write('travelSubmit')}>{ops?'施設確認待ちにしてメールを送信':t('内容を確認して審査申請','Confirm and submit')}</button>
    </div>}
+   {ops&&item.stage==='confirm'&&<button disabled={dirty} onClick={()=>{
+     if(!confirm(row.email+' に保存済みの原稿の確認リンクを再送しますか？'))return
+     void run(async()=>{const r=await call('travelMail',{entry:row.id,host:row.host,revision:item.revision});message(r.mail==='sent'?'確認メールの再送を受け付けました。':'再送できませんでした。登録先と送信設定をご確認ください。')})
+   }}>確認メールを再送</button>}
    {ops&&item.stage==='review'&&<article><h2>公開審査</h2>{dirty&&<p>編集後は施設の再確認が必要です。</p>}
     <label>差し戻し理由<textarea maxLength={600} value={note} onChange={e=>setNote(e.target.value)}/></label>
     <div className="kt-actions"><button disabled={dirty||!note.trim()} onClick={()=>write('travelReturn')}>修正を依頼</button><button disabled={dirty} className="hprimary" onClick={()=>write('travelApprove')}>掲載を承認</button></div></article>}
