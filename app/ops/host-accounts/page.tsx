@@ -12,7 +12,12 @@ export default function Page(){
  const {me}=usePortal()
  return !me.demo&&me.roles?.includes('ops_admin')?<Accounts/>:<p>運営管理者のみ閲覧できます。</p>
 }
+type EventRow={created:number;actor:string;action:string;status:number|null;target?:string}
+const labels:Record<string,string>={issueSetup:'仮パスワード発行',setupStarted:'初回設定開始',issueLaunch:'代理ログイン準備',start:'代理ログイン開始',exit:'代理ログイン終了',profile:'施設情報保存',list:'施設・募集一覧',home:'ホーム',travelList:'掲載一覧',travelGet:'掲載詳細',travelSave:'掲載下書き保存',get:'募集詳細',save:'募集下書き保存',denied:'許可対象外'}
 function Accounts(){
+ const [secret,show]=useState<{email:string;code:string}|null>(null)
+ const [history,log]=useState<{id:number;rows:EventRow[]}|null>(null)
+ useEffect(()=>{if(!secret)return;const t=setTimeout(()=>show(null),120000);return()=>clearTimeout(t)},[secret])
  const [list,A]=useState<Account[]>([]),[name,N]=useState(''),[email,E]=useState(''),[query,Q]=useState(''),[busy,B]=useState(false),[info,M]=useState(''),[profile,P]=useState<{id:number,data:Record<string,string>}|null>(null)
  async function run(action:string,id?:number){
  if(busy)return
@@ -21,8 +26,19 @@ function Accounts(){
  if(action==='hostResend'&&!confirm(row?.email+' に招待を再送しますか？'))return
  if(action==='plan'&&!confirm(row?.facility+(row?.matching?' の募集申請を停止して無料に戻しますか？':' の契約を確認し、募集申請を許可しますか？')+' 自動課金や請求は行いません。'))return
  if(action==='hostToggle'&&!confirm(row?.facility+' の利用を'+(row?.enabled?'停止':'再開')+'しますか？'))return
- B(true);M('')
+ if(action==='hostSetup'&&!confirm(row?.facility+'（'+row?.email+'）用の初回設定専用の仮パスワードを発行しますか？48時間以内に1度だけ使用できます。再発行すると前のものは無効になります。'))return
+ if(action==='hostLaunch'&&!confirm(row?.facility+' に代理ログインしますか？施設情報と下書きの編集のみ可能です。操作を記録し、20分で終了します。'))return
+ B(true);M('');show(null)
  try{
+ if(action==='hostAudit'){log(history?.id===id?null:{id:id!,rows:(await api(action,{id})).rows});return}
+ if(action==='hostSetup'&&row){const {code}=await api(action,{id});show({email:row.email,code});return}
+ if(action==='hostLaunch'&&row){
+   const {code}=await api(action,{id})
+   const form=document.createElement('form'),input=document.createElement('input')
+   form.action='https://admin.kamehame-japan.com/api/venue-access'
+   form.method='post';input.type='hidden';input.name='code';input.value=code
+   form.append(input);document.body.append(form);form.submit();form.remove();return
+ }
  if(action==='hostProfile'){P(profile?.id===id?null:{id:id!,data:await api(action,{id})});return}
  if(action!=='hostAccounts'){
  const r=await api(action==='plan'?'hostToggle':action,{id,owner:email.trim(),note:name.trim(),status:action==='plan'?(row?.matching?'free':'contract'):row?.enabled?'disable':'enable'})
@@ -37,14 +53,19 @@ function Accounts(){
  useEffect(()=>{void run('hostAccounts')},[])
  const shown=list.filter(x=>(x.facility+x.email+(x.source==='self'?'自己登録':'招待')+(x.matching?'契約中':'無料')).toLowerCase().includes(query.trim().toLowerCase()))
  return <div className="kh-hosts"><form className="panel" onSubmit={e=>{e.preventDefault();void run('hostIssue')}}>
- <h2>施設を招待</h2><p>施設は自分でも無料登録できます。営業先にはこちらから招待を送れます。契約確認後に施設一覧で募集申請を許可してください。</p>
+ <h2>施設を招待</h2><p>施設は自分でも無料登録できます。招待後、施設一覧から代理ログインや初回設定専用の仮パスワード発行ができます。契約確認後に施設一覧で募集申請を許可してください。</p>
  <label>店舗・施設名<input value={name} required maxLength={80} onChange={e=>N(e.target.value)}/></label>
  <label>担当者のメールアドレス<input type="email" required maxLength={254} value={email} onChange={e=>E(e.target.value)}/></label>
  <button className="ha-primary" disabled={busy||!name.trim()}>発行して招待メールを送る</button></form>
  <div className="panel"><h2>施設一覧（{list.length}）</h2><input type="search" aria-label="施設検索" placeholder="施設名・メール・自己登録・契約中で検索" value={query} onChange={e=>Q(e.target.value)}/><button disabled={busy} onClick={()=>run('hostAccounts')}>更新</button></div>
+ {secret&&<div className="panel" role="status" style={{position:'fixed',zIndex:9999,left:'50%',top:'35%',transform:'translateX(-50%)',width:'min(440px,92vw)',background:'white',padding:24,boxShadow:'0 6px 48px #0003',overflowWrap:'anywhere'}}><h2>初回設定専用 · 48時間有効</h2><p>ID　{secret.email}</p><p>仮パスワード</p><code style={{userSelect:'all'}}>{secret.code}</code><p>担当者に別経路でお渡しください。メール送信はありません。2分後または閉じると再表示できません。</p><button onClick={()=>show(null)}>閉じる</button></div>}
  <p role="status">{busy?'処理中…':info}</p>
  {shown.map(r=><div className="panel" key={r.id}><b>{r.facility}</b>　{!r.enabled?'利用停止中':r.version?'登録済み':r.activated?'初期設定中':'招待中'}<p>{r.email}</p>
  <p>{r.source==='self'?'自己登録':'招待'}　{r.matching?'マッチング契約中':'無料'}　下書き {r.drafts??0}件</p>
+ {!!r.enabled&&<button disabled={busy} onClick={()=>run('hostLaunch',r.id)}>代理ログイン</button>}
+ {!!r.enabled&&!r.activated&&r.source==='invite'&&<button disabled={busy} onClick={()=>run('hostSetup',r.id)}>仮パスワード発行</button>}
+ <button disabled={busy} onClick={()=>run('hostAudit',r.id)}>{history?.id===r.id?'履歴を閉じる':'操作履歴'}</button>
+ {history?.id===r.id&&<div><b>代理操作と初回設定（直近50件）</b>{!history.rows.length&&<p>操作履歴はありません。</p>}{history.rows.map((event,i)=><p key={i}>{new Date(event.created*1000).toLocaleString('ja-JP')}　{event.actor}　{labels[event.action]||event.action}　{event.status===200?'完了':event.status?'失敗':'未完了'} {event.target}</p>)}</div>}
  {!!r.enabled&&r.matching!=null&&<button disabled={busy} onClick={()=>run('plan',r.id)}>{r.matching?'無料に戻す':'契約確認・募集を許可'}</button>}
  {!!r.version&&<button disabled={busy} onClick={()=>run('hostProfile',r.id)}>{profile?.id===r.id?'閉じる':'施設情報'}</button>}
  {!!r.enabled&&!r.activated&&r.source!=="self"&&<button disabled={busy} onClick={()=>run('hostResend',r.id)}>招待を再送</button>}
