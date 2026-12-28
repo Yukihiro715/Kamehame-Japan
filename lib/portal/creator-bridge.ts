@@ -30,7 +30,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
  if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","catalogImport","catalogBind","catalogSync","hostAccounts","hostLaunch","hostSetup","hostAudit","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
- if(body.action==='catalogSync'){await syncMetrics(db,office);return reply({ok:true})}
+ if(body.action==='catalogSync'){const reconciled=await office(db,{action:'catalogReconcile',actor:'ops:'+p.userId});if(!reconciled.ok)return reconciled;await syncMetrics(db,office);return reply({ok:true})}
  if(body.action==='catalogImport'){
   const slugs=body.slugs
   if(!Array.isArray(slugs)||!slugs.length||new Set(slugs).size!==slugs.length||!groups.some(g=>slugs.every(s=>g.includes(s))))return reply({},400)
@@ -67,7 +67,11 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  }
  if(!res.ok||(body.action!=="hostIssue"&&body.action!=="hostResend"))return res;
  const account=await res.json() as {id:number,email:string,facility:string};
- const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面へのご招待",text:[account.facility+" ご担当者様","","KAMEHAME JAPANの施設管理画面をご利用いただけます。","https://admin.kamehame-japan.com/","","このメールを受け取ったアドレスでGoogleログイン、または「初回登録」からパスワードの設定とメール確認をお願いします。","仮パスワードを別途受け取った場合は、48時間以内にログイン画面でメールアドレスと仮パスワードを入力し、新しいパスワードを設定してください。","すでに同じアドレスでご登録の場合は、そのアカウントでログインできます。","メニューの「サイト掲載」で、体験ごとに新規登録や代理入稿内容の確認・修正ができます。無料体験の募集は「インフルエンサーマッチング」をお使いください。","","お心当たりがない場合やご不明な点は hello@kamehame-japan.com までお知らせください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
+ const issued=await office(db,{action:'hostSetup',id:account.id,actor:'ops:'+p.userId})
+ if(!issued.ok)return reply({id:account.id,mail:'failed'})
+ const {code}=await issued.json() as {code:string}
+ if(!/^KH-[0-9a-f]{24}$/.test(code))return reply({id:account.id,mail:'failed'})
+ const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面のログインID・仮パスワード（48時間有効）",text:[account.facility+" ご担当者様","","以下の専用ページから施設管理画面をご利用ください。","","1. ログインIDと仮パスワードを入力","https://admin.kamehame-japan.com/?invite=1","","ログインID："+account.email,"仮パスワード："+code,"発行から48時間、初回設定に1回だけ使えます。再発行前の仮パスワードは使えません。","","2. 本パスワードを設定してログイン","以前に登録を試した方は、そのとき設定したパスワードを入力してください。追加の確認メールや新規登録は不要です。","","次回からは https://admin.kamehame-japan.com/ でログインできます。","このメールは転送せず、心当たりがない場合や期限切れの場合は hello@kamehame-japan.com へご連絡ください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
  return reply({id:account.id,mail});
  }catch{return reply({},502)}
 }
