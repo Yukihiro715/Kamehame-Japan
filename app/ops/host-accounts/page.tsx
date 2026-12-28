@@ -2,10 +2,11 @@
 import {usePortal} from "@/components/portal/shell"
 import {useState,useEffect} from "react"
 import "./accounts.css"
+import Existing from './Existing'
 type Account={id:number,email:string,facility:string,activated:number|null,enabled:number,version:number;matching?:number;source?:string;drafts?:number}
 async function api(action:string,args:object={}){
  const r=await fetch("/api/creator-office",{method:"POST",headers:{"Content-Type":"application/json","x-kh-portal":"1"},body:JSON.stringify({...args,action})})
- if(!r.ok)throw Error(r.status===409?"一覧を更新し、登録済みのメールアドレスや契約状態をご確認ください。":r.status===400?"施設名とメールアドレスを確認してください。":"通信に失敗しました。一覧を再読み込みして状態を確認してください。")
+ if(!r.ok)throw Error(r.status===409?"商品の重複・登録メール・施設名・利用状態を確認してください。":r.status===400?"施設名とメールアドレスを確認してください。":"通信に失敗しました。一覧を再読み込みして状態を確認してください。")
  return r.json()
 }
 export default function Page(){
@@ -58,6 +59,7 @@ function Accounts(){
  <label>店舗・施設名<input value={name} required maxLength={80} onChange={e=>N(e.target.value)}/></label>
  <label>担当者のメールアドレス<input type="email" required maxLength={254} value={email} onChange={e=>E(e.target.value)}/></label>
  <button className="ha-primary" disabled={busy||!name.trim()}>発行して招待メールを送る</button></form>
+ <Existing api={api} reload={()=>void run('hostAccounts')}/>
  <div className="panel"><h2>施設一覧（{list.length}）</h2><input type="search" aria-label="施設検索" placeholder="施設名・メール・自己登録・契約中で検索" value={query} onChange={e=>Q(e.target.value)}/><button disabled={busy} onClick={()=>run('hostAccounts')}>更新</button></div>
  {secret&&<div className="panel" role="status" style={{position:'fixed',zIndex:9999,left:'50%',top:'35%',transform:'translateX(-50%)',width:'min(440px,92vw)',background:'white',padding:24,boxShadow:'0 6px 48px #0003',overflowWrap:'anywhere'}}><h2>初回設定専用 · 48時間有効</h2><p>ID　{secret.email}</p><p>仮パスワード</p><code style={{userSelect:'all'}}>{secret.code}</code><p>担当者に別経路でお渡しください。メール送信はありません。2分後または閉じると再表示できません。</p><button onClick={()=>show(null)}>閉じる</button></div>}
  <p role="status">{busy?'処理中…':info}</p>
