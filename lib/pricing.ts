@@ -19,7 +19,14 @@ export interface PlanView {
   supplement?: number;
 }
 
+// Per guest by party size. Apply to the visit date (Japan), never the purchase date.
+export const yakushimaDiveRates: Record<string, number[]> = {
+  "yakushima-discover-scuba-one-dive": [16500, 15000, 14500, 14500],
+  "yakushima-discover-scuba-extended-dive": [22000, 21000, 19500, 19000],
+  "yakushima-discover-scuba-two-dives": [26500, 25500, 24000, 22000],
+};
 export interface PricingView {
+  visitRates?: { from: string; before: number };
   unit: "group" | "person";
   rows: PriceRow[];
   highSeason?: { rows: PriceRow[]; window: string };
@@ -91,6 +98,15 @@ export function isPeak(iso: string, windows?: { from: string; to: string }[]): b
 export function pricingFor(exp: Experience, lang: Lang): PricingView {
   const size = exp.partySize ?? { min: 1, max: 6 };
   const pr = exp.pricing;
+  const dive = yakushimaDiveRates[exp.slug];
+  if (Array.isArray(dive)) {
+    const before = parseYen(exp.price);
+    const rows = dive.map((price, index) => {
+      const perPerson = Math.max(price, before);
+      return { party: index + 1, total: perPerson * (index + 1), perPerson };
+    });
+    return { unit: "person", rows, visitRates: { from: "2027-01-01", before }, moreOnRequest: true, maxGuests: size.max };
+  }
 
   // Party-size table plus flat plan supplements (e.g. the geiko evening: a
   // base table by party, then +¥ for live shamisen or a second performer).
@@ -215,6 +231,12 @@ export function addOnTotal(view: PricingView, chosen: string[], guests: number):
  *  party's total). Null when the party is larger than the listed range
  *  (quoted individually) or there is nothing to price. */
 export function quote(view: PricingView, planId: string, guests: number, iso?: string): Quote | null {
+  if (view.visitRates) {
+    const row = view.rows.find(r => r.party === guests);
+    if (!row) return null;
+    const total = iso && iso < view.visitRates.from ? guests * view.visitRates.before : row.total;
+    return { total, peak: false, base: total, extraCount: 0, extraEach: 0 };
+  }
   if (view.planMode === "perPerson") {
     const plan = view.plans?.find((p) => p.id === planId) ?? view.plans?.[0];
     if (!plan || (view.maxGuests && guests > view.maxGuests)) return null;
