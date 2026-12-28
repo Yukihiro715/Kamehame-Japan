@@ -3993,7 +3993,7 @@ export const experiences: Experience[] = [
   },
   {
     // Yakushima operator (not named on the page): list ¥10,500, wholesale ¥9,450 (10% commission confirmed 2026-11-27); owner's rule → ¥18,000. Conditions from the operator's public tour page the same day. Released 2026-11-27 on the owner's instruction; ES/FR/ZH-TW fall back to English until translated.
-    slug: "yakushima-jomonsugi-trekking", city: "yakushima", category: "hiking", bookingType: "request", status: "live",
+    slug: "yakushima-jomonsugi-trekking", city: "yakushima", category: "hiking", bookingType: "request", status: "soon", bookingPaused: true,
     title: "Jomon Sugi Trek in Yakushima: A Full Day to the Oldest Cedar",
     tagline: "Set out before dawn along an old logging railway and a mountain trail, past Wilson's Stump and Daio Sugi, to Jomon Sugi, a cedar thousands of years old. About 22 km and twelve hours there and back, in groups of up to four per guide. A demanding day.",
     overview: ["Jomon Sugi is the symbol of Yakushima: the largest old cedar on the island, reported in 1966, with a trunk 16.4 metres around and an age put somewhere between 2,170 and 7,200 years. Reaching it means 8.5 km along the old logging railway, over streams and through tunnels, then 2.5 km of mountain trail over rock and roots: about 22 km there and back with 700 metres of climb.","You meet at 4:30 am at the Yakusugi Museum car park in Anbo and take the shuttle bus to the Arakawa trailhead. One guide leads at most four guests. The trail needs no special technique, but it is long, and you must walk at a pace that makes the last shuttle back at 6 pm. If you do not exercise regularly it is a hard day: train beforehand with hikes twice a month, runs two or three times a week, or two-hour walks."],
@@ -4038,7 +4038,7 @@ export const experiences: Experience[] = [
   },
   {
     // Yakushima operator: list ¥7,500, wholesale ¥6,750 → ¥15,000 under the owner's rule. Conditions from the operator's tour page. Released 2026-11-27 on the owner's instruction; ES/FR/ZH-TW fall back to English until translated.
-    slug: "yakushima-shiratani-moss-forest", city: "yakushima", category: "hiking", bookingType: "request", status: "live",
+    slug: "yakushima-shiratani-moss-forest", city: "yakushima", category: "hiking", bookingType: "request", status: "soon", bookingPaused: true,
     title: "Shiratani Unsuikyo Moss Forest Hike, Yakushima (Half Day)",
     tagline: "About four hours with a guide in the moss-and-water forest of Shiratani Unsuikyo, to the grove known as the Moss Forest, said to have inspired the forest in Princess Mononoke. A half day, morning or afternoon, that fits an arrival or departure day. Up to five guests per guide.",
     overview: ["Shiratani Unsuikyo lies up the Shiratani river above Miyanoura. From the entrance at 600 metres the trail climbs gently through boulders and giant trees covered in hundreds of kinds of moss, beside clear streams. The destination, the Moss Forest, is the grove the director Hayao Miyazaki is said to have visited again and again.","At about four hours there and back it is the easiest walk into Yakushima's forest. Start at 8 am or in the afternoon; you may meet the island's macaques and deer on the way. It pairs with a morning or afternoon of snorkelling or diving to make a full day."],
@@ -4083,7 +4083,7 @@ export const experiences: Experience[] = [
   },
   {
     // Yakushima operator: list ¥11,000, wholesale ¥9,900 → ¥19,000 under the owner's rule. Conditions from the operator's tour page. Released 2026-11-27 on the owner's instruction; ES/FR/ZH-TW fall back to English until translated.
-    slug: "yakushima-shiratani-taikoiwa", city: "yakushima", category: "hiking", bookingType: "request", status: "live",
+    slug: "yakushima-shiratani-taikoiwa", city: "yakushima", category: "hiking", bookingType: "request", status: "soon", bookingPaused: true,
     title: "Shiratani Unsuikyo to Taiko Rock, Yakushima (Full Day)",
     tagline: "Through the moss forest of Shiratani Unsuikyo and up to Taiko Rock at 1,050 metres, a granite boulder with a view over the island's mountains on a clear day. About seven hours, in groups of up to five per guide.",
     overview: ["From the Shiratani Unsuikyo entrance at 600 metres, the trail passes through the Moss Forest and on to Taiko Rock at the far end of the ravine. The rock is a granite boulder, and when the weather is clear it looks out over Yakushima's mountains and deep valleys.","About seven hours, with at most five guests per guide. There are no long steep sections, but it is a full day on your feet; if you are out of practice, prepare with runs or stair walking beforehand."],
@@ -4128,7 +4128,7 @@ export const experiences: Experience[] = [
   },
   {
     // Yakushima operator: list ¥12,000, wholesale ¥10,800 → ¥20,000 under the owner's rule. Conditions from the operator's tour page. Released 2026-11-27 on the owner's instruction; ES/FR/ZH-TW fall back to English until translated.
-    slug: "yakushima-shiratani-taikoiwa-old-growth", city: "yakushima", category: "hiking", bookingType: "request", status: "live",
+    slug: "yakushima-shiratani-taikoiwa-old-growth", city: "yakushima", category: "hiking", bookingType: "request", status: "soon", bookingPaused: true,
     title: "Shiratani Unsuikyo to Taiko Rock via the Old-Growth Trail, Yakushima",
     tagline: "The longer way to Taiko Rock: up the old-growth trail past named Yakushima cedars, through the Moss Forest and on to the rock at 1,050 metres. About eight and a half hours for more time among the cedars and moss. Up to five guests per guide.",
     overview: ["There are two ways up to Taiko Rock. This one climbs the old-growth trail from the entrance at 600 metres, a slower path where named Yakushima cedars stand one after another, before joining the Moss Forest and continuing to the rock.","At about eight and a half hours it is an hour and a half longer than the normal route, for people who want time with the cedars and the moss. At most five guests per guide; ages 13 to 60, with groups including children aged 10–12 or adults aged 61–65 going as a private tour."],

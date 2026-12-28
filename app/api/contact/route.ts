@@ -15,7 +15,7 @@ import { clubRentalTotal, clubSetById, clubSetName, GOLF_CLUB_RENTAL_CUTOFF_DAYS
 
 /** One key per golfer, up to twelve: "required:right", "own", "unsure", or "designated:left:<set id>" for the chosen-set rental. */
 const RENTAL_KEYS = /^(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?(,(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?){0,11}$/;
-import { yen } from "@/lib/pricing";
+import { pricingFor, quote, yen, yakushimaDiveRates } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/phone";
 import { golfPriceNoteJa, notificationBody, slackSummary } from "@/lib/notification";
 import { translateForTeam, type TranslatedField } from "@/lib/translate";
@@ -306,6 +306,19 @@ export async function POST(request: Request): Promise<Response> {
   const enquiry = parse(body);
   if (!enquiry) return Response.json({ ok: false, error: "invalid" }, { status: 400 });
 
+  // Don't accept stale links or trust an estimate submitted from an old tab.
+  if (enquiry.kind === "guest" && enquiry.experience?.startsWith("yakushima-")) {
+    const product = catalogFor("en").experiences.find(x => x.slug === enquiry.experience && x.status === "live");
+    if (!product) return Response.json({ok:false,error:"unavailable"},{status:400});
+    if (yakushimaDiveRates[product.slug]) {
+      const date = enquiry.dates?.slice(0,10);
+      const guests = Number(enquiry.party);
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isSafeInteger(guests) || guests<1 || guests>(product.partySize?.max ?? 6))
+        return Response.json({ok:false,error:"invalid"},{status:400});
+      const estimate = quote(pricingFor(product,"en"),"",guests,date);
+      enquiry.estimate = estimate ? yen(estimate.total) : undefined;
+    }
+  }
   // Old copies of the two Yuki booking forms may still submit a closed date.
   if (enquiry.kind === "guest" && /^hiroshima-yuki-(?:salamander-)?konnyaku-making$/.test(enquiry.experience ?? "")) {
     const date = /^\d{4}-\d{2}-\d{2}(?=\s|$)/.exec(enquiry.dates ?? "")?.[0];

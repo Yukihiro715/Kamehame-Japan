@@ -136,6 +136,14 @@ function AddOnList({ pricing, D }: { pricing: PricingView; D: ReturnType<typeof 
 function PriceTable({ pricing, D, perGroup, lang }: { pricing: PricingView; D: ReturnType<typeof t>["detail"]; perGroup: boolean; lang: Lang }) {
   return (
     <>
+      {pricing.visitRates && <p className="xp-pricing-note">{({
+        ja: "2027年1月1日以降の体験料金です。5〜6名は受け入れ可否と料金を個別に確認します。",
+        en: "For visits from 1 January 2027. For 5–6 guests, availability and prices are on request.",
+        fr: "Tarifs à partir du 1er janvier 2027. Pour 5 ou 6 personnes, disponibilité et prix sur demande.",
+        es: "Para visitas desde el 1 de enero de 2027. Para 5 o 6 personas, consulta disponibilidad y precios.",
+        ko: "2027년 1월 1일 체험부터 적용됩니다. 5~6명은 예약 가능 여부와 요금을 별도로 확인합니다.",
+        "zh-tw": "適用於 2027 年 1 月 1 日起的體驗。5 至 6 人的名額與費用需另行確認。"
+      })[lang]}</p>}
       <table className="xp-pricing">
         <thead><tr><th>{D.partyCol}</th><th>{D.totalCol}</th><th>{D.perPersonCol}</th></tr></thead>
         <tbody>
@@ -219,7 +227,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   const first = pricing.rows[0];
   // Group-priced products headline the per-person figure, with the group total beside it.
   const consultOnly = !!exp.consultationOnly;
-  const headlinePrice = consultOnly ? D.consultOnlyH : perGroup ? yen(first.perPerson) : exp.price;
+  const headlinePrice = consultOnly ? D.consultOnlyH : perGroup ? yen(first.perPerson) : pricing.visitRates ? [D.fromPrice,exp.price].filter(Boolean).join(" ")+(D.fromSuffix??"") : exp.price;
   const headlineCondition = consultOnly ? D.consultOnlyPrice : perGroup ? D.totalForParty(yen(first.total), first.party) : T.perPersonUnit;
   const plans = pricing.plans ?? [];
   const eg = pricing.extraGuest;
@@ -256,7 +264,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
     cancellationText: cancellation, cancellationTiers: exp.cancellationTiers,
     minGuests: exp.partySize?.min ?? 1,
     defaultGuests: exp.slug === "kohgen-ueno-incense" ? 1 : undefined,
-    listedMax: provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
+    listedMax: pricing.visitRates ? pricing.rows.length : provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
     maxGuests: exp.partySize?.max,
     dates: avail?.dates, interpreter: exp.interpreter,
     studentRate: exp.slug === "kohgen-ueno-incense" ? { label: kohgenDetails[lang].studentLabel, price: 8250 } : undefined,
