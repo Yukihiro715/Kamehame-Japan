@@ -1,3 +1,4 @@
+import {pairs} from "@/lib/venue-format"
 import {images,type Publication} from "@/lib/venue-publications"
 import {Gallery} from "./gallery"
 import type {Lang} from "@/lib/i18n"
@@ -22,12 +23,12 @@ export function VenueDetail({record:r,lang,full}:{record:Publication;lang:Lang;f
  {full&&<p style={{marginBottom:18}}>{f.tagline}</p>}
  {(full||r.design)&& (layout==='grid'?<div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>{photos.map((p,i)=><img key={i} {...p} style={{gridColumn:i?'auto':'1 / -1',width:'100%',aspectRatio:i?'4/3':'2/1',objectFit:'cover',borderRadius:10}}/>)}</div>:<Gallery photos={photos} lang={lang} note={f.photoNote}/>)}
  {[...blocks.slice(start),...blocks.slice(0,start)].map(([key,title,keys])=>{
-  const fields=keys.filter(k=>f[k]&&(full||r.design||r.changed.includes(k)))
+  const fields=keys.filter(k=>f[k]&&(full||k!=="faq")&&(full||r.design||r.changed.includes(k)))
   if(!fields.length&&!full)return null
   return <section key={key} style={{marginTop:30,borderTop:'1px solid '+ink,paddingTop:18}}>
    <h2 style={{fontFamily:style==='premium'||style==='food'?'serif':'inherit',fontSize:24,marginBottom:12}}>{title}</h2>
    {key==='plan'&&full&&<><p>{f.min} – {f.max} {ja?'名':'guests'}</p>{f.quote==='yes'?(ja?'要見積もり':'On request'):[0,1,2,3,4].map(i=>f['amount'+i]&&<p key={i}><b>{f['label'+i]}　¥{Number(f['amount'+i]).toLocaleString('en-US')}</b> / {f['unit'+i]==='group'?(ja?'組':'group'):(ja?'名':'guest')}</p>)}</>}
-   {fields.map(k=><div key={k} style={{marginTop:16,whiteSpace:'pre-line'}}><b>{labels[k]}</b><p>{f[k]}</p></div>)}
+   {fields.map(k=><div key={k} style={{marginTop:16,whiteSpace:'pre-line'}}><b>{labels[k]}</b>{k==="faq"?pairs(f[k]).map(({q,a},i)=><div key={i}><b>Q. {q}</b><p>A. {a}</p></div>):<p>{f[k]}</p>}</div>)}
   </section>
  })}
  </div>
