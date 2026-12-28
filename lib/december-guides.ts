@@ -4,6 +4,7 @@ export const DECEMBER_GUIDES: Article[] = [
   {
     slug: "lost-and-found-tokyo",
     date: "2026-12-16",
+    updated: "2026-12-28",
     minutes: 12,
     experiences: [],
     img: "/images/journal/lost-hero-en.png",
@@ -11,7 +12,7 @@ export const DECEMBER_GUIDES: Article[] = [
     relatedArticles: ["shinkansen-luggage-rules","nihonbashi-tokyo-half-day-itinerary","when-to-visit-seasons"],
     copy: {
       ja: {
-        title: "東京で忘れ物・落とし物をしたら？電車・タクシー・空港での探し方と便利な「find chat」の使い方",
+        title: "東京の落とし物はどこに連絡？JR・地下鉄・タクシー・空港の窓口とfind chat",
         description: "東京で財布、スマホ、荷物をなくしたらどうする？JR・地下鉄・タクシー・羽田空港への問い合わせ方法、find chatの使い方、交番への届け出、帰国後の受け取りまで解説します。",
         standfirst: "東京で荷物をなくしたら、心当たりのある駅や施設に連絡しましょう。複数の場所が候補にある場合は「find chat」を使って、対応する鉄道会社や商業施設へまとめて問い合わせることができます。街中で落とした場合や場所が分からない場合は、警察署や交番にも届け出てください。",
         alt: "東京の駅とスーツケース、財布、スマートフォンのイラスト",
@@ -251,7 +252,7 @@ export const DECEMBER_GUIDES: Article[] = [
         ],
       },
       en: {
-        title: "Lost Something in Tokyo? How to Use Japan’s Lost and Found System and find chat",
+        title: "Tokyo Lost and Found: Who to Contact for Trains, Taxis and Airports",
         description: "Lost your wallet, phone or luggage in Tokyo? Contact JR, the subway, taxis or Haneda Airport, use find chat, file a police report and arrange collection after leaving Japan.",
         standfirst: "If you lose something in Tokyo, contact the station or venue where you may have left it. Use find chat to ask several participating railways and shopping centres at once. If you dropped it in the street or are unsure where, also report it to a police station or koban.",
         alt: "Illustration of a Tokyo station, suitcase, wallet and phone",
@@ -1921,6 +1922,7 @@ export const DECEMBER_GUIDES: Article[] = [
   {
     slug: "shinkansen-luggage-rules",
     date: "2026-12-15",
+    updated: "2026-12-28",
     minutes: 8,
     experiences: [],
     img: "/images/journal/rail-size-en.png",
@@ -1928,7 +1930,8 @@ export const DECEMBER_GUIDES: Article[] = [
     relatedArticles: ["when-to-visit-seasons","tatami-rooms-what-to-know","renting-golf-clubs-shoes-japan"],
     copy: {
       ja: {
-        title: "新幹線にスーツケースは持ち込める？160cmのルール・予約方法・満席時の対処法",
+        title: "新幹線の荷物は160cm以下なら予約不要？東海道・山陽・九州新幹線のルールと満席時の対処法",
+        description: "通常のスーツケースは3辺合計160cm以下なら荷物の事前予約は不要。160cm超〜250cmの座席予約、満席時の対処法と例外を解説します。",
         standfirst: "東京から京都・大阪・広島・博多方面へ新幹線で移動する場合、一般的なスーツケースは3辺の合計が160cm以下であれば、荷物のための事前予約は不要です。160cmを超え250cm以内の場合は、原則として「特大荷物スペースつき座席」を予約する必要があります。",
         alt: "新幹線の荷物は160cmまで？ · 160 cm / 161 cm",
         body: [
@@ -2090,7 +2093,8 @@ export const DECEMBER_GUIDES: Article[] = [
         ],
       },
       en: {
-        title: "Shinkansen Luggage Rules: Do You Need a Reservation for a 160 cm Suitcase? How to Book and What If Seats Sell Out",
+        title: "Shinkansen Luggage: When to Reserve a Seat for Bags Over 160 cm",
+        description: "Taking the Tokaido, Sanyo or Kyushu Shinkansen? Check the three dimensions of your suitcase, when to book oversized baggage space and what to do if seats sell out.",
         standfirst: "On the Shinkansen from Tokyo towards Kyoto, Osaka, Hiroshima or Hakata, a standard suitcase measuring up to 160 cm in total needs no luggage reservation. Over 160 cm and up to 250 cm, generally book a seat with an oversized baggage area.",
         alt: "Shinkansen luggage over 160 cm · 160 cm / 161 cm",
         body: [
