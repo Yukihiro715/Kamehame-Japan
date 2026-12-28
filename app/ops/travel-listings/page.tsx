@@ -1,5 +1,6 @@
 "use client"
 import {usePortal} from "@/components/portal/shell"
+import News from "./News"
 import Travel from "./Travel"
 async function api(action:string,args:object={}){
  const res=await fetch("/api/creator-office",{method:"POST",headers:{"Content-Type":"application/json","x-kh-portal":"1"},body:JSON.stringify({...args,action})})
@@ -8,5 +9,5 @@ async function api(action:string,args:object={}){
 }
 export default function Page(){
  const {me}=usePortal()
- return !me.demo&&me.roles?.includes("ops_admin")?<Travel ops api={api}/>:<p>運営管理者のみ閲覧できます。</p>
+ return !me.demo&&me.roles?.includes("ops_admin")?<><News api={api}/><Travel ops api={api}/></>:<p>運営管理者のみ閲覧できます。</p>
 }

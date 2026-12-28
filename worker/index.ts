@@ -1,7 +1,8 @@
+import { recordView, syncMetrics } from "../lib/portal/listing-metrics";
 import { runOutreach, type OutreachEnv } from "../lib/portal/creator-sync";
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
 import { koreanIndexablePath } from "../lib/korean-indexing";
-import { translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
+import { office, translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import { syncLedger } from "../lib/business/ledger-sync";
@@ -310,6 +311,7 @@ const worker = {
     }
     const res = await handler.fetch(req, env, ctx);
     const out = withSecurityHeaders(closeDocumentLast(res));
+    if(env.KH_ENV!=="staging" && isD1Like(env.DB) && lang)ctx.waitUntil(recordView(d1Db(env.DB),request,out).catch(()=>console.error("View count unavailable")));
     if (portalArea || siteGolfPage) out.headers.set("cache-control", "no-store");
     if ((lang === "ko" && !koreanIndexablePath(url.pathname)) || portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
@@ -323,6 +325,7 @@ const scheduled = {
     if (env.KH_ENV!=="staging" && isD1Like(env.DB) && env.CREATOR_SHEET_ID) {
       ctx.waitUntil(runOutreach(d1Db(env.DB),env).catch(()=>console.error("Creator sheet sync unavailable")));
     }
+    if(env.KH_ENV!=="staging" && isD1Like(env.DB))ctx.waitUntil(syncMetrics(d1Db(env.DB),office).catch(()=>console.error("Listing metrics unavailable")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.AI)ctx.waitUntil(translateOffers(d1Db(env.DB),env.AI).catch(()=>console.error("Offer translation unavailable")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB))ctx.waitUntil(deliverCreatorMail(d1Db(env.DB),env).catch(()=>console.error("Creator review email failed")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.SLACK_WEBHOOK_URL){
