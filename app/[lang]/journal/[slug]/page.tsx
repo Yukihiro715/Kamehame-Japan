@@ -1,3 +1,5 @@
+import { JournalTracking } from "@/components/site/journal-tracking";
+import { ownAggregateFor } from "@/lib/published-reviews";
 import { ArticleDiagram, Contents } from "@/components/site/journal-ui";
 import styles from "@/components/site/journal-ui.module.css";
 import { journalInfo, labels, suggestions } from "@/lib/journal-cards";
@@ -124,7 +126,7 @@ export default async function ArticlePage({ params }: Props) {
       const group: {question: string; answers: string[]} = questions.get(answerIndex) ?? {question: subheading, answers: []};
       group.answers.push(item);
       questions.set(answerIndex, group);
-      if (article.slug === "kyoto-geisha-dinner-with-kids" || article.slug === "tokyo-private-onsen-day-use-nerima") answerIndex = undefined;
+      if (article.slug === "kyoto-knife-making-workshop-arashiyama" || article.slug === "kyoto-geisha-dinner-with-kids" || article.slug === "tokyo-private-onsen-day-use-nerima") answerIndex = undefined;
       isAnswer = true;
     } else if (!subheading && faqTitle.test(section)) {
       // Older guides keep a question and an answer in one paragraph.
@@ -142,6 +144,24 @@ export default async function ArticlePage({ params }: Props) {
     .map((s) => experiences.find((e) => e.slug === s))
     .filter((e): e is NonNullable<typeof e> => Boolean(e));
 
+  const action = {ja:"希望日時・料金を確認する",en:"Check dates and prices",es:"Consultar fechas y precios",fr:"Voir les dates et tarifs",ko:"희망 날짜와 요금 확인","zh-tw":"查看日期與費用"}[lang];
+  const bookingCard = (e: (typeof experiences)[number], label = action, href = `/${lang}/${e.city}/${e.slug}/`) => {
+    const rating = ownAggregateFor(e.slug);
+    const price = listPrice(e, lang);
+    return (
+      <Link className="article-cta-card" href={href} style={{overflowWrap:"anywhere"}}>
+                    <img src={e.img} alt={e.alt} loading="lazy" />
+                    <span className="article-cta-copy">
+                      <b>{e.title}</b>
+                      <small>{e.duration} · {e.area}</small>
+                      <em>{T.from} {price.price} {price.unit === "group" ? T.perGroupShort : T.perPerson}{price.party ? ` · ${price.party}` : ""}</em>
+                      {rating && <small>★ {rating.average} / 5 ({rating.count})</small>}
+                      <span className="underlined-link" style={{display:"block",marginTop:6,fontSize:14}}>{label}</span>
+                    </span>
+                    <ArrowRight className="article-cta-arrow" size={20} />
+                  </Link>
+    );
+  };
   const compared = article.comparison ? catalogFor("en").experiences
     .filter(e => e.category === article.comparison!.category && (!article.comparison!.city || e.city === article.comparison!.city))
     .map(e => ({ ...(experiences.find(local => local.slug === e.slug) ?? e), contentLang: experiences.some(local => local.slug === e.slug) ? lang : "en" as const })) : [];
@@ -177,6 +197,7 @@ export default async function ArticlePage({ params }: Props) {
 
       <div className="prose-layout">
         <article className="detail-main">
+          <JournalTracking slug={slug} lang={lang} products={experiences.map(e => `/${lang}/${e.city}/${e.slug}`)} />
           <p className="journal-meta">{articleDate(article.date, lang)} · {T.readMinutes(article.minutes)}{article.updated && <> · {updatedLabel} <time dateTime={article.updated}>{articleDate(article.updated, lang)}</time></>}</p>
           <p className="journal-byline">{J.by} <Link href={`/${lang}/about/`}>{author}</Link>{isGolf && <> · {J.planningNotes}</>}</p>
           <h1>{c.title}</h1>
@@ -248,6 +269,16 @@ export default async function ArticlePage({ params }: Props) {
                   ))}
                 </div>
               );
+              if (block.type === "link" && !block.text && !sourceTitle.test(section)) {
+                const product = experiences.find(e => {
+                  const path = `/${lang}/${e.city}/${e.slug}/`;
+                  return block.href === path || block.href === SITE_ORIGIN + path;
+                });
+                const previous = body[i - 1];
+                if (product) return <div className="article-cta" key={i} data-journal-slot={previous && typeof previous !== "string" && previous.type === "table" ? "after_table" : "inline_card"}>
+                  {bookingCard(product, block.label, block.href)}
+                </div>;
+              }
               if (block.type === "link") return (
                 <p key={i} className={sourceTitle.test(section) ? styles.reference : "article-inline-link"}>
                   {block.text}{block.text && " "}<a href={block.href}>{block.label}</a>
@@ -303,20 +334,12 @@ export default async function ArticlePage({ params }: Props) {
 
           {article.editorial?.note && <aside className="article-editorial-note" aria-label={J.editorial}><b>{J.about}</b><p>{article.editorial.note}</p></aside>}
 
-          {!article.cta && related.length > 0 && (
+          {!article.cta && slug !== "kyoto-knife-making-workshop-arashiyama" && related.length > 0 && (
             <section className="prose-closing">
               <h2>{T.articleRelatedH}</h2>
               <div className="article-cta">
                 {related.map((e) => (
-                  <Link className="article-cta-card" key={e.slug} href={`/${lang}/${e.city}/${e.slug}/`}>
-                    <img src={e.img} alt={e.alt} loading="lazy" />
-                    <span className="article-cta-copy">
-                      <b>{e.title}</b>
-                      <small>{e.duration} · {e.area}</small>
-                      <em>{T.from} {listPrice(e, lang).price} {listPrice(e, lang).unit === "group" ? T.perGroupShort : T.perPerson}{listPrice(e, lang).party ? ` · ${listPrice(e, lang).party}` : ""}</em>
-                    </span>
-                    <ArrowRight className="article-cta-arrow" size={20} />
-                  </Link>
+                  <Fragment key={e.slug}>{bookingCard(e)}</Fragment>
                 ))}
               </div>
             </section>
