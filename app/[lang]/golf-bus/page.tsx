@@ -16,10 +16,9 @@ import { d1Db, isD1Like } from "@/lib/referral/db";
 import { isLang, LANGS } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 
-/** Shared Bus Golf Tours: a short "at a glance" strip, then the partner's
- *  published schedule on a calendar (one tax-inclusive price, free enquiry),
- *  then the full explanation (meeting points, the day, what the price covers,
- *  cancellation) and the FAQ. Shown on staging; on production only once
+/** Shared Bus Golf Tours: explain the trip and show verified guest reviews
+ *  before the calendar. Hero links let returning visitors skip to dates.
+ *  Shown on staging; on production only once
  *  GOLFPAQ_LIVE is set (docs/GOLFPAQ_BUS_TOURS.md). */
 interface Props { params: Promise<{ lang: string }> }
 
@@ -82,8 +81,6 @@ export default async function GolfBusPage({ params }: Props) {
           </div>
         </section>
 
-        <BusTours tours={tours} updatedAt={updatedAt} lang={lang} C={C} mobileFare={mobileFare} />
-
         <section className="gb-glance" aria-label={C.glanceH}>
           <div className="gb-wrap">
             <ul className="gb-glance-list">
@@ -93,15 +90,12 @@ export default async function GolfBusPage({ params }: Props) {
           </div>
         </section>
 
-        <div className="gb-wrap"><BusGuestReview lang={lang} tourFare={lowestOpenFare} /></div>
-
-
         <section className="gb-about" id="details" aria-labelledby="gb-about-h">
           <div className="gb-wrap">
             <h2 id="gb-about-h">{C.detailsH}</h2>
             <p className="gb-lede">{C.aboutLede}</p>
 
-            <details className="gb-detail" open>
+            <details className="gb-detail">
               <summary><MapPin size={20} /> {C.meetH}</summary>
               <div className="gb-detail-body">
                 <p>{C.meetLede}</p>
@@ -157,6 +151,10 @@ export default async function GolfBusPage({ params }: Props) {
             </details>
           </div>
         </section>
+
+        <div className="gb-wrap"><BusGuestReview lang={lang} tourFare={lowestOpenFare} /></div>
+
+        <BusTours tours={tours} updatedAt={updatedAt} lang={lang} C={C} mobileFare={mobileFare} />
 
         <section className="gb-steps" aria-labelledby="gb-steps-h">
           <div className="gb-wrap">

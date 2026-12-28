@@ -25,3 +25,23 @@
   .card { flex:1 1 0; scroll-snap-align:none; }
 }
 @media(max-width:600px) { .header { align-items:flex-end; gap:10px; } .controls { gap:5px; } .card { flex-basis:92%; padding:16px; } .top img { width:52px; height:52px; } .card blockquote { font-size:14px; } }
+
+/* Full reviews retain their original-language disclosure and photo gallery. */
+.full .rail {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-top: 16px;
+  padding-bottom: 12px;
+}
+.full .rail > article {
+  flex: 0 0 clamp(58%, 540px, 92%);
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+  overflow-wrap: anywhere;
+}
+.full .controls { display: flex; }
+@media (max-width: 600px) {
+  .full .header { flex-wrap: wrap; align-items: center; }
+  .full .header > div:first-child { flex: 1 1 210px; }
+}
