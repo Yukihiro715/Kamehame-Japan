@@ -1,3 +1,5 @@
+import {existingClass,pilot} from './catalog-import'
+import {syncMetrics} from './listing-metrics'
 import {listingNotice,type Confirmation} from './listing-notice'
 import {sendPortalMail,type PortalMailEnv} from "./mail";
 import type { SqlDb } from "../referral/db";
@@ -27,7 +29,15 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","hostAccounts","hostLaunch","hostSetup","hostAudit","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
+ if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","catalogImport","catalogSync","hostAccounts","hostLaunch","hostSetup","hostAudit","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
+ if(body.action==='catalogSync'){await syncMetrics(db,office);return reply({ok:true})}
+ if(body.action==='catalogImport'){
+  if(!Array.isArray(body.slugs)||!body.slugs.length||body.slugs.length>pilot.length||body.slugs.some(slug=>!pilot.includes(slug)))return reply({},400)
+  const saved=await office(db,{action:'catalogImport',owner:body.owner,note:body.note,actor:'ops:'+p.userId,products:body.slugs.map(existingClass)})
+  if(!saved.ok)return saved
+  const {imported}=await saved.json() as {imported:number}
+  try{await syncMetrics(db,office);return reply({imported,synced:true})}catch{return reply({imported,synced:false})}
+ }
  if(body.action==="brochureStats"){
    const query=String(body.query??"").trim().slice(0,160);
    const offset=Number(body.offset??0);
