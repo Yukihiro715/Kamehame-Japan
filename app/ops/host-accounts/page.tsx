@@ -2,7 +2,7 @@
 import {usePortal} from "@/components/portal/shell"
 import {useState,useEffect} from "react"
 import "./accounts.css"
-import Existing from './Existing'
+import Existing,{BindContact} from './Existing'
 type Account={id:number,email:string,facility:string,activated:number|null,enabled:number,version:number;matching?:number;source?:string;drafts?:number}
 async function api(action:string,args:object={}){
  const r=await fetch("/api/creator-office",{method:"POST",headers:{"Content-Type":"application/json","x-kh-portal":"1"},body:JSON.stringify({...args,action})})
@@ -24,7 +24,7 @@ function Accounts(){
  if(busy)return
  const row=list.find(r=>r.id===id)
  if(action==='hostIssue'&&!confirm(name+' 宛てのアカウントを発行し、'+email+' に招待を送信しますか？'))return
- if(action==='hostResend'&&!confirm(row?.email+' に招待を再送しますか？'))return
+ if(action==='hostResend'&&!confirm(row?.email+' に招待メールを送信しますか？'))return
  if(action==='plan'&&!confirm(row?.facility+(row?.matching?' の募集申請を停止して無料に戻しますか？':' の契約を確認し、募集申請を許可しますか？')+' 自動課金や請求は行いません。'))return
  if(action==='hostToggle'&&!confirm(row?.facility+' の利用を'+(row?.enabled?'停止':'再開')+'しますか？'))return
  if(action==='hostSetup'&&!confirm(row?.facility+'（'+row?.email+'）用の初回設定専用の仮パスワードを発行しますか？48時間以内に1度だけ使用できます。再発行すると前のものは無効になります。'))return
@@ -63,15 +63,16 @@ function Accounts(){
  <div className="panel"><h2>施設一覧（{list.length}）</h2><input type="search" aria-label="施設検索" placeholder="施設名・メール・自己登録・契約中で検索" value={query} onChange={e=>Q(e.target.value)}/><button disabled={busy} onClick={()=>run('hostAccounts')}>更新</button></div>
  {secret&&<div className="panel" role="status" style={{position:'fixed',zIndex:9999,left:'50%',top:'35%',transform:'translateX(-50%)',width:'min(440px,92vw)',background:'white',padding:24,boxShadow:'0 6px 48px #0003',overflowWrap:'anywhere'}}><h2>初回設定専用 · 48時間有効</h2><p>ID　{secret.email}</p><p>仮パスワード</p><code style={{userSelect:'all'}}>{secret.code}</code><p>担当者に別経路でお渡しください。メール送信はありません。2分後または閉じると再表示できません。</p><button onClick={()=>show(null)}>閉じる</button></div>}
  <p role="status">{busy?'処理中…':info}</p>
- {shown.map(r=><div className="panel" key={r.id}><b>{r.facility}</b>　{!r.enabled?'利用停止中':r.version?'登録済み':r.activated?'初期設定中':'招待中'}<p>{r.email}</p>
- <p>{r.source==='self'?'自己登録':'招待'}　{r.matching?'マッチング契約中':'無料'}　下書き {r.drafts??0}件</p>
+ {shown.map(r=><div className="panel" key={r.id}><b>{r.facility}</b>　{!r.enabled?'利用停止中':r.version?'登録済み':r.activated?'初期設定中':r.email.startsWith('pending:')?'担当者未設定':'初回ログイン待ち'}<p>{r.email.startsWith('pending:')?'運営のみ':r.email}</p>
+ {r.email.startsWith('pending:')&&!!r.enabled&&<BindContact api={api} id={r.id} reload={()=>void run('hostAccounts')}/>}
+ <p>{r.source==='self'?'自己登録':'運営登録'}　{r.matching?'マッチング契約中':'無料'}　下書き {r.drafts??0}件</p>
  {!!r.enabled&&<button disabled={busy} onClick={()=>run('hostLaunch',r.id)}>代理ログイン</button>}
- {!!r.enabled&&!r.activated&&r.source==='invite'&&<button disabled={busy} onClick={()=>run('hostSetup',r.id)}>仮パスワード発行</button>}
+ {!!r.enabled&&!r.email.startsWith("pending:")&&!r.activated&&r.source==='invite'&&<button disabled={busy} onClick={()=>run('hostSetup',r.id)}>仮パスワード発行</button>}
  <button disabled={busy} onClick={()=>run('hostAudit',r.id)}>{history?.id===r.id?'履歴を閉じる':'操作履歴'}</button>
  {history?.id===r.id&&<div><b>代理操作と初回設定（直近50件）</b>{!history.rows.length&&<p>操作履歴はありません。</p>}{history.rows.map((event,i)=><p key={i}>{new Date(event.created*1000).toLocaleString('ja-JP')}　{event.actor}　{labels[event.action]||event.action}　{event.status===200?'完了':event.status?'失敗':'未完了'} {event.target}</p>)}</div>}
  {!!r.enabled&&r.matching!=null&&<button disabled={busy} onClick={()=>run('plan',r.id)}>{r.matching?'無料に戻す':'契約確認・募集を許可'}</button>}
  {!!r.version&&<button disabled={busy} onClick={()=>run('hostProfile',r.id)}>{profile?.id===r.id?'閉じる':'施設情報'}</button>}
- {!!r.enabled&&!r.activated&&r.source!=="self"&&<button disabled={busy} onClick={()=>run('hostResend',r.id)}>招待を再送</button>}
+ {!!r.enabled&&!r.email.startsWith("pending:")&&!r.activated&&r.source!=="self"&&<button disabled={busy} onClick={()=>run('hostResend',r.id)}>招待を再送</button>}
  <button disabled={busy} onClick={()=>run('hostToggle',r.id)}>{r.enabled?'利用停止':'利用再開'}</button>
  {profile?.id===r.id&&<div>{Object.entries({facility:'施設名',company:'法人名',contact:'担当者',phone:'電話番号',area:'エリア',address:'所在地',map:'地図',web:'サイト',social:'SNS',hours:'営業時間',closed:'定休日',languages:'対応言語'}).map(([k,n])=>profile.data[k]&&<p key={k}>{n}　{profile.data[k]}</p>)}{['logo','cover'].map(k=>profile.data[k]&&<img key={k} alt={k} src={profile.data[k]} width={160}/>)}</div>}</div>)}</div>
 }

@@ -50,12 +50,30 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
   setRow(r);setItem(d);setFields(d.fields);setNote('');setUrl('');change(false);message('')
   window.scrollTo(0,0)
  }
+ const [reuse,choose]=useState(''),[copyKeys,keys]=useState<string[]>([])
+ const bundles=[
+  [t('対応言語','Languages'),'languages'],
+  [t('エリア・集合場所・バリアフリー','Area, meeting point and access'),'area','access','barrierFree'],
+  [t('開催日時・予約締切','Schedule and deadline'),'schedule','cutoff'],
+  [t('キャンセル条件','Cancellation policy'),'cancellation'],
+  [t('予約の流れ','Booking process'),'bookingFlow'],
+  [t('ジャンル・参加条件','Category and eligibility'),'category','capacity'],
+ ]
+ async function reuseListing(r:Row){
+  const d=await call('travelGet',{host:r.host,entry:r.id})
+  const base=d.published||d.fields
+  const values=Object.fromEntries(bundles.filter(([,key])=>copyKeys.includes(key)).flatMap(([, ...props])=>props.filter(k=>base[k]).map(k=>[k,base[k]])))
+  if(!Object.keys(values).length)throw Error(t('選択した項目は未入力です。','No values to copy.'))
+  open({...r,title:'',stage:'draft',id:crypto.randomUUID(),url:undefined},{stage:'draft',revision:0,note:'',fields:values})
+  change(true);choose('')
+ }
  function create(){
   const h=accounts.find(x=>x.id===selected)
   open({host:selected,id:crypto.randomUUID(),title:'',facility:h?.facility||'',email:h?.email||'',enabled:1,stage:'draft'},{stage:'draft',revision:0,note:'',fields:{}})
  }
  async function write(action:string){
   if(!row||!item)return
+  if(ops&&action==='travelSubmit'&&row.email.startsWith('pending:')){message('先に施設アカウントで担当者メールを登録してください。');return}
   if(action==='travelSubmit'&&!confirm(ops?'この原稿を施設確認待ちにして、'+row.email+' に確認メールを送信しますか？':t('この内容を確認し、掲載審査を申請しますか？','Confirm this content and submit for review?')))return
   if(action==='travelApprove'&&!confirm('施設が確認したこの版を承認しますか？ 公開サイトへの反映は別途必要です。'))return
   await run(async()=>{
@@ -74,19 +92,25 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
   {!row&&<p>{ops?'「施設確認待ちにしてメールを送信」を押すと、登録担当者に原稿の確認用リンクが届きます。下書き保存では送信されません。承認後に多言語ページを制作・公開し、公開URLを記録します。':' '}{!ops&&t('KAMEHAME JAPANで旅行者に販売する体験を登録します。掲載無料、予約成立時の手数料は20%です。インフルエンサー募集の契約は不要です。','List experiences for travelers on KAMEHAME JAPAN. Listings are free with a 20% commission on confirmed bookings. No creator plan required.')}</p>}
   <fieldset disabled={busy}>
   {!row||!item?<section className="panel">
-   {ops&&<label>代理入稿する施設<select value={selected} onChange={e=>select(Number(e.target.value))}><option value={0}>施設を選択</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.facility}（{a.email}）</option>)}</select></label>}
+   {ops&&<label>代理入稿する施設<select value={selected} onChange={e=>select(Number(e.target.value))}><option value={0}>施設を選択</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.facility}（{a.email.startsWith('pending:')?'連絡先未設定':a.email}）</option>)}</select></label>}
    <div className="kt-actions"><button className="hprimary" disabled={ops&&!selected} onClick={create}>{ops?'代理で新規登録':t('＋ 体験を登録','＋ New listing')}</button>
     <button onClick={()=>run(refresh)}>{t('更新','Refresh')}</button>{back&&<button onClick={back}>{t('施設管理に戻る','Dashboard')}</button>}</div>
    {!rows.length&&!busy&&!msg&&<p>{t('登録された体験はありません。','No listings yet.')}</p>}
    {rows.map(r=><article key={r.id}>
-    {ops&&<p>{r.facility} · {r.email}</p>}
+    {ops&&<p>{r.facility} · {r.email.startsWith('pending:')?'連絡先未設定':r.email}</p>}
     <strong>{r.title}</strong><p>{status[r.stage]} {r.url&&r.stage!=='live'&&t('（旧版を公開中）','(Previous version live)')}</p>
     <button disabled={!r.enabled} onClick={()=>run(async()=>open(r,await call('travelGet',{host:r.host,entry:r.id})))}>{!r.enabled?'利用停止中':r.stage==='confirm'&&!ops?t('内容を確認','Review details'):t('詳細・編集','View / edit')}</button>
+    {!!r.enabled&&<button aria-expanded={reuse===r.id} onClick={()=>{choose(reuse===r.id?'':r.id);keys(['languages'])}}>{t('共通項目を使って新規登録','Reuse details')}</button>}
+    {reuse===r.id&&<div style={{width:'100%',paddingBlock:12}}>
+     <p>{t('引き継ぐ項目を選んでください。公開中の版があればそちらを使用します。料金・写真は引き継がず、元の体験も変わりません。','Choose details from the published version if available. Prices and photos stay separate. The original stays unchanged.')}</p>
+     {bundles.map(([label,key])=><label key={key} style={{display:'flex',alignItems:'center',gap:10,minHeight:44}}><input type="checkbox" style={{width:20,height:20,minHeight:20,margin:0}} checked={copyKeys.includes(key)} onChange={e=>keys(e.target.checked?[...copyKeys,key]:copyKeys.filter(k=>k!==key))}/>{label}</label>)}
+     <button className="hprimary" disabled={!copyKeys.length} onClick={()=>run(()=>reuseListing(r))}>{t('選んだ項目で作成','Create with selected details')}</button>
+    </div>}
    </article>)}
    {offset>0&&<button onClick={()=>run(()=>list(offset-50))}>{t('前へ','Previous')}</button>}
    {more&&<button onClick={()=>run(()=>list(offset+50))}>{t('次へ','Next')}</button>}
   </section>:<section className="le-shell">
-   {ops&&<p><b>{row.facility}</b>　{row.email}</p>}
+   {ops&&<p><b>{row.facility}</b>　{row.email.startsWith('pending:')?'連絡先未設定':row.email}</p>}
    {item.note&&<p role="alert">{t('修正依頼','Changes requested')}　{item.note}</p>}
    {item.url&&<details><summary>{t('公開中の版を確認','Published version')}</summary><a href={item.url} target="_blank" rel="noreferrer">{item.url}</a>{item.published&&<ListingPreview f={item.published} t={t}/>}</details>}
    {locked&&<p>{t('運営が審査しています。','In review')}</p>}
