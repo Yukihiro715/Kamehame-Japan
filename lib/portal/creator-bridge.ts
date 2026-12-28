@@ -29,7 +29,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","catalogImport","catalogBind","catalogSync","hostAccounts","hostLaunch","hostSetup","hostAudit","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
+ if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","catalogImport","catalogBind","catalogSync","hostAccounts","hostLaunch","hostSetup","hostAudit","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelDesign","travelRestore","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
  if(body.action==='catalogSync'){const reconciled=await office(db,{action:'catalogReconcile',actor:'ops:'+p.userId});if(!reconciled.ok)return reconciled;await syncMetrics(db,office);return reply({ok:true})}
  if(body.action==='catalogImport'){
   const slugs=body.slugs
@@ -186,4 +186,19 @@ export async function readCreatorRoster(db: SqlDb) {
     roster.push(...page);
   }
   return roster;
+}
+
+export async function notifyListings(db:SqlDb,url:string){
+ if(!url.startsWith("https://hooks.slack.com/services/"))return
+ for(let i=0;i<5;i++){
+  const job=await office(db,{action:"listingClaim",actor:"scheduler"})
+  if(!job.ok)throw Error("listing claim")
+  const {lease,event:e}=await job.json() as {lease:string;event?:{entry:string;facility:string;kind:string;summary:string;url?:string}}
+  if(!e)return
+  const links=[{type:"button",text:{type:"plain_text",text:"事業管理画面"},url:"https://console.kamehame-japan.com/ops/travel-listings/#"+e.entry}]
+  if(e.url)links.push({type:"button",text:{type:"plain_text",text:"公開ページ"},url:e.url})
+  const sent=await fetch(url,{method:"POST",redirect:"manual",headers:{"content-type":"application/json"},body:JSON.stringify({text:"サイト掲載 · "+e.kind,blocks:[{type:"section",text:{type:"plain_text",text:[e.kind,e.facility,e.summary].join("\n")}},{type:"actions",elements:links}],unfurl_links:false,unfurl_media:false}),signal:AbortSignal.timeout(7000)})
+  if(!sent.ok||(await sent.text()).trim()!=="ok")throw Error("listing delivery")
+  if(!(await office(db,{action:"listingAck",actor:"scheduler",lease})).ok)throw Error("listing ack")
+ }
 }

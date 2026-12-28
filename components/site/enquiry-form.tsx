@@ -37,7 +37,7 @@ const fmtDate = (iso: string, lang: Lang) =>
  *  see golf-request-form.tsx.) */
 export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "page" }: {
   kind: EnquiryKind; lang: Lang; fallbackEmail: string;
-  experience?: { slug: string; title: string; href?: string };
+  experience?: { slug: string; title: string; href?: string; revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
   variant?: "page" | "card";
 }) {
   const T = t(lang);
@@ -293,15 +293,16 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           </label>
         </div>
       )}
+      {experience?.revision&&<><input type="hidden" name="listingRevision" value={experience.revision}/>{!!experience.rates?.length&&<label className="form-row"><span>{lang==="ja"?"料金区分":"Rate"}</span><select name="listingRate" required>{experience.rates.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}</>}
       {!trade && !b && (
         <div className="form-row two">
           <label>
             <span>{F.dates}</span>
-            <input name="dates" type="text" placeholder={F.datesHint} maxLength={120} />
+            <input name="dates" required={!!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
           </label>
           <label>
             <span>{F.party}</span>
-            <input name="party" type="text" placeholder={F.partyHint} maxLength={60} />
+            <input name="party" min={experience?.min} max={experience?.max} required={!!experience?.revision} type={experience?.revision?"number":"text"} placeholder={F.partyHint} maxLength={60} />
           </label>
         </div>
       )}

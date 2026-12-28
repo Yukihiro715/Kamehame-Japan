@@ -1,3 +1,4 @@
+import {applyListing,bySlug,cards,publications} from "@/lib/venue-publications"
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, CalendarDays, Clock3, Flame, MapPin, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -436,7 +437,11 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
   const C = COPY[lang];
   const T = t(lang);
   const SP = supportCopy(lang);
-  const { cities, categories, experiences } = catalogFor(lang);
+  const changes=await publications()
+  const { cities, categories, experiences:original } = catalogFor(lang);
+  const experiences=original.filter(e=>!bySlug(changes,e.slug)?.paused).map(e=>applyListing(e,bySlug(changes,e.slug)))
+  popular=popular.filter(e=>!bySlug(changes,e.slug)?.paused).map(e=>e.kind==="experience"?{...e,experience:applyListing(e.experience,bySlug(changes,e.slug))}:e)
+
   const p = (path: string) => `/${lang}${path}`;
   // catalogFor() already withholds placeholders; the filter only matters
   // once they are published again and cards must carry "Coming soon".
@@ -449,7 +454,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
   const busShown = popular.some((e) => e.kind === "bus");
   const rest = live.filter((e) => !popularSlugs.has(e.slug));
   // The same compact cards as the listing pages (components/site/listing-card.tsx), six of them, skipping the popular row and the campaign card.
-  const featuredCards = (getCollection("experiences", lang)?.items ?? []).filter((i) => i.slug !== "ofukuro-dinner" && !popularSlugs.has(i.slug)).slice(0, 6);
+  const featuredCards = cards(getCollection("experiences", lang)?.items ?? [],changes,lang,true).filter((i) => i.slug !== "ofukuro-dinner" && !popularSlugs.has(i.slug)).slice(0, 6);
   const golfRating = solo?.slug === PRIVATE_GOLF_EXPERIENCE || featuredCards.some(i => i.slug === PRIVATE_GOLF_EXPERIENCE) ? verifiedGolfAggregate(await verifiedPrivateGolfReviews()) : null;
   const heroHref = p("/experiences/");
   const heroCta = C.heroCta;

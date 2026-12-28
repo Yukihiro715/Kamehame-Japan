@@ -1,3 +1,5 @@
+import {publications,applyListing,manual} from "@/lib/venue-publications"
+import {VenueDetail} from "@/components/site/venue-detail"
 import { kohgenCalendar, kohgenDetails } from "@/lib/kohgen-workshop";
 import { ExperienceFacts } from "@/components/site/experience-facts";
 import { experienceJsonLd } from "@/lib/experience-seo";
@@ -88,7 +90,11 @@ function resolve(lang: Lang, collection: string, slug: string): { exp?: Experien
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, collection, slug } = await params;
   if (!isLang(lang)) return {};
-  const { exp, tour } = resolve(lang, collection, slug);
+  const row=(await publications()).find(r=>r.path===collection+'/'+slug)
+  if(row?.paused)notFound()
+  const { exp:base, tour } = resolve(lang, collection, slug);
+  const exp=base&&applyListing(base,row);
+  if(row&&manual(row))return {title:row.fields.title+" | KAMEHAME JAPAN",description:row.fields.tagline,openGraph:{images:[row.fields.image0]}}
   const item = exp ?? tour;
   if (!item) return {};
   if (exp && isPreview(exp)) return { title: `${exp.title} | KAMEHAME JAPAN`, robots: { index: false, follow: false } };
@@ -178,8 +184,22 @@ function PriceTable({ pricing, D, perGroup, lang }: { pricing: PricingView; D: R
 export default async function DetailPage({ params }: Props) {
   const { lang, collection, slug } = await params;
   if (!isLang(lang)) notFound();
-  const { exp, tour } = resolve(lang, collection, slug);
+  const row=(await publications()).find(r=>r.path===collection+'/'+slug)
+  if(row?.paused)notFound()
+  const { exp:base, tour } = resolve(lang, collection, slug);
+  const exp=base&&applyListing(base,row);
+  if(row&&manual(row)&&slug!=="mt-fuji-golf-day"){
+    const f=row.fields
+    return <main className="subpage detail-page" lang={lang}>
+     <SiteHeader variant="solid" lang={lang}/>
+     <VenueDetail record={row} lang={lang} full/>
+     <section style={{maxWidth:760,margin:"40px auto",padding:20}} id="request-form">
+      <h2>{lang==="ja"?"空き状況・料金を問い合わせる":"Request availability and pricing"}</h2>
+      <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} experience={{slug,title:f.title,revision:row.revision,min:Number(f.min),max:Number(f.max),rates:[0,1,2,3,4].filter(i=>f["amount"+i]).map(i=>({id:i,label:f["label"+i]+" · ¥"+Number(f["amount"+i]).toLocaleString("en-US")}))}}/>
+     </section><SiteFooter lang={lang}/></main>
+  }
   if (!exp && !tour) notFound();
+  const extra=row&&(row.design||row.changed.some(k=>!['title','description','tagline','duration','durationText','languages','area','photoNote','includes','excludes'].includes(k)&&!k.startsWith('image'))||exp?.variants)?<VenueDetail record={row} lang={lang} full={false}/>:null
 
   if (tour) return <TourDetail tour={tour} lang={lang} />;
   if (exp!.variants) {
@@ -188,14 +208,14 @@ export default async function DetailPage({ params }: Props) {
     // The custom golf page points back to the shared-bus tours and the landing that compares the two, once those are live.
     const golfWays = exp!.slug === "mt-fuji-golf-day" && (await golfpaqEnabled());
     const golfReviews = exp!.slug === PRIVATE_GOLF_EXPERIENCE ? await verifiedPrivateGolfReviews() : undefined;
-    return <ClubRentalProvider enabled={clubRental}><VariantDetail exp={exp!} lang={lang} clubRental={clubRental} golfWays={golfWays} golfReviews={golfReviews} /></ClubRentalProvider>;
+    return <>{extra}<ClubRentalProvider enabled={clubRental}><VariantDetail exp={exp!} lang={lang} clubRental={clubRental} golfWays={golfWays} golfReviews={golfReviews} /></ClubRentalProvider></>;
   }
-  return <ExperienceDetail exp={exp!} lang={lang} />;
+  return <ExperienceDetail exp={exp!} lang={lang} extra={extra}/>;
 }
 
 const HIGHLIGHT_ICONS = { group: Users, chat: MessageCircle, interpreter: Languages, dance: Music, meal: Utensils, photo: Camera, spark: Sparkles, brush: Brush, car: Car, flag: Flag };
 
-async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) {
+async function ExperienceDetail({ exp, lang, extra }: { exp: Experience; lang: Lang; extra?:React.ReactNode }) {
   const T = t(lang);
   const D = T.detail;
   const preview = isPreview(exp);
@@ -301,6 +321,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
               {live && exp.perk && <span className="perk-badge">{exp.perk.badge}</span>}
             </HeroCarousel>
           </div>
+          {extra}
           <Gallery photos={photos} lang={lang} note={estimateOnly ? undefined : exp.galleryNote} />
           {/* the facts (city, length, group, language) sit under the photos, so the title leads straight to them */}
           <ul className="xp-conditions">

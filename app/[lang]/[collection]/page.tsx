@@ -1,3 +1,4 @@
+import {cards,publications} from "@/lib/venue-publications"
 import { serializeJsonLd } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -50,7 +51,7 @@ export default async function CollectionPage({ params }: Props) {
   const sportsOverview = collection === "sports" && lang === "en";
   const golfRating = data.items.some(i => i.slug === PRIVATE_GOLF_EXPERIENCE) ? verifiedGolfAggregate(await verifiedPrivateGolfReviews()) : null;
   const busTours = (collection === "golf" || collection === "sports") && await golfpaqEnabled();
-  const items = data.items.map(item => {
+  const items = cards(data.items,await publications(),lang,collection==="experiences").map(item => {
     const rated = withPrivateGolfRating(item, golfRating);
     if (!sportsOverview || !busTours || item.slug !== PRIVATE_GOLF_EXPERIENCE) return rated;
     return {
@@ -174,7 +175,7 @@ export default async function CollectionPage({ params }: Props) {
         </div>
       </section>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@graph": [faqJsonLd, { "@type": "ItemList", name: data.h1, itemListElement: data.items.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.title, url: new URL(item.href, "https://kamehame-japan.com").href })) }] }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@graph": [faqJsonLd, { "@type": "ItemList", name: data.h1, itemListElement: items.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.title, url: new URL(item.href, "https://kamehame-japan.com").href })) }] }) }} />
       <SiteFooter lang={lang} />
     </main>
   );
