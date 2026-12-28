@@ -34,10 +34,11 @@ function Accounts(){
  if(action==='hostSetup'&&row){const {code}=await api(action,{id});show({email:row.email,code});return}
  if(action==='hostLaunch'&&row){
    const {code}=await api(action,{id})
-   const form=document.createElement('form'),input=document.createElement('input')
-   form.action='https://admin.kamehame-japan.com/api/venue-access'
-   form.method='post';input.type='hidden';input.name='code';input.value=code
-   form.append(input);document.body.append(form);form.submit();form.remove();return
+   const start=await fetch('https://admin.kamehame-japan.com/api/venue-access',{method:'POST',credentials:'include',redirect:'error',body:new URLSearchParams({code})})
+   if(!start.ok)throw Error('代理ログインを開始できませんでした。施設の利用状態をご確認ください。')
+   const {key}=await start.json()
+   if(typeof key!=='string'||!(/^[a-f0-9]{32}$/).test(key))throw Error('代理セッションを取得できませんでした。')
+   location.assign('https://admin.kamehame-japan.com/?support='+key);return
  }
  if(action==='hostProfile'){P(profile?.id===id?null:{id:id!,data:await api(action,{id})});return}
  if(action!=='hostAccounts'){
