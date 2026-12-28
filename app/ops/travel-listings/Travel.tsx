@@ -3,8 +3,8 @@ import {useEffect,useState} from 'react'
 import './travel.css'
 import ListingEditor,{ListingPreview} from './ListingEditor'
 type Fields=Record<string,string>
-type Row={id:string;host:number;facility:string;email:string;title:string;stage:string;url?:string;enabled:number}
-type Detail={fields:Fields;revision:number;stage:string;note:string;published?:Fields;url?:string}
+type Row={paused?:number;photo?:string;id:string;host:number;facility:string;email:string;title:string;stage:string;url?:string;enabled:number}
+type Detail={design?:string;paused?:number;history?:{rev:number;title:string;created:number}[];fields:Fields;revision:number;stage:string;note:string;published?:Fields;url?:string}
 type Result=Detail & {mail?:string;items:Row[];more:boolean;rows:{id:number;facility:string;email:string;enabled:number}[]}
 type Props={initial?:string;api:(action:string,args?:object)=>Promise<unknown>;ops?:boolean;en?:boolean;changed?:(dirty:boolean)=>void;back?:()=>void}
 export default function Travel({initial,api,ops=false,en=false,changed,back}:Props){
@@ -12,6 +12,7 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
  const status:Fields={draft:t('下書き','Draft'),confirm:t('施設確認待ち','Venue confirmation needed'),review:t('審査中','In review'),returned:t('要修正','Changes requested'),approved:t('承認済み・公開準備中','Approved, awaiting publication'),live:t('公開中','Published')}
  const [rows,setRows]=useState<Row[]>([]),[accounts,setAccounts]=useState<Result['rows']>([])
  const [selected,select]=useState(0),[row,setRow]=useState<Row>(),[item,setItem]=useState<Detail>()
+ const [layout,setLayout]=useState<string[]>([])
  const [fields,setFields]=useState<Fields>({}),[note,setNote]=useState(''),[url,setUrl]=useState('')
  const [busy,setBusy]=useState(false),[msg,message]=useState(''),[dirty,setDirty]=useState(false)
  const [offset,page]=useState(0),[more,setMore]=useState(false)
@@ -44,10 +45,21 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
    cursor=rows[rows.length-1].id
   }
   setAccounts(all)
+  const id=location.hash.slice(1)
+  if(direct&&id){
+   let cursor=0
+   for(;;){
+    const result=await call('travelList',{cursor})
+    const r=result.items.find(i=>i.id===id)
+    if(r){open(r,await call('travelGet',{entry:id,host:r.host}));break}
+    if(!result.more)break
+    cursor+=50
+   }
+  }
  }
  useEffect(()=>{void run(()=>refresh(true))},[])
  function open(r:Row,d:Detail){
-  setRow(r);setItem(d);setFields(d.fields);setNote('');setUrl('');change(false);message('')
+  setRow(r);setItem(d);setFields(d.fields);setNote('');setUrl(d.url||'https://kamehame-japan.com/ja/experiences/venue-'+r.id+'/');setLayout((d.design||'standard:wide:story').split(':'));change(false);message('')
   window.scrollTo(0,0)
  }
  const [reuse,choose]=useState(''),[copyKeys,keys]=useState<string[]>([])
@@ -71,16 +83,16 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
   const h=accounts.find(x=>x.id===selected)
   open({host:selected,id:crypto.randomUUID(),title:'',facility:h?.facility||'',email:h?.email||'',enabled:1,stage:'draft'},{stage:'draft',revision:0,note:'',fields:{}})
  }
- async function write(action:string){
+ async function write(action:string,restore?:number){
   if(!row||!item)return
   if(ops&&action==='travelSubmit'&&row.email.startsWith('pending:')){message('先に施設アカウントで担当者メールを登録してください。');return}
   if(action==='travelSubmit'&&!confirm(ops?'この原稿を施設確認待ちにして、'+row.email+' に確認メールを送信しますか？':t('この内容を確認し、掲載審査を申請しますか？','Confirm this content and submit for review?')))return
-  if(action==='travelApprove'&&!confirm('施設が確認したこの版を承認しますか？ 公開サイトへの反映は別途必要です。'))return
+  if(action==='travelApprove'&&!confirm('施設が確認したこの版を承認しますか？ 次にデザインを選んで公開できます。'))return
   await run(async()=>{
-   const result=await call(action,{host:row.host,entry:row.id,revision:item.revision,fields:action==='travelSave'||action==='travelSubmit'?fields:undefined,note,url})
+   const result=await call(action,{host:row.host,entry:row.id,revision:item.revision,fields:action==='travelSave'||action==='travelSubmit'?fields:undefined,note,url,design:layout.join(":"),restore})
    change(false);setRow(undefined);setItem(undefined)
    await list()
-   if(result.stage==='confirm')message(result.mail==='sent'?'施設確認待ちにしました。確認メールの送信を受け付けました。':'施設確認待ちで保存しましたが、メールを送信できませんでした。詳細から再送してください。')
+   if(result.stage==='confirm'&&action==='travelSubmit')message(result.mail==='sent'?'施設確認待ちにしました。確認メールの送信を受け付けました。':'施設確認待ちで保存しましたが、メールを送信できませんでした。詳細から再送してください。')
    else message(status[result.stage]+t('として保存しました。',' · Saved.'))
    window.scrollTo(0,0)
   })
@@ -89,7 +101,7 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
 
  return <div className="kh-travel hsetup">
   <h1>{row&&!ops?t('旅行者向け無料掲載','Travel listing'):ops?'無料掲載の代理入稿・公開審査':t('旅行者向けの無料掲載','Free travel listings')}</h1>
-  {!row&&<p>{ops?'「施設確認待ちにしてメールを送信」を押すと、登録担当者に原稿の確認用リンクが届きます。下書き保存では送信されません。承認後に多言語ページを制作・公開し、公開URLを記録します。':' '}{!ops&&t('KAMEHAME JAPANで旅行者に販売する体験を登録します。掲載無料、予約成立時の手数料は20%です。インフルエンサー募集の契約は不要です。','List experiences for travelers on KAMEHAME JAPAN. Listings are free with a 20% commission on confirmed bookings. No creator plan required.')}</p>}
+  {!row&&<p>{ops?'「施設確認待ちにしてメールを送信」を押すと、登録担当者に原稿の確認用リンクが届きます。下書き保存では送信されません。承認後にデザインを選択して公開します。':' '}{!ops&&t('KAMEHAME JAPANで旅行者に販売する体験を登録します。掲載無料、予約成立時の手数料は20%です。インフルエンサー募集の契約は不要です。','List experiences for travelers on KAMEHAME JAPAN. Listings are free with a 20% commission on confirmed bookings. No creator plan required.')}</p>}
   <fieldset disabled={busy}>
   {!row||!item?<section className="panel">
    {ops&&<label>代理入稿する施設<select value={selected} onChange={e=>select(Number(e.target.value))}><option value={0}>施設を選択</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.facility}（{a.email.startsWith('pending:')?'連絡先未設定':a.email}）</option>)}</select></label>}
@@ -98,7 +110,7 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
    {!rows.length&&!busy&&!msg&&<p>{t('登録された体験はありません。','No listings yet.')}</p>}
    {rows.map(r=><article key={r.id}>
     {ops&&<p>{r.facility} · {r.email.startsWith('pending:')?'連絡先未設定':r.email}</p>}
-    <strong>{r.title}</strong><p>{status[r.stage]} {r.url&&r.stage!=='live'&&t('（旧版を公開中）','(Previous version live)')}</p>
+    {r.photo&&<img src={r.photo} alt="" width={84} height={64} style={{objectFit:'cover',borderRadius:10}}/>}<strong>{r.title}</strong><p>{r.paused?'公開停止中':status[r.stage]} {r.url&&!r.paused&&r.stage!=='live'&&t('（旧版を公開中）','(Previous version live)')}</p>
     <button disabled={!r.enabled} onClick={()=>run(async()=>open(r,await call('travelGet',{host:r.host,entry:r.id})))}>{!r.enabled?'利用停止中':r.stage==='confirm'&&!ops?t('内容を確認','Review details'):t('詳細・編集','View / edit')}</button>
     {!!r.enabled&&<button aria-expanded={reuse===r.id} onClick={()=>{choose(reuse===r.id?'':r.id);keys(['languages'])}}>{t('共通項目を使って新規登録','Reuse details')}</button>}
     {reuse===r.id&&<div style={{width:'100%',paddingBlock:12}}>
@@ -122,7 +134,13 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
    {ops&&item.stage==='review'&&<article><h2>公開審査</h2>{dirty&&<p>編集後は施設の再確認が必要です。</p>}
     <label>差し戻し理由<textarea maxLength={600} value={note} onChange={e=>setNote(e.target.value)}/></label>
     <div className="kt-actions"><button disabled={dirty||!note.trim()} onClick={()=>write('travelReturn')}>修正を依頼</button><button disabled={dirty} className="hprimary" onClick={()=>write('travelApprove')}>掲載を承認</button></div></article>}
-   {ops&&item.stage==='approved'&&<article><label>公開作業後に商品ページのURLを入力<input type="url" value={url} onChange={e=>setUrl(e.target.value)}/></label><button disabled={dirty||!url} onClick={()=>write('travelPublish')}>公開済みとして記録</button></article>}
+   {ops&&(item.url||item.stage==='approved')&&<article>
+    <h2>体験詳細のデザイン</h2>
+    {[[['standard','スタンダード'],['food','料理・飲食'],['premium','プレミアム'],['outdoor','アウトドア'],['custom','オーダーメイド']],[['wide','横長のメイン写真'],['grid','タイル表示']],[['story','紹介 → プラン → 条件'],['plan','プラン → 条件 → 紹介'],['terms','条件 → 紹介 → プラン']]].map((options,i)=><label key={i}>{['テンプレート','写真配置','セクション順'][i]}<select value={layout[i]} onChange={e=>setLayout(layout.map((x,n)=>n===i?e.target.value:x))}>{options.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>)}
+    <p>{url}</p>
+    <button disabled={dirty} className="hprimary" onClick={()=>confirm('この設定を旅行者向けページに反映しますか？')&&write(item.url?'travelDesign':'travelPublish')}>{item.url?'デザインを適用':'登録して公開'}</button>
+    {!!item.history?.length&&<><h3>公開履歴</h3>{item.history.map(h=><p key={h.rev}>{h.rev?'第'+h.rev+'版':'移行時の版'} · {h.title} <button disabled={dirty||item.stage!=='live'} onClick={()=>confirm('この版の内容とデザインに戻しますか？')&&write('travelRestore',h.rev)}>復元</button></p>)}</>}
+   </article>}
   </section>}
   </fieldset><p role="status">{busy?t('処理中…','Working…'):msg}</p>
  </div>

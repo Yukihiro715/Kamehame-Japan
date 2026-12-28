@@ -2,7 +2,7 @@ import { recordView, syncMetrics } from "../lib/portal/listing-metrics";
 import { runOutreach, type OutreachEnv } from "../lib/portal/creator-sync";
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
 import { koreanIndexablePath } from "../lib/korean-indexing";
-import { office, translateOffers, creatorOffice, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
+import { office, translateOffers, creatorOffice, notifyListings, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import { syncLedger } from "../lib/business/ledger-sync";
@@ -329,6 +329,7 @@ const scheduled = {
     if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.AI)ctx.waitUntil(translateOffers(d1Db(env.DB),env.AI).catch(()=>console.error("Offer translation unavailable")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB))ctx.waitUntil(deliverCreatorMail(d1Db(env.DB),env).catch(()=>console.error("Creator review email failed")));
     if(env.KH_ENV!=="staging" && isD1Like(env.DB) && env.SLACK_WEBHOOK_URL){
+      ctx.waitUntil(notifyListings(d1Db(env.DB),env.SLACK_WEBHOOK_URL).catch(()=>console.error("Listing notification failed")));
       ctx.waitUntil(notifyCreators(d1Db(env.DB),env.SLACK_WEBHOOK_URL).catch(()=>console.error("Creator notification failed")));
     }
     ctx.waitUntil((async()=>{if(isD1Like(env.DB)){try{await syncLedger(d1Db(env.DB),env);}catch{console.error('business ledger sync: failed; previous records retained');}}})());

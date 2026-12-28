@@ -1,3 +1,4 @@
+import {publications,bySlug,manual} from "@/lib/venue-publications"
 import { issueReceipt } from "@/lib/email-recovery";
 import { checkoutReady, openExperienceCheckout, parseExperienceOrder, publishCheckoutReady } from "@/lib/experience-checkout";
 import { attachExperienceOrder } from "@/lib/referral/attach";
@@ -19,6 +20,8 @@ export async function POST(request: Request) {
     const order = body && parseExperienceOrder(body);
     if (!order) return Response.json({ ok: false, error: "invalid" }, { status: 400, headers });
     const { env } = await import("cloudflare:workers");
+    const listing=bySlug(await publications(true),String(body.experience))
+    if(listing&&(listing.paused||manual(listing)))return Response.json({ok:false,error:"refresh_listing"},{status:409,headers})
     if (!await checkoutReady(env)) return Response.json({ ok: false, error: "unavailable" }, { status: 503, headers });
     // The commission ledger: the reservation and its referral are fixed before the payment page opens.
     const referral = await attachExperienceOrder(env, request, order);
