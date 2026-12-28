@@ -346,6 +346,21 @@ export default async function ArticlePage({ params }: Props) {
             </section>
           )}
 
+          {slug === "english-rakugo-tokyo-comparison" && (
+            <p>
+              <Link className="underlined-link" href={`/${lang}/tokyo/kohgen-ueno-incense/`}>
+                {{
+                  ja: "浅草と上野を巡るなら、香源上野店でお香を作る4つの講座もチェック",
+                  en: "Visiting Ueno as well as Asakusa? Explore four incense workshops at Kohgen Ueno",
+                  es: "Si también visitas Ueno, descubre los cuatro talleres de incienso de Kohgen Ueno",
+                  fr: "Vous visitez aussi Ueno ? Découvrez les quatre ateliers d’encens de Kohgen Ueno",
+                  ko: "아사쿠사와 우에노를 함께 둘러본다면 고겐 우에노점의 향 만들기 강좌 4가지를 살펴보세요",
+                  "zh-tw": "走訪淺草和上野時，也可以看看香源上野店的四種製香課程",
+                }[lang]}
+              </Link>
+            </p>
+          )}
+
           {headings.length>0 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}
           {relatedReading.length>0 && <section className={styles.more}>
             <h2>{ui.related}</h2>
