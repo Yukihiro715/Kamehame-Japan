@@ -2595,6 +2595,63 @@
             "mode": "transit"
           }
         ]
+      },
+      "roppongi": {
+        "destination": {
+          "en": "Roppongi Station, Tokyo",
+          "ja": "六本木駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shibuya Station, Tokyo",
+              "ja": "渋谷駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Grand Hyatt Tokyo",
+              "ja": "グランド ハイアット 東京"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "The Ritz-Carlton, Tokyo",
+              "ja": "ザ・リッツ・カールトン東京"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "Keio Plaza Hotel Tokyo",
+              "ja": "京王プラザホテル"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Roppongi Hills / Tokyo Midtown",
+          "ja": "六本木ヒルズ・東京ミッドタウン"
+        }
       }
   },
   "experiences": {
@@ -2692,6 +2749,7 @@
     "tokyo-custom-private-guide": "tokyoHotel",
     "tokyo-sightseeing-chopstick-making-day": "tokyoHotel",
     "tokyo-mt-fuji-hakone-private-day-trip": "shinjuku",
-    "group-chopstick-workshop-at-your-venue": "tokyoHotel"
+    "group-chopstick-workshop-at-your-venue": "tokyoHotel",
+    "roppongi-okonomiyaki-takoyaki-class": "roppongi"
   }
 }

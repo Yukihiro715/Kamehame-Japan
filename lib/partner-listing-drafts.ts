@@ -76,49 +76,6 @@ export const partnerListingDrafts: ListingDraft[] = [
     },
   },
   {
-    // Okonomiyaki and takoyaki class in Roppongi, Tokyo. Drafted 2026-12-28
-    // from Richard's brief (Slack, 2026-12-28) alone: the brief refers to
-    // the host's GetYourGuide page for the description and photos, but no
-    // link was posted and the page could not be found by search, so both
-    // are still to come. The proposed selling price leaves 20% of the
-    // selling price. The host's name and address stay off the page.
-    slug: "roppongi-okonomiyaki-takoyaki-class",
-    city: "tokyo",
-    prices: [
-      { name: { ja: "お好み焼き＆たこ焼きクラス", en: "Okonomiyaki and takoyaki class" }, perGuest: 11_250 },
-    ],
-    en: {
-      title: "Okonomiyaki and Takoyaki Cooking Class in Roppongi, Tokyo", area: "Tokyo · Roppongi",
-      lead: "Ninety minutes in a small cooking studio in Roppongi, making two of Japan's best-loved flour dishes with an English-speaking instructor: okonomiyaki, the savoury pancake, and takoyaki, the octopus dumplings. While they cook, fold an origami chopstick rest or roll miso balls to take away. Up to twelve guests.",
-      details: [
-        ["What you make", "Okonomiyaki and takoyaki; while they cook, an origami chopstick rest or miso balls"],
-        ["Duration", "90 minutes"],
-        ["Group", "Up to 12 guests"],
-        ["Language", "English-speaking instructor"],
-        ["Where", "Roppongi, Minato-ku, Tokyo; the address comes with your confirmation"],
-        ["Allergens", "Wheat, egg, dairy, pork and octopus; the miso contains soy"],
-        ["Cancellation", "Free up to 24 hours before the start"],
-      ],
-      highlights: ["Cook okonomiyaki and takoyaki yourself and eat what you make", "An origami chopstick rest or miso balls to take with you", "Taught in English, in a group of no more than twelve"],
-      pending: ["Photos and the host's own description of the class (the brief points to the host's GetYourGuide page, but no link was shared and it could not be found by search)", "Start times, days the class runs and the booking deadline", "Minimum age and whether children pay the same price", "Whether ingredients can be changed for allergies or dietary needs", "The host's review of this page and of the proposed price"],
-    },
-    ja: {
-      title: "六本木 お好み焼き＆たこ焼きクラス", area: "東京・六本木",
-      lead: "六本木の小さなクッキングスタジオで過ごす90分。英語インストラクターと一緒に、日本を代表する粉もん、お好み焼きとたこ焼きを自分で焼きます。焼いている間には、折り紙の箸置き、または味噌玉づくりも。最大12名までの少人数クラスです。",
-      details: [
-        ["作るもの", "お好み焼きとたこ焼き。焼いている間に、折り紙の箸置き または 味噌玉"],
-        ["所要時間", "90分"],
-        ["人数", "最大12名"],
-        ["対応言語", "英語インストラクター"],
-        ["場所", "東京都港区六本木。住所は予約確定時にご案内します"],
-        ["アレルゲン", "小麦・卵・乳・豚・タコ(味噌は大豆を含みます)"],
-        ["キャンセル", "開始の24時間前まで無料"],
-      ],
-      highlights: ["お好み焼きとたこ焼きを自分で焼いて、その場で味わう", "折り紙の箸置き、または味噌玉をお持ち帰り", "英語で進行、最大12名の少人数"],
-      pending: ["写真と、クラスについての先方自身の説明(依頼文では先方のGetYourGuideページを参照とありますが、リンクの共有がなく、検索でも見つかりませんでした)", "開始時刻、開催曜日、予約締切", "対象年齢と、子ども料金の有無", "アレルギーや食事制限に合わせた材料変更の可否", "このページの内容と販売価格案についての先方確認"],
-    },
-  },
-  {
     slug: "japanese-home-cooking-class",
     en: {
       title: "Japanese Home Cooking Class", area: "Japan · Venue to be confirmed",
