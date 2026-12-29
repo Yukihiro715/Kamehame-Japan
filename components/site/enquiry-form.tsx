@@ -37,7 +37,8 @@ const fmtDate = (iso: string, lang: Lang) =>
  *  screens: the card already shows the plan, date, time, guests and estimate,
  *  so it adds only what is still missing. (The golf page has its own form:
  *  see golf-request-form.tsx.) */
-export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "page" }: {
+export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, variant = "page" }: {
+  groupGolf?: { rounds: string; hint: string };
   kind: EnquiryKind; lang: Lang; fallbackEmail: string;
   experience?: { slug: string; title: string; href?: string; terms?:string;revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
   variant?: "page" | "card";
@@ -63,7 +64,13 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
 
   /** One "form started" event per page view, on the first focus inside the form. */
   const markStarted = () => {
-    if (started.current || !b) return;
+    if (started.current) return;
+    if (groupGolf) {
+      started.current = true;
+      track("group_golf_form_started", { language: lang });
+      return;
+    }
+    if (!b) return;
     started.current = true;
     track(`${x?.eventPrefix ?? "experience"}_booking_form_started`, { experience: experience?.slug });
   };
@@ -82,6 +89,10 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    if (groupGolf) {
+      data.message = `[Group golf · ${groupGolf.rounds} ${data.rounds}]\n${data.message ?? ""}`;
+      delete data.rounds;
+    }
     // The experience form asks for concrete dates and a head count; fold them
     // into the same two fields the generic form and the mailbox already use.
     if (b) {
@@ -149,7 +160,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           // regional default (see acceptedExplicitly).
           user_data: data.email && acceptedExplicitly() ? { email: data.email.trim().toLowerCase() } : undefined,
           enquiry_kind: kind,
-          experience: experience?.slug,
+          experience: groupGolf ? "group-golf" : experience?.slug,
           experience_title: experience?.title,
           plan: b?.plan || undefined,
           language: lang,
@@ -306,20 +317,24 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         <div className="form-row two">
           <label>
             <span>{F.dates}</span>
-            <input name="dates" required={!!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
+            <input name="dates" required={!!groupGolf || !!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
           </label>
           <label>
             <span>{F.party}</span>
-            <input name="party" min={experience?.min} max={experience?.max} required={!!experience?.revision} type={experience?.revision?"number":"text"} placeholder={F.partyHint} maxLength={60} />
+            <input name="party" min={groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!groupGolf || !!experience?.revision} type={groupGolf || experience?.revision?"number":"text"} placeholder={groupGolf ? "4–16" : F.partyHint} maxLength={60} />
           </label>
         </div>
       )}
 
+      {groupGolf && <label className="form-row">
+        <span>{groupGolf.rounds}</span>
+        <select name="rounds" required defaultValue="3">{[1,2,3].map(n => <option key={n} value={n}>{n}</option>)}</select>
+      </label>}
       <label className="form-row">
-        <span>{b?.quoteRequested ? Q.details : trade ? F.messageTrade : b ? (x?.notesLabel ?? F.notesXp) : F.message}</span>
+        <span>{groupGolf ? groupGolf.hint : b?.quoteRequested ? Q.details : trade ? F.messageTrade : b ? (x?.notesLabel ?? F.notesXp) : F.message}</span>
         <textarea
-          name="message" required={!b || !!b.quoteRequested} rows={card ? 3 : b ? 4 : 7} maxLength={4000}
-          placeholder={b?.quoteRequested ? Q.details : trade ? F.messageTradeHint : b ? (x?.notesHint ?? F.notesXpHint) : F.messageHint}
+          name="message" required={!b || !!b.quoteRequested} rows={card ? 3 : b ? 4 : 7} maxLength={groupGolf ? 3900 : 4000}
+          placeholder={groupGolf ? undefined : b?.quoteRequested ? Q.details : trade ? F.messageTradeHint : b ? (x?.notesHint ?? F.notesXpHint) : F.messageHint}
         />
       </label>
 
