@@ -2166,14 +2166,20 @@ export const DEC29: Article[] = [
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
           },
           {
+            type: "link",
+            text: "",
             label: "二条城障壁画展示収蔵館の年始案内",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
           },
           {
+            type: "link",
+            text: "",
             label: "京都国立博物館1月の開館カレンダー",
             href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
           },
           {
+            type: "link",
+            text: "",
             label: "京都伝統産業ミュージアム年始再開",
             href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
@@ -2454,14 +2460,20 @@ export const DEC29: Article[] = [
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
           },
           {
+            type: "link",
+            text: "",
             label: "Nijo Castle Painting Gallery holiday schedule",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
           },
           {
+            type: "link",
+            text: "",
             label: "Kyoto National Museum January calendar",
             href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
           },
           {
+            type: "link",
+            text: "",
             label: "Kyoto Museum of Crafts and Design reopening",
             href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
@@ -2742,14 +2754,20 @@ export const DEC29: Article[] = [
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
           },
           {
+            type: "link",
+            text: "",
             label: "Horario festivo de la galería de pinturas del castillo de Nijo",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
           },
           {
+            type: "link",
+            text: "",
             label: "Calendario de enero del Museo Nacional de Kioto",
             href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
           },
           {
+            type: "link",
+            text: "",
             label: "Reapertura del Museo de Artesanía y Diseño",
             href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
@@ -3030,14 +3048,20 @@ export const DEC29: Article[] = [
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
           },
           {
+            type: "link",
+            text: "",
             label: "Horaires de fêtes de la galerie de peintures du château de Nijo",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
           },
           {
+            type: "link",
+            text: "",
             label: "Calendrier de janvier du Musée national de Kyoto",
             href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
           },
           {
+            type: "link",
+            text: "",
             label: "Réouverture du Musée des arts et métiers",
             href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
@@ -3318,14 +3342,20 @@ export const DEC29: Article[] = [
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
           },
           {
+            type: "link",
+            text: "",
             label: "二條城障壁畫展示館年節開放資訊",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
           },
           {
+            type: "link",
+            text: "",
             label: "京都國立博物館1月開館日曆",
             href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
           },
           {
+            type: "link",
+            text: "",
             label: "京都傳統產業博物館重新開館資訊",
             href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
@@ -3606,14 +3636,20 @@ export const DEC29: Article[] = [
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
           },
           {
+            type: "link",
+            text: "",
             label: "니조성 장벽화 전시관 연말연시 운영 안내",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
           },
           {
+            type: "link",
+            text: "",
             label: "교토 국립박물관 1월 개관 달력",
             href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
           },
           {
+            type: "link",
+            text: "",
             label: "교토 전통산업 뮤지엄 재개관 안내",
             href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
