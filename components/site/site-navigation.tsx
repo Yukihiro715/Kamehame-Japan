@@ -28,6 +28,7 @@ export function SiteNavigation({ lang, footer = false }: { lang: Lang; footer?: 
           </div>
         </details>
         {TOURS_PUBLISHED && <Link href={`/${lang}/tours/`}>{T.navTours}<ArrowRight /></Link>}
+        <Link href={`/${lang}/campervan/`}>{{en:"Mt. Fuji by campervan",ja:"富士山キャンピングカー旅",es:"Fuji en autocaravana",fr:"Fuji en camping-car","zh-tw":"富士山露營車自駕",ko:"후지산 캠핑카 여행"}[lang]}<ArrowRight /></Link>
         <Link href={`/${lang}/support/`}>{T.navSupport}<ArrowRight /></Link>
         <Link href={`/${lang}/journal/`}>{T.journalH}<ArrowRight /></Link>
       </div>
