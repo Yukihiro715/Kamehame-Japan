@@ -102,6 +102,11 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    if (camper) {
+      data.message = `[Mt. Fuji campervan · 3 days / 2 nights]\nDriver age: ${data.driverAge}\nLicence region: ${data.licenceRegion}\n${data.message ?? ""}`;
+      delete data.driverAge;
+      delete data.licenceRegion;
+    }
     if (groupGolf) {
       const signature = JSON.stringify(data);
       if (!attempt.current || attempt.current.signature !== signature) {
