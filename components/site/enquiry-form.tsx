@@ -39,7 +39,8 @@ const fmtDate = (iso: string, lang: Lang) =>
  *  screens: the card already shows the plan, date, time, guests and estimate,
  *  so it adds only what is still missing. (The golf page has its own form:
  *  see golf-request-form.tsx.) */
-export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, variant = "page" }: {
+export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, experience, variant = "page" }: {
+  camper?: { age: string; licence: string; note: string; title: string };
   groupGolf?: { rounds: string; hint: string; preview?: boolean };
   kind: EnquiryKind; lang: Lang; fallbackEmail: string;
   experience?: { slug: string; title: string; href?: string; terms?:string;revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
@@ -101,6 +102,11 @@ export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, 
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    if (camper) {
+      data.message = `[Mt. Fuji campervan · 3 days / 2 nights]\nDriver age: ${data.driverAge}\nLicence region: ${data.licenceRegion}\n${data.message ?? ""}`;
+      delete data.driverAge;
+      delete data.licenceRegion;
+    }
     if (groupGolf) {
       const signature = JSON.stringify(data);
       if (!attempt.current || attempt.current.signature !== signature) {
@@ -177,7 +183,7 @@ export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, 
           // regional default (see acceptedExplicitly).
           user_data: data.email && acceptedExplicitly() ? { email: data.email.trim().toLowerCase() } : undefined,
           enquiry_kind: kind,
-          experience: groupGolf ? "group-golf" : experience?.slug,
+          experience: camper ? "campervan" : groupGolf ? "group-golf" : experience?.slug,
           experience_title: experience?.title,
           plan: b?.plan || undefined,
           language: lang,
@@ -193,8 +199,8 @@ export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, 
           recovery: json.recovery,
           kind: kind === "trade" ? "trade" : "guest",
           email: data.email?.trim() || undefined,
-          experienceTitle: experience?.title,
-          experienceUrl: experience ? experience.href ?? window.location.pathname : undefined,
+          experienceTitle: camper?.title ?? experience?.title,
+          experienceUrl: camper ? window.location.pathname : experience ? experience.href ?? window.location.pathname : undefined,
           // Readable dates for the page ("15 Oct 10:30"), not the raw ISO sent to the mailbox.
           dates: b ? (b.date ? `${fmtDate(b.date, lang)} ${b.time}` : undefined) : data.dates || undefined,
           guests: b ? D.estimateFor(b.guestsNumber) : undefined,
@@ -335,24 +341,28 @@ export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, 
         <div className="form-row two">
           <label>
             <span>{F.dates}</span>
-            <input ref={groupDates} name="dates" required={!!groupGolf || !!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
+            <input ref={groupDates} name="dates" required={!!camper || !!groupGolf || !!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
           </label>
           <label>
             <span>{F.party}</span>
-            <input ref={groupParty} name="party" min={groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!groupGolf || !!experience?.revision} type={groupGolf || experience?.revision?"number":"text"} placeholder={groupGolf ? "4–16" : F.partyHint} maxLength={60} />
+            <input ref={groupParty} name="party" min={camper ? 1 : groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!camper || !!groupGolf || !!experience?.revision} type={camper || groupGolf || experience?.revision?"number":"text"} placeholder={camper ? "2" : groupGolf ? "4–16" : F.partyHint} maxLength={60} />
           </label>
         </div>
       )}
 
+      {camper && <div className="form-row two">
+        <label><span>{camper.age}</span><input type="number" name="driverAge" min={18} max={110} required /></label>
+        <label><span>{camper.licence}</span><input name="licenceRegion" required maxLength={80} pattern=".*\S.*" /></label>
+      </div>}
       {groupGolf && <label className="form-row">
         <span>{groupGolf.rounds}</span>
         <select name="rounds" required defaultValue="3">{[1,2,3].map(n => <option key={n} value={n}>{n}</option>)}</select>
       </label>}
       <label className="form-row">
-        <span>{groupGolf ? groupGolf.hint : b?.quoteRequested ? Q.details : trade ? F.messageTrade : b ? (x?.notesLabel ?? F.notesXp) : F.message}</span>
+        <span>{camper ? camper.note : groupGolf ? groupGolf.hint : b?.quoteRequested ? Q.details : trade ? F.messageTrade : b ? (x?.notesLabel ?? F.notesXp) : F.message}</span>
         <textarea
-          name="message" required={!b || !!b.quoteRequested} rows={card ? 3 : b ? 4 : 7} maxLength={groupGolf ? 3900 : 4000}
-          placeholder={groupGolf ? undefined : b?.quoteRequested ? Q.details : trade ? F.messageTradeHint : b ? (x?.notesHint ?? F.notesXpHint) : F.messageHint}
+          name="message" required={!camper && (!b || !!b.quoteRequested)} rows={card ? 3 : b ? 4 : 7} maxLength={camper ? 3700 : groupGolf ? 3900 : 4000}
+          placeholder={camper || groupGolf ? undefined : b?.quoteRequested ? Q.details : trade ? F.messageTradeHint : b ? (x?.notesHint ?? F.notesXpHint) : F.messageHint}
         />
       </label>
 

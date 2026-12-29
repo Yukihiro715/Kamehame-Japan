@@ -227,6 +227,14 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     }
   }
 
+  const camperPath = lang => `/${lang}/campervan/`;
+  for (const lang of LANGS) {
+    add(camperPath(lang), {
+      priority: "0.7", changefreq: "weekly", alternates: siblings(camperPath),
+      key: join(src("app/[lang]/campervan/page.tsx"), src("lib/campervan.ts")),
+    });
+  }
+
   // Travel support (lib/support.ts): the index and the babysitting page, in every language.
   const supportSrc = join(src("lib/support.ts"), src("lib/support-fees.ts"));
   for (const lang of LANGS) {

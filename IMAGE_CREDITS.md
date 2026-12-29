@@ -146,3 +146,11 @@ Guided experiences batch (2026-12-28): the `.webp` files in these folders under 
 `public/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/*.webp` and `public/images/city-saijo.jpg` (2026-12-29) are photos from the Saijo cycling-tour organiser's own website; the organiser agreed to their use for its listing (via Richard). A photo of the organiser's premises with its rental price sign was left out.
 
 `public/images/partner-listings/saijo-ishizuchi-hot-air-balloon-flight/*.webp` (2026-12-29) are photos from the Saijo balloon-flight organiser's own website and its listing on a domestic booking site; the organiser agreed to their use for its listing (via Richard). Photos showing the organiser's name on the balloon or guests' faces were left out.
+
+## Fuji campervan — reference photography, Unsplash License (https://unsplash.com/license)
+
+- fuji0.webp — Hyunsoo Kim https://unsplash.com/photos/nrDh0lbuYiA
+- fuji1.webp — takahiro taguchi https://unsplash.com/photos/c5tRL22FJQY
+- fuji2.webp — Fabio Sasso https://unsplash.com/photos/o0ACBkbedJA
+- fuji3.webp — Studio Five eight https://unsplash.com/photos/rOJAyFz7pm0
+- fuji4.webp — Owen Roth https://unsplash.com/photos/TPycWrCxxsc
