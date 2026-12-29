@@ -46,7 +46,7 @@ export default async function GroupGolf({ params }: Props) {
     <section className="xp-mv" aria-label={T.detail.gallery}>
       <div className="xp-hero-photo"><HeroCarousel photos={photos} lang={lang}/></div>
       <Gallery photos={photos} lang={lang}/>
-      <ul className="xp-conditions"><li><Users size={14} aria-hidden />{c.people}</li><li><Flag size={14} aria-hidden />{c.rounds}</li><li><MapPin size={14} aria-hidden />{[...new Set(c.places.split("|"))].join(" · ")}</li></ul>
+      <ul className="xp-conditions"><li><Users size={14} aria-hidden />{c.people}</li><li><Flag size={14} aria-hidden />{c.rounds}</li><li><MapPin size={14} aria-hidden />{golfPlans[lang].sampleArea} · {[...new Set(c.places.split("|"))].join(" · ")}</li></ul>
     </section>
     <div className="xp-cols">
       <aside className="xp-side">
