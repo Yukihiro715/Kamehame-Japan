@@ -20,9 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const c = copy[lang];
-  const meta = withAlternates(socialMeta({lang, title: c.title + " | KAMEHAME JAPAN", description: c.intro, path: `/${lang}/group-golf/`, image: gallery[0]}),
+  return withAlternates(socialMeta({lang, title: c.title + " | KAMEHAME JAPAN", description: c.intro, path: `/${lang}/group-golf/`, image: gallery[0]}),
     Object.fromEntries(LANGS.map(l => [l, `/${l}/group-golf/`])));
-  return { ...meta, robots: { index: false, follow: false, nocache: true } };
 }
 
 export default async function GroupGolf({ params }: Props) {
@@ -30,12 +29,15 @@ export default async function GroupGolf({ params }: Props) {
   if (!isLang(lang)) notFound();
   const c = copy[lang], T = t(lang);
   const courses = c.places.split("|");
-  const days = [c.first, c.second, c.third];
+  const days = [
+    { title: c.firstTitle, text: c.first, pickup: "06:00", tee: "08:45 / 08:52", img: gallery[1], alt: c.photos.split("|")[1] },
+    { title: c.secondTitle, text: c.second, pickup: "05:45", tee: "08:36 / 08:44", img: "/images/golf-gallery-07-fuji-fairway.webp", alt: c.fujiAlt },
+    { title: c.thirdTitle, text: c.third, pickup: "06:45", tee: "09:15 / 09:22", img: gallery[2], alt: c.photos.split("|")[2] },
+  ];
   const photos = gallery.map((img,i) => ({ img, alt: c.photos.split("|")[i] }));
   return <main className="subpage detail-page xp xp2 sp" lang={lang}>
     <SiteHeader variant="solid" lang={lang} />
     <Breadcrumbs trail={[{ label:T.home, href:langHome(lang) }, {label:c.title}]} />
-    <p className="xp-preview-banner" role="status">{c.preview}</p>
     <header className="xp-head"><h1>{c.title}</h1><p className="xp-lede">{c.intro}</p></header>
     <section className="xp-mv" aria-label={T.detail.gallery}>
       <div className="xp-hero-photo"><HeroCarousel photos={photos} lang={lang}/></div>
@@ -53,12 +55,29 @@ export default async function GroupGolf({ params }: Props) {
       <div className="xp-main">
         <section className="xp-section" id="overview">
           <h2>{c.sample}</h2><p className="xp-lede">{c.overview}</p>
-          <ol className="xp-flow">{courses.map((name,i) =>
-            <li key={i}><span>{i+1}</span><div><b>{name}</b><p>{days[i]}</p></div></li>)}</ol>
+          <p className="xp-note">{c.disclaimer}</p>
+          {days.map((day,i) => (
+            <article key={day.title} className="xp-section">
+              <p className="xp-note"><b>DAY 0{i+1} · {courses[i]}</b></p>
+              <h2>{day.title}</h2>
+              <div className="xp-venue-cols">
+                <div className="xp-overview-fig">
+                  <img src={day.img} alt={day.alt} loading="lazy" />
+                </div>
+                <div>
+                  <p className="xp-overview-p">{day.text}</p>
+                  <ul className="xp-overview-facts">
+                    <li><MapPin size={16} aria-hidden/><div>{c.pickup}<br/><b>{day.pickup}</b></div></li>
+                    <li><Flag size={16} aria-hidden/><div>{c.tee}<br/><b>{day.tee}</b></div></li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+          ))}
         </section>
         <section className="xp-section xp-request" id="request-form">
           <h2>{c.cta}</h2><p className="xp-note">{c.note}</p>
-          <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} groupGolf={{preview:true, rounds:c.count, hint:c.hint}}/>
+          <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} groupGolf={{rounds:c.count, hint:c.hint}}/>
         </section>
       </div>
     </div>
