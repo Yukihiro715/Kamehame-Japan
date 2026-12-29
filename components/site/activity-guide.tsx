@@ -41,7 +41,7 @@ export async function ActivityGuide({params,kind}:GuideProps & {kind:Kind}) {
   const T=t(lang), title=guideTitle[kind][lang];
   return <main className="subpage detail-page xp xp2 tea-guide" lang={lang}>
     <SiteHeader variant="solid" lang={lang} />
-    <Breadcrumbs trail={[{label:T.home,href:langHome(lang)},{label:categoryBySlug(kind,lang)?.title ?? T.articleRelatedH,href:`/${lang}/${kind}/`},{label:title}]} />
+    <Breadcrumbs trail={[{label:T.home,href:langHome(lang)},{label:kind==="kendo" && lang==="en" ? "Kendo" : categoryBySlug(kind,lang)?.title ?? T.articleRelatedH,href:`/${lang}/${kind}/`},{label:title}]} />
     <header className="xp-head">
       <h1>{title}</h1>
       <p>{guideLead[kind][lang]}</p>
