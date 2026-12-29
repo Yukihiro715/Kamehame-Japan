@@ -3,7 +3,24 @@ export const ATTRIBUTION_KEY = 'kh-attribution-v1';
 export const ATTRIBUTION_TTL = 30 * 86400000;
 const fields = ['utm_source','utm_medium','utm_campaign','utm_id','utm_content','utm_term','gclid','gbraid','wbraid','fbclid','campaign_id','adset_id','ad_id'] as const;
 export type Touch = Partial<Record<typeof fields[number], string>> & { landing: string; referrer: string; at: number };
-export type Attribution = { version: 1; first: Touch; last: Touch; ga?: { clientId: string; sessionId?: string } };
+export type Attribution = { version: 1; first: Touch; last: Touch; golfJourney?: GolfStop[]; ga?: { clientId: string; sessionId?: string } };
+export type GolfStop = "compare" | "bus" | "custom" | "group";
+export function golfStop(pathname: string): GolfStop | undefined {
+  const slug = pathname.match(/^\/(?:en|ja|es|fr|zh-tw|ko)\/(golf-tours|golf-bus|tokyo\/mt-fuji-golf-day|group-golf)\/?$/)?.[1];
+  return slug === "golf-tours" ? "compare" : slug === "golf-bus" ? "bus" :
+    slug === "tokyo/mt-fuji-golf-day" ? "custom" : slug === "group-golf" ? "group" : undefined;
+}
+// Bounded to the first stop and the most recent nine. No URLs or form values.
+export function golfTrail(input: unknown, next?: GolfStop): GolfStop[] {
+  const trail: GolfStop[] = [];
+  const values = Array.isArray(input) ? input.slice(0,10) : [];
+  if (next) values.push(next);
+  for (const v of values) {
+    if ((v === "bus" || v === "custom" || v === "compare" || v === "group") && v !== trail[trail.length-1]) trail.push(v);
+  }
+  if (trail.length > 10) trail.splice(1,trail.length-10);
+  return trail;
+}
 const clean = (v: unknown, n = 200) => typeof v === 'string' ? v.replace(/[\r\n\x00-\x1f]/g, '').slice(0,n) : '';
 function urlOnly(v: unknown, originOnly = false): string {
   try { const u = new URL(String(v)); return /^https?:$/.test(u.protocol) ? u.origin + (originOnly ? '' : u.pathname) : ''; } catch { return ''; }
@@ -19,10 +36,11 @@ export function sanitizeAttribution(v: unknown, now = Date.now()): Attribution |
     for (const key of fields) { const s=clean(t[key], /clid|braid/.test(key)?500:200); if(s) out[key]=s; }
     return out;
   }
+  const golfJourney = golfTrail(a.golfJourney);
   const first=touch(a.first),last=touch(a.last);
   const clientId = typeof a.ga?.clientId === 'string' && /^\d{1,20}\.\d{1,20}$/.test(a.ga.clientId) ? a.ga.clientId : undefined;
   const sessionId = typeof a.ga?.sessionId === 'string' && /^\d{1,20}$/.test(a.ga.sessionId) ? a.ga.sessionId : undefined;
-  return first && last && first.at <= last.at ? {version:1,first,last,...(clientId ? {ga:{clientId,...(sessionId ? {sessionId} : {})}} : {})} : undefined;
+  return first && last && first.at <= last.at ? {version:1,first,last,...(golfJourney.length ? { golfJourney } : {}),...(clientId ? {ga:{clientId,...(sessionId ? {sessionId} : {})}} : {})} : undefined;
 }
 export function captureTouch(href: string, referrer: string, at = Date.now()): Touch {
   const u=new URL(href);const t:Touch={landing:urlOnly(href),referrer:urlOnly(referrer,true),at};
@@ -47,7 +65,7 @@ export function channel(t: Touch): string {
   return 'unknown / direct';
 }
 
-export type StoredBookingAcquisition = { firstChannel: string; lastChannel: string; firstLanding: string };
+export type StoredBookingAcquisition = { firstChannel: string; lastChannel: string; firstLanding: string; golfJourney?: GolfStop[] };
 
 export function storedBookingAcquisition(raw: string | null | undefined): StoredBookingAcquisition | undefined {
   if (!raw) return;
@@ -59,6 +77,7 @@ export function storedBookingAcquisition(raw: string | null | undefined): Stored
       firstChannel: channel(attribution.first),
       lastChannel: channel(attribution.last),
       firstLanding: new URL(attribution.first.landing).pathname,
+      ...(attribution.golfJourney ? {golfJourney: attribution.golfJourney} : {}),
     };
   } catch {
     return;

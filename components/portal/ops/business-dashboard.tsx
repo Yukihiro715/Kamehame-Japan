@@ -181,7 +181,9 @@ function BookingTable({bookings,onEdit,showPaymentDate=false}:{bookings:BookingL
         const profit=b.received==null||b.fee==null?null:b.received-costTotal(b)-b.fee;
         return <tr key={b.id} onClick={()=>onEdit(structuredClone(b))} className="clickable" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')onEdit(structuredClone(b))}}>
           <td><strong>{b.name}</strong><small className="subcell">{b.product} · {b.people??'未確認'}名</small>
-            {b.acquisition && <small className="subcell">初回 {b.acquisition.firstChannel} · 最終 {b.acquisition.lastChannel}<br />{b.acquisition.firstLanding}</small>}
+            {b.acquisition && <small className="subcell">初回 {b.acquisition.firstChannel} · 最終 {b.acquisition.lastChannel}<br />{b.acquisition.firstLanding}
+              {b.acquisition.golfJourney?.length ? <><br />ゴルフ閲覧 {b.acquisition.golfJourney.map(p => ({compare:"比較",bus:"バス",custom:"カスタム",group:"団体"})[p]).join(" → ")}</> : null}
+            </small>}
           </td>
           <td>
             {showPaymentDate?<dl className="booking-dates">

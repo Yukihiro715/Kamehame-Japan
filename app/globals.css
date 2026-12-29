@@ -2633,3 +2633,45 @@ body[data-kh-modal] .sticky-request { display:none; }
 .sp-fees .sp-unit { font-size:12px; color:var(--muted); font-weight:400; }
 .sp-fees th:first-child, .sp-fees td:first-child { width:60%; white-space:normal; }
 .sp-cancel-h { margin:26px 0 12px; font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+
+
+/* Golf comparison and cross-navigation. */
+.gl-plan-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); max-width:880px; margin:0 auto; padding:0 12px; }
+.gl-plan-nav > * { display:flex; justify-content:center; align-items:center; text-align:center; min-height:52px; padding:8px 2px; font-size:14px; line-height:1.35; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; text-decoration:none; }
+.gl-plan-nav a:hover, .gl-plan-nav [aria-current] { color:var(--ink); border-color:var(--kame); }
+.gl-plan-nav a:focus-visible, .gl-option-link:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+.gb.gl-plans .gb-hero-text { padding-top:44px; }
+.gb.gl-plans .gl-hero { min-height:min(44vh,410px); }
+.gl-options .gl-hero-cards.gl-three, .gl-choose-grid.gl-three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.gl-three .gl-hcard { display:flex; flex-direction:column; min-width:0; }
+.gl-three .gl-hcard > img { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.gl-three .gl-hcard > div { flex:1; height:auto; padding:18px; gap:10px; }
+.gl-three .gl-hcard-who, .gl-three .gl-hcard-price { font-size:14px; line-height:1.55; }
+.gl-three .gl-hcard-tag { background:var(--ink); color:var(--white); font-size:13px; }
+.gl-options .gl-three .gl-hcard .gb-btn { white-space:normal; min-height:44px; text-align:center; font-size:14px; }
+.gl-compare .gl-matrix { table-layout:fixed; width:100%; }
+.gl-matrix tbody th, .gl-matrix thead th:first-child { width:18%; }
+.gl-matrix th, .gl-matrix td { overflow-wrap:anywhere; }
+.gl-option-link { display:inline-block; padding:10px 0; font-size:14px; line-height:1.5; font-weight:600; color:var(--ink); text-decoration:underline; text-decoration-color:var(--kame); text-underline-offset:4px; }
+.gl-next { display:flex; align-items:center; column-gap:24px; flex-wrap:wrap; margin:8px 0 14px; }
+.gl-next .gl-option-link { min-height:44px; }
+.gl-plan-nav + .crumbs { padding-top:12px; }
+@media (max-width:840px) {
+  .gl-options .gl-hero-cards.gl-three, .gl-choose-grid.gl-three { grid-template-columns:1fr; gap:12px; }
+  .gl-three .gl-hcard { display:grid; grid-template-columns:34% minmax(0,1fr); grid-template-rows:auto; }
+  .gl-three .gl-hcard > img { width:100%; height:100%; position:absolute; top:0; left:0; max-width:34%; }
+  .gl-three .gl-hcard > div { grid-column:2; padding:14px; gap:6px; }
+  .gl-three .gl-hcard h2 { font-size:16px; overflow-wrap:anywhere; }
+  .gl-three .gl-hcard-who, .gl-three .gl-hcard-price { font-size:13px; }
+  .gl-three .gl-hcard-tag { left:6px; top:8px; max-width:30%; font-size:12px; line-height:1.4; }
+  .gl-options .gl-three .gl-hcard .gb-btn { font-size:13px; }
+  .gl-plan-nav { padding:0 4px; }
+  .gl-plan-nav > * { font-size:clamp(11px,3.2vw,14px); min-height:46px; }
+  .gl-matrix, .gl-matrix tbody { display:block; }
+  .gl-matrix thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .gl-matrix tbody tr { display:grid; grid-template-columns:1fr; }
+  .gl-matrix tbody th { width:auto; color:var(--ink); background:var(--paper); font-size:14px; }
+  .gl-matrix tbody td { display:grid; grid-template-columns:30% minmax(0,1fr); gap:12px; text-align:left; }
+  .gl-matrix tbody td::before { content:attr(data-plan); font-weight:600; }
+}
+

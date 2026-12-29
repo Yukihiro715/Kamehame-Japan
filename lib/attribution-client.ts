@@ -1,5 +1,5 @@
 import { acceptedExplicitly } from './consent';
-import { ATTRIBUTION_KEY, captureTouch, sanitizeAttribution, type Attribution } from './attribution';
+import { ATTRIBUTION_KEY, captureTouch, golfStop, golfTrail, sanitizeAttribution, type Attribution } from './attribution';
 let consumedReferrer = false;
 let lastTouchSignature = '';
 /** Honor existing explicit consent. Rejected/unknown consent never sends identifiers. */
@@ -16,6 +16,17 @@ export function readAttribution(): Attribution | undefined {
   consumedReferrer=true;
   lastTouchSignature=signature;
   const value:Attribution=old?{...old,last:hasSource&&changed?current:old.last}:{version:1,first:current,last:current};
+  const stop=golfStop(new URL(current.landing).pathname);
+  if (stop) {
+    value.golfJourney=golfTrail(old?.golfJourney,stop);
+    const previous=old?.golfJourney?.at(-1);
+    if (previous && previous !== stop) {
+      try {
+        const gtag=(window as unknown as {gtag?:(...args:unknown[])=>void}).gtag;
+        gtag?.("event","golf_plan_change",{send_to:"G-5PQXBXVZWE",from_plan:previous,to_plan:stop,entry_plan:value.golfJourney[0]});
+      } catch { /* Analytics must never interrupt navigation. */ }
+    }
+  }
   try{localStorage.setItem(ATTRIBUTION_KEY,JSON.stringify(value));}catch{}
   return value;
 }
@@ -26,6 +37,7 @@ export function readAttribution(): Attribution | undefined {
 export async function collectAttribution(): Promise<Attribution | undefined> {
   const value = readAttribution();
   if (!value) return;
+  if (!golfStop(new URL(location.href).pathname)) delete value.golfJourney;
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
   if (!gtag) return value;
   const get = (field: string) => new Promise<unknown>((resolve) => {

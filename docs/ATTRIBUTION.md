@@ -74,3 +74,23 @@ settings and BigQuery export are not changed by deploying this code.
 Deployment: run the D1 migration before deploying the Worker (the existing main
 GitHub workflow already does this). Validate with fixtures/mocked Stripe only;
 no real checkout, charge, mail or historical-attribution backfill is required.
+
+## Golf comparison and plan changes
+
+With explicit consent, the existing 30-day first/last attribution snapshot
+also stores golfJourney for golf enquiries. Only compare, bus, custom and
+group are recorded. A repeated page (including a language change) is ignored.
+The first stop and up to nine recent stops are kept. These are page visits
+in one browser, not proof of an ad click or of a specific link being clicked.
+The booking dashboard displays that snapshot next to acquisition.
+
+GA4 golf_plan_change includes from_plan, to_plan and entry_plan.
+On a live paid Stripe return, the server checks a unique reservation or
+bus enquiry by request ID or reference. Keep the matching reference on
+manual payment links. When the final plan agrees and consent remains
+granted, golf_route_paid carries entry_plan, paid_plan, golf_path,
+entry_channel, last_channel, paid_amount and the existing transaction hash.
+No raw URLs, personal details or click IDs are added to this diagnostic.
+It is not an additional conversion. Do not add its amount to purchase.
+Use the payments ledger for reconciled totals, including no-return and
+unmatched checkouts. No historical data or GA4 property settings are changed.

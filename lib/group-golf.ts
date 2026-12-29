@@ -3,7 +3,7 @@ import type { Lang } from "./i18n";
 export const groupGolfCopy = {
   "en": {
     "title": "Golf trips from Tokyo for groups of friends",
-    "people": "4–16 golfers",
+    "people": "Ideal for 5+",
     "rounds": "1–3 rounds",
     "cta": "Request a group quote",
     "intro": "Warm up in the hills of Chiba, then tee off at the foot of Mt Fuji. Play a different course each day and come back to the same Tokyo hotel every evening.",
@@ -16,7 +16,7 @@ export const groupGolfCopy = {
     "details": "Tell us your dates, headcount and budget per golfer. We’ll check green fees, carts, small-group surcharges and optional hotel transfers. Accommodation and flights are excluded. If you have a vehicle, ask for golf only.",
     "count": "Number of rounds",
     "hint": "Hotel area, budget, rental needs and preferred courses",
-    "note": "Ask for a single round or all three. We’ll send the organiser a group total and a price per player. No payment is taken here.",
+    "note": "Best for 5–16 players. Groups of four can also enquire about several days. Ask for a single round or all three. We’ll send the organiser a group total and a price per player. No payment is taken here.",
     "photos": "Mt Fuji above a tree-lined fairway|White bunkers below a hillside green|A green framed by trees with the fairway beyond|Clubhouse lunch|Private minivan",
     "places": "Chiba|Gotemba|Chiba",
     "firstTitle": "Breakfast and a first drive in the Boso Hills",
@@ -25,11 +25,11 @@ export const groupGolfCopy = {
     "pickup": "Hotel pickup",
     "tee": "Tee times",
     "disclaimer": "Times and meals are examples. We match courses to your preferences and availability. Each day’s photo shows the featured club, though the hole may differ. Lunch and vehicle photos are illustrative.",
-    "link": "Planning a trip for 4–16 golfers?"
+    "link": "Five or more players, or several rounds?"
   },
   "ja": {
     "title": "東京発、仲間と巡るゴルフ旅",
-    "people": "4〜16名",
+    "people": "5名以上におすすめ",
     "rounds": "1〜3ラウンド",
     "cta": "団体見積もりを依頼する",
     "intro": "千葉の丘陵で腕を慣らし、翌朝は富士山の麓へ。東京の同じホテルに泊まりながら、仲間と毎日違うコースを楽しめます。",
@@ -42,7 +42,7 @@ export const groupGolfCopy = {
     "details": "プレー代、カート代、少人数の割増料金を確認します。ホテル送迎もご希望に応じてお見積もりします。航空券と宿泊費は含みません。",
     "count": "希望ラウンド数",
     "hint": "宿泊エリア・予算・レンタルの有無・希望コース",
-    "note": "1日だけでも、3日間まとめてもご相談ください。幹事の方にグループ総額と1名あたりの金額をお伝えします。ここでのお支払いはありません。",
+    "note": "通常は5〜16名、4名での複数日プレーもご相談いただけます。 1日だけでも、3日間まとめてもご相談ください。幹事の方にグループ総額と1名あたりの金額をお伝えします。ここでのお支払いはありません。",
     "photos": "富士山を望むフェアウェイ|丘陵のグリーンを囲む白いバンカー|林間のグリーンと奥に続くフェアウェイ|クラブハウスの昼食|専用車",
     "places": "千葉県|静岡県御殿場市|千葉県",
     "firstTitle": "朝食のあと、房総の丘で最初の一打",
@@ -51,11 +51,11 @@ export const groupGolfCopy = {
     "pickup": "ホテル発",
     "tee": "スタート",
     "disclaimer": "日程・時間・食事は一例です。空き状況とご希望に合わせてコースを選びます。各日の写真はモデルプランのゴルフ場で撮影されたもので、本文のホールとは異なる場合があります。昼食・車両の写真はイメージです。",
-    "link": "4〜16名でゴルフを計画中ですか？"
+    "link": "5名以上、または複数日のご予定ですか？"
   },
   "zh-tw": {
     "title": "從東京出發，和球友一起打高爾夫",
-    "people": "4 至 16 人",
+    "people": "推薦 5 人以上",
     "rounds": "1 至 3 場",
     "cta": "索取團體報價",
     "intro": "先在千葉的丘陵暖身，隔天清晨再到富士山腳下開球。每天換一座球場，晚上回到東京同一間飯店。",
@@ -68,7 +68,7 @@ export const groupGolfCopy = {
     "details": "請提供日期、人數及每人預算。我們會確認果嶺費、球車費、少人附加費和選配飯店接送。不含機票及住宿。已有包車也可僅委託訂球場。",
     "count": "打球場次",
     "hint": "住宿區域、預算、租借需求及指定球場",
-    "note": "打一天或連打三天都可以。由一位代表詢價，我們會提供團體總價及每人費用，現在無須付款。",
+    "note": "建議 5 至 16 人，4 人同行打多天亦可洽詢。 打一天或連打三天都可以。由一位代表詢價，我們會提供團體總價及每人費用，現在無須付款。",
     "photos": "球道盡頭的富士山|山丘果嶺前的白沙坑|林間果嶺與遠方的球道|會館午餐|包車",
     "places": "千葉縣|御殿場市|千葉縣",
     "firstTitle": "在房總丘陵揮出第一桿",
@@ -77,11 +77,11 @@ export const groupGolfCopy = {
     "pickup": "飯店出發",
     "tee": "開球",
     "disclaimer": "時間及餐食為範例，球場依需求及空位安排。每日照片取自範例行程的球場，未必為內文所述球洞。午餐及車輛照片僅供參考。",
-    "link": "計畫揪 4 至 16 人打球嗎？"
+    "link": "5 人以上或打算連打多天嗎？"
   },
   "ko": {
     "title": "도쿄에서 출발하는 친구들과의 골프 여행",
-    "people": "4~16명",
+    "people": "5명 이상 추천",
     "rounds": "1~3라운드",
     "cta": "단체 견적 요청",
     "intro": "지바의 구릉지에서 몸을 풀고 이튿날은 후지산 기슭에서 티오프하세요. 도쿄의 같은 호텔에 머물며 매일 다른 코스를 즐길 수 있어요.",
@@ -94,7 +94,7 @@ export const groupGolfCopy = {
     "details": "날짜와 인원, 1인당 예산을 알려 주세요. 그린피, 카트비, 소인원 추가 요금과 선택 사항인 호텔 픽업을 확인합니다. 항공과 숙박은 제외되며 골프장 예약만도 가능합니다.",
     "count": "라운드 수",
     "hint": "숙소 지역, 예산, 대여 장비 및 희망 코스",
-    "note": "하루만 또는 사흘 모두 문의하세요. 대표자에게 전체 금액과 1인당 금액을 안내합니다. 지금은 결제하지 않습니다.",
+    "note": "5~16명에게 추천합니다. 4명도 여러 날 라운드하는 경우 문의할 수 있어요. 하루만 또는 사흘 모두 문의하세요. 대표자에게 전체 금액과 1인당 금액을 안내합니다. 지금은 결제하지 않습니다.",
     "photos": "페어웨이 너머로 보이는 후지산|언덕 위 그린 앞의 하얀 벙커|나무에 둘러싸인 그린과 멀리 보이는 페어웨이|클럽하우스 점심|전용 차량",
     "places": "지바현|고텐바시|지바현",
     "firstTitle": "보소 구릉에서 날리는 첫 티샷",
@@ -103,11 +103,11 @@ export const groupGolfCopy = {
     "pickup": "호텔 출발",
     "tee": "티오프",
     "disclaimer": "시간과 식사는 예시이며, 희망 조건과 예약 상황에 맞춰 코스를 정합니다. 일자별 사진은 해당 골프장 사진으로 설명한 홀과 다를 수 있습니다. 점심과 차량 사진은 참고용입니다.",
-    "link": "4~16명 골프 여행을 계획 중이신가요?"
+    "link": "5명 이상 또는 여러 날 플레이하시나요?"
   },
   "es": {
     "title": "Golf en grupo desde Tokio",
-    "people": "4–16 jugadores",
+    "people": "Ideal para 5 o más",
     "rounds": "1–3 rondas",
     "cta": "Pedir presupuesto",
     "intro": "Empieza en las colinas de Chiba y al día siguiente juega a los pies del monte Fuji. Cambia de campo cada día sin cambiar de hotel en Tokio.",
@@ -120,7 +120,7 @@ export const groupGolfCopy = {
     "details": "Indiquen fechas, número de jugadores y presupuesto por persona. Revisamos green fees, carritos, suplementos por grupos pequeños y traslados opcionales. Vuelos y alojamiento aparte. También pueden reservar solo el golf.",
     "count": "Número de rondas",
     "hint": "Zona del hotel, presupuesto, alquileres y campos preferidos",
-    "note": "Pide presupuesto para una ronda o las tres. Enviaremos el total del grupo y el precio por jugador. No se cobra nada aquí.",
+    "note": "Recomendado para 5 a 16 jugadores. También aceptamos consultas de cuatro para varios días. Pide presupuesto para una ronda o las tres. Enviaremos el total del grupo y el precio por jugador. No se cobra nada aquí.",
     "photos": "El monte Fuji al fondo de la calle|Búnkeres blancos junto al green en la ladera|Un green entre los árboles y la calle al fondo|Almuerzo en la casa club|Miniván privado",
     "places": "Chiba|Gotemba|Chiba",
     "firstTitle": "El primer golpe en las colinas de Boso",
@@ -129,11 +129,11 @@ export const groupGolfCopy = {
     "pickup": "Salida del hotel",
     "tee": "Salidas al campo",
     "disclaimer": "Horarios y comidas de ejemplo. Elegimos los campos según vuestras preferencias y la disponibilidad. Las fotos de cada día muestran el club del itinerario, aunque el hoyo puede ser otro. Las del almuerzo y del vehículo son ilustrativas.",
-    "link": "¿Un viaje para 4 a 16 golfistas?"
+    "link": "¿Cinco o más jugadores o varias rondas?"
   },
   "fr": {
     "title": "Voyage de golf entre amis au départ de Tokyo",
-    "people": "4 à 16 joueurs",
+    "people": "Dès 5 joueurs",
     "rounds": "1 à 3 parcours",
     "cta": "Demander un devis",
     "intro": "Commencez dans les collines de Chiba, puis jouez au pied du mont Fuji le lendemain. Changez de parcours chaque jour en gardant le même hôtel à Tokyo.",
@@ -146,7 +146,7 @@ export const groupGolfCopy = {
     "details": "Indiquez les dates, l’effectif et le budget par personne. Nous vérifions les droits de jeu, les voiturettes, les suppléments et les transferts en option. Vols et hébergement exclus. Réservation du golf seul possible.",
     "count": "Nombre de parties",
     "hint": "Quartier de l’hôtel, budget, matériel à louer et parcours souhaités",
-    "note": "Demandez une ou trois parties. Nous enverrons le total et le tarif par joueur à la personne qui organise le séjour. Aucun paiement à cette étape.",
+    "note": "Conseillé pour 5 à 16 joueurs. À quatre, vous pouvez aussi demander plusieurs jours. Demandez une ou trois parties. Nous enverrons le total et le tarif par joueur à la personne qui organise le séjour. Aucun paiement à cette étape.",
     "photos": "Le mont Fuji au bout du fairway|Bunkers blancs au pied du green à flanc de colline|Green entre les arbres et fairway en arrière-plan|Déjeuner au club-house|Minibus privé",
     "places": "Chiba|Gotemba|Chiba",
     "firstTitle": "Premier swing dans les collines de Boso",
@@ -155,6 +155,6 @@ export const groupGolfCopy = {
     "pickup": "Départ de l’hôtel",
     "tee": "Départs du golf",
     "disclaimer": "Horaires et repas indicatifs. Parcours selon vos souhaits et les disponibilités. Les photos de chaque journée montrent le club présenté, parfois sur un autre trou. Celles du déjeuner et du véhicule sont indicatives.",
-    "link": "Vous partez à 4 ou jusqu’à 16 golfeurs ?"
+    "link": "Cinq joueurs ou plus, ou plusieurs parties ?"
   }
 } as const satisfies Record<Lang, Record<string, string>>;

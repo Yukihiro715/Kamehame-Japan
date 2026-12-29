@@ -1,3 +1,5 @@
+import { GolfPlanNav } from "@/components/site/golf-plan-nav";
+import { golfPlans } from "@/lib/golf-plans";
 import { serializeJsonLd, absolute } from "@/lib/seo";
 import { faqJsonLd } from "@/lib/experience-seo";
 import type { Metadata } from "next";
@@ -55,8 +57,9 @@ export default async function GolfBusPage({ params }: Props) {
   const glanceIcons = [MapPin, Flag, JapaneseYen, ShieldCheck];
   return (
     <>
-      <SiteHeader variant="overlay" lang={lang} />
-      <main className={mobileFare ? "gb gb-has-mobile-booking" : "gb"} lang={lang}>
+      <SiteHeader variant="solid" lang={lang} />
+      <GolfPlanNav lang={lang} current="bus" />
+      <main className={mobileFare ? "gb gl-plans gb-has-mobile-booking" : "gb gl-plans"} lang={lang}>
         <section className="gb-hero gb-hero-bus">
           <picture>
             <source media="(max-width: 700px)" srcSet="/images/golf-bus/hero-phone.webp" />
@@ -185,8 +188,8 @@ export default async function GolfBusPage({ params }: Props) {
             {C.faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
             <p className="gb-small gb-legal">{lang === "ja" ? "ツアーの契約・販売主体、旅行業登録情報、適用される旅行条件・取消規定は、購入案内に記載します。" : "The seller of the tour, its travel-agency registration and the travel conditions and cancellation rules that apply are stated in the purchase instructions you receive."}</p>
             <div className="gb-cta-row">
-              <div className="gb-cta-card"><b>{C.customLinkH}</b><Link className="gb-btn gb-btn-outline" href={`/${lang}/tokyo/mt-fuji-golf-day/`}>{C.customLinkBtn} →</Link></div>
-              <div className="gb-cta-card"><b>{C.twoWaysH}</b><Link className="gb-btn gb-btn-ghost" href={`/${lang}/golf-tours/`}>{C.compareBtn} →</Link></div>
+              <div className="gb-cta-card"><b>{C.customLinkH}</b><Link className="gb-btn gb-btn-outline" href={`/${lang}/tokyo/mt-fuji-golf-day/`}>{C.customLinkBtn}</Link></div>
+              <div className="gb-cta-card"><b>{golfPlans[lang].heading}</b><Link className="gb-btn gb-btn-ghost" href={`/${lang}/golf-tours/`}>{golfPlans[lang].tabs[0]}</Link></div>
             </div>
           </div>
         </section>
