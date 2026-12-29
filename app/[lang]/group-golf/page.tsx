@@ -13,7 +13,7 @@ import { socialMeta, withAlternates } from "@/lib/seo";
 import { groupGolfCopy as copy } from "@/lib/group-golf";
 import { Users, Flag, MapPin } from "lucide-react";
 
-const gallery = ["/images/golf-gallery-01-fuji-aerial.webp","/images/golf-gallery-02-golf-swing.webp","/images/golf-gallery-06-golf-cart.webp","/images/golf-gallery-04-japanese-lunch.webp","/images/golf-gallery-11-transfer-minivan.webp"];
+const gallery = ["/images/group-golf-mountain.webp","/images/group-golf-hills.webp","/images/group-golf-woodland.webp","/images/golf-gallery-04-japanese-lunch.webp","/images/golf-gallery-11-transfer-minivan.webp"];
 type Props = { params: Promise<{ lang: string }> };
 export function generateStaticParams() { return LANGS.map(lang => ({ lang })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -31,7 +31,7 @@ export default async function GroupGolf({ params }: Props) {
   const courses = c.places.split("|");
   const days = [
     { title: c.firstTitle, text: c.first, pickup: "06:00", tee: "08:45 / 08:52", img: gallery[1], alt: c.photos.split("|")[1] },
-    { title: c.secondTitle, text: c.second, pickup: "05:45", tee: "08:36 / 08:44", img: "/images/golf-gallery-07-fuji-fairway.webp", alt: c.fujiAlt },
+    { title: c.secondTitle, text: c.second, pickup: "05:45", tee: "08:36 / 08:44", img: gallery[0], alt: c.photos.split("|")[0] },
     { title: c.thirdTitle, text: c.third, pickup: "06:45", tee: "09:15 / 09:22", img: gallery[2], alt: c.photos.split("|")[2] },
   ];
   const photos = gallery.map((img,i) => ({ img, alt: c.photos.split("|")[i] }));

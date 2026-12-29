@@ -17,16 +17,15 @@ export const groupGolfCopy = {
     "count": "Number of rounds",
     "hint": "Hotel area, budget, rental needs and preferred courses",
     "note": "Ask for a single round or all three. We’ll send the organiser a group total and a price per player. No payment is taken here.",
-    "photos": "Mt Fuji above the fairway|Golfer on the tee|Golf cart|Clubhouse lunch|Private minivan",
+    "photos": "Mt Fuji above a tree-lined fairway|White bunkers below a hillside green|A green framed by trees with the fairway beyond|Clubhouse lunch|Private minivan",
     "places": "Chiba|Gotemba|Chiba",
     "firstTitle": "Breakfast and a first drive in the Boso Hills",
     "secondTitle": "A different view of Mt Fuji on every hole",
     "thirdTitle": "One last test among the trees",
     "pickup": "Hotel pickup",
     "tee": "Tee times",
-    "disclaimer": "Times and meals are examples. We match courses to your preferences and availability. Photos are illustrative.",
-    "link": "Planning a trip for 4–16 golfers?",
-    "fujiAlt": "Mt Fuji above a tree-lined fairway"
+    "disclaimer": "Times and meals are examples. We match courses to your preferences and availability. Each day’s photo shows the featured club, though the hole may differ. Lunch and vehicle photos are illustrative.",
+    "link": "Planning a trip for 4–16 golfers?"
   },
   "ja": {
     "title": "東京発、仲間と巡るゴルフ旅",
@@ -44,16 +43,15 @@ export const groupGolfCopy = {
     "count": "希望ラウンド数",
     "hint": "宿泊エリア・予算・レンタルの有無・希望コース",
     "note": "1日だけでも、3日間まとめてもご相談ください。幹事の方にグループ総額と1名あたりの金額をお伝えします。ここでのお支払いはありません。",
-    "photos": "富士山とフェアウェイ|ティーショット|乗用カート|クラブハウスの昼食|専用車",
+    "photos": "富士山を望むフェアウェイ|丘陵のグリーンを囲む白いバンカー|林間のグリーンと奥に続くフェアウェイ|クラブハウスの昼食|専用車",
     "places": "千葉県|静岡県御殿場市|千葉県",
     "firstTitle": "朝食のあと、房総の丘で最初の一打",
     "secondTitle": "富士山の姿を追いかける18ホール",
     "thirdTitle": "最後の勝負は、木立に囲まれたロングホール",
     "pickup": "ホテル発",
     "tee": "スタート",
-    "disclaimer": "日程・時間・食事は一例です。空き状況とご希望に合わせてコースを選びます。写真はイメージです。",
-    "link": "4〜16名でゴルフを計画中ですか？",
-    "fujiAlt": "富士山を望むフェアウェイ"
+    "disclaimer": "日程・時間・食事は一例です。空き状況とご希望に合わせてコースを選びます。各日の写真はモデルプランのゴルフ場で撮影されたもので、本文のホールとは異なる場合があります。昼食・車両の写真はイメージです。",
+    "link": "4〜16名でゴルフを計画中ですか？"
   },
   "zh-tw": {
     "title": "從東京出發，和球友一起打高爾夫",
@@ -71,16 +69,15 @@ export const groupGolfCopy = {
     "count": "打球場次",
     "hint": "住宿區域、預算、租借需求及指定球場",
     "note": "打一天或連打三天都可以。由一位代表詢價，我們會提供團體總價及每人費用，現在無須付款。",
-    "photos": "富士山與球道|開球|高爾夫球車|會館午餐|包車",
+    "photos": "球道盡頭的富士山|山丘果嶺前的白沙坑|林間果嶺與遠方的球道|會館午餐|包車",
     "places": "千葉縣|御殿場市|千葉縣",
     "firstTitle": "在房總丘陵揮出第一桿",
     "secondTitle": "從 18 個角度欣賞富士山",
     "thirdTitle": "在林間長洞一決勝負",
     "pickup": "飯店出發",
     "tee": "開球",
-    "disclaimer": "時間及餐食為範例，球場依需求及空位安排。照片僅供參考。",
-    "link": "計畫揪 4 至 16 人打球嗎？",
-    "fujiAlt": "球道盡頭的富士山"
+    "disclaimer": "時間及餐食為範例，球場依需求及空位安排。每日照片取自範例行程的球場，未必為內文所述球洞。午餐及車輛照片僅供參考。",
+    "link": "計畫揪 4 至 16 人打球嗎？"
   },
   "ko": {
     "title": "도쿄에서 출발하는 친구들과의 골프 여행",
@@ -98,16 +95,15 @@ export const groupGolfCopy = {
     "count": "라운드 수",
     "hint": "숙소 지역, 예산, 대여 장비 및 희망 코스",
     "note": "하루만 또는 사흘 모두 문의하세요. 대표자에게 전체 금액과 1인당 금액을 안내합니다. 지금은 결제하지 않습니다.",
-    "photos": "후지산과 페어웨이|티샷|골프 카트|클럽하우스 점심|전용 차량",
+    "photos": "페어웨이 너머로 보이는 후지산|언덕 위 그린 앞의 하얀 벙커|나무에 둘러싸인 그린과 멀리 보이는 페어웨이|클럽하우스 점심|전용 차량",
     "places": "지바현|고텐바시|지바현",
     "firstTitle": "보소 구릉에서 날리는 첫 티샷",
     "secondTitle": "18개 홀에서 만나는 후지산",
     "thirdTitle": "숲속의 긴 파 5에서 마지막 승부",
     "pickup": "호텔 출발",
     "tee": "티오프",
-    "disclaimer": "시간과 식사는 예시이며, 희망 조건과 예약 상황에 맞춰 코스를 정합니다. 사진은 참고용입니다.",
-    "link": "4~16명 골프 여행을 계획 중이신가요?",
-    "fujiAlt": "페어웨이 너머로 보이는 후지산"
+    "disclaimer": "시간과 식사는 예시이며, 희망 조건과 예약 상황에 맞춰 코스를 정합니다. 일자별 사진은 해당 골프장 사진으로 설명한 홀과 다를 수 있습니다. 점심과 차량 사진은 참고용입니다.",
+    "link": "4~16명 골프 여행을 계획 중이신가요?"
   },
   "es": {
     "title": "Golf en grupo desde Tokio",
@@ -125,16 +121,15 @@ export const groupGolfCopy = {
     "count": "Número de rondas",
     "hint": "Zona del hotel, presupuesto, alquileres y campos preferidos",
     "note": "Pide presupuesto para una ronda o las tres. Enviaremos el total del grupo y el precio por jugador. No se cobra nada aquí.",
-    "photos": "Fuji sobre la calle|Salida de golf|Carrito|Almuerzo en la casa club|Miniván privado",
+    "photos": "El monte Fuji al fondo de la calle|Búnkeres blancos junto al green en la ladera|Un green entre los árboles y la calle al fondo|Almuerzo en la casa club|Miniván privado",
     "places": "Chiba|Gotemba|Chiba",
     "firstTitle": "El primer golpe en las colinas de Boso",
     "secondTitle": "El monte Fuji desde los 18 hoyos",
     "thirdTitle": "Un último reto entre árboles",
     "pickup": "Salida del hotel",
     "tee": "Salidas al campo",
-    "disclaimer": "Horarios y comidas de ejemplo. Elegimos los campos según vuestras preferencias y la disponibilidad. Fotos ilustrativas.",
-    "link": "¿Un viaje para 4 a 16 golfistas?",
-    "fujiAlt": "El monte Fuji al fondo de la calle"
+    "disclaimer": "Horarios y comidas de ejemplo. Elegimos los campos según vuestras preferencias y la disponibilidad. Las fotos de cada día muestran el club del itinerario, aunque el hoyo puede ser otro. Las del almuerzo y del vehículo son ilustrativas.",
+    "link": "¿Un viaje para 4 a 16 golfistas?"
   },
   "fr": {
     "title": "Voyage de golf entre amis au départ de Tokyo",
@@ -152,15 +147,14 @@ export const groupGolfCopy = {
     "count": "Nombre de parties",
     "hint": "Quartier de l’hôtel, budget, matériel à louer et parcours souhaités",
     "note": "Demandez une ou trois parties. Nous enverrons le total et le tarif par joueur à la personne qui organise le séjour. Aucun paiement à cette étape.",
-    "photos": "Mont Fuji et fairway|Départ|Voiturette|Déjeuner au club-house|Minibus privé",
+    "photos": "Le mont Fuji au bout du fairway|Bunkers blancs au pied du green à flanc de colline|Green entre les arbres et fairway en arrière-plan|Déjeuner au club-house|Minibus privé",
     "places": "Chiba|Gotemba|Chiba",
     "firstTitle": "Premier swing dans les collines de Boso",
     "secondTitle": "Le mont Fuji sous 18 angles",
     "thirdTitle": "Un dernier défi entre les arbres",
     "pickup": "Départ de l’hôtel",
     "tee": "Départs du golf",
-    "disclaimer": "Horaires et repas indicatifs. Parcours selon vos souhaits et les disponibilités. Photos d’illustration.",
-    "link": "Vous partez à 4 ou jusqu’à 16 golfeurs ?",
-    "fujiAlt": "Le mont Fuji au bout du fairway"
+    "disclaimer": "Horaires et repas indicatifs. Parcours selon vos souhaits et les disponibilités. Les photos de chaque journée montrent le club présenté, parfois sur un autre trou. Celles du déjeuner et du véhicule sont indicatives.",
+    "link": "Vous partez à 4 ou jusqu’à 16 golfeurs ?"
   }
 } as const satisfies Record<Lang, Record<string, string>>;
