@@ -1,4 +1,5 @@
 "use client";
+import { geiko, teaCopy, teaPath } from "@/lib/kyoto-tea";
 import { EmailRecovery } from "./email-recovery";
 
 import { useEffect, useState } from "react";
@@ -86,6 +87,10 @@ export function ThanksView({ lang }: { lang: Lang }) {
         </ol>
       </section>
 
+      {sent?.event?.experience === geiko && <p className="thanks-note">
+        {sent.event.tea_quote_requested ? teaCopy[lang].note : teaCopy[lang].together}{" "}
+        <Link className="underlined-link" href={teaPath(lang)}>{teaCopy[lang].choose}</Link>
+      </p>}
       <div className="thanks-actions">
         {sent?.experienceUrl && <Link className="thanks-btn" href={sent.experienceUrl}>{K.backToExperience}</Link>}
         <Link className="thanks-btn primary" href={`/${lang}/experiences/`}>{K.browse} <ArrowRight size={16} /></Link>

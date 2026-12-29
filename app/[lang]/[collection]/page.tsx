@@ -15,6 +15,7 @@ import { catalogFor } from "@/lib/catalog";
 import { PRIVATE_GOLF_EXPERIENCE, verifiedGolfAggregate, verifiedPrivateGolfReviews, withPrivateGolfRating } from "@/lib/site-golf-reviews-context";
 import { collectionSlugs, getCollection } from "@/lib/collections";
 import { golfpaqEnabled } from "@/lib/golfpaq-env";
+import { teaCopy, teaPath } from "@/lib/kyoto-tea";
 import { isLang, langHome, LANGS, t } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 import sportsStyles from "./sports.module.css";
@@ -117,6 +118,13 @@ export default async function CollectionPage({ params }: Props) {
         ) : <ListingGrid items={items} lang={lang} />}
 
         {!sportsOverview && <p className="collection-lead below">{data.lead}</p>}
+        {["kyoto","tea-ceremony","geisha"].includes(collection) && (
+          <div className="contact-route">
+            <h2>{teaCopy[lang].title}</h2>
+            <p>{teaCopy[lang].lead}</p>
+            <Link className="underlined-link" href={teaPath(lang)}>{teaCopy[lang].choose} <ArrowRight size={15} /></Link>
+          </div>
+        )}
         {collection === "kyoto" && (
           <div className="contact-route">
             <h2>{terraceName}</h2>

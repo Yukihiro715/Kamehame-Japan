@@ -1,3 +1,5 @@
+import { GuestVoice, PhotoStory, RelatedExperiences } from "@/components/site/experience-choices";
+import { teaCopy } from "@/lib/kyoto-tea";
 import {publications,applyListing,manual} from "@/lib/venue-publications"
 import {VenueDetail} from "@/components/site/venue-detail"
 import { kohgenCalendar, kohgenDetails } from "@/lib/kohgen-workshop";
@@ -184,7 +186,8 @@ function PriceTable({ pricing, D, perGroup, lang }: { pricing: PricingView; D: R
 export default async function DetailPage({ params }: Props) {
   const { lang, collection, slug } = await params;
   if (!isLang(lang)) notFound();
-  const row=(await publications()).find(r=>r.path===collection+'/'+slug)
+  const rows = await publications();
+  const row=rows.find(r=>r.path===collection+'/'+slug)
   if(row?.paused)notFound()
   const { exp:base, tour } = resolve(lang, collection, slug);
   const exp=base&&applyListing(base,row);
@@ -210,12 +213,12 @@ export default async function DetailPage({ params }: Props) {
     const golfReviews = exp!.slug === PRIVATE_GOLF_EXPERIENCE ? await verifiedPrivateGolfReviews() : undefined;
     return <>{extra}<ClubRentalProvider enabled={clubRental}><VariantDetail exp={exp!} lang={lang} clubRental={clubRental} golfWays={golfWays} golfReviews={golfReviews} /></ClubRentalProvider></>;
   }
-  return <ExperienceDetail exp={exp!} lang={lang} extra={extra} editedFaq={row?.changed.includes("faq")}/>;
+  return <ExperienceDetail exp={exp!} lang={lang} rows={rows} extra={extra} editedFaq={row?.changed.includes("faq")}/>;
 }
 
 const HIGHLIGHT_ICONS = { group: Users, chat: MessageCircle, interpreter: Languages, dance: Music, meal: Utensils, photo: Camera, spark: Sparkles, brush: Brush, car: Car, flag: Flag };
 
-async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:boolean; exp: Experience; lang: Lang; extra?:React.ReactNode }) {
+async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: Awaited<ReturnType<typeof publications>>; editedFaq?:boolean; exp: Experience; lang: Lang; extra?:React.ReactNode }) {
   const T = t(lang);
   const D = T.detail;
   const preview = isPreview(exp);
@@ -280,7 +283,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:bo
   const booking = {
     slug: exp.slug, title: exp.title,
     provisionalCheckout: provisional, consultationOnly: consultOnly || undefined,
-    ...bookingSchedule(estimateOnly ? { ...exp, availability: avail } : exp, provisional ? EXPERIENCE_PRODUCTS[exp.slug] : undefined),
+    ...bookingSchedule(estimateOnly ? { ...exp, availability: avail } : exp, EXPERIENCE_PRODUCTS[exp.slug]),
     cancellationText: cancellation, cancellationCutoffTime:exp.cancellationCutoffTime, cancellationTiers: exp.cancellationTiers,
     minGuests: exp.partySize?.min ?? 1,
     defaultGuests: exp.slug === "kohgen-ueno-incense" ? 1 : undefined,
@@ -289,7 +292,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:bo
     dates: avail?.dates, interpreter: exp.interpreter,
     studentRate: exp.slug === "kohgen-ueno-incense" ? { label: kohgenDetails[lang].studentLabel, price: 8250 } : undefined,
     notesLabel: exp.notesLabel, notesHint: exp.notesHint, replyNote: exp.replyNote, perk: exp.perk?.short,
-    ctaLabel: provisional ? P.cta : exp.cta?.label, ctaNote: provisional ? P.note : exp.cta?.note, timeLabel: exp.timeLabel,
+    ctaLabel: provisional ? P.cta : exp.cta?.label ?? (EXPERIENCE_PRODUCTS[exp.slug] ? teaCopy[lang].quote : undefined), ctaNote: provisional ? P.note : exp.cta?.note ?? (EXPERIENCE_PRODUCTS[exp.slug] ? teaCopy[lang].flow : undefined), timeLabel: exp.timeLabel,
   };
   const fmtDay = new Intl.DateTimeFormat(DATE_LOCALES[lang], { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -361,6 +364,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:bo
               )}
             </section>
 
+            {live && !preview && <GuestVoice exp={exp} lang={lang} />}
             {/* ④ Plans (plan-priced products) */}
             {plans.length > 0 && (eg || supplementPlans || ticketPlans) && (
               <section className="xp-section" id="pricing">
@@ -510,6 +514,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:bo
               </section>
             )}
 
+            {live && !preview && <PhotoStory exp={exp} lang={lang} />}
             {/* ⑪ Reviews — real ones when they exist; until then, how they are collected */}
             {hasReviews && (
               <section className="xp-section" id="reviews">
@@ -645,6 +650,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:bo
               {!bookingUnavailable && <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} experience={{ slug: exp.slug, title: exp.title }} />}
             </section>
 
+            {live && !preview && <RelatedExperiences exp={exp} lang={lang} rows={rows} />}
             {reading.length > 0 && (
               <section className="xp-section xp-reading">
                 <h2>{T.articleOnThis}</h2>

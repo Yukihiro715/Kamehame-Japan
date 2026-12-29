@@ -8,6 +8,7 @@ import { CONTACT_EMAIL, FOLLOW_UP_ENABLED, TRADE_EMAIL, type Enquiry, type Suppo
 import { threadSubject } from "@/lib/mail-copy";
 import { golfCustomerEmail } from "@/lib/golf-customer-email";
 import { catalogFor } from "@/lib/catalog";
+import { EXPERIENCE_PRODUCTS } from "@/lib/provisional-booking";
 import { availableDate, bookingSchedule, isBookable, timesFor } from "@/lib/booking-schedule";
 import { isLang } from "@/lib/i18n";
 import { sumiEPreviewSlug, sumiEPreviewTitle } from "@/lib/partner-listing-drafts";
@@ -382,7 +383,7 @@ export async function POST(request: Request): Promise<Response> {
     if(product&&!product.variants&&!product.consultationOnly){
       const invalid=()=>Response.json({ok:false,error:"refresh_listing"},{status:409})
       const [date,time]=(enquiry.dates||"").split(" "), n=Number(enquiry.party)
-      const schedule=bookingSchedule(product)
+      const schedule=bookingSchedule(product,EXPERIENCE_PRODUCTS[product.slug])
       const times=timesFor(schedule,date)
       if(!Number.isInteger(n)||n<(product.partySize?.min||1)||n>(product.partySize?.max||9999)||!availableDate(date,schedule)||times.length&&!times.includes(time))return invalid()
       const view=pricingFor(product,isLang(enquiry.lang)?enquiry.lang:"en")

@@ -13,7 +13,7 @@ export function paymentDisclosure(lang: Lang) {
       : "For experiences explicitly offered as a paid provisional booking, the following takes precedence:",
     paid: `${provisional.note} ${provisional.cancellation} ${provisional.refund}`,
     methods: japanese
-      ? "体験ページの決済ボタンまたはメールでご案内する決済リンクからStripeの決済画面に進みます。銀行振込はご案内がある場合にご利用いただけます。"
-      : "Pay by credit card through Stripe Checkout from the experience page or the payment link in your availability email. Bank transfer is available where offered.",
+      ? "現在、体験の空き状況とお見積もりのご依頼にお支払いは不要です。料金をご確認後、メールでご案内する決済リンクからStripeの決済画面に進みます。銀行振込はご案内がある場合にご利用いただけます。"
+      : "There is no charge for an availability or quote request. After reviewing the quote, pay by credit card through the Stripe Checkout link in our email. Bank transfer is available where offered.",
   };
 }
