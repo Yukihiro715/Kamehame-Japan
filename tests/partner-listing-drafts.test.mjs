@@ -460,16 +460,23 @@ test('the guided experiences batch renders as unlisted preview pages with the ca
   for (const cat of ['chopsticks', 'guided-tours', 'food-tours', 'jewellery']) assert.ok(!home.includes(`href="/en/${cat}/"`), `${cat} is hidden until an experience is live`);
 });
 
-test('the Roppongi okonomiyaki and takoyaki class draft shows the proposed price and keeps the host private', async () => {
-  for (const lang of ['en', 'ja']) {
-    const res = await render(`/previews/partner-listings/roppongi-okonomiyaki-takoyaki-class/?lang=${lang}`);
-    assert.equal(res.status, 200, lang);
+test('the Roppongi okonomiyaki and takoyaki class is a preview page with the proposed price and no host identity', async () => {
+  const host = /MUSUBI|むすび|Haiy[uū]za|俳優座|4丁目9|4-9-2|106-0032|Room 605|GetYourGuide/i;
+  for (const lang of ['en', 'ja', 'ko']) {
+    const path = `/${lang}/tokyo/roppongi-okonomiyaki-takoyaki-class/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
     const html = await res.text();
-    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
-    assert.match(html, /noindex/, `${lang} unlisted`);
-    assert.ok(!html.includes('<form'), `${lang} no booking form`);
-    assert.ok(text.includes('¥11,250'), `${lang} proposed price`);
-    assert.doesNotMatch(text, /9,000/, `${lang} the host's rate stays internal`);
-    assert.doesNotMatch(text, /MUSUBI|むすび|Haiyuza|俳優座|4丁目9|4-9-2|106-0032|Room 605/i, `${lang} host identity stays private`);
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the host confirms`);
+    assert.ok(text.includes('¥11,250'), `${path} proposed price`);
+    assert.doesNotMatch(text, /9,000|8,951/, `${path} the host's rate and its own retail price stay off the page`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, host, `${path} host identity stays private`);
   }
+  const ja = (await (await render('/ja/tokyo/roppongi-okonomiyaki-takoyaki-class/')).text()).replace(/<[^>]+>/g, ' ');
+  for (const term of ['小麦', '卵', '豚肉', 'タコ', '大豆', '最大12名', '24時間前']) assert.ok(ja.includes(term), `ja ${term}`);
+  assert.equal((await render('/previews/partner-listings/roppongi-okonomiyaki-takoyaki-class/?lang=ja')).status, 404, 'the photo-less draft is gone');
 });
