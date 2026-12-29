@@ -19,7 +19,7 @@ export async function publications(fresh=false):Promise<Publication[]>{
 }
 export const bySlug=(rows:Publication[],slug:string)=>rows.find(r=>r.path.split('/')[1]===slug)
 export const pricesChanged=(r:Publication)=>r.changed.some(k=>/^(amount|unit|label|quote)/.test(k))
-export const manual=(r:Publication)=>r.path.startsWith("experiences/venue-")||pricesChanged(r)||r.changed.some(k=>['min','max','cutoff','schedule','cancellation'].includes(k))
+export const manual=(r:Publication)=>r.path.startsWith("experiences/venue-")||pricesChanged(r)||r.changed.some(k=>['bookingSummary','min','max','cutoff','schedule','cancellation'].includes(k))
 export const images=(r:Publication)=>Array.from({length:15},(_,i)=>r.fields['image'+i]).filter(Boolean)
 const dateText=(f:Publication['fields'])=>f.durationText||f.duration+' min'
 export function applyListing(e:Experience,r?:Publication):Experience{
