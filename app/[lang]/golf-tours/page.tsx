@@ -53,7 +53,7 @@ export default async function GolfToursPage({ params }: Props) {
   const C = busCopy(lang);
   const icons = [Flag, UserRound, Languages, CheckCircle2];
   // The lowest open bus-tour price for the hero card; a rounded figure when the feed is not available.
-  let fromPrice = "¥30,000";
+  let fromPrice = "¥33,300";
   try {
     const { env } = await import("cloudflare:workers");
     const { tours } = publicToursFrom(await readGolfpaqSnapshot((env as { READY_STATE?: Parameters<typeof readGolfpaqSnapshot>[0] }).READY_STATE));

@@ -23,7 +23,7 @@ test("listing: self-play rounds inside the window; sold-out and closed cards are
     assert.ok(t.date >= "2026-11-09" && t.date <= "2026-11-30", t.date);
     assert.match(t.id, /^\d+-\d+-\d+$/);
     assert.ok(t.sourceYen >= 13200 && t.sourceYen <= 23100, `partner price ${t.sourceYen}`);
-    assert.equal(t.perPersonYen, t.sourceYen + 15000);
+    assert.equal(t.perPersonYen, t.sourceYen + 18300);
     assert.match(t.detailUrl, /^https:\/\/www\.golfpaq\.net\/booking\/plan\/show\//);
     if (t.imageUrl) assert.match(t.imageUrl, /^https:\/\/www\.golfpaq\.net\/booking\/storage\/images\/course\//);
   }
@@ -55,7 +55,7 @@ test("public projection: no partner price, no partner link, readable departure",
   const [t] = g.parseGolfpaqListing(fx("month-2026-11.html"), "2026-11-09", "2027-01-09");
   t.details = g.parseGolfpaqDetail(fx("detail-30821.html"));
   const p = g.toPublicTour(t);
-  assert.equal(p.perPersonYen, t.sourceYen + 15000);
+  assert.equal(p.perPersonYen, t.sourceYen + 18300);
   assert.ok(!("sourceYen" in p) && !("detailUrl" in p), "internal fields are stripped");
   assert.ok(!JSON.stringify(p).includes("golfpaq.net/booking/plan"), "no link to the partner product");
   assert.equal(p.departure.time, "06:40");
@@ -67,13 +67,13 @@ test("public projection: no partner price, no partner link, readable departure",
   assert.equal(g.describePickup("新宿発王子経由プラン　昼食つき♪").lunch, "included");
 });
 
-test("pricing: ¥15,400 → ¥30,400 per person; rental ¥5,500 per renter; totals add up", () => {
-  assert.equal(g.customerPricePerPerson(15400), 30400);
-  assert.deepEqual(g.enquiryTotal(30400, 1, 0), { tours: 30400, rentals: 0, shoes: 0, total: 30400 });
-  assert.deepEqual(g.enquiryTotal(30400, 1, 1), { tours: 30400, rentals: 5500, shoes: 0, total: 35900 });
-  assert.deepEqual(g.enquiryTotal(30400, 3, 2), { tours: 91200, rentals: 11000, shoes: 0, total: 102200 });
-  assert.deepEqual(g.enquiryTotal(30400, 3, 2, 1), { tours: 91200, rentals: 11000, shoes: 2200, total: 104400 });
-  assert.equal(g.yen(30400), "¥30,400");
+test("pricing: ¥15,400 → ¥33,700 per person; rental ¥5,500 per renter; totals add up", () => {
+  assert.equal(g.customerPricePerPerson(15400), 33700);
+  assert.deepEqual(g.enquiryTotal(33700, 1, 0), { tours: 33700, rentals: 0, shoes: 0, total: 33700 });
+  assert.deepEqual(g.enquiryTotal(33700, 1, 1), { tours: 33700, rentals: 5500, shoes: 0, total: 39200 });
+  assert.deepEqual(g.enquiryTotal(33700, 3, 2), { tours: 101100, rentals: 11000, shoes: 0, total: 112100 });
+  assert.deepEqual(g.enquiryTotal(33700, 3, 2, 1), { tours: 101100, rentals: 11000, shoes: 2200, total: 114300 });
+  assert.equal(g.yen(33700), "¥33,700");
 });
 
 test("snapshot window: from today in Japan time with the sold-out rules, nothing when the feed is stale", () => {
@@ -195,4 +195,12 @@ test("expired detail keys reuse only complete translations of unchanged freshly 
   assert.equal(snapshot.tours.find(t=>t.id===tours[0].id).details.en.features,"Saved translation");
   for (const tour of tours.slice(1)) assert.equal(snapshot.tours.find(t=>t.id===tour.id).details.en,undefined,"changed or incomplete needs translation");
   assert.equal(JSON.parse(store.get(g.GOLFPAQ_DETAIL_PREFIX+tours[0].id)).fetchedAt,now.toISOString(),"detail itself is refreshed");
+});
+
+test("reprice cached inventory once without mutating the earlier quote", async () => {
+  const old = { updatedAt: "2026-12-29T00:00:00Z", tours: [{ sourceYen: 15400, perPersonYen: 30400 }] };
+  const fresh = await g.readGolfpaqSnapshot({ get: async () => old });
+  assert.equal(old.tours[0].perPersonYen, 30400);
+  assert.equal(fresh.tours[0].perPersonYen, 33700);
+  assert.equal(g.enquiryTotal(fresh.tours[0].perPersonYen, 2, 2, 1).total, 80600);
 });
