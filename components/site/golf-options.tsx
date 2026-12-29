@@ -1,5 +1,8 @@
 "use client";
+import { golfHref, golfPlans } from "@/lib/golf-plans";
 
+
+import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { DatePicker } from "./date-picker";
 import { t } from "@/lib/i18n";
@@ -116,6 +119,10 @@ export function GolfOptions({ variants, copy, lang, ctaLabel, parties, reviewAgg
         <GolfersSeg parties={parties} copy={copy} name="golfers" />
       </fieldset>
 
+      {b.experience.slug === "mt-fuji-golf-day" && <div className="gl-next">
+        {n <= 3 && <Link className="gl-option-link" href={golfHref(lang,"bus",n,b.date)+"#tours"}>{golfPlans[lang].busLink}</Link>}
+        {n >= 4 && <Link className="gl-option-link" href={golfHref(lang,"group",n,b.date)}>{golfPlans[lang].groupLink}</Link>}
+      </div>}
       {isArrangement() ? (() => {
         // The booking service charges the same fee in both areas, so the area is a pair of pills
         // (as in the form) and the fee is shown once under them (owner, 2026-10-24).

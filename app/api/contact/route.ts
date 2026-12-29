@@ -1,3 +1,4 @@
+import { groupGolfCopy } from "@/lib/group-golf";
 import {publications,bySlug,manual} from "@/lib/venue-publications"
 import { issueReceipt } from "@/lib/email-recovery";
 import { sanitizeAttribution } from "@/lib/attribution";
@@ -56,6 +57,7 @@ const listingTitles=new WeakMap<Enquiry,string>()
 function jaTitle(e: Enquiry): string | undefined {
   if(listingTitles.has(e))return listingTitles.get(e)
   if (!e.experience) return undefined;
+  if (e.experience === "group-golf") return groupGolfCopy.ja.title;
   if (e.experience === terraceSlug) return terraceName;
   if (e.experience === sumiEPreviewSlug) return sumiEPreviewTitle.ja;
   return catalogFor("ja").experiences.find((x) => x.slug === e.experience)?.title;
@@ -65,6 +67,7 @@ function jaTitle(e: Enquiry): string | undefined {
 function titleFor(e: Enquiry): string | undefined {
   if(listingTitles.has(e))return listingTitles.get(e)
   if (!e.experience || !isLang(e.lang)) return undefined;
+  if (e.experience === "group-golf") return groupGolfCopy[e.lang].title;
   if (e.experience === terraceSlug) return terraceName;
   if (e.experience === sumiEPreviewSlug) return sumiEPreviewTitle[e.lang === "ja" ? "ja" : "en"];
   return catalogFor(e.lang).experiences.find((x) => x.slug === e.experience)?.title;
@@ -181,6 +184,7 @@ function parse(body: Record<string, unknown>): Enquiry | null {
   const experience = clean(body.experience, MAX.experience) || undefined;
   const dates = clean(body.dates, MAX.dates) || undefined;
   const party = clean(body.party, MAX.party) || undefined;
+  if (experience === "group-golf" && (kind !== "guest" || !dates || !/^(?:[4-9]|1[0-6])$/.test(party ?? "") || area || body.area_id !== undefined)) return null;
   const experienceRequest = kind === "guest" && !!dates && /^[1-9]\d*$/.test(party ?? "") &&
     catalogFor("en").experiences.some((x) => x.slug === experience && x.status === "live");
   // Travel support (babysitting): the request is the date, the place, the
@@ -312,7 +316,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!enquiry) return Response.json({ ok: false, error: "invalid" }, { status: 400 });
 
   let managed=false
-  if(enquiry.kind==="guest"&&(enquiry.experience||enquiry.areaId)){
+  if(enquiry.kind==="guest"&&enquiry.experience!=="group-golf"&&(enquiry.experience||enquiry.areaId)){
     const slug=enquiry.areaId?"mt-fuji-golf-day":enquiry.experience!
     let row
     try{row=bySlug(await publications(true),slug)}catch{return Response.json({ok:false,error:"unavailable"},{status:503})}

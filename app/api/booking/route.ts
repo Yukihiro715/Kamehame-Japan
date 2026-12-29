@@ -1,3 +1,6 @@
+import { golfPaymentPath } from "@/lib/golf-payment-path";
+import { d1Db, isD1Like } from "@/lib/referral/db";
+
 // Looks up a Stripe Checkout Session after a payment link redirects the guest
 // to /{lang}/booked/?session_id=… so the confirmation page can show what was
 // paid and report the real amount as the "booking confirmed" conversion.
@@ -40,7 +43,7 @@ export async function GET(request: Request): Promise<Response> {
       payment_status?: string; amount_total?: number | null; currency?: string | null;
       customer_details?: { email?: string | null } | null; created?: number;
       client_reference_id?: string | null;
-      metadata?: { booking_flow?: string };
+      metadata?: { booking_flow?: string; request_id?:string; booking_reference?:string; reservation_id?:string };
       status?: string;
       line_items?: { data?: { description?: string | null; quantity?: number | null; amount_total?: number | null }[] } | null;
     };
@@ -48,9 +51,19 @@ export async function GET(request: Request): Promise<Response> {
     // is returned only while the guest is plausibly still coming back from
     // paying — not to whoever holds an old id later.
     const fresh = typeof s.created === "number" && Date.now() / 1000 - s.created < EMAIL_WINDOW_S;
+    let golfRoute;
+    // Only send coarse plan codes from an exact consented record. No client-
+    // supplied lookup keys or tracking IDs are returned by this enrichment.
+    if (wantsEmail && id.startsWith("cs_live_") && s.payment_status === "paid") {
+      try {
+        const {env} = await import("cloudflare:workers");
+        if (isD1Like(env.DB)) golfRoute = await golfPaymentPath(d1Db(env.DB),s);
+      } catch { /* Receipt and payment confirmation must remain independent. */ }
+    }
     // JPY is a zero-decimal currency: amount_total is already in yen.
     return Response.json({
       ok: true,
+      ...(golfRoute ? {golfRoute} : {}),
       paid: s.payment_status === "paid",
       provisional: s.metadata?.booking_flow === "experience_provisional",
       processing: s.status === "complete" && s.payment_status !== "paid",

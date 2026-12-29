@@ -1,4 +1,5 @@
 "use client";
+import type { GolfPaymentPath } from "@/lib/golf-payment-path";
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 
 import { useEffect, useState } from "react";
@@ -12,7 +13,7 @@ import { golfProcessCopy } from "@/lib/golf-booking-copy";
 import { yen } from "@/lib/pricing";
 import { provisionalCopy } from "@/lib/provisional-booking";
 
-interface Lookup { ok: boolean; paid?: boolean; provisional?: boolean; processing?: boolean; amount?: number; currency?: string; email?: string; error?: string; items?: { name: string; quantity: number; amount: number }[]; reference?: string }
+interface Lookup { golfRoute?: GolfPaymentPath; ok: boolean; paid?: boolean; provisional?: boolean; processing?: boolean; amount?: number; currency?: string; email?: string; error?: string; items?: { name: string; quantity: number; amount: number }[]; reference?: string }
 
 /** Where a Stripe payment link sends the guest after paying. Stripe only
  *  redirects on success; the lookup confirms it and supplies the real amount.
@@ -81,7 +82,9 @@ export function BookedView({ lang }: { lang: Lang }) {
       const transactionId = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
       const flag = `kh-paid-${id}`;
       try { if (localStorage.getItem(flag)) return; localStorage.setItem(flag, "1"); } catch { /* private mode */ }
+      const path = acceptedExplicitly() ? data.golfRoute : undefined;
       const paid = {
+        ...(path ?? {}),
         transaction_id: transactionId,
         value: data.amount,
         currency: data.currency ?? "JPY",
@@ -89,6 +92,14 @@ export function BookedView({ lang }: { lang: Lang }) {
         language: lang,
       };
       track("booking_paid", paid);
+      if (path) {
+        // One diagnostic event per verified checkout, never another purchase.
+        try {
+          const gtag=(window as unknown as {gtag?:(...args:unknown[])=>void}).gtag;
+          gtag?.("event","golf_route_paid",{send_to:"G-5PQXBXVZWE",...path,
+            transaction_id:transactionId,paid_amount:data.amount,currency:data.currency ?? "JPY"});
+        } catch { /* Keep the normal e-commerce event even without GA. */ }
+      }
       // GA4 e-commerce shape of the same payment: one item per payment-link
       // product, so the areas (named in the Stripe product) can be told apart.
       track("purchase", {

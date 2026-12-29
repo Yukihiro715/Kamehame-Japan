@@ -1,3 +1,6 @@
+import { GolfPlanNav } from "@/components/site/golf-plan-nav";
+import { golfHref, golfPlans } from "@/lib/golf-plans";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site/site-header";
@@ -37,6 +40,7 @@ export default async function GroupGolf({ params }: Props) {
   const photos = gallery.map((img,i) => ({ img, alt: c.photos.split("|")[i] }));
   return <main className="subpage detail-page xp xp2 sp" lang={lang}>
     <SiteHeader variant="solid" lang={lang} />
+    <GolfPlanNav lang={lang} current="group" />
     <Breadcrumbs trail={[{ label:T.home, href:langHome(lang) }, {label:c.title}]} />
     <header className="xp-head"><h1>{c.title}</h1><p className="xp-lede">{c.intro}</p></header>
     <section className="xp-mv" aria-label={T.detail.gallery}>
@@ -77,6 +81,10 @@ export default async function GroupGolf({ params }: Props) {
         </section>
         <section className="xp-section xp-request" id="request-form">
           <h2>{c.cta}</h2><p className="xp-note">{c.note}</p>
+          <div className="gl-next">
+            <Link className="gl-option-link" href={golfHref(lang,"custom")}>{golfPlans[lang].customLink}</Link>
+            <Link className="gl-option-link" href={golfHref(lang,"bus")}>{golfPlans[lang].busLink}</Link>
+          </div>
           <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} groupGolf={{rounds:c.count, hint:c.hint}}/>
         </section>
       </div>

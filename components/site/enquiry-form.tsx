@@ -3,10 +3,12 @@ import {VenueRequest} from "./venue-request"
 import {BookingReview} from "./booking-review"
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 import "./provisional-consent.css";
+import { readGolfTravelQuery } from "@/lib/golf-travel";
+import { golfStep } from "@/lib/golf-funnel";
 import { collectAttribution } from "@/lib/attribution-client";
 import { QuoteRequestSwitch, quoteCopy } from "./quote-request-switch";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Mail } from "lucide-react";
 import type { EnquiryKind } from "@/lib/contact";
 import { t, type Lang } from "@/lib/i18n";
@@ -49,6 +51,15 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
   const D = T.detail;
   const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<Status>("idle");
+  const groupDates = useRef<HTMLInputElement>(null);
+  const groupParty = useRef<HTMLInputElement>(null);
+  const isGroup = !!groupGolf;
+  useEffect(() => {
+    if (!isGroup) return;
+    const { golfers, date } = readGolfTravelQuery(new URLSearchParams(window.location.search), 16);
+    if (groupParty.current && !groupParty.current.value && golfers && golfers >= 4) groupParty.current.value = String(golfers);
+    if (groupDates.current && !groupDates.current.value && date) groupDates.current.value = date;
+  }, [isGroup]);
   const trade = kind === "trade";
   const b = useBooking();
   const x = b?.experience;
@@ -68,6 +79,7 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
     if (started.current || groupGolf?.preview) return;
     if (groupGolf) {
       started.current = true;
+      golfStep("group-golf","form_started");
       track("group_golf_form_started", { language: lang });
       return;
     }
@@ -90,12 +102,12 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
-    if (camper) {
-      data.message = `[Mt. Fuji campervan · 3 days / 2 nights]\nDriver age: ${data.driverAge}\nLicence region: ${data.licenceRegion}\n${data.message || ""}`;
-      delete data.driverAge;
-      delete data.licenceRegion;
-    }
     if (groupGolf) {
+      const signature = JSON.stringify(data);
+      if (!attempt.current || attempt.current.signature !== signature) {
+        attempt.current = { signature, id: crypto.randomUUID() };
+      }
+      data.request_id = attempt.current.id;
       data.message = `[Group golf · ${groupGolf.rounds} ${data.rounds}]\n${data.message ?? ""}`;
       delete data.rounds;
     }
@@ -151,7 +163,7 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, kind, lang, experience: experience?.slug, attribution: await collectAttribution() }),
+        body: JSON.stringify({ ...data, kind, lang, experience: groupGolf ? "group-golf" : experience?.slug, attribution: await collectAttribution().catch(() => undefined) }),
       });
       const json = (await res.json()) as { ok: boolean; recovery?: string; request_id?: string };
       if (!json.ok) { setStatus("failed"); return; }
@@ -177,6 +189,7 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
         // Hand over to the confirmation page, which fires the conversion once it
         // has loaded (so leaving this page cannot cut the tag off) and shows a
         // clear "received". If storage is blocked, confirm here instead.
+        if (groupGolf) golfStep("group-golf","request_received",json.request_id);
         const sent: SentEnquiry = {
           recovery: json.recovery,
           kind: kind === "trade" ? "trade" : "guest",
@@ -323,11 +336,11 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
         <div className="form-row two">
           <label>
             <span>{F.dates}</span>
-            <input name="dates" required={!!camper || !!groupGolf || !!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
+            <input ref={groupDates} name="dates" required={!!camper || !!groupGolf || !!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
           </label>
           <label>
             <span>{F.party}</span>
-            <input name="party" min={camper ? 1 : groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!camper || !!groupGolf || !!experience?.revision} type={camper || groupGolf || experience?.revision?"number":"text"} placeholder={camper ? "2" : groupGolf ? "4–16" : F.partyHint} maxLength={60} />
+            <input ref={groupParty} name="party" min={camper ? 1 : groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!camper || !!groupGolf || !!experience?.revision} type={camper || groupGolf || experience?.revision?"number":"text"} placeholder={camper ? "2" : groupGolf ? "4–16" : F.partyHint} maxLength={60} />
           </label>
         </div>
       )}
