@@ -11,7 +11,7 @@ import { isLang, langHome, LANGS, t } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 
 import { Yen } from "@/components/site/money";
-import { campervan as copy, guide, rates } from "@/lib/campervan";
+import { campervan as copy, guide, rates, travelGuide } from "@/lib/campervan";
 import { Users, Flag, MapPin } from "lucide-react";
 
 const gallery = ["/images/fuji5.webp", "/images/fuji2.webp", "/images/fuji1.webp", "/images/fuji0.webp", "/images/fuji4.webp"];
@@ -30,6 +30,8 @@ export default async function Campervan({ params }: Props) {
   if (!isLang(lang)) notFound();
   const c = copy[lang], T = t(lang);
   const prices = guide[lang];
+  const info = travelGuide[lang];
+  const [included, quoted, extra, local] = info.costs;
   const suffix = lang === "ja" || lang === "ko" || lang === "zh-tw";
   const captions = [prices.photo, c.photos[1], c.photos[2], c.photos[0], c.photos[4]];
   const photos = gallery.map((img,i) => ({ img, alt: captions[i] }));
@@ -63,15 +65,39 @@ export default async function Campervan({ params }: Props) {
       </aside>
       <div className="xp-main">
         <section className="xp-section" id="overview">
-          <h2>{c.sample}</h2>
+          <h2>{info.stay}</h2>
+          <p className="xp-overview-p">{info.base}</p>
+          <h2 className="xp-sub">{c.sample}</h2>
           {c.days.map(([name, text], i) => (
             <article key={name} className="xp-section">
-              <p className="xp-note"><b>DAY 0{i+1}</b></p>
+              <p className="xp-note"><b>DAY 0{i+1}</b> · {info.timing[i]}</p>
               <h2>{name}</h2>
-              <p className="xp-overview-p">{text}</p>
+              <div className="xp-venue-cols">
+                <figure className="xp-overview-fig" style={{marginTop:0}}>
+                  <img src={photos[[1,2,4][i]].img} alt={photos[[1,2,4][i]].alt} loading="lazy"
+                    style={{aspectRatio:"4 / 3",objectFit:"cover"}} />
+                </figure>
+                <div>
+                  <p className="xp-overview-p" style={{marginTop:0}}>{text}</p>
+                  <p className="xp-overview-p">{info.extras[i]}</p>
+                </div>
+              </div>
             </article>
           ))}
-          <p className="xp-note">{c.details}</p>
+        </section>
+        <section className="xp-section" id="costs">
+          <h2>{info.budget}</h2>
+          <div className="xp-included">
+            <div><h3>{included}</h3><ul className="know-list">{quoted.map(item => <li key={item}>{item}</li>)}</ul></div>
+            <div><h3>{extra}</h3><ul className="know-list">{local.map(item => <li key={item}>{item}</li>)}</ul></div>
+          </div>
+          <p className="xp-included-note">{c.details}</p>
+        </section>
+        <section className="xp-section" id="faq">
+          <h2>{info.faq}</h2>
+          <div className="faq-list">
+            {info.questions.map(([q,a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
         </section>
         <section className="xp-section xp-request" id="request-form">
           <h2>{c.cta}</h2><p className="xp-note">{c.process}</p>
