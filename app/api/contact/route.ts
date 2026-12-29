@@ -16,7 +16,8 @@ import { clubRentalTotal, clubSetById, clubSetName, GOLF_CLUB_RENTAL_CUTOFF_DAYS
 
 /** One key per golfer, up to twelve: "required:right", "own", "unsure", or "designated:left:<set id>" for the chosen-set rental. */
 const RENTAL_KEYS = /^(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?(,(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?){0,11}$/;
-import { pricingFor, quote, yen, yakushimaDiveRates } from "@/lib/pricing";
+import {validateSelection} from "@/lib/venue-quote"
+import { pricingFor, addOnTotal, quote, yen, yakushimaDiveRates } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/phone";
 import { golfPriceNoteJa, notificationBody, slackSummary } from "@/lib/notification";
 import { translateForTeam, type TranslatedField } from "@/lib/translate";
@@ -321,6 +322,15 @@ export async function POST(request: Request): Promise<Response> {
       if(row.changed.includes("title"))listingTitles.set(enquiry,f.title)
       managed=manual(row)&&slug!=="mt-fuji-golf-day"
       if(managed){
+       if(f.publicTerms){
+        const quote=validateSelection(JSON.parse(f.publicTerms),Number(enquiry.party),Number(f.min),Number(f.max),enquiry.dates||"",body.selection)
+        if(!quote||Number(body.listingRevision)!==row.revision)return Response.json({ok:false,error:"refresh_listing"},{status:409})
+        enquiry.dates=[enquiry.dates,quote.time].filter(Boolean).join(" ")
+        enquiry.plan=quote.plans.join(", ").slice(0,160)
+        enquiry.addons=quote.addons.join(", ").slice(0,300)||undefined
+        enquiry.estimate=quote.total===null?undefined:yen(quote.total)+(quote.from?"+":"")
+        enquiry.message=["["+slug+" v"+row.revision+"] "+f.title,...quote.plans,...quote.addons,f.cancellation,enquiry.message].filter(Boolean).join("\n")
+       }else{
        const n=Number(enquiry.party),i=String(body.listingRate)
        if(Number(body.listingRevision)!==row.revision||!Number.isSafeInteger(n)||n<Number(f.min)||n>Number(f.max)||!enquiry.dates||!/^\d{4}-\d{2}-\d{2}$/.test(enquiry.dates)||enquiry.dates<new Date(Date.now()+32400000).toISOString().slice(0,10)|| (f.quote!=="yes"&&(!/^[0-4]$/.test(i)||!Number(f["amount"+i]))))return Response.json({ok:false,error:"refresh_listing"},{status:409})
        const product=catalogFor("en").experiences.find(x=>x.slug===slug)
@@ -328,6 +338,7 @@ export async function POST(request: Request): Promise<Response> {
        enquiry.estimate=estimate
        enquiry.plan=f.quote==="yes"?"Quote":f["label"+i]
        enquiry.message=["["+slug+" v"+row.revision+"] "+f.title, ...[0,1,2,3,4].filter(j=>f["amount"+j]).map(j=>f["label"+j]+" ¥"+f["amount"+j]+"/"+f["unit"+j]),f.price,f.cancellation,enquiry.message].filter(Boolean).join("\n")
+       }
       }else if(body.listingRevision)return Response.json({ok:false,error:"refresh_listing"},{status:409})
     }
   }
@@ -361,6 +372,27 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
+  // Reprice standard catalog selections against the same catalog as the booking card.
+  if(!managed&&enquiry.kind==="guest"&&enquiry.experience&&!enquiry.areaId&&typeof body.catalogChoice==="string"){
+    const product=catalogFor(isLang(enquiry.lang)?enquiry.lang:"en").experiences.find(p=>p.slug===enquiry.experience&&p.status==="live")
+    if(product&&!product.variants&&!product.consultationOnly){
+      const invalid=()=>Response.json({ok:false,error:"refresh_listing"},{status:409})
+      const [date,time]=(enquiry.dates||"").split(" "), n=Number(enquiry.party)
+      const schedule=bookingSchedule(product)
+      const times=timesFor(schedule,date)
+      if(!Number.isInteger(n)||n<(product.partySize?.min||1)||n>(product.partySize?.max||9999)||!availableDate(date,schedule)||times.length&&!times.includes(time))return invalid()
+      const view=pricingFor(product,isLang(enquiry.lang)?enquiry.lang:"en")
+      try{
+        const {plan,extras}=JSON.parse(body.catalogChoice) as {plan:string;extras:string[]}
+        const chosen=view.plans?.find(p=>p.id===plan)
+        if(view.plans?.length&&!chosen||!Array.isArray(extras)||extras.some(id=>!view.addOns?.some(a=>a.id===id)))return invalid()
+        const calc=quote(view,plan,n,date)
+        enquiry.plan=chosen?[chosen.label,chosen.name].join(" — "):undefined
+        enquiry.addons=view.addOns?.filter(a=>extras.includes(a.id)).map(a=>a.name).join(", ")||undefined
+        enquiry.estimate=calc?yen(calc.total+addOnTotal(view,extras,n)):undefined
+      }catch{return invalid()}
+    }
+  }
   // A filled honeypot is a bot. Answer as if it worked so it moves on.
   if (enquiry.website) return Response.json({ ok: true, request_id: enquiry.requestId });
 

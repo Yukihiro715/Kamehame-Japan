@@ -1,4 +1,6 @@
 "use client";
+import {VenueRequest} from "./venue-request"
+import {BookingReview} from "./booking-review"
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 import "./provisional-consent.css";
 import { collectAttribution } from "@/lib/attribution-client";
@@ -37,7 +39,7 @@ const fmtDate = (iso: string, lang: Lang) =>
  *  see golf-request-form.tsx.) */
 export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "page" }: {
   kind: EnquiryKind; lang: Lang; fallbackEmail: string;
-  experience?: { slug: string; title: string; href?: string; revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
+  experience?: { slug: string; title: string; href?: string; terms?:string;revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
   variant?: "page" | "card";
 }) {
   const T = t(lang);
@@ -71,6 +73,8 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
     // A double click, or Enter while the request is on its way, sends nothing twice.
     if (status === "sending") return;
     const form = e.currentTarget;
+    const invalid=form.querySelector('[data-venue-valid="false"]')
+    if(invalid){invalid.querySelector<HTMLElement>('input:not([type=hidden])')?.focus();return}
     // In the card the date picker sits above the form, outside its validation.
     if (card && b && !b.date) {
       setNeedDate(true);
@@ -84,6 +88,8 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
       const slot = (d?: string, t?: string) => d ? [d, t].filter(Boolean).join(" ") : "";
       data.dates = slot(b.date, b.time);
       data.party = b.guests;
+      if(!x?.variants && !x?.studentRate && !x?.consultationOnly && !b.largeParty && !b.quoteRequested && b.estimate)
+        data.catalogChoice=JSON.stringify({plan:b.plan,extras:b.addOns})
       if (x?.studentRate) data.message = `[Students (elementary–high school): ${b.students}; standard guests: ${b.guestsNumber - b.students}]\n${data.message ?? ""}`;
       const plan = plans.find((p) => p.id === b.plan);
       if (plan) data.plan = `${plan.label} — ${plan.name}`;
@@ -246,7 +252,8 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
             ) : !card && <span />}
           </div>
           {!card && x.studentRate && <label className="form-row"><span>{x.studentRate.label} · <Yen n={x.studentRate.price} /></span><select id="enq-students" value={b.students} onChange={e => b.set({ students: Number(e.target.value) })}>{Array.from({ length: b.guestsNumber + 1 }, (_, count) => <option key={count} value={count}>{count}</option>)}</select></label>}
-          <div className={card ? "form-row" : "form-row two"}>
+          {!card&&b&&<BookingReview lang={lang}/>}
+      <div className={card ? "form-row" : "form-row two"}>
             {addOns.length > 0 && (
               <fieldset className="form-addons">
                 <legend>{F.addOns}</legend>
@@ -293,8 +300,9 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           </label>
         </div>
       )}
-      {experience?.revision&&<><input type="hidden" name="listingRevision" value={experience.revision}/>{!!experience.rates?.length&&<label className="form-row"><span>{lang==="ja"?"料金区分":"Rate"}</span><select name="listingRate" required>{experience.rates.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}</>}
-      {!trade && !b && (
+      {experience?.terms&&<><input type="hidden" name="listingRevision" value={experience.revision}/><VenueRequest terms={JSON.parse(experience.terms)} min={experience.min||1} max={experience.max||9999} lang={lang}/></>}
+      {!experience?.terms&&experience?.revision&&<><input type="hidden" name="listingRevision" value={experience.revision}/>{!!experience.rates?.length&&<label className="form-row"><span>{lang==="ja"?"料金区分":"Rate"}</span><select name="listingRate" required>{experience.rates.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}</>}
+      {!trade && !b && !experience?.terms && (
         <div className="form-row two">
           <label>
             <span>{F.dates}</span>
@@ -329,7 +337,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           {b.estimate && <p><b>{D.totalCol}: <Yen n={b.estimate.total} /></b></p>}
           {b.guestsNumber < EXPERIENCE_PRODUCTS[x.slug].minCharge && <p>{D.minChargeNote(EXPERIENCE_PRODUCTS[x.slug].minCharge)}</p>}
           <details><summary>{D.cancellationH}</summary>
-            <CancellationTable exp={{ cancellationTiers: x.cancellationTiers }} text={x.cancellationText ?? ""} lang={lang} />
+            <CancellationTable exp={{ cancellationTiers: x.cancellationTiers,cancellationCutoffTime:x.cancellationCutoffTime }} text={x.cancellationText ?? ""} lang={lang} />
           </details>
           <p>{checkoutCancellationCopy(lang, x.slug)}</p>
           <label className="form-check"><input name="checkout_standard" type="checkbox" required /><span>{checkoutStandardCopy(lang, x.slug)}</span></label>
