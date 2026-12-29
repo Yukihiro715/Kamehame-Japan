@@ -65,8 +65,12 @@ export function channel(t: Touch): string {
   return 'unknown / direct';
 }
 
-export type StoredBookingAcquisition = { firstChannel: string; lastChannel: string; firstLanding: string; golfJourney?: GolfStop[] };
+export type StoredBookingAcquisition = { firstChannel: string; lastChannel: string; firstLanding: string; firstCampaign?: string; lastCampaign?: string; firstContent?: string; lastContent?: string; golfJourney?: GolfStop[] };
 
+// Surface only campaign identifiers, never raw query strings, click IDs or user-entered text.
+function campaignTag(value?: string) {
+  return value && /^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,95}$/.test(value) ? value : undefined;
+}
 export function storedBookingAcquisition(raw: string | null | undefined): StoredBookingAcquisition | undefined {
   if (!raw) return;
   try {
@@ -76,6 +80,10 @@ export function storedBookingAcquisition(raw: string | null | undefined): Stored
     return {
       firstChannel: channel(attribution.first),
       lastChannel: channel(attribution.last),
+      ...(campaignTag(attribution.first.utm_campaign) ? { firstCampaign: campaignTag(attribution.first.utm_campaign) } : {}),
+      ...(campaignTag(attribution.last.utm_campaign) ? { lastCampaign: campaignTag(attribution.last.utm_campaign) } : {}),
+      ...(campaignTag(attribution.first.utm_content) ? { firstContent: campaignTag(attribution.first.utm_content) } : {}),
+      ...(campaignTag(attribution.last.utm_content) ? { lastContent: campaignTag(attribution.last.utm_content) } : {}),
       firstLanding: new URL(attribution.first.landing).pathname,
       ...(attribution.golfJourney ? {golfJourney: attribution.golfJourney} : {}),
     };

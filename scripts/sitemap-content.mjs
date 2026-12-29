@@ -209,6 +209,12 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     }
   }
 
+  const teaPath = (lang) => `/${lang}/kyoto-private-tea/`;
+  for (const lang of LANGS) {
+    add(teaPath(lang), { priority: "0.8", changefreq: "weekly", alternates: siblings(teaPath),
+      key: join(src("app/[lang]/kyoto-private-tea/page.tsx"),src("lib/kyoto-tea.ts"),src("components/site/experience-choices.tsx")) });
+  }
+
   if (golfpaqLive) {
     // The bus copy currently has English and Japanese editions.
     const golfLocales = ["en", "ja"];

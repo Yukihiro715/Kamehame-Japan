@@ -14,7 +14,7 @@ const teaComparison = {
     private: "Private tea ceremony", shared: "Shared tea ceremony",
     privateGroup: "1–5 guests, ages 4+", sharedGroup: "Up to 8 guests in the room, ages 6+",
     family: "For a four- or five-year-old, choose the private session. Both sessions last about 45 minutes and are led in English.",
-    booking: "Kimono rental is optional and arranged separately. The experience page shows how to request your date. If it offers payment now, your booking is provisional until the host confirms. If your preferred slot is unavailable and we cannot agree on an alternative, we refund the full payment.",
+    booking: "Kimono rental is optional. Send your dates for a quote. We’ll check availability before you pay.",
   },
   ko: {
     heading: "히가시야마에서 개인 또는 공유 다도식을 진행할까요?",
@@ -23,7 +23,7 @@ const teaComparison = {
     private: "개인 다도식", shared: "공유 다도식",
     privateGroup: "4세 이상 1-5명", sharedGroup: "6세 이상 최대 8명",
     family: "4세 또는 5세의 경우, 개인 세션을 선택하세요. 두 세션 모두 약 45분 정도 소요되며 영어로 진행됩니다.",
-    booking: "기모노 대여는 선택 사항이며 별도로 진행됩니다. 경험 페이지에는 날짜를 요청하는 방법이 표시되어 있습니다. 지금 지불을 제공하는 경우, 호스트가 확인할 때까지 예약은 임시로 유지됩니다. 만약 선호하는 시간대가 사용할 수 없고 대안에 동의할 수 없다면, 전체 지불을 환불합니다.",
+    booking: "기모노 대여는 선택 사항입니다. 희망일을 알려 주시면 결제 전에 예약 가능 여부와 견적을 안내합니다.",
   },
   ja: {
     heading: "東山の茶道体験で貸切と相席を比較",
@@ -32,7 +32,7 @@ const teaComparison = {
     private: "貸切茶道", shared: "相席茶道",
     privateGroup: "1〜5名・4歳以上", sharedGroup: "最大8名で相席・6歳以上",
     family: "4〜5歳のお子様がご参加の場合は貸切をお選びください。どちらも英語で進行し、所要時間は約45分です。",
-    booking: "着物は別途お申し込みいただけます。希望日時のお申し込み方法は各体験ページをご確認ください。先にお支払いいただく場合は仮予約となり、施設確認後に確定します。希望枠が満席で代替案に合意できなければ全額を返金します。",
+    booking: "着物は別途お申し込みいただけます。ご希望日をお送りください。空き状況とお見積もりをご案内してからのお支払いです。",
   },
   es: {
     heading: "¿Ceremonia privada o compartida en Higashiyama?",
@@ -41,7 +41,7 @@ const teaComparison = {
     private: "Ceremonia privada", shared: "Ceremonia compartida",
     privateGroup: "De 1 a 5 personas, desde 4 años", sharedGroup: "Hasta 8 en la sala, desde 6 años",
     family: "Si viaja con un niño de 4 o 5 años, elija la sesión privada. Ambas sesiones duran unos 45 minutos y se imparten en inglés.",
-    booking: "El alquiler de kimono es opcional y se gestiona por separado. Consulte cómo solicitar su fecha en la página de la experiencia. Si paga en el momento, la reserva es provisional hasta la confirmación del anfitrión. Si su horario no está disponible y no acordamos una alternativa, le devolvemos el importe íntegro.",
+    booking: "El alquiler de kimono es opcional. Envíanos las fechas y te confirmaremos la disponibilidad y el precio antes del pago.",
   },
   fr: {
     heading: "Cérémonie privée ou partagée à Higashiyama ?",
@@ -50,7 +50,7 @@ const teaComparison = {
     private: "Cérémonie privée", shared: "Cérémonie partagée",
     privateGroup: "1 à 5 personnes, dès 4 ans", sharedGroup: "Jusqu’à 8 dans la salle, dès 6 ans",
     family: "Si vous venez avec un enfant de 4 ou 5 ans, choisissez la séance privée. Les deux séances durent environ 45 minutes et sont animées en anglais.",
-    booking: "La location de kimono est facultative et se réserve séparément. Consultez la fiche pour savoir comment demander votre date. En cas de paiement immédiat, la réservation reste provisoire jusqu’à la confirmation de l’hôte. Si le créneau est indisponible et qu’aucune autre option ne vous convient, le paiement est intégralement remboursé.",
+    booking: "La location de kimono est facultative. Indiquez vos dates pour recevoir les disponibilités et un devis avant tout paiement.",
   },
   "zh-tw": {
     heading: "東山茶道怎麼選？比較包場與共席",
@@ -59,7 +59,7 @@ const teaComparison = {
     private: "包場茶道", shared: "共席茶道",
     privateGroup: "1 至 5 人，4 歲以上", sharedGroup: "同場最多 8 人，6 歲以上",
     family: "若有 4 至 5 歲的兒童參加，請選擇包場。兩種場次都以英語進行，約 45 分鐘。",
-    booking: "和服租借可另行加訂。請在體驗頁查看提出日期需求的方式。如選擇立即付款，須待主辦方確認才完成預訂。若原時段已滿，且無法就替代方案達成共識，會全額退款。",
+    booking: "和服租借可另行加訂。請告訴我們希望的日期，確認空位與報價後再付款。",
   },
 } satisfies Record<Lang, Record<string, string | string[]>>;
 

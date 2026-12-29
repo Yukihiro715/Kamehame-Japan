@@ -1,4 +1,5 @@
 "use client";
+import { geiko, teaCopy } from "@/lib/kyoto-tea";
 import {VenueRequest} from "./venue-request"
 import {BookingReview} from "./booking-review"
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
@@ -102,6 +103,9 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const teaRequested = experience?.slug === geiko && data.teaQuote === "yes";
+    delete data.teaQuote;
+    if (teaRequested) data.message = "[Additional quote requested: private Kyoto tea ceremony, priced separately]\n" + (data.message ?? "");
     if (camper) {
       data.message = `[Mt. Fuji campervan · 3 days / 2 nights]\nDriver age: ${data.driverAge}\nLicence region: ${data.licenceRegion}\n${data.message ?? ""}`;
       delete data.driverAge;
@@ -185,6 +189,7 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
           enquiry_kind: kind,
           experience: camper ? "campervan" : groupGolf ? "group-golf" : experience?.slug,
           experience_title: experience?.title,
+          ...(teaRequested ? { tea_quote_requested: true } : {}),
           plan: b?.plan || undefined,
           language: lang,
           party_size: Number(data.party) || undefined,
@@ -358,10 +363,15 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
         <span>{groupGolf.rounds}</span>
         <select name="rounds" required defaultValue="3">{[1,2,3].map(n => <option key={n} value={n}>{n}</option>)}</select>
       </label>}
+      {experience?.slug === geiko && <label className="form-check tea-option">
+        <input type="checkbox" name="teaQuote" value="yes" checked={b ? !!b.teaRequested : undefined}
+          onChange={event => b?.set({teaRequested:event.currentTarget.checked})} style={{width:18,height:18,minHeight:18,flexShrink:0}} />
+        <span>{teaCopy[lang].add}</span>
+      </label>}
       <label className="form-row">
         <span>{camper ? camper.note : groupGolf ? groupGolf.hint : b?.quoteRequested ? Q.details : trade ? F.messageTrade : b ? (x?.notesLabel ?? F.notesXp) : F.message}</span>
         <textarea
-          name="message" required={!camper && (!b || !!b.quoteRequested)} rows={card ? 3 : b ? 4 : 7} maxLength={camper ? 3700 : groupGolf ? 3900 : 4000}
+          name="message" required={!camper && (!b || !!b.quoteRequested)} rows={card ? 3 : b ? 4 : 7} maxLength={camper ? 3700 : groupGolf || experience?.slug === geiko ? 3900 : 4000}
           placeholder={camper || groupGolf ? undefined : b?.quoteRequested ? Q.details : trade ? F.messageTradeHint : b ? (x?.notesHint ?? F.notesXpHint) : F.messageHint}
         />
       </label>
@@ -395,7 +405,7 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
         </button>
         {!b && <span className="form-privacy">{F.privacy}</span>}
       </div>
-      {b && <p className="form-after">{!provisional && F.sendRequestNote} <span className="form-privacy">{F.privacy}</span></p>}
+      {b && <p className="form-after">{!provisional && (x && EXPERIENCE_PRODUCTS[x.slug] ? teaCopy[lang].note : F.sendRequestNote)} <span className="form-privacy">{F.privacy}</span></p>}
 
       {status === "failed" && (
         <p className="form-error" role="alert">

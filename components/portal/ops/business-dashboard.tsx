@@ -87,14 +87,14 @@ const inPeriod=data.bookings.filter(b=>b.paymentDate>=start&&b.paymentDate<=end&
 const incomplete=data.bookings.filter(uncertain);const undated=data.bookings.filter(b=>!b.paymentDate&&costTotal(b)>0);const unlinked=(stripe?.data?.payments??[]).filter((p:Payment)=>!data.bookings.some(b=>b.stripeSource===p.source));const paymentCounts:Record<BookingPaymentGroup,number>={stripe:0,unpaid:0,other:0};
 for(const b of data.bookings)paymentCounts[b.paymentGroup]++;
 const visibleBookings=data.bookings.filter(b=>b.paymentGroup===paymentView);
-const shown=sortBookingsByDate(visibleBookings.filter(b=>(b.name+' '+b.product+' '+b.id).toLowerCase().includes(query.toLowerCase())&&(filter==='all'||filter==='incomplete'&&uncertain(b)||filter==='upcoming'&&b.date>=dateOffset(0)||filter==='chatgpt'&&hasChatGptTouch(b))),dateOrder);
+const shown=sortBookingsByDate(visibleBookings.filter(b=>([b.name,b.product,b.id,b.acquisition?.firstCampaign,b.acquisition?.lastCampaign].join(' ')).toLowerCase().includes(query.toLowerCase())&&(filter==='all'||filter==='incomplete'&&uncertain(b)||filter==='upcoming'&&b.date>=dateOffset(0)||filter==='chatgpt'&&hasChatGptTouch(b)||[b.acquisition?.firstChannel,b.acquisition?.lastChannel].some(v=>filter==='google-paid'&&/^google \/ (paid|cpc|ppc)$/i.test(v||'')||filter==='meta-paid'&&v==='meta / paid_social')||filter.startsWith('kyoto_')&&[b.acquisition?.firstCampaign,b.acquisition?.lastCampaign].includes(filter))),dateOrder);
 async function sync(source:string){const key=source+':'+rangeKey;if(inflight.current.has(key))return;inflight.current.add(key);setBusy(b=>({...b,[key]:true}));setErrors(e=>({...e,[key]:''}));try{const r=await fetch('/api/portal/ops/business/sync',{method:'POST',headers:{'Content-Type':'application/json','x-kh-portal':'1'},body:JSON.stringify({source,start,end})});const j:Snapshot & Failure & {saved?:boolean}=await r.json();if(!r.ok||!j.ok){if(j.status==='reauthentication_required')setReconnect(j.signInPath??'');throw new Error(j.message??j.error??'更新に失敗しました')}if(source==='openai_ads'){
  if(j.saved===false){setAdsCoverage(o=>({...o,[rangeKey]:j.data as OpenAiAdsReport}));return;}
  setAdsCoverage(o=>{const next={...o};delete next[rangeKey];return next});
  }setData(d=>({...d,snapshots:[...d.snapshots.filter(s=>!(s.source===source&&s.start===start&&s.end===end)),j]}));}catch(e:unknown){setErrors(o=>({...o,[key]:message(e)}))}finally{inflight.current.delete(key);setBusy(b=>({...b,[key]:false}))}}
 async function syncAll(){await Promise.allSettled((data.syncSources??[]).map(sync));await read()}
 async function save(kind:'booking'|'master',payload:Booking|Master){setSaving(true);try{const r=await fetch('/api/portal/ops/business/record',{method:'POST',headers:{'Content-Type':'application/json','x-kh-portal':'1'},body:JSON.stringify({kind,payload,revision:payload.revision??0})});const d:Failure=await r.json();if(!r.ok)throw new Error(d.error);await read();setEdit(null);setEditMaster(null);setToast('保存しました。共有画面に反映されています。')}catch(e:unknown){setToast(message(e))}finally{setSaving(false)}}
-function exportCsv(){const rows=[['案件ID','顧客名','体験','実施日','人数','売上','登録原価','決済手数料','原価状態'],...shown.map(b=>[b.id,b.name,b.product,b.date,b.people,b.received??'',costTotal(b),b.fee??'',uncertain(b)?'未確定あり':'登録済'])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='kamehame-cases.csv';a.click();URL.revokeObjectURL(a.href)}
+function exportCsv(){const rows=[['案件ID','顧客名','体験','実施日','人数','売上','登録原価','決済手数料','原価状態','入金区分','決済日','初回流入','初回キャンペーン','初回素材','最終非直接流入','最終キャンペーン','最終素材'],...shown.map(b=>[b.id,b.name,b.product,b.date,b.people,b.received??'',costTotal(b),b.fee??'',uncertain(b)?'未確定あり':'登録済',b.paymentGroup,b.listPaymentDate,b.acquisition?.firstChannel??'未取得',b.acquisition?.firstCampaign??'',b.acquisition?.firstContent??'',b.acquisition?.lastChannel??'未取得',b.acquisition?.lastCampaign??'',b.acquisition?.lastContent??''])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='kamehame-cases.csv';a.click();URL.revokeObjectURL(a.href)}
 function newBooking(){setEdit({id:crypto.randomUUID(),name:'',product:'ゴルフ',date:dateOffset(0),people:1,status:'問い合わせ',sales:null,received:null,fee:null,paymentDate:'',stripeSource:'',costs:[newCost()],complete:false,note:'',revision:0})}
 const latest=data.snapshots.map(s=>s.updatedAt).filter(Boolean).sort().at(-1);
 const tabName=nav.find(n=>n[0]===tab)?.[1];
@@ -129,6 +129,8 @@ return <div className="business-content"><div className="page-heading"><div><div
     <button className="secondary" onClick={exportCsv}><Download size={15}/>CSV</button>
     <select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="案件絞り込み">
       <option value="all">絞り込みなし</option><option value="incomplete">未確定原価あり</option><option value="upcoming">今後の体験</option><option value="chatgpt">ChatGPT経由</option>
+      <option value="google-paid">Google広告</option><option value="meta-paid">Meta広告</option>
+      <option value="kyoto_geiko_202701">1月テスト・芸妓</option><option value="kyoto_tea_202701">1月テスト・茶道</option>
     </select>
     <select value={dateOrder} onChange={e=>setDateOrder(e.target.value as BookingDateOrder)} aria-label="案件の並び順">
       <option value="payment-newest">決済日が新しい順</option>
@@ -181,7 +183,7 @@ function BookingTable({bookings,onEdit,showPaymentDate=false}:{bookings:BookingL
         const profit=b.received==null||b.fee==null?null:b.received-costTotal(b)-b.fee;
         return <tr key={b.id} onClick={()=>onEdit(structuredClone(b))} className="clickable" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')onEdit(structuredClone(b))}}>
           <td><strong>{b.name}</strong><small className="subcell">{b.product} · {b.people??'未確認'}名</small>
-            {b.acquisition && <small className="subcell">初回 {b.acquisition.firstChannel} · 最終 {b.acquisition.lastChannel}<br />{b.acquisition.firstLanding}
+            {b.acquisition && <small className="subcell">初回 {[b.acquisition.firstChannel,b.acquisition.firstCampaign,b.acquisition.firstContent].filter(Boolean).join(" · ")}<br />最終非直接 {[b.acquisition.lastChannel,b.acquisition.lastCampaign,b.acquisition.lastContent].filter(Boolean).join(" · ")}<br />{b.acquisition.firstLanding}
               {b.acquisition.golfJourney?.length ? <><br />ゴルフ閲覧 {b.acquisition.golfJourney.map(p => ({compare:"比較",bus:"バス",custom:"カスタム",group:"団体"})[p]).join(" → ")}</> : null}
             </small>}
           </td>

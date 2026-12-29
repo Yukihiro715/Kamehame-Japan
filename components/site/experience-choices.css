@@ -1,0 +1,43 @@
+.tea-body {max-width:1360px; margin:0 auto; padding:40px clamp(24px,5vw,64px) 64px}
+.tea-guide .xp-head p,.tea-examples>p,.tea-pair p {max-width:760px; margin:14px 0; line-height:1.65; color:#4a463e}
+.tea-guide .xp-head .bk-cta {width:fit-content; min-height:46px; padding:12px 20px; overflow-wrap:anywhere; max-width:100%}
+.tea-guide .xp-hero-photo {height:clamp(240px,32vw,460px)}
+.tea-examples,.xp-choices,.photo-story {scroll-margin-top:106px; min-width:0; overflow-wrap:anywhere}
+.tea-examples h2,.tea-examples h3,.choice-grid h3 {font-family:var(--font-display); font-weight:400; text-transform:uppercase; letter-spacing:.02em; line-height:1.2; margin:0}
+.tea-examples h2 {font-size:clamp(24px,3vw,38px)}
+.tea-examples h3,.choice-grid h3 {font-size:clamp(18px,1.6vw,24px)}
+.tea-examples>div,.photo-story>div,.choice-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tea-examples>a,.tea-examples>div>a,.choice-grid article {display:flex; flex-direction:column; min-width:0; border:2px solid var(--ink); background:var(--white); color:var(--ink); text-decoration:none}
+.tea-examples>div>a {box-shadow:5px 5px 0 var(--ink)}
+.tea-examples>div>a:is(:hover,:focus-visible) {box-shadow:5px 5px 0 var(--kame)}
+.tea-examples>div>a>div,.choice-grid article>div {display:flex; flex:1; flex-direction:column; padding:18px; gap:10px}
+.tea-examples img,.choice-grid img,.photo-story img {display:block; width:100%; aspect-ratio:3/2; object-fit:cover}
+.tea-examples>div p,.choice-grid p {line-height:1.55; font-size:14px; margin:0; color:#4a463e}
+.tea-examples strong {display:block; font-size:20px; color:var(--ink)}
+.tea-examples b,.choice-action,.tea-pair a {margin-top:auto; color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--kame); text-decoration-thickness:3px; text-underline-offset:4px; line-height:1.55}
+.tea-examples b,.choice-action {display:flex; align-items:center; min-height:44px}
+.tea-examples span,.choice-grid article>div>span,.photo-story figcaption {font-size:13px; line-height:1.5; color:#4a463e}
+.tea-examples>p:last-child {font-size:14px; margin-top:26px}
+.tea-pair {margin:42px 0 0; border-left:4px solid var(--kame); padding:4px 20px 12px; background:var(--white); overflow-wrap:anywhere}
+.tea-pair a {display:inline-block; padding:10px 16px 10px 0}
+.tea-pair p {margin:10px 0 0}
+.xp-choices .choice-grid {grid-template-columns:repeat(2,minmax(0,1fr)); max-width:none}
+.choice-grid dl {margin:auto 0 0; line-height:1.45; font-size:14px}
+.choice-grid dl div {padding:8px 0; border-top:1px solid var(--border)}
+.choice-grid dt {font-size:12px; color:var(--muted)}
+.choice-grid dd,.photo-story figure {margin:0}
+.choice-grid .choice-action {margin-top:0}
+.photo-story figure {min-width:0}
+.photo-story figcaption {margin-top:8px}
+.choice-voice {margin:28px 0 0; padding:8px 16px; border-left:3px solid var(--kame); overflow-wrap:anywhere}
+.choice-voice blockquote {font-size:16px; color:#4a463e; line-height:1.65; margin:0 0 8px}
+.choice-voice figcaption {font-size:13px; line-height:1.5; color:var(--muted)}
+.choice-voice a {color:var(--ink); text-decoration:underline}
+@media (max-width:700px) {
+  .tea-examples>div,.xp-choices .choice-grid,.photo-story>div {grid-template-columns:minmax(0,1fr)}
+  .photo-story figure {display:grid; grid-template-columns:38% 1fr;align-items:center;gap:14px}
+  .photo-story figcaption {margin-top:0}
+  .photo-story img {aspect-ratio:1}
+  .tea-guide .xp-head .bk-cta {width:100%}
+  .tea-guide .xp-head p {font-size:15px}
+}
