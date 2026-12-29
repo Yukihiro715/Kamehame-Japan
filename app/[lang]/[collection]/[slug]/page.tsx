@@ -194,8 +194,8 @@ export default async function DetailPage({ params }: Props) {
      <SiteHeader variant="solid" lang={lang}/>
      <VenueDetail record={row} lang={lang} full/>
      <section style={{maxWidth:760,margin:"40px auto",padding:20}} id="request-form">
-      <h2>{lang==="ja"?"空き状況・料金を問い合わせる":"Request availability and pricing"}</h2>
-      <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} experience={{slug,title:f.title,revision:row.revision,min:Number(f.min),max:Number(f.max),rates:[0,1,2,3,4].filter(i=>f["amount"+i]).map(i=>({id:i,label:f["label"+i]+" · ¥"+Number(f["amount"+i]).toLocaleString("en-US")}))}}/>
+      <h2>{t(lang).detail.requestCta}</h2>
+      <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} experience={{slug,title:f.title,terms:f.publicTerms,revision:row.revision,min:Number(f.min),max:Number(f.max),rates:[0,1,2,3,4].filter(i=>f["amount"+i]).map(i=>({id:i,label:f["label"+i]+" · ¥"+Number(f["amount"+i]).toLocaleString("en-US")}))}}/>
      </section><SiteFooter lang={lang}/></main>
   }
   if (!exp && !tour) notFound();
@@ -281,7 +281,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:bo
     slug: exp.slug, title: exp.title,
     provisionalCheckout: provisional, consultationOnly: consultOnly || undefined,
     ...bookingSchedule(estimateOnly ? { ...exp, availability: avail } : exp, provisional ? EXPERIENCE_PRODUCTS[exp.slug] : undefined),
-    cancellationText: cancellation, cancellationTiers: exp.cancellationTiers,
+    cancellationText: cancellation, cancellationCutoffTime:exp.cancellationCutoffTime, cancellationTiers: exp.cancellationTiers,
     minGuests: exp.partySize?.min ?? 1,
     defaultGuests: exp.slug === "kohgen-ueno-incense" ? 1 : undefined,
     listedMax: pricing.visitRates ? pricing.rows.length : provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),

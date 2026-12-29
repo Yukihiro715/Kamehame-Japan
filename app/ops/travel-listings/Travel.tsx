@@ -17,7 +17,7 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
  const [fields,setFields]=useState<Fields>({}),[note,setNote]=useState(''),[url,setUrl]=useState('')
  const [busy,setBusy]=useState(false),[msg,message]=useState(''),[dirty,setDirty]=useState(false)
  const [offset,page]=useState(0),[more,setMore]=useState(false)
- type Audit={count:number;live:number;drafts:number;invalid:number;missing:number;review:number;rates:number;extras:number;slots:number;fees:number;deadline:number;method:number;children:number;free:number;attention:{title:string;reason:string}[]}
+ type Audit={checks?:{title:string;stage:string;missing:string[];errors:string[];notes:string}[];count:number;live:number;drafts:number;invalid:number;missing:number;review:number;rates:number;extras:number;slots:number;fees:number;deadline:number;method:number;children:number;free:number;attention:{title:string;reason:string}[]}
  const [audit,report]=useState<Audit>()
  const inspect=async()=>report(await api('travelRulesAudit') as Audit)
  const call=async(action:string,args={})=>await api(action,args) as Result
@@ -118,6 +118,9 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
     <button type="button" onClick={()=>run(inspect)}>登録状況を確認</button>
     {audit&&<><p>全{audit.count}件（公開中 {audit.live}件、下書き {audit.drafts}件）　未移行 {audit.missing}件　形式エラー {audit.invalid}件</p>
     <p>料金 {audit.rates}件（年齢別 {audit.children}件、無料区分あり {audit.free}件）／オプション {audit.extras}件／開催枠 {audit.slots}件／締切 {audit.deadline}件／取消料 {audit.fees}件／予約方式 {audit.method}件</p>
+    {audit.checks&&<details><summary style={{cursor:'pointer'}}>原稿の点検 {audit.checks.length}件（基本項目の不足 {audit.checks.filter(r=>r.missing.length).length}件・条件の要確認 {audit.checks.filter(r=>r.errors.length).length}件）</summary>
+     {audit.checks.map((r,i)=><p key={i}><b>{r.stage==='live'?'公開中':'編集中'} · {r.title}</b><br/>{[r.missing.length?'不足 '+r.missing.join('、'):'',...r.errors,r.notes].filter(Boolean).join(' ／ ')||'入力チェック済み'}</p>)}
+    </details>}
     {audit.missing>0&&<><p>未移行の編集用原稿だけに新しい項目を追加します。公開内容・予約の受付・担当者・送信状態は変更しません。</p>
     <button type="button" disabled={!!audit.invalid} onClick={()=>run(async()=>{
      const result=await api('travelRulesApply') as {updated:number;conflicts:number}

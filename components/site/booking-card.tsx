@@ -1,4 +1,5 @@
 "use client";
+import {BookingReview} from "./booking-review"
 
 import { useRef, useState } from "react";
 import { ArrowRight, BadgePercent, CalendarDays, Check, Clock3, ShieldCheck } from "lucide-react";
@@ -159,6 +160,7 @@ export function BookingCard({ lang, headline, estimateOnly }: { lang: Lang; head
         <FxNote lang={lang} />
       </div>}
 
+      {!estimateOnly&&<BookingReview lang={lang}/>}
       {estimateOnly ? <>
         <a className="bk-cta" href="#pricing">{estimateOnly.compare} <ArrowRight size={16} /></a>
         <ul className="bk-trust"><li><CalendarDays size={14} /> {D.availCutoffH} · {estimateOnly.cutoff}</li></ul>

@@ -32,6 +32,7 @@ export interface BookingExperience {
   /** Weekly closing days, 0 = Sunday … 6 = Saturday. */
   closedWeekdays?: number[];
     weeklyClosureMoves?: { from: string; to: string }[];
+  cancellationCutoffTime?: string;
   cancellationText?: string;
   cancellationTiers?: { until: number; rate: number }[];
   /** Days of notice the venue needs; the date picker starts after them. */

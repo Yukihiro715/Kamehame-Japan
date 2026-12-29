@@ -9,6 +9,7 @@ const bundle = await build({
     resolveDir: process.cwd(),
     loader: "jsx",
     contents: `
+      import {VenueRequest} from "./components/site/venue-request";
       import { createRoot } from "react-dom/client";
       import { BookingProvider } from "./components/site/booking-context";
       import { GolfOptions } from "./components/site/golf-options";
@@ -34,7 +35,10 @@ const bundle = await build({
         perPersonYen: 33700, departure: { area: "Shinjuku" } };
       const photos = Array.from({ length: 15 }, (_, i) => ({ img: "/photo-" + i, alt: "Image " + i }));
       const root = createRoot(document.getElementById("root"));
-      if (location.pathname === "/golf") {
+      if(location.pathname === "/venue"){
+        const terms={version:1,deadline:"manual",slots:[],closures:[],fees:[],rates:[{name:"Adult",kind:"fixed",unit:"person",amount:"5000",ageMin:"13"},{name:"Child",kind:"free",ageMax:"12",unit:"person"}],extras:[{name:"Bus",kind:"fixed",amount:"500",unit:"group",required:"yes"},{name:"Tea",kind:"fixed",amount:"300",unit:"person",required:"no"}]}
+        root.render(<form className="enquiry-form"><VenueRequest terms={terms} lang={lang} min={1} max={6}/></form>)
+      }else if (location.pathname === "/golf") {
         const exp = experienceBySlug("mt-fuji-golf-day", lang);
         const { variants, variantCopy, slug, title, defaultVariant } = exp;
         const parties = [1,2,3,4,5,6];
@@ -108,7 +112,7 @@ async function check(browser, width, lang) {
   await page.route("**/*", route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path === "/" || path === "/detail" || path === "/ko/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
+    if (path === "/venue" || path === "/" || path === "/detail" || path === "/ko/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
       `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:16px}#root{max-width:960px;margin:auto}</style><div id="root"></div></html>` });
     if (path === "/api/contact") {
       sent = request.postDataJSON();
@@ -123,6 +127,21 @@ async function check(browser, width, lang) {
     return route.fulfill({ status: 404 });
   });
   try {
+    await page.goto("https://booking.invalid/venue");
+    await page.addStyleTag({content:globalCSS+asset(".css")})
+    await page.addScriptTag({content:asset(".js")})
+    const quantities=page.locator('input[type=number]')
+    await quantities.nth(0).fill("2")
+    await quantities.nth(1).fill("1")
+    const options=page.locator('input[type=checkbox]')
+    assert.ok(await options.first().isDisabled())
+    if(mobile) await options.last().tap()
+    else await options.last().click()
+    assert.ok((await page.locator(".form-estimate").innerText()).includes("11,400"))
+    const selection=JSON.parse(await page.locator("input[name=selection]").inputValue())
+    assert.deepEqual(selection,{counts:[2,1],extra:[1,1],time:""})
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    assert.deepEqual(errors,[])
     await page.goto("https://booking.invalid/");
     await page.addStyleTag({ content: globalCSS + asset(".css") });
     await page.addScriptTag({ content: asset(".js") });
