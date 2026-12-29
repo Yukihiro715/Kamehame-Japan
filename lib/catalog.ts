@@ -8174,8 +8174,9 @@ export const experiences: Experience[] = [
   // <<< guided experiences batch 2026-12
   {
     // Okonomiyaki and takoyaki class in Roppongi (Richard's brief, Slack 2026-12-28). Text from the brief and the host's own
-    // listing page as saved by the owner; photos supplied by the owner from that page. Wholesale stays internal; the selling
-    // price leaves 20% of itself. Start times, the age policy and what is included are provisional until the host confirms.
+    // listing page as saved by the owner; photos supplied by the owner from that page. Wholesale stays internal. The selling
+    // price matches the host's own public price (owner, 2026-12-29), not the 20% rule. Start times, the age policy and what
+    // is included are provisional until the host confirms.
     slug: "roppongi-okonomiyaki-takoyaki-class", city: "tokyo", category: "cooking", bookingType: "request", status: "preview",
     title: "Okonomiyaki and Takoyaki Cooking Class in Roppongi, Tokyo",
     tagline: "Ninety minutes in a small kitchen studio in Roppongi with a local English-speaking instructor. Make okonomiyaki and takoyaki, the two best-loved street foods of Osaka, from scratch. While they cook, fold an origami chopstick rest or roll miso balls, then sit down and eat it all hot together. Up to twelve guests.",
@@ -8183,7 +8184,7 @@ export const experiences: Experience[] = [
       "Okonomiyaki and takoyaki are what Osaka eats when it wants something filling, cheap and fun: a cabbage pancake cooked on a hotplate and finished with sauce, mayonnaise and dancing bonito flakes, and balls of batter with a piece of octopus inside, turned with a pick until they are round and golden. Both look simple and both take a knack, which is why they are better learned with someone showing you.",
       "In this class you make both from the beginning in a comfortable kitchen studio in Roppongi: mix the batter, cut and add the fillings, pour, turn and finish. Takoyaki takes about twenty minutes on the plate, and the wait is part of the class: you fold an origami chopstick rest or roll miso balls. Then everyone eats what they cooked, straight off the heat. The instructor is local and teaches in English, and the group is kept small.",
     ],
-    duration: "About 1.5 hours", price: "¥11,250", priceUnit: "person", group: "1–12 guests", ages: "Tell us the ages of any children when you request", area: "Roppongi, Minato-ku, Tokyo (a short walk from Roppongi Station exit 6)",
+    duration: "About 1.5 hours", price: "¥8,951", priceUnit: "person", group: "1–12 guests", ages: "Tell us the ages of any children when you request", area: "Roppongi, Minato-ku, Tokyo (a short walk from Roppongi Station exit 6)",
     img: "/images/partner-listings/roppongi-okonomiyaki-takoyaki-class/01.webp", alt: "Three plates of okonomiyaki topped with sauce, mayonnaise and bonito flakes beside a hotplate full of finished takoyaki",
     gallery: [
       { img: "/images/partner-listings/roppongi-okonomiyaki-takoyaki-class/02.webp", alt: "A hand turning half-cooked takoyaki with a pick on an electric takoyaki plate" },
@@ -8239,7 +8240,7 @@ export const experiences: Experience[] = [
       {"title": "Pay to confirm", "body": "Your booking is confirmed when your payment arrives; cancellation terms start then. The meeting details come with your confirmation."},
     ],
     faq: [
-      {"q": "How much is it?", "a": "¥11,250 per person, tax included."},
+      {"q": "How much is it?", "a": "¥8,951 per person, tax included."},
       {"q": "Which allergens are in the food?", "a": "Wheat, egg, dairy, pork and octopus. The miso contains soy. If you have an allergy or do not eat one of these, tell us in the notes when you request; we ask the host what can be changed and reply before you pay."},
       {"q": "Is the class in English?", "a": "Yes. The instructor is local and teaches in English."},
       {"q": "Do I need cooking experience?", "a": "No. You make both dishes from scratch with the instructor showing each step."},
