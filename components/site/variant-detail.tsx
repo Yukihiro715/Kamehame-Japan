@@ -1,3 +1,4 @@
+import { groupGolfCopy } from "@/lib/group-golf";
 import { bookingSchedule } from "@/lib/booking-schedule";
 import { ExperienceFacts } from "@/components/site/experience-facts";
 import { experienceJsonLd } from "@/lib/experience-seo";
@@ -132,6 +133,9 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
               {vc.benefits.map((x) => <li key={x}><Check size={13} /> {x}</li>)}
               {clubRental && <li><a href="#rental-clubs"><Check size={13} /> {R.fvBenefit}</a></li>}
             </ul>
+            {exp.slug === "mt-fuji-golf-day" && (
+              <p className="gg-note"><Link href={`/${lang}/group-golf/`}><strong>{groupGolfCopy[lang].link}</strong>{" "}<u>{groupGolfCopy[lang].sample}</u></Link></p>
+            )}
             {/* The photo note is dropped from the booking service page (owner, 2026-10-25) */}
             {!isArrangement() && <p className="gg-note">{vc.photoNote}</p>}
           </section>
