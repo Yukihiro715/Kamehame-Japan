@@ -206,6 +206,54 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "nihon-buyo-tokyo-kabuki-dance": {
+    "tags": [
+      "culture",
+      "tokyo"
+    ],
+    "ja": [
+      "東京で日本舞踊を観て扇を持つ"
+    ],
+    "en": [
+      "Watch and try Japanese dance in Tokyo"
+    ],
+    "es": [
+      "Danza con abanico en Tokio"
+    ],
+    "fr": [
+      "Danse à l’éventail à Tokyo"
+    ],
+    "zh-tw": [
+      "東京日本橋賞舞、學用摺扇"
+    ],
+    "ko": [
+      "도쿄에서 일본무용 보고 부채춤 배우기"
+    ]
+  },
+  "kyoto-new-year-closures-2027": {
+    "tags": [
+      "travel",
+      "kyoto"
+    ],
+    "ja": [
+      "年末年始の京都で開いている場所"
+    ],
+    "en": [
+      "What’s open in Kyoto at New Year?"
+    ],
+    "es": [
+      "Kioto en Año Nuevo, ¿qué abre?"
+    ],
+    "fr": [
+      "Que visiter à Kyoto au Nouvel An ?"
+    ],
+    "zh-tw": [
+      "京都跨年、元旦哪些景點開放？"
+    ],
+    "ko": [
+      "교토 연말연시 문 여는 곳"
+    ]
+  },
   "kyoto-knife-making-workshop-arashiyama": {
     "tags": [
       "crafts",
@@ -576,6 +624,8 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("haneda-airport-wrong-terminal");
   if (article.slug === "arashiyama-ninja-experience-with-kids") preferred.unshift("kyoto-knife-making-workshop-arashiyama");
   if (article.slug === "japan-luggage-forwarding-hotel-to-hotel") preferred.unshift("send-postcard-from-japan");
+  if (article.slug === "nihonbashi-tokyo-half-day-itinerary") preferred.unshift("nihon-buyo-tokyo-kabuki-dance");
+  if (article.slug === "kyoto-station-to-kiyomizudera-bus") preferred.unshift("kyoto-new-year-closures-2027");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);
