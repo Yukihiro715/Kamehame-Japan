@@ -13,7 +13,7 @@ import { socialMeta, withAlternates } from "@/lib/seo";
 import { campervan as copy } from "@/lib/campervan";
 import { Users, Flag, MapPin } from "lucide-react";
 
-const gallery = ["/images/fuji0.webp", "/images/fuji2.webp", "/images/fuji1.webp"];
+const gallery = ["/images/fuji0.webp", "/images/fuji2.webp", "/images/fuji1.webp", "/images/fuji3.webp", "/images/fuji4.webp"];
 type Props = { params: Promise<{ lang: string }> };
 export function generateStaticParams() { return LANGS.map(lang => ({ lang })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -327,7 +327,7 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
           </label>
           <label>
             <span>{F.party}</span>
-            <input name="party" min={camper ? 1 : groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!camper || !!groupGolf || !!experience?.revision} type={camper || groupGolf || experience?.revision?"number":"text"} placeholder={groupGolf ? "4–16" : F.partyHint} maxLength={60} />
+            <input name="party" min={camper ? 1 : groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!camper || !!groupGolf || !!experience?.revision} type={camper || groupGolf || experience?.revision?"number":"text"} placeholder={camper ? "2" : groupGolf ? "4–16" : F.partyHint} maxLength={60} />
           </label>
         </div>
       )}

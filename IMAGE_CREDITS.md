@@ -152,3 +152,5 @@ Guided experiences batch (2026-12-28): the `.webp` files in these folders under 
 - fuji0.webp — Hyunsoo Kim https://unsplash.com/photos/nrDh0lbuYiA
 - fuji1.webp — takahiro taguchi https://unsplash.com/photos/c5tRL22FJQY
 - fuji2.webp — Fabio Sasso https://unsplash.com/photos/o0ACBkbedJA
+- fuji3.webp — Studio Five eight https://unsplash.com/photos/rOJAyFz7pm0
+- fuji4.webp — Owen Roth https://unsplash.com/photos/TPycWrCxxsc

@@ -10,18 +10,18 @@ export const campervan:Record<Lang, Trip> = {
   en:{
     title:"Mt. Fuji by campervan",intro:"Pick up your campervan in Tokyo and spend two nights in the Fuji Five Lakes area. Wake up near the water, take a slow drive to Lake Motosu and stop for an onsen on the way back to camp.",
     duration:"3 days, 2 nights",mode:"Self-drive",route:"Tokyo round trip",
-    photos:["Lakeside camping below Mt. Fuji","Campervan at dusk","A morning by the lake"],
+    photos:["Lakeside camping below Mt. Fuji","Campervan at dusk","A morning by the lake","Forest near Mt. Fuji","Lake Kawaguchi"],
     sample:"A sample itinerary",days:[
       ["Tokyo to the Fuji Five Lakes","Learn how to set up the beds and use the power supply at the rental depot. Pick up dinner supplies and reach camp before check-in closes."],
       ["Lake Motosu and an onsen","Start with coffee and a view of the lake. If the sky clears, look for Fuji across the water. Choose a walk at Shiraito Falls or a hot spring before returning to camp."],
       ["Lake Kawaguchi to Tokyo","Pack up and take a lakeside stroll if traffic allows. Allow time to refuel and return the van to the Tokyo depot."]],
-    details:"Photos are illustrative. Vehicle, campsite and views may vary. We’ll itemise the rental, two pitches for overnight stays, equipment and cover. Fuel, tolls, parking, meals and baths are extra.",
+    details:"Photos are illustrative. Vehicle, campsite and views may vary. We’ll itemise the rental, two nights at a campsite, equipment and cover. Fuel, tolls, parking, meals and baths are extra.",
     quote:"A quote for your group",process:"We’ll email you to confirm your driving documents, check availability and send the total and cancellation terms. No booking or payment at this stage.",
     cta:"Request a quote",age:"Driver’s age",licence:"Licence issuing country or region",note:"Optional · Children’s ages, licence type or preferences. Please omit document numbers."
   },
   ja:{
     title:"キャンピングカーで巡る富士山と富士五湖",intro:"東京で車を受け取り、富士五湖で2泊。湖畔での朝ごはん、本栖湖へのドライブ、帰り道の温泉まで、ご自身のペースで楽しめる旅です。",
-    duration:"2泊3日",mode:"ご自身で運転",route:"東京発着",photos:["富士山を望む湖畔のキャンプ場","夕暮れのキャンピングカー","湖畔で過ごす朝"],
+    duration:"2泊3日",mode:"ご自身で運転",route:"東京発着",photos:["富士山を望む湖畔のキャンプ場","夕暮れのキャンピングカー","湖畔で過ごす朝","富士山麓の森","河口湖"],
     sample:"モデルコース",days:[
       ["東京から富士五湖へ","営業所でベッドの設営や電源の使い方を確認。途中で夕食の食材を買い、受付終了までに余裕を持ってキャンプ場へ。"],
       ["本栖湖と日帰り温泉","湖畔でコーヒーを飲み、晴れたら湖越しの富士山を眺めます。午後は白糸の滝の散策や温泉を楽しみ、キャンプ場へ戻ります。"],
@@ -31,7 +31,7 @@ export const campervan:Record<Lang, Trip> = {
   },
   es:{
     title:"El monte Fuji en autocaravana",intro:"Recoge la autocaravana en Tokio y pasa dos noches en los Cinco Lagos del Fuji. Desayuna junto al agua y disfruta de un baño termal después de visitar el lago Motosu.",
-    duration:"3 días y 2 noches",mode:"Conduces tú",route:"Ida y vuelta desde Tokio",photos:["Camping junto al monte Fuji","Autocaravana al anochecer","Mañana junto al lago"],
+    duration:"3 días y 2 noches",mode:"Conduces tú",route:"Ida y vuelta desde Tokio",photos:["Camping junto al monte Fuji","Autocaravana al anochecer","Mañana junto al lago","Bosque cerca del Fuji","Lago Kawaguchi"],
     sample:"Itinerario de ejemplo",days:[
       ["De Tokio a los Cinco Lagos","Aprende a preparar las camas y conectar la electricidad. Compra la cena y llega al camping antes del cierre de recepción."],
       ["Lago Motosu y aguas termales","Si está despejado, disfruta de las vistas del Fuji desde la orilla. Visita las cascadas de Shiraito o relájate en un onsen antes de volver."],
@@ -41,7 +41,7 @@ export const campervan:Record<Lang, Trip> = {
   },
   fr:{
     title:"Le mont Fuji en camping-car",intro:"Partez de Tokyo pour deux nuits dans la région des cinq lacs du Fuji. Prenez le petit déjeuner au bord de l’eau et profitez d’un bain thermal après le lac Motosu.",
-    duration:"3 jours et 2 nuits",mode:"Vous conduisez",route:"Départ et retour à Tokyo",photos:["Camping face au mont Fuji","Camping-car au crépuscule","Matin au bord du lac"],
+    duration:"3 jours et 2 nuits",mode:"Vous conduisez",route:"Départ et retour à Tokyo",photos:["Camping face au mont Fuji","Camping-car au crépuscule","Matin au bord du lac","Forêt au pied du Fuji","Lac Kawaguchi"],
     sample:"Exemple de parcours",days:[
       ["De Tokyo aux cinq lacs","Découvrez les couchages et les branchements électriques. Faites les courses pour le dîner et rejoignez le camping avant la fermeture de l’accueil."],
       ["Lac Motosu et sources chaudes","Par temps clair, admirez le Fuji depuis la rive. Passez par les chutes de Shiraito ou détendez-vous dans un onsen avant de rentrer au camping."],
@@ -51,7 +51,7 @@ export const campervan:Record<Lang, Trip> = {
   },
   "zh-tw":{
     title:"富士山露營車自駕之旅",intro:"從東京取車，在富士五湖住兩晚。早晨在湖邊吃早餐，開車前往本栖湖，回營地前再泡個溫泉。",
-    duration:"三天兩夜",mode:"自行駕駛",route:"東京往返",photos:["可眺望富士山的湖畔營地","傍晚的露營車","湖畔早晨"],
+    duration:"三天兩夜",mode:"自行駕駛",route:"東京往返",photos:["可眺望富士山的湖畔營地","傍晚的露營車","湖畔早晨","富士山麓的森林","河口湖"],
     sample:"參考行程",days:[
       ["從東京前往富士五湖","取車時了解床鋪與電源的使用方式，沿途採買晚餐食材，在報到時間結束前抵達營地。"],
       ["本栖湖與溫泉","天氣晴朗時，可一邊喝咖啡一邊欣賞湖對面的富士山。下午到白絲瀑布散步或泡溫泉，再返回營地。"],
@@ -61,7 +61,7 @@ export const campervan:Record<Lang, Trip> = {
   },
   ko:{
     title:"캠핑카로 떠나는 후지산 여행",intro:"도쿄에서 캠핑카를 인수하고 후지 5호 지역에서 이틀 밤을 보내세요. 호숫가에서 아침을 먹고 모토스호로 드라이브한 뒤 온천에 들러 보세요.",
-    duration:"2박 3일",mode:"직접 운전",route:"도쿄 왕복",photos:["후지산이 보이는 호숫가 캠핑장","해 질 무렵의 캠핑카","호숫가의 아침"],
+    duration:"2박 3일",mode:"직접 운전",route:"도쿄 왕복",photos:["후지산이 보이는 호숫가 캠핑장","해 질 무렵의 캠핑카","호숫가의 아침","후지산 근처의 숲","가와구치호"],
     sample:"추천 일정",days:[
       ["도쿄에서 후지 5호로","침대와 전원 사용법을 익히고 저녁 장을 본 뒤 접수 마감 전에 캠핑장에 도착합니다."],
       ["모토스호와 온천","맑은 날에는 호수 건너 후지산을 보며 커피를 즐겨 보세요. 시라이토 폭포를 산책하거나 온천에 들렀다가 캠핑장으로 돌아옵니다."],
