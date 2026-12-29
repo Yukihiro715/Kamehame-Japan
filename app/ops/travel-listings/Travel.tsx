@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import './travel.css'
+import {empty} from './bookingRules'
 import ListingEditor,{ListingPreview} from './ListingEditor'
 type Fields=Record<string,string>
 type Row={paused?:number;photo?:string;id:string;host:number;facility:string;email:string;title:string;stage:string;url?:string;enabled:number}
@@ -16,6 +17,9 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
  const [fields,setFields]=useState<Fields>({}),[note,setNote]=useState(''),[url,setUrl]=useState('')
  const [busy,setBusy]=useState(false),[msg,message]=useState(''),[dirty,setDirty]=useState(false)
  const [offset,page]=useState(0),[more,setMore]=useState(false)
+ type Audit={count:number;live:number;drafts:number;invalid:number;missing:number;review:number;rates:number;extras:number;slots:number;fees:number;deadline:number;method:number;children:number;free:number;attention:{title:string;reason:string}[]}
+ const [audit,report]=useState<Audit>()
+ const inspect=async()=>report(await api('travelRulesAudit') as Audit)
  const call=async(action:string,args={})=>await api(action,args) as Result
  function change(value:boolean){setDirty(value);changed?.(value)}
  function leave(){return !dirty||confirm(t('保存せずに戻りますか？','Discard unsaved changes?'))}
@@ -75,6 +79,12 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
   const d=await call('travelGet',{host:r.host,entry:r.id})
   const base=d.published||d.fields
   const values=Object.fromEntries(bundles.filter(([,key])=>copyKeys.includes(key)).flatMap(([, ...props])=>props.filter(k=>base[k]).map(k=>[k,base[k]])))
+  if(d.fields.bookingRules&&(copyKeys.includes('schedule')||copyKeys.includes('cancellation'))){
+   const b=JSON.parse(d.fields.bookingRules),n=empty({})
+   for(const key of copyKeys.includes('schedule')?['slots','closures','first','advance','deadline','lead','time'] as const:[])Object.assign(n,{[key]:b[key]})
+   if(copyKeys.includes('cancellation'))n.fees=b.fees
+   values.bookingRules=JSON.stringify(n)
+  }
   if(!Object.keys(values).length)throw Error(t('選択した項目は未入力です。','No values to copy.'))
   open({...r,title:'',stage:'draft',id:crypto.randomUUID(),url:undefined},{stage:'draft',revision:0,note:'',fields:values})
   change(true);choose('')
@@ -104,6 +114,17 @@ export default function Travel({initial,api,ops=false,en=false,changed,back}:Pro
   {!row&&<p>{ops?'「施設確認待ちにしてメールを送信」を押すと、登録担当者に原稿の確認用リンクが届きます。下書き保存では送信されません。承認後にデザインを選択して公開します。':' '}{!ops&&t('KAMEHAME JAPANで旅行者に販売する体験を登録します。掲載無料、予約成立時の手数料は20%です。インフルエンサー募集の契約は不要です。','List experiences for travelers on KAMEHAME JAPAN. Listings are free with a 20% commission on confirmed bookings. No creator plan required.')}</p>}
   <fieldset disabled={busy}>
   {!row||!item?<section className="panel">
+   {ops&&<details style={{marginBlock:12}}><summary style={{cursor:'pointer'}}>料金・予約条件の登録状況</summary>
+    <button type="button" onClick={()=>run(inspect)}>登録状況を確認</button>
+    {audit&&<><p>全{audit.count}件（公開中 {audit.live}件、下書き {audit.drafts}件）　未移行 {audit.missing}件　形式エラー {audit.invalid}件</p>
+    <p>料金 {audit.rates}件（年齢別 {audit.children}件、無料区分あり {audit.free}件）／オプション {audit.extras}件／開催枠 {audit.slots}件／締切 {audit.deadline}件／取消料 {audit.fees}件／予約方式 {audit.method}件</p>
+    {audit.missing>0&&<><p>未移行の編集用原稿だけに新しい項目を追加します。公開内容・予約の受付・担当者・送信状態は変更しません。</p>
+    <button type="button" disabled={!!audit.invalid} onClick={()=>run(async()=>{
+     const result=await api('travelRulesApply') as {updated:number;conflicts:number}
+     await inspect();await list();message(result.updated+'件を移行しました。競合 '+result.conflicts+'件。')
+    })}>未移行の{audit.missing}件に予約項目を反映</button></>}
+    <details><summary style={{cursor:'pointer'}}>確認事項あり {audit.review}件</summary>{audit.attention.map((a,i)=><p key={i}><b>{a.title}</b><br/>{a.reason}</p>)}</details></>}
+   </details>}
    {ops&&<label>代理入稿する施設<select value={selected} onChange={e=>select(Number(e.target.value))}><option value={0}>施設を選択</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.facility}（{a.email.startsWith('pending:')?'連絡先未設定':a.email}）</option>)}</select></label>}
    <div className="kt-actions"><button className="hprimary" disabled={ops&&!selected} onClick={create}>{ops?'代理で新規登録':t('＋ 体験を登録','＋ New listing')}</button>
     <button onClick={()=>run(refresh)}>{t('更新','Refresh')}</button>{back&&<button onClick={back}>{t('施設管理に戻る','Dashboard')}</button>}</div>
