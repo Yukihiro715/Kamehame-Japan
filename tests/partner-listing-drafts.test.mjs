@@ -460,7 +460,7 @@ test('the guided experiences batch renders as unlisted preview pages with the ca
   for (const cat of ['chopsticks', 'guided-tours', 'food-tours', 'jewellery']) assert.ok(!home.includes(`href="/en/${cat}/"`), `${cat} is hidden until an experience is live`);
 });
 
-test('the Roppongi okonomiyaki and takoyaki class is a preview page with the proposed price and no host identity', async () => {
+test('the Roppongi okonomiyaki and takoyaki class is a preview page at the host\'s own public price and with no host identity', async () => {
   const host = /MUSUBI|むすび|Haiy[uū]za|俳優座|4丁目9|4-9-2|106-0032|Room 605|GetYourGuide/i;
   for (const lang of ['en', 'ja', 'ko']) {
     const path = `/${lang}/tokyo/roppongi-okonomiyaki-takoyaki-class/`;
@@ -469,8 +469,8 @@ test('the Roppongi okonomiyaki and takoyaki class is a preview page with the pro
     const html = await res.text();
     const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
     assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the host confirms`);
-    assert.ok(text.includes('¥11,250'), `${path} proposed price`);
-    assert.doesNotMatch(text, /9,000|8,951/, `${path} the host's rate and its own retail price stay off the page`);
+    assert.ok(text.includes('¥8,951'), `${path} price matched to the host's public price`);
+    assert.doesNotMatch(text, /9,000|11,250/, `${path} the host's rate and the superseded price stay off the page`);
     assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
     assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
     assert.ok(html.includes('id="access"'), `${path} access section`);
