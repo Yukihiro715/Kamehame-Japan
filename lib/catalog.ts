@@ -6,7 +6,7 @@ import type { ScheduleSeason } from "@/lib/booking-window";
 // confirmation with each partner venue (see CLAUDE_HANDOFF.md). Venue
 // names and exact addresses stay private until a booking is confirmed.
 
-export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata" | "tokushima" | "yamaguchi";
+export type CitySlug = "tokyo" | "kyoto" | "osaka" | "nagoya" | "okinawa" | "kanazawa" | "himeji" | "matsuyama" | "yakushima" | "hiroshima" | "hakuba" | "shiga" | "niigata" | "tokushima" | "yamaguchi" | "saijo";
 
 /** How a booking is confirmed. Instant products are bookable straight from the
  *  calendar; request products are held until the venue confirms the date. */
@@ -478,6 +478,10 @@ export const cities: City[] = [
     slug: "yamaguchi", title: "Yamaguchi", jp: "山口", img: "/images/city-yamaguchi.jpg",
     lead: "Yamaguchi sits at the western tip of Honshu, between the Sea of Japan and the Seto Inland Sea. We begin in Tonomi, a quiet old port on the Inland Sea coast of Hofu, where an indigo studio in a house close to a hundred years old has you dye cloth in vats fermented the traditional way.",
   },
+  {
+    slug: "saijo", title: "Saijo", jp: "西条", img: "/images/city-saijo.jpg",
+    lead: "Saijo, in Ehime on the island of Shikoku, lies between Mount Ishizuchi, the highest peak in western Japan, and the Seto Inland Sea. Spring water rises all over the town, and forest, river and shore are a short ride apart. We begin with a guided day on an e-bike through all of it.",
+  },
 ];
 
 export const categories: Category[] = [
@@ -538,6 +542,8 @@ export const categories: Category[] = [
     lead: "An evening of eating where locals eat, with a guide who orders and explains." },
   { slug: "jewellery", title: "Jewellery making", tag: "Arts & crafts", mark: "輪", img: "/images/partner-listings/asakusa-coin-ring-workshop/01.webp",
     lead: "Small things made by hand to wear home." },
+  { slug: "cycling", title: "Cycling", tag: "Nature", mark: "漕", img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp",
+    lead: "Guided rides on electric-assist bikes through countryside that cars pass by." },
   { slug: "pottery", title: "Pottery", tag: "Arts & crafts", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Every kiln in Japan has its own clay, its own glaze and its own blue. Sit at the wheel beside a working potter, build and paint by hand, and have what you made fired in that kiln and sent on to you." },
 ];
@@ -8254,6 +8260,98 @@ export const experiences: Experience[] = [
     itinerary: ["0:00 — Welcome and the batter", "0:15 — Fill and turn the takoyaki", "0:35 — Cook the okonomiyaki", "0:50 — Origami or miso balls", "1:05 — Eat together"],
     goodToKnow: ["About 1.5 hours, in English.", "Up to twelve guests.", "Free cancellation up to 24 hours before the start.", "Contains wheat, egg, dairy, pork and octopus; the miso contains soy."],
     story: {"heading": "Osaka on a hotplate, in Tokyo", "body": "Okonomiyaki and takoyaki are what Osaka eats when it wants something filling, cheap and fun: a cabbage pancake cooked on a hotplate and finished with sauce, mayonnaise and dancing bonito flakes, and balls of batter with a piece of octopus inside, turned with a pick until they are round and golden. Both look simple and both take a knack, which is why they are better learned with someone showing you."},
+  },
+  {
+    // E-bike day ride in Saijo, Ehime (Richard's brief, Slack 2026-12-29). Conditions follow the organiser's listing on its
+    // agency partner's pages (6.5 hours, 4-10 guests, lunch); text and photos from the organiser's own site. The wholesale
+    // rate is still being confirmed, so the price shown is the organiser's public price as a placeholder, not the 20% rule.
+    // Start time and booking deadline are provisional. The organiser's name and address stay off the page.
+    slug: "saijo-ishizuchi-ebike-satoyama-ride", city: "saijo", category: "cycling", bookingType: "request", status: "preview",
+    title: "E-Bike Day Ride through Saijo and the Ishizuchi Foothills, with Lunch",
+    tagline: "About six and a half hours on an electric-assist sports bike with a local cycling guide, from the springs of Saijo to the rivers, forest roads and rice terraces under Mount Ishizuchi and down to the Seto Inland Sea. Lunch, the guide and the e-bike are included. A private day for groups of four to ten.",
+    overview: [
+      "Saijo sits at the foot of Mount Ishizuchi, the highest peak in western Japan and one of the country's sacred mountains. The mountain's water comes up all over the town as artesian springs called uchinuki, and the sea is so close to the hills that in a single day you can ride through town, forest, river valley, farmland and shore. Few places in Japan pack so much into so short a distance.",
+      "The e-bike is what makes the day possible. With the motor helping, the climbs are ridden sitting down, and the guide can take you where cars do not go: forest lanes, the banks of a river so clear it runs emerald, a compact village wrapped in waterways that locals compare to Venice, a shrine tied to the Saijo Festival and the oldest rock garden in Shikoku. On a fine day the tidal flats on the coast turn into a mirror for the sky. Lunch is at a restaurant on the route.",
+      "The tour is graded intermediate: you do not need to be a trained cyclist, but you should be comfortable on a bicycle for several hours and on roads shared with traffic. The guide fits the bike to your height and gives you a practice ride before setting off.",
+    ],
+    duration: "About 6.5 hours", price: "¥16,500", priceUnit: "person", group: "4–10 guests", ages: "Height 145 cm or taller; intermediate level", area: "Saijo, Ehime (meet next to JR Iyo-Saijo Station)",
+    img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp", alt: "Two cyclists riding along a lakeside road with forested mountains behind",
+    gallery: [
+      { img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/02.webp", alt: "Four cyclists with arms raised beside their bikes on a path through green rice fields, with a mountain range behind" },
+      { img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/03.webp", alt: "People sitting on the rocks at the edge of a clear emerald river in a gorge" },
+      { img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/04.webp", alt: "Two riders stopped with their bikes on a narrow lane through tall cedar forest" },
+      { img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/05.webp", alt: "Spring water pouring from a wooden spout beside a canal in the town" },
+      { img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/06.webp", alt: "A shallow stony river running through a valley of fields and bamboo" },
+      { img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/07.webp", alt: "Riders in helmets watching a guide adjust an e-bike before setting off" },
+      { img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/08.webp", alt: "Tidal flats shining under a hazy sky, with mountains across the water" },
+    ],
+    galleryNote: "Photos from the organiser.",
+    partySize: {"min": 4, "max": 10, "default": 4},
+    availability: {"daily": true, "startTimes": ["09:30"], "defaultTime": "09:30", "cutoffDays": 10, "cutoffTime": "18:00"},
+    timeLabel: "Preferred start time",
+    availabilityNote: "Runs all year by request, for groups of four to ten. We check the date with the organiser and confirm it and the start time in our reply. Requests close ten days before. If the forecast at 15:00 on the day before is for bad weather, the tour is called off and you are refunded.",
+    scheduleNote: "An outline of the day. The route and the order change with the season, the weather and the group.",
+    taxIncluded: true,
+    interpreter: false,
+    langTag: "Japanese-speaking guide; an English audio guide device is provided",
+    skipSiteFaq: true,
+    map: {"query": "Iyo-Saijo Station, Saijo, Ehime", "zoom": 14},
+    mapNote: "The pin marks JR Iyo-Saijo Station. The meeting point is about one minute on foot from the station; the exact place comes with your confirmation.",
+    cancellation: "Free cancellation up to 8 days before the date. From 7 to 2 days before, the fee is 50% of the price; from the day before, and for no-shows, 100%. If the tour is called off for bad weather or by the organiser, you receive a full refund to your original payment method.",
+    cancellationTiers: [{"until": 8, "rate": 0}, {"until": 2, "rate": 50}, {"until": 0, "rate": 100}],
+    includedShort: "E-bike rental · Cycling guide · Lunch",
+    highlights: [
+      {"icon": "flag", "title": "Mountain, river and sea in one day", "body": "Springs in the town, forest roads, an emerald river, rice fields and the tidal flats of the Inland Sea, all under Mount Ishizuchi."},
+      {"icon": "spark", "title": "The e-bike does the climbing", "body": "An electric-assist sports bike fitted to your height. Hills are ridden sitting down."},
+      {"icon": "meal", "title": "Guide and lunch included", "body": "A local cycling guide leads the whole day, with lunch at a restaurant on the way."},
+    ],
+    included: [
+      "Rental of an electric-assist sports bike (e-bike)",
+      "A local cycling guide (Japanese-speaking)",
+      "Lunch",
+      "Tax included",
+    ],
+    notIncluded: [
+      "Transport to and from Saijo",
+      "Drinks",
+      "Gloves, rain gear, a backpack and a windbreaker (bring your own as needed)",
+      "Anything you buy on the way",
+    ],
+    schedule: [
+      {"time": "0:00", "title": "Meet by Iyo-Saijo Station", "body": "Meet your guide, have the bike fitted to your height, hear how to ride it and take a practice run.", "img": "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/07.webp"},
+      {"time": "0:20", "title": "The water town", "body": "Ride past the uchinuki springs and through the village of waterways that locals call the Venice of Saijo.", "img": "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/05.webp"},
+      {"time": "1:15", "title": "Forest road and mountain village", "body": "A quiet lane through the trees that cars cannot use, and a village of terraced fields.", "img": "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/04.webp"},
+      {"time": "2:15", "title": "The emerald river", "body": "Stop on the bank of a river clear enough to see every stone, and put your feet in.", "img": "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/03.webp"},
+      {"time": "3:00", "title": "Lunch", "body": "Lunch at a restaurant on the route, with time to look round the local produce on sale."},
+      {"time": "4:15", "title": "Shrine, rock garden and rice fields", "body": "A shrine tied to the Saijo Festival, the oldest rock garden in Shikoku, and open farmland with the Ishizuchi range behind.", "img": "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/02.webp"},
+      {"time": "5:30", "title": "Down to the sea", "body": "The hills end at the coast. On a fine day the tidal flats reflect the sky.", "img": "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/08.webp"},
+      {"time": "6:30", "title": "Back at the station", "body": "Return the bikes where you started."},
+    ],
+    venue: {"known": ["Starts and ends about one minute on foot from JR Iyo-Saijo Station on the Yosan Line", "For riders 145 cm or taller. An intermediate tour: you ride for several hours, partly on roads with traffic, and must follow traffic rules", "Bring gloves, rain gear, a backpack that leaves both hands free and a windbreaker as needed", "The tour ends if alcohol is drunk during the day, or if the guide judges after a fall or an injury that a rider cannot go on"], "afterBooking": ["The exact meeting spot and how to find your guide", "A contact for the day"], "img": "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/02.webp", "alt": "Four cyclists with arms raised beside their bikes on a path through green rice fields, with a mountain range behind", "caption": "none"},
+    replyNote: "We reply after checking availability; usually within 48 hours",
+    notesLabel: "Children's ages and anything we should know (optional)",
+    notesHint: "e.g. two adults and a child of nine; one vegetarian; arriving from Kyoto that morning",
+    flow: [
+      {"title": "Choose a day and a time", "body": "Pick the day and start time you would like and tell us how many of you are coming. Sending a request costs nothing."},
+      {"title": "We confirm your place", "body": "We check availability with the organiser and reply, usually within 48 hours."},
+      {"title": "Pay to confirm", "body": "Your booking is confirmed when your payment arrives; cancellation terms start then. The meeting details come with your confirmation."},
+    ],
+    faq: [
+      {"q": "How much is it?", "a": "¥16,500 per person, tax included."},
+      {"q": "Do I need to be fit?", "a": "The tour is graded intermediate. The motor takes the effort out of the hills, but you ride for several hours and share some roads with traffic, so you should be at ease on a bicycle."},
+      {"q": "Is there a height or age limit?", "a": "Riders must be 145 cm or taller so that the bike can be fitted safely. Tell us the ages and heights of any younger riders when you request, and we will check with the organiser."},
+      {"q": "What happens if the weather is bad?", "a": "The decision is made from the forecast at 15:00 on the day before. If the tour is called off for bad weather, you are refunded in full."},
+      {"q": "What is for lunch?", "a": "Lunch is included, planned as a pasta lunch at an Italian restaurant in a local market building. If it is closed, on Tuesdays for example, the guide takes you to another restaurant. Tell us about allergies or dietary needs in the notes."},
+      {"q": "Is the guide's commentary in English?", "a": "The guide speaks Japanese and an English audio guide device is provided. If you would like an interpreter to ride with you, ask in the notes and we will quote."},
+      {"q": "How many of us can come?", "a": "From four guests to ten."},
+      {"q": "How do I get to Saijo?", "a": "The meeting point is about one minute on foot from JR Iyo-Saijo Station on the Yosan Line, roughly an hour by limited express from Matsuyama. The exact place comes with your confirmation."},
+      {"q": "What is the cancellation policy?", "a": "Free up to 8 days before the date; 50% from 7 to 2 days before; 100% from the day before and for no-shows. If the tour is called off for bad weather you are refunded in full."},
+      {"q": "How does booking work?", "a": "Choose a day and a time and send a request; it costs nothing. We check availability and reply, usually within 48 hours. Your booking is confirmed when you pay through the link we send, and cancellation terms start then."},
+    ],
+    whatYoullDo: ["Ride an e-bike fitted to your height, with a local guide", "See the springs and waterways of Saijo", "Follow forest roads, an emerald river and rice fields under Mount Ishizuchi", "Have lunch on the way and finish by the sea"],
+    itinerary: ["0:00 — Meet by Iyo-Saijo Station", "0:20 — The water town", "1:15 — Forest road and mountain village", "2:15 — The emerald river", "3:00 — Lunch", "4:15 — Shrine, rock garden and rice fields", "5:30 — Down to the sea", "6:30 — Back at the station"],
+    goodToKnow: ["About 6.5 hours, for 4 to 10 guests. Intermediate level.", "Height 145 cm or taller.", "Lunch, the guide and the e-bike are included; drinks are not.", "Free cancellation up to 8 days before; called off for bad weather on the forecast at 15:00 the day before."],
+    story: {"heading": "From the springs to the sea", "body": "Saijo sits at the foot of Mount Ishizuchi, the highest peak in western Japan and one of the country's sacred mountains. The mountain's water comes up all over the town as artesian springs called uchinuki, and the sea is so close to the hills that in a single day you can ride through town, forest, river valley, farmland and shore. Few places in Japan pack so much into so short a distance."},
   },
   {
     // SOBAGIRI RAKUJYO (株式会社RAKUJYO), Matsugaya, Taito-ku: 60-minute

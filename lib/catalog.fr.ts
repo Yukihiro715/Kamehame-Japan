@@ -67,6 +67,10 @@ export const citiesFr: City[] = [
     slug: "yamaguchi", title: "Yamaguchi", jp: "山口", img: "/images/city-yamaguchi.jpg",
     lead: "Yamaguchi occupe la pointe ouest de Honshu, entre la mer du Japon et la mer intérieure de Seto. Nous commençons à Tonomi, ancien port tranquille de la côte de Hofu, où un atelier d'indigo installé dans une maison presque centenaire vous fait teindre le tissu dans des cuves fermentées selon la tradition.",
   },
+  {
+    slug: "saijo", title: "Saijo", jp: "西条", img: "/images/city-saijo.jpg",
+    lead: "Saijo, dans la préfecture d'Ehime sur l'île de Shikoku, s'étend entre le mont Ishizuchi, plus haut sommet de l'ouest du Japon, et la mer intérieure de Seto. L'eau de source jaillit partout en ville, et la forêt, la rivière et le rivage sont à quelques coups de pédale. Nous commençons par une journée guidée en vélo électrique à travers tout cela.",
+  },
 ];
 
 export const categoriesFr: Category[] = [
@@ -127,6 +131,8 @@ export const categoriesFr: Category[] = [
     lead: "Une soirée à manger là où mangent les habitants, avec un guide qui commande et explique." },
   { slug: "jewellery", title: "Création de bijoux", tag: "Arts et artisanat", mark: "輪", img: "/images/partner-listings/asakusa-coin-ring-workshop/01.webp",
     lead: "De petites pièces faites à la main, à porter en repartant." },
+  { slug: "cycling", title: "Vélo", tag: "Nature", mark: "漕", img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp",
+    lead: "Des sorties guidées en vélo électrique à travers des campagnes que les voitures ne font que traverser." },
   { slug: "pottery", title: "Poterie", tag: "Arts et artisanat", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Chaque four du Japon a sa terre, son émail et son bleu. Installez-vous au tour aux côtés d'un potier en activité, modelez et peignez à la main, puis recevez vos pièces, cuites dans ce même four." },
 ];

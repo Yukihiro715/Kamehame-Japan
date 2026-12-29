@@ -17,6 +17,7 @@ export const CITY_PREFECTURE: Record<string, PrefectureInfo> = {
   hiroshima: { ja: "広島県", en: "Hiroshima", lat: 34.397, lng: 132.459 },
   yamaguchi: { ja: "山口県", en: "Yamaguchi", lat: 34.186, lng: 131.471 },
   matsuyama: { ja: "愛媛県", en: "Ehime", lat: 33.839, lng: 132.766 },
+  saijo: { ja: "愛媛県", en: "Ehime", lat: 33.913, lng: 133.187 },
   yakushima: { ja: "鹿児島県", en: "Kagoshima", lat: 30.355, lng: 130.520 },
   okinawa: { ja: "沖縄県", en: "Okinawa", lat: 26.212, lng: 127.681 },
 };

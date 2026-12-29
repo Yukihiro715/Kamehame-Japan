@@ -2652,6 +2652,56 @@
           "en": "Roppongi Hills / Tokyo Midtown",
           "ja": "六本木ヒルズ・東京ミッドタウン"
         }
+      },
+      "iyoSaijo": {
+        "destination": {
+          "en": "Iyo-Saijo Station, Saijo, Ehime",
+          "ja": "伊予西条駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Matsuyama Station, Ehime",
+              "ja": "松山駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Okayama Station, Okayama",
+              "ja": "岡山駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Matsuyama Airport",
+              "ja": "松山空港"
+            },
+            "mode": "driving"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Extol Inn Saijo Ekimae",
+              "ja": "エクストールイン西条駅前"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "ANA Crowne Plaza Matsuyama",
+              "ja": "ANAクラウンプラザホテル松山"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Mount Ishizuchi / Ishizuchi Shrine",
+          "ja": "石鎚山・石鎚神社"
+        }
       }
   },
   "experiences": {
@@ -2750,6 +2800,7 @@
     "tokyo-sightseeing-chopstick-making-day": "tokyoHotel",
     "tokyo-mt-fuji-hakone-private-day-trip": "shinjuku",
     "group-chopstick-workshop-at-your-venue": "tokyoHotel",
-    "roppongi-okonomiyaki-takoyaki-class": "roppongi"
+    "roppongi-okonomiyaki-takoyaki-class": "roppongi",
+    "saijo-ishizuchi-ebike-satoyama-ride": "iyoSaijo"
   }
 }

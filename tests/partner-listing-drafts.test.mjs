@@ -480,3 +480,24 @@ test('the Roppongi okonomiyaki and takoyaki class is a preview page at the host\
   for (const term of ['小麦', '卵', '豚肉', 'タコ', '大豆', '最大12名', '24時間前']) assert.ok(ja.includes(term), `ja ${term}`);
   assert.equal((await render('/previews/partner-listings/roppongi-okonomiyaki-takoyaki-class/?lang=ja')).status, 404, 'the photo-less draft is gone');
 });
+
+test('the Saijo e-bike day ride is a preview page with the agency-listing conditions and no organiser identity', async () => {
+  const organiser = /ソラヤマ|Sorayama|ishizuchijourney|いしづちジャーニー|0897-47-6030|大町798|793-0030|hisvisitjapan|hisjapantravel|Bisteccaro|Itomachi|糸町/i;
+  for (const lang of ['en', 'ja', 'ko']) {
+    const path = `/${lang}/saijo/saijo-ishizuchi-ebike-satoyama-ride/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the organiser confirms`);
+    assert.ok(text.includes('¥16,500'), `${path} placeholder price`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, organiser, `${path} organiser identity stays private`);
+  }
+  const ja = (await (await render('/ja/saijo/saijo-ishizuchi-ebike-satoyama-ride/')).text()).replace(/<[^>]+>/g, ' ');
+  for (const term of ['4〜10名', '約6時間30分', '145cm', '前日15:00', '7日前〜2日前']) assert.ok(ja.includes(term), `ja ${term}`);
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/saijo/"'), 'Saijo is hidden until the ride is live');
+});

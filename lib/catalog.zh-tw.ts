@@ -67,6 +67,10 @@ export const citiesZh: City[] = [
     slug: "yamaguchi", title: "山口", jp: "山口", img: "/images/city-yamaguchi.jpg",
     lead: "山口位於本州最西端，夾在日本海與瀨戶內海之間。我們從防府的富海開始：在面向瀨戶內海的寧靜老港町，一間設於近百年老屋的藍染工房，讓您用傳統發酵建藍的染缸親手染布。",
   },
+  {
+    slug: "saijo", title: "西條", jp: "西条", img: "/images/city-saijo.jpg",
+    lead: "愛媛縣西條市位於四國，夾在西日本最高峰石鎚山與瀨戶內海之間。城裡處處湧出名水，森林、溪流與海岸都近在咫尺。我們從騎乘電動輔助自行車、由嚮導帶領走遍這一切的一日行程開始。",
+  },
 ];
 
 export const categoriesZh: Category[] = [
@@ -127,6 +131,8 @@ export const categoriesZh: Category[] = [
     lead: "由導遊點菜、解說，走訪在地人常去的店的一晚。" },
   { slug: "jewellery", title: "手作飾品", tag: "藝術與工藝", mark: "輪", img: "/images/partner-listings/asakusa-coin-ring-workshop/01.webp",
     lead: "親手製作、戴著回家的小物。" },
+  { slug: "cycling", title: "自行車", tag: "自然", mark: "漕", img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp",
+    lead: "騎乘電動輔助自行車，由嚮導帶領穿越汽車匆匆駛過的鄉間。" },
   { slug: "pottery", title: "陶藝", tag: "藝術與工藝", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "日本每座窯元都有自己的土、釉與青。在現役陶藝家身旁坐上轆轤，手捏、彩繪，作品在同一座窯燒成後寄到您手中。" },
 ];
