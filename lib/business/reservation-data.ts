@@ -92,7 +92,7 @@ export async function reservationBookings(db:SqlDb,saved:Booking[],masters:Maste
    continue;
   }
   const gross=list.reduce((s,p)=>s+p.amount_total_jpy,0),refund=refunds.find(x=>x.reservation_id===r.id)?.amount??0;
-  const b:Booking={id:'reservation:'+r.id,reservationId:r.id,requestId:r.request_id,name:r.customer_name||r.external_ref||'予約 '+r.request_id.slice(0,8),product:titles.get(r.experience_slug)||r.experience_slug,date:r.experience_date??'',people:r.guests,status:r.status==='cancelled'?'キャンセル':r.status==='completed'?'実施済':list.length?'予約確定':'問い合わせ',sales:list.length?gross:null,received:list.length?Math.max(0,gross-refund):null,fee:null,paymentDate:list[0]?jstDate(list[0].occurred_at):'',stripeSource:list[0]?.stripe_payment_intent??'',costs:[],complete:false,note:'予約台帳から自動表示。未確認の原価・決済手数料は確認が必要です。'+(r.payment_status==='refunded'?' 全額返金済み。予約状況とは別に管理しています。':''),revision:0};
+  const b:Booking={id:'reservation:'+r.id,reservationId:r.id,requestId:r.request_id,name:r.customer_name||r.external_ref||'予約 '+r.request_id.slice(0,8),product:r.experience_slug==="group-golf"?"グループゴルフ":titles.get(r.experience_slug)||r.experience_slug,date:r.experience_date??'',people:r.guests,status:r.status==='cancelled'?'キャンセル':r.status==='completed'?'実施済':list.length?'予約確定':'問い合わせ',sales:list.length?gross:null,received:list.length?Math.max(0,gross-refund):null,fee:null,paymentDate:list[0]?jstDate(list[0].occurred_at):'',stripeSource:list[0]?.stripe_payment_intent??'',costs:[],complete:false,note:'予約台帳から自動表示。未確認の原価・決済手数料は確認が必要です。'+(r.payment_status==='refunded'?' 全額返金済み。予約状況とは別に管理しています。':''),revision:0};
   result.push({...knownCosts(b,r.experience_slug,masters),paymentGroup,listPaymentDate,acquisition});
  }
  for(const r of bus){

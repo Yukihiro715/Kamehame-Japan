@@ -1,4 +1,6 @@
 "use client";
+import { golfHref, golfPlans } from "@/lib/golf-plans";
+
 import { golfStep } from "@/lib/golf-funnel";
 
 import { useOverlayHistory } from "./use-overlay-history";
@@ -115,6 +117,10 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           {updatedText && <span className="gb-updated">{C.updated}: {updatedText}</span>}
         </div>
         </div>
+        <div className="gl-next">
+          <Link className="gl-option-link" href={golfHref(lang,"custom",people,day)}>{golfPlans[lang].datesLink}</Link>
+          {people >= 4 && <Link className="gl-option-link" href={golfHref(lang,"group",people,day)}>{golfPlans[lang].groupLink}</Link>}
+        </div>
         <div className="gb-how">
           <b><ShieldCheck size={16} /> {C.howH}</b>
           <p>{C.howBody} {C.howAvailability}</p>
@@ -127,7 +133,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           {fromFuji && noSeatsOnDay && tours.length > 0 && <div className="gb-how">
             <p>{travelCopy.noSeats}</p>
             {nearbyDates.length > 0 && <><b>{travelCopy.nearDates}</b><div className="gb-filters">{nearbyDates.map(d => <button type="button" className="gb-btn gb-btn-outline gb-btn-small" key={d} onClick={() => pick(d)}>{dateLabel(d, lang)}</button>)}</div></>}
-            <Link className="gb-link" href={golfReturnHref(lang, people, day || requestedDate, returnTransfer)}>{travelCopy.returnCta} →</Link>
+            <Link className="gb-link" href={golfReturnHref(lang, people, day || requestedDate, returnTransfer)}>{travelCopy.returnCta}</Link>
           </div>}
           {tours.length === 0 ? <p className="gb-empty">{C.unavailable}</p> : filtered.length === 0 ? <p className="gb-empty">{C.noMatch}</p> : (
             <div className="gb-days">

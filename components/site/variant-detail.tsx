@@ -1,3 +1,5 @@
+import { GolfPlanNav } from "@/components/site/golf-plan-nav";
+import { golfPlans } from "@/lib/golf-plans";
 import { groupGolfCopy } from "@/lib/group-golf";
 import { bookingSchedule } from "@/lib/booking-schedule";
 import { ExperienceFacts } from "@/components/site/experience-facts";
@@ -113,6 +115,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
   return (
     <main className={`subpage detail-page xp xp2 xp-variant ${golfPageStyles.page}`} lang={lang}>
       <SiteHeader variant="solid" lang={lang} />
+      {golfWays && <GolfPlanNav lang={lang} current="custom" />}
       <Breadcrumbs trail={[
         { label: T.home, href: langHome(lang) },
         { label: city.title, href: cityBySlug(exp.city, lang) ? `/${lang}/${city.slug}/` : undefined },
@@ -318,10 +321,10 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
       </BookingProvider>
 
       {W && (
-        <section className="gb gb-ways-inline" aria-label={W.twoWaysH}>
+        <section className="gb gb-ways-inline" aria-label={golfPlans[lang].heading}>
           <div className="gb-cta-row">
-            <div className="gb-cta-card"><b>{W.sharedH}</b><p className="gb-small">{W.heroBusWho}</p><Link className="gb-btn gb-btn-outline" href={`/${lang}/golf-bus/`}>{W.sharedCta} →</Link></div>
-            <div className="gb-cta-card"><b>{W.twoWaysH}</b><p className="gb-small">{W.compareLede}</p><Link className="gb-btn gb-btn-ghost" href={`/${lang}/golf-tours/`}>{W.compareBtn} →</Link></div>
+            <div className="gb-cta-card"><b>{W.sharedH}</b><p className="gb-small">{golfPlans[lang].sizes[0]+" · "+golfPlans[lang].who[0]}</p><Link className="gb-btn gb-btn-outline" href={`/${lang}/golf-bus/`}>{W.sharedCta}</Link></div>
+            <div className="gb-cta-card"><b>{golfPlans[lang].heading}</b><p className="gb-small">{golfPlans[lang].lede}</p><Link className="gb-btn gb-btn-ghost" href={`/${lang}/golf-tours/`}>{golfPlans[lang].tabs[0]}</Link></div>
           </div>
         </section>
       )}
