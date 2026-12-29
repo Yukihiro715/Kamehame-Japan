@@ -154,3 +154,7 @@ Guided experiences batch (2026-12-28): the `.webp` files in these folders under 
 - fuji2.webp — Fabio Sasso https://unsplash.com/photos/o0ACBkbedJA
 - fuji3.webp — Studio Five eight https://unsplash.com/photos/rOJAyFz7pm0
 - fuji4.webp — Owen Roth https://unsplash.com/photos/TPycWrCxxsc
+
+## Campervan cover
+
+- fuji5.webp — たけぽん / PIXTA (98318428), licensed site use only. Not covered by the Unsplash license.

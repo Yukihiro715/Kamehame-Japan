@@ -70,3 +70,15 @@ export const campervan:Record<Lang, Trip> = {
     quote:"일행별 맞춤 견적",process:"이메일로 운전 자격과 요청 사항을 확인하고 예약 가능 여부를 조회한 뒤 총액과 취소 규정을 안내합니다. 문의 단계에서 예약이나 결제는 진행되지 않습니다.",cta:"견적 요청",age:"운전자 나이",licence:"면허 발급 국가 또는 지역",note:"선택 사항 · 어린이 나이, 면허 종류, 요청 사항. 증명서 번호는 적지 마세요."
   }
 };
+
+export const rates = [211000, 237000, 269000] as const;
+export const guide: Record<Lang, {
+  photo: string; heading: string; unit: string; tiers: [string,string,string]; from: string; note: string
+}> = {
+  ja: {photo:"朝霧高原付近から望む富士山とキャンピングカー",heading:"料金の目安",unit:"大人2名・1台・2泊3日の合計",tiers:["通常の平日","週末を含む日程","繁忙期"],from:"〜",note:"日程・車種・空き状況により料金は変わります。"},
+  en: {photo:"Campervan near the Asagiri Plateau with Mt. Fuji behind it",heading:"Guide prices",unit:"Total for 2 adults · 1 van · 3 days, 2 nights",tiers:["Weekdays","Includes a weekend","Peak season"],from:"From ",note:"Prices vary by date, vehicle and availability."},
+  fr: {photo:"Camping-car face au mont Fuji près du plateau d’Asagiri",heading:"Tarifs indicatifs",unit:"Total pour 2 adultes · 1 véhicule · 3 jours et 2 nuits",tiers:["En semaine","Week-end inclus","Haute saison"],from:"Dès ",note:"Le prix dépend des dates, du véhicule et des disponibilités."},
+  es: {photo:"Autocaravana junto al monte Fuji cerca de la meseta de Asagiri",heading:"Precios orientativos",unit:"Total para 2 adultos · 1 vehículo · 3 días y 2 noches",tiers:["Entre semana","Con fin de semana","Temporada alta"],from:"Desde ",note:"El precio depende de las fechas, el vehículo y la disponibilidad."},
+  ko: {photo:"아사기리 고원 근처의 캠핑카와 후지산",heading:"예상 요금",unit:"성인 2명 · 차량 1대 · 2박 3일 총액",tiers:["일반 평일","주말 포함","성수기"],from:"부터",note:"날짜, 차종 및 예약 가능 여부에 따라 요금이 달라집니다."},
+  "zh-tw": {photo:"朝霧高原附近的露營車與富士山",heading:"參考價格",unit:"成人 2 位・1 輛車・三天兩夜總價",tiers:["一般平日","含週末","旺季"],from:"起",note:"價格依日期、車型與供應情況而異。"}
+};

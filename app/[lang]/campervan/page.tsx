@@ -10,10 +10,11 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { isLang, langHome, LANGS, t } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 
-import { campervan as copy } from "@/lib/campervan";
+import { Yen } from "@/components/site/money";
+import { campervan as copy, guide, rates } from "@/lib/campervan";
 import { Users, Flag, MapPin } from "lucide-react";
 
-const gallery = ["/images/fuji0.webp", "/images/fuji2.webp", "/images/fuji1.webp", "/images/fuji3.webp", "/images/fuji4.webp"];
+const gallery = ["/images/fuji5.webp", "/images/fuji2.webp", "/images/fuji1.webp", "/images/fuji0.webp", "/images/fuji4.webp"];
 type Props = { params: Promise<{ lang: string }> };
 export function generateStaticParams() { return LANGS.map(lang => ({ lang })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -28,7 +29,10 @@ export default async function Campervan({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const c = copy[lang], T = t(lang);
-  const photos = gallery.map((img,i) => ({ img, alt: c.photos[i] }));
+  const prices = guide[lang];
+  const suffix = lang === "ja" || lang === "ko" || lang === "zh-tw";
+  const captions = [prices.photo, c.photos[1], c.photos[2], c.photos[0], c.photos[4]];
+  const photos = gallery.map((img,i) => ({ img, alt: captions[i] }));
   return <main className="subpage detail-page xp xp2 sp" lang={lang}>
     <SiteHeader variant="solid" lang={lang} />
     <Breadcrumbs trail={[{ label:T.home, href:langHome(lang) }, {label:c.title}]} />
@@ -41,8 +45,19 @@ export default async function Campervan({ params }: Props) {
     <div className="xp-cols">
       <aside className="xp-side">
         <div className="bk-card sp-card" id="booking">
-          <b className="bk-quote-heading sp-card-title">{c.quote}</b>
-          <p className="sp-card-body">{c.process}</p>
+          <b className="bk-quote-heading sp-card-title">{prices.heading}</b>
+          <p className="sp-card-body">{prices.unit}</p>
+          <dl style={{margin:0}}>
+            {rates.map((rate,i) => (
+              <div key={rate} style={{display:"flex",flexWrap:"wrap",alignItems:"baseline",justifyContent:"space-between",gap:"4px 10px",padding:"12px 0",borderTop:"1px solid var(--border)"}}>
+                <dt style={{fontSize:14}}>{prices.tiers[i]}</dt>
+                <dd style={{margin:0,marginLeft:"auto",fontWeight:700,fontSize:17,fontVariantNumeric:"tabular-nums"}}>
+                  {!suffix && <small>{prices.from}</small>}<Yen n={rate}/>{suffix && <small>{prices.from}</small>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="sp-card-body">{prices.note} {c.process}</p>
           <a className="bk-cta" href="#request-form">{c.cta}</a>
         </div>
       </aside>

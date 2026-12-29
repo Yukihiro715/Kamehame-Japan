@@ -11,9 +11,12 @@ test("Campervan has six itineraries, five local photos and a quote-only form", (
   assert.match(page,/<EnquiryForm kind="guest"/);
   assert.doesNotMatch(page,/BookingProvider|checkout|<Money/);
   const js = ts.transpileModule(readFileSync("lib/campervan.ts","utf8"), {compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText;
-  return import("data:text/javascript,"+encodeURIComponent(js)).then(({campervan})=>{
+  return import("data:text/javascript,"+encodeURIComponent(js)).then(({campervan, guide, rates})=>{
+    assert.deepEqual(rates,[211000,237000,269000]);
+    assert.equal(images[0][1],"/images/fuji5.webp");
     for (const lang of ["en","ja","fr","ko","zh-tw","es"]) {
       const copy = campervan[lang];
+      assert.equal(guide[lang].tiers.length, rates.length);
       assert.equal(copy.days.length,3);
       assert.equal(copy.photos.length,images.length);
       assert.ok(copy.age && copy.licence && copy.cta);
