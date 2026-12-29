@@ -38,7 +38,7 @@ const fmtDate = (iso: string, lang: Lang) =>
  *  so it adds only what is still missing. (The golf page has its own form:
  *  see golf-request-form.tsx.) */
 export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, variant = "page" }: {
-  groupGolf?: { rounds: string; hint: string };
+  groupGolf?: { rounds: string; hint: string; preview?: boolean };
   kind: EnquiryKind; lang: Lang; fallbackEmail: string;
   experience?: { slug: string; title: string; href?: string; terms?:string;revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
   variant?: "page" | "card";
@@ -64,7 +64,7 @@ export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, 
 
   /** One "form started" event per page view, on the first focus inside the form. */
   const markStarted = () => {
-    if (started.current) return;
+    if (started.current || groupGolf?.preview) return;
     if (groupGolf) {
       started.current = true;
       track("group_golf_form_started", { language: lang });
@@ -78,7 +78,7 @@ export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // A double click, or Enter while the request is on its way, sends nothing twice.
-    if (status === "sending") return;
+    if (groupGolf?.preview || status === "sending") return;
     const form = e.currentTarget;
     const invalid=form.querySelector('[data-venue-valid="false"]')
     if(invalid){invalid.querySelector<HTMLElement>('input:not([type=hidden])')?.focus();return}
@@ -362,7 +362,7 @@ export function EnquiryForm({ groupGolf, kind, lang, fallbackEmail, experience, 
         </div>
       )}
       <div className="enquiry-actions">
-        <button type="submit" className={card ? "bk-cta" : "contact-cta"} disabled={status === "sending"}>
+        <button type="submit" className={card ? "bk-cta" : "contact-cta"} disabled={groupGolf?.preview || status === "sending"}>
           {status === "sending" ? F.sending : provisional ? P.cta : b ? (x?.provisionalCheckout ? Q.heading : x?.ctaLabel ?? F.sendRequest) : F.send} <ArrowRight size={15} />
         </button>
         {!b && <span className="form-privacy">{F.privacy}</span>}

@@ -20,8 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const c = copy[lang];
-  return withAlternates(socialMeta({lang, title: c.title + " | KAMEHAME JAPAN", description: c.intro, path: `/${lang}/group-golf/`, image: gallery[0]}),
+  const meta = withAlternates(socialMeta({lang, title: c.title + " | KAMEHAME JAPAN", description: c.intro, path: `/${lang}/group-golf/`, image: gallery[0]}),
     Object.fromEntries(LANGS.map(l => [l, `/${l}/group-golf/`])));
+  return { ...meta, robots: { index: false, follow: false, nocache: true } };
 }
 
 export default async function GroupGolf({ params }: Props) {
@@ -34,6 +35,7 @@ export default async function GroupGolf({ params }: Props) {
   return <main className="subpage detail-page xp xp2 sp" lang={lang}>
     <SiteHeader variant="solid" lang={lang} />
     <Breadcrumbs trail={[{ label:T.home, href:langHome(lang) }, {label:c.title}]} />
+    <p className="xp-preview-banner" role="status">{c.preview}</p>
     <header className="xp-head"><h1>{c.title}</h1><p className="xp-lede">{c.intro}</p></header>
     <section className="xp-mv" aria-label={T.detail.gallery}>
       <div className="xp-hero-photo"><HeroCarousel photos={photos} lang={lang}/></div>
@@ -56,7 +58,7 @@ export default async function GroupGolf({ params }: Props) {
         </section>
         <section className="xp-section xp-request" id="request-form">
           <h2>{c.cta}</h2><p className="xp-note">{c.note}</p>
-          <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} groupGolf={{rounds:c.count, hint:c.hint}}/>
+          <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} groupGolf={{preview:true, rounds:c.count, hint:c.hint}}/>
         </section>
       </div>
     </div>

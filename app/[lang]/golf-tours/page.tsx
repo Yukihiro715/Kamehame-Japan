@@ -1,4 +1,3 @@
-import { groupGolfCopy } from "@/lib/group-golf";
 import { serializeJsonLd, absolute } from "@/lib/seo";
 import { JOURNAL_COPY } from "@/lib/journal-copy";
 import type { Metadata } from "next";
@@ -93,7 +92,6 @@ export default async function GolfToursPage({ params }: Props) {
               </Link>
             </div>
             <p className="gl-options-note">{C.heroCardsNote}</p>
-            <p className="gl-options-note"><Link className="underlined-link" href={`/${lang}/group-golf/`}>{groupGolfCopy[lang].title} · {groupGolfCopy[lang].people}</Link></p>
             <GolfLandingReviews lang={lang} />
             <p className="gl-options-note"><GolfGuideSampleLink lang={lang} href={`${customHref}#sample-guide`} /></p>
           </div>

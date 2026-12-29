@@ -2,6 +2,7 @@ import type { Lang } from "./i18n";
 
 export const groupGolfCopy = {
   "en": {
+    "preview": "Preview only. This form does not send requests.",
     "title": "Group golf trips from Tokyo",
     "people": "4–16 golfers",
     "rounds": "1–3 rounds",
@@ -21,6 +22,7 @@ export const groupGolfCopy = {
     "places": "Chiba|Gotemba|Chiba"
   },
   "ja": {
+    "preview": "確認用ページです。見積もり依頼は送信されません。",
     "title": "東京発の団体ゴルフ旅行",
     "people": "4〜16名",
     "rounds": "1〜3ラウンド",
@@ -40,6 +42,7 @@ export const groupGolfCopy = {
     "places": "千葉県|静岡県御殿場市|千葉県"
   },
   "zh-tw": {
+    "preview": "此為預覽頁面，無法送出報價申請。",
     "title": "東京出發的高爾夫團體行程",
     "people": "4 至 16 人",
     "rounds": "1 至 3 場",
@@ -59,6 +62,7 @@ export const groupGolfCopy = {
     "places": "千葉縣|御殿場市|千葉縣"
   },
   "ko": {
+    "preview": "미리보기 페이지입니다. 견적 요청은 전송되지 않습니다.",
     "title": "도쿄 출발 단체 골프 여행",
     "people": "4~16명",
     "rounds": "1~3라운드",
@@ -78,6 +82,7 @@ export const groupGolfCopy = {
     "places": "지바현|고텐바시|지바현"
   },
   "es": {
+    "preview": "Vista previa. El envío de solicitudes está desactivado.",
     "title": "Viajes de golf en grupo desde Tokio",
     "people": "4–16 jugadores",
     "rounds": "1–3 rondas",
@@ -97,6 +102,7 @@ export const groupGolfCopy = {
     "places": "Chiba|Gotemba|Chiba"
   },
   "fr": {
+    "preview": "Aperçu uniquement. L’envoi des demandes est désactivé.",
     "title": "Séjours de golf en groupe au départ de Tokyo",
     "people": "4 à 16 joueurs",
     "rounds": "1 à 3 parcours",
