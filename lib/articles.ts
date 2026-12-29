@@ -71,7 +71,11 @@ import { FAMILY_BALANCE_GUIDES } from "./family-balance-guides";
 import { DEC26 } from "./dec26-guides";
 import { DEC25 } from "./dec25-guides";
 import { DEC24 } from "./dec24-guides";
+import { DEC28 } from "./dec28-guides";
+import { DEC27 } from "./dec27-guides";
 const ARTICLES: Article[] = [
+  ...DEC28,
+  ...DEC27,
   ...DEC26,
   ...DEC25,
   ...DEC24,
@@ -2805,7 +2809,7 @@ const ARTICLES: Article[] = [
   {
     slug: "choosing-kendo-experience-japan",
     date: "2026-11-17",
-    updated: "2026-12-21",
+    updated: "2026-12-28",
     minutes: 3,
     experiences: ["nihonbashi-kendo-experience", "nihonbashi-bushido-experience"],
     img: "/og/nihonbashi-kendo-experience.jpg",
@@ -2813,7 +2817,8 @@ const ARTICLES: Article[] = [
     comparison: {"category": "kendo"},
     copy: {
       en: {
-        title: "Kendo Experience in Japan: Prices, Age Limits and Options for Beginners",
+        title: "Kendo in Japan for Beginners: Prices, Ages and What You Can Try",
+        description: "Compare kendo experiences by price, age limit and city. See which sessions include armour, basic movements or a demonstration, and check language support.",
         standfirst: "Compare the currently listed kendo experiences by city, duration, language, age requirements and starting price.",
         body: ["## Start with the session you want", "A sword demonstration, formal kata and a class wearing protective armour can be different experiences. Read what you will do on the selected page rather than choosing from the word “samurai” alone.\n\nThe two Nihonbashi programmes share a dojo. The Kendo Experience Tour with dan-ranked instructors has a separate row for each city. These are locations of the same tour, so choose the one that fits your dates and itinerary.", "## Check the requirements for your party", "Read the age requirements and language support for each session. Tell us the ages of children, whether anyone will watch without participating, and any mobility needs before booking.", "## Plan the journey and the total", "The comparison below uses our current listings. Starting prices are for the stated party size; private sessions, extra services and your journey can change the total. Open each page for inclusions, access from stations and hotels, and cancellation conditions."],
       },
@@ -2889,7 +2894,7 @@ const ARTICLES: Article[] = [
   {
     slug: "booking-a-maiko-evening",
     date: "2026-08-20",
-    updated: "2026-12-14",
+    updated: "2026-12-27",
     minutes: 6,
     experiences: ["evening-with-geiko"],
     img: "/images/geiko-conversation.webp",
@@ -2902,7 +2907,7 @@ const ARTICLES: Article[] = [
         body: [
           "## What does a private maiko or geiko dinner cost for two?",
           "The Evening plan for two guests is ¥161,000 in the regular season or ¥179,000 in peak season, including tax, checked on 14 December 2026. Peak dates are 15 March–31 May and 1 October–30 November. These are totals for the pair. The two-hour private experience includes a seasonal Kyoto meal, a geiko or maiko, dance, parlour games and an interpreter. Live shamisen or a second performer is available on the higher-priced plans.",
-          "Send your date and party size to check availability. We confirm the price and booking terms before sending a payment link. The date is booked once you pay through that link.",
+          "Send your date and party size to check availability. We confirm the price and individual cancellation terms before sending a payment link. Formal arrangements begin at the agreed time after you accept the conditions and payment is confirmed.",
           { type: "link", text: "Check the current rates, seasonal dates and options before requesting your evening:", label: "Private geiko or maiko dinner in Kyoto", href: "/en/kyoto/evening-with-geiko/" },
           "The phrase you will read online is ichigen-san okotowari — no first-time guests. It gets translated as exclusivity, which makes it sound like a velvet rope. It is closer to a credit system.",
           "## Why introduction came first",
@@ -2911,12 +2916,12 @@ const ARTICLES: Article[] = [
           "## What that means for a visitor today",
           "This dinner requires advance booking. The base plan includes one geiko or maiko. The live music plan adds a jikata, a shamisen musician. The two-performer plan includes two geiko or maiko in total plus the musician. We can pass on your preference, but the host selects the artists and availability varies.",
           "It also means the answer is sometimes no. A date we cannot hold is a date we tell you about, rather than quietly substituting something else.",
-          "The sequence is the same every time. You send a request, which costs nothing. Within 24 hours we reply with whether the room is free, the price for your party and the conditions — that reply is not yet a booking. It becomes one when you accept by paying through the link we send, and the cancellation terms start from that moment. The house then secures your geiko or maiko.\n\nFor guest cancellations, there is no charge up to 14 days ahead. The charge is 50% from 13 to 7 days before and 100% from 6 days before, including no-shows. The same rules apply to date changes and to cancelled places when reducing the party. If the host cannot secure a geiko or maiko, you receive a full refund regardless of timing.",
+          "You send a request, which costs nothing. Within 24 hours we reply with room availability, the price and cancellation conditions — that reply is not yet a booking. After you accept the conditions and payment is confirmed, the house begins formal room and performer arrangements at the agreed time. The performer is confirmed separately. If we cannot provide the agreed experience and no suitable alternative is agreed, you receive a full refund.\n\nBefore payment, we explain your individual cancellation conditions, including when charges start (Japan time), their amounts or rates, and the terms for date changes, reductions in party size and no-shows. Charges may begin once formal arrangements start, even more than 14 days before the experience.",
           "## What the evening is actually like",
           "Two hours, a private room for a party of two to forty, seasonal Kyoto cooking, and conversation with your host. The dance happens about halfway through and is performed close enough that you can hear the fabric move — to recorded music on The Evening, to live shamisen on the plans with a jikata. Then come the ozashiki games, which are simple, competitive and usually where the room relaxes.",
           "The part most guests do not expect is how ordinary the conversation is. Geiko and maiko are trained to host, which mostly means being interested in you. With an interpreter carrying both directions, that works exactly as it should.",
           "## Practical notes",
-          "Requests close at 5 pm Japan time on the previous day. Aim to enquire 10–14 days ahead, or earlier in spring and autumn. The host normally makes formal arrangements by 14 days before the evening and checks late requests as they arrive. Include allergies and children’s ages in your request.\n\nFor two to five guests, check the group rate and the supplement for your plan. For six or more, request a quote for your date, party and performers.",
+          "Requests close at 5 pm Japan time on the previous day. Aim to enquire 10–14 days ahead, or earlier in spring and autumn. Formal arrangements begin at the agreed time; late requests are checked as they arrive. Include allergies and children’s ages in your request.\n\nFor two to five guests, check the group rate and the supplement for your plan. For six or more, request a quote for your date, party and performers.",
         ],
       },
       ja: {
@@ -2930,12 +2935,12 @@ const ARTICLES: Article[] = [
           "## いまの訪問者にとっての意味",
           "こちらのお座敷は事前予約制です。基本プランは芸妓または舞妓1名。「生三味線つき」は1名に地方さんが加わり、「出演者2名」は芸妓・舞妓計2名と地方さんの構成です。芸妓か舞妓かのご希望はお取り次ぎしますが、出演者の確約はできません。",
           "したがって、お断りすることもあります。押さえられない日は、黙って別のものに差し替えず、そのままお伝えします。",
-          "流れはいつも同じです。まずリクエストをお送りください(費用はかかりません)。24時間以内に、お部屋の空き・人数に応じた料金・条件をご返信しますが、この時点ではまだ予約は成立していません。お送りする決済リンクからお支払いいただいた時点で予約が確定し、キャンセル規定もそこから適用されます。そのうえで受け入れ先が芸妓または舞妓を手配します。\n\nお客様都合のキャンセル料は14日前まで無料、13〜7日前は50%、6日前以降は100%です。日程変更にも同じ基準が適用され、人数を減らす場合は減った人数分が対象です。芸妓・舞妓を手配できなかった場合は時期を問わず全額返金されます。",
+          "まず無料のリクエストをお送りください。24時間以内に、お部屋の空き・人数に応じた料金・取消条件をご返信します。この時点ではまだ予約は成立していません。条件にご同意いただき、ご入金を確認した後、合意した時期にお部屋・出演者の正式手配を開始し、出演者の確保は別途ご案内します。合意した体験を提供できず、代替案にもご同意いただけない場合は全額返金します。\n\nお支払い前に、取消料が発生する日時（日本時間）と金額または割合、日程変更・人数減・無連絡不参加の条件をご案内します。正式手配の開始により、体験日の14日より前から取消料が発生する場合があります。",
           "## 当日の実際",
           "二時間、2〜40名で貸し切るお座敷、季節の京料理、そして会話です。舞は中ほどで、衣擦れが聞こえる距離で披露されます。「お座敷」プランは音源、地方さんが付くプランは生三味線です。そのあとのお座敷遊びは単純で、勝ち負けがあり、たいていここで座が和みます。",
           "多くのお客様が意外に思われるのは、会話がごく普通だということです。芸妓・舞妓はもてなしの訓練を受けており、それは要するに相手に関心を持つということです。通訳が双方向で入れば、そのまま機能します。",
           "## 実務的なこと",
-          "受付期限は前日の17時（日本時間）ですが、ご希望日が決まったら10〜14日前を目安にご相談ください。正式手配は原則14日前まで、直前のお申し込みは随時空きを確認します。春・秋は早めの相談がおすすめです。アレルギーやお子様の年齢もお知らせください。\n\n2〜5名は人数別のグループ料金とプラン追加料金を確認してください。6名以上は日程・人数・出演者に応じて個別見積もりです。",
+          "受付期限は前日の17時（日本時間）ですが、ご希望日が決まったら10〜14日前を目安にご相談ください。正式手配は合意した時期に開始し、直前のお申し込みは随時空きを確認します。春・秋は早めの相談がおすすめです。アレルギーやお子様の年齢もお知らせください。\n\n2〜5名は人数別のグループ料金とプラン追加料金を確認してください。6名以上は日程・人数・出演者に応じて個別見積もりです。",
         ],
       },
     },
@@ -3082,14 +3087,15 @@ const ARTICLES: Article[] = [
   {
     slug: "tatami-rooms-what-to-know",
     date: "2026-09-02",
-    updated: "2026-12-21",
+    updated: "2026-12-28",
     minutes: 4,
     experiences: ["evening-with-geiko", "kyoto-higashiyama-private-tea-ceremony", "yotsuya-tea-ceremony"],
     img: "/images/craft-hands.jpg",
     alt: "Tea ceremony host placing a tea bowl on tatami before seated guests",
     copy: {
       en: {
-        title: "Japanese Tatami Etiquette: Shoes, Slippers, Socks and How to Sit",
+        title: "Tatami Etiquette in Japan: Socks, Slippers and How to Sit",
+        description: "Leave shoes and slippers off tatami. Learn when to bring white socks or tabi, how to sit in seiza and what to ask for if kneeling is difficult.",
         standfirst: "Do you take off slippers on tatami? What if you cannot kneel? Here is what to pack and what to ask before a tea ceremony or private dinner in Japan.",
         body: [
           "Take off both outdoor shoes and indoor slippers before stepping onto tatami. These woven mats mark easily, so lift bags rather than dragging them across the floor.",
@@ -3201,7 +3207,7 @@ for (const article of ARTICLES) {
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (a.slug === "haneda-airport-wrong-terminal" || a.slug === "japan-plug-adapter-and-100v" || a.slug === "missed-nozomi-shinkansen-tokyo" || a.slug === "welcome-suica-remaining-balance" || a.slug === "japan-atm-foreign-card-withdrawal-limits" || BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
+    .filter((a) => a.copy[lang] && (a.slug === "send-postcard-from-japan" || a.slug === "osaka-to-kyoto-special-rapid-icoca" || a.slug === "haneda-airport-wrong-terminal" || a.slug === "japan-plug-adapter-and-100v" || a.slug === "missed-nozomi-shinkansen-tokyo" || a.slug === "welcome-suica-remaining-balance" || a.slug === "japan-atm-foreign-card-withdrawal-limits" || BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
     .map((a) => ({ ...a, img: a.copy[lang]!.img ?? (DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img), alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };

@@ -5,6 +5,7 @@ import { ownReviewsFor, reviewDate } from "@/lib/published-reviews";
 import { golfReviewTranslationFor } from "@/lib/review-translations";
 import { t, type Lang } from "@/lib/i18n";
 import { enquiryTotal, yen } from "@/lib/golfpaq";
+import { GolfReviewRail } from "./golf-review-carousel";
 import styles from "./golf-guest-review.module.css";
 
 const copy = {
@@ -30,35 +31,41 @@ export function BusGuestReview({ lang, tourFare }: { lang: Lang; tourFare: numbe
   if (!reviews.length) return null;
   const c = copy[lang];
   return (
-    <section className={`xp-section ${styles.feature}`} id="reviews" aria-labelledby="bus-reviews-title">
-      <h2 id="bus-reviews-title">{c.title}</h2>
-      <RatingSummary experience="golf-bus" lang={lang} />
-      {reviews.map((review) => {
-        const translation = golfReviewTranslationFor(review, lang);
-        const paragraphs = (translation?.body ?? review.body).split("\n\n");
-        return (
-          <article className={styles.story} key={review.id}>
-            <header className={styles.storyHeader}>
-              <Stars rating={review.rating} size={17} />
-              <div className={styles.meta}>
-                <b>{review.author}</b>
-                {review.date && <time dateTime={review.date}>{reviewDate(review.date, lang)}</time>}
-                <span className={styles.verified}><ShieldCheck size={14} aria-hidden="true" />{t(lang).reviewVerified}</span>
-              </div>
-              {review.id === "neil-golf-2026-11" && <p className={styles.meta}>{c.trip} · {c.course}</p>}
-            </header>
-            {translation && <p className={styles.original}>{c.translated}</p>}
-            <blockquote lang={translation ? lang : "en"}>{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</blockquote>
-            {translation && <details className={styles.originalDetails}>
-              <summary>{c.original}</summary>
-              <blockquote lang="en">{review.body.split("\n\n").map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</blockquote>
-            </details>}
-            {review.photos?.length ? <ReviewPhotoGallery lang={lang} label={review.author}
-              photos={review.photos} alts={review.photos.map((_, i) => `${review.author} · ${i + 1}`)} /> : null}
-          </article>
-        );
-      })}
+    <div className={`xp-section ${styles.feature}`} id="reviews">
+      <GolfReviewRail
+        lang={lang}
+        headingId="bus-reviews-title"
+        heading={c.title}
+        summary={<RatingSummary experience="golf-bus" lang={lang} />}
+        full
+      >
+        {reviews.map((review) => {
+          const translation = golfReviewTranslationFor(review, lang);
+          const paragraphs = (translation?.body ?? review.body).split("\n\n");
+          return (
+            <article className={styles.story} key={review.id}>
+              <header className={styles.storyHeader}>
+                <Stars rating={review.rating} size={17} />
+                <div className={styles.meta}>
+                  <b>{review.author}</b>
+                  {review.date && <time dateTime={review.date}>{reviewDate(review.date, lang)}</time>}
+                  <span className={styles.verified}><ShieldCheck size={14} aria-hidden="true" />{t(lang).reviewVerified}</span>
+                </div>
+                {review.id === "neil-golf-2026-11" && <p className={styles.meta}>{c.trip} · {c.course}</p>}
+              </header>
+              {translation && <p className={styles.original}>{c.translated}</p>}
+              <blockquote lang={translation ? lang : "en"}>{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</blockquote>
+              {translation && <details className={styles.originalDetails}>
+                <summary>{c.original}</summary>
+                <blockquote lang="en">{review.body.split("\n\n").map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</blockquote>
+              </details>}
+              {review.photos?.length ? <ReviewPhotoGallery lang={lang} label={review.author}
+                photos={review.photos} alts={review.photos.map((_, i) => `${review.author} · ${i + 1}`)} /> : null}
+            </article>
+          );
+        })}
+      </GolfReviewRail>
       {tourFare !== null && <p className={styles.fareExample}>{rentalExample[lang](yen(tourFare), yen(enquiryTotal(tourFare, 1, 1, 1).total))}</p>}
-    </section>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import type { Article } from "@/lib/articles";
 
 export const labels = {
   "en": {
-    "himeji": "Himeji", "power": "Electricity",
+    "himeji": "Himeji", "power": "Electricity", "post": "Postcards",
     "all": "All articles",
     "latest": "Latest",
     "popular": "Most read",
@@ -21,7 +21,7 @@ export const labels = {
     "jump": "Select a section to jump to it",
     "back": "Back to contents",
     "related": "More to explore",
-    "period": "Top 3 by page views across all languages · Nov 22 – Dec 19, 2026 · Ties share a rank",
+    "period": "Top 3 by page views across all languages · Nov 27 – Dec 24, 2026 · Ties share a rank",
     "recent": "5 newest articles",
     "topics": "Topics",
     "browse": "Browse articles",
@@ -36,7 +36,7 @@ export const labels = {
     "fuji": "Mt. Fuji"
   },
   "ko": {
-    "himeji": "히메지", "power": "전기",
+    "himeji": "히메지", "power": "전기", "post": "엽서",
     "all": "전체 글",
     "latest": "최신순",
     "popular": "많이 읽은 글",
@@ -54,7 +54,7 @@ export const labels = {
     "jump": "제목을 누르면 해당 항목으로 이동합니다",
     "back": "목차로 돌아가기",
     "related": "함께 읽으면 좋은 글",
-    "period": "Top 3 by page views across all languages · Nov 22 – Dec 19, 2026 · Ties share a rank",
+    "period": "2026년 11월 27일~12월 24일 · 전 언어 조회수 상위 3위, 동점 공동 순위",
     "recent": "5 newest articles",
     "topics": "주제",
     "browse": "글 둘러보기",
@@ -69,7 +69,7 @@ export const labels = {
     "fuji": "후지산"
   },
   "ja": {
-    "himeji": "姫路", "power": "電源",
+    "himeji": "姫路", "power": "電源", "post": "郵便",
     "all": "すべて",
     "latest": "新着",
     "popular": "ランキング",
@@ -87,7 +87,7 @@ export const labels = {
     "jump": "項目を選ぶとその場所に移動します",
     "back": "目次に戻る",
     "related": "あわせて読みたい記事",
-    "period": "全言語の閲覧数上位3位まで（同数は同順位）｜2026年11月22日〜12月19日",
+    "period": "全言語の閲覧数上位3位まで（同数は同順位）｜2026年11月27日〜12月24日",
     "recent": "公開日が新しい5記事",
     "topics": "テーマ",
     "browse": "記事を探す",
@@ -102,7 +102,7 @@ export const labels = {
     "fuji": "富士山"
   },
   "es": {
-    "himeji": "Himeji", "power": "Electricidad",
+    "himeji": "Himeji", "power": "Electricidad", "post": "Postales",
     "all": "Todos",
     "latest": "Novedades",
     "popular": "Más leídos",
@@ -120,7 +120,7 @@ export const labels = {
     "jump": "Elige una sección para ir a ella",
     "back": "Volver al índice",
     "related": "Sigue leyendo",
-    "period": "Tres primeros puestos por visitas en todos los idiomas · 22 nov – 19 dic 2026 · Se incluyen empates",
+    "period": "Tres primeros puestos por visitas en todos los idiomas · 27 nov – 24 dic 2026 · Se incluyen empates",
     "recent": "Los 5 artículos más recientes",
     "topics": "Temas",
     "browse": "Explorar artículos",
@@ -135,7 +135,7 @@ export const labels = {
     "fuji": "Monte Fuji"
   },
   "fr": {
-    "himeji": "Himeji", "power": "Électricité",
+    "himeji": "Himeji", "power": "Électricité", "post": "Cartes postales",
     "all": "Tous",
     "latest": "Nouveautés",
     "popular": "Les plus lus",
@@ -153,7 +153,7 @@ export const labels = {
     "jump": "Sélectionnez une rubrique pour y accéder",
     "back": "Retour au sommaire",
     "related": "À lire aussi",
-    "period": "Trois premières places par nombre de vues toutes langues confondues · 22 nov. – 19 déc. 2026 · Ex æquo inclus",
+    "period": "Trois premières places par nombre de vues toutes langues confondues · 27 nov. – 24 déc. 2026 · Ex æquo inclus",
     "recent": "Les 5 derniers articles",
     "topics": "Thèmes",
     "browse": "Explorer les articles",
@@ -168,7 +168,7 @@ export const labels = {
     "fuji": "Mont Fuji"
   },
   "zh-tw": {
-    "himeji": "姬路", "power": "用電",
+    "himeji": "姬路", "power": "用電", "post": "明信片",
     "all": "全部文章",
     "latest": "最新文章",
     "popular": "熱門排行",
@@ -186,7 +186,7 @@ export const labels = {
     "jump": "點選標題跳至該段落",
     "back": "回到目錄",
     "related": "延伸閱讀",
-    "period": "各語言合計瀏覽量前三名（含並列）｜2026 年 11 月 22 日至 12 月 19 日",
+    "period": "各語言合計瀏覽量前三名（含並列）｜2026 年 11 月 27 日至 12 月 24 日",
     "recent": "最近發布的 5 篇文章",
     "topics": "主題",
     "browse": "探索文章",
@@ -202,10 +202,107 @@ export const labels = {
   }
 };
 type Topic = "crafts"|"food"|"culture"|"sports"|"travel"|"golf";
-type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail"|"himeji"|"power";
+type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail"|"himeji"|"power"|"post";
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "kyoto-knife-making-workshop-arashiyama": {
+    "tags": [
+      "crafts",
+      "kyoto"
+    ],
+    "ja": [
+      "嵐山で和包丁作り、どちらを選ぶ？"
+    ],
+    "en": [
+      "Knives in Arashiyama: which class?"
+    ],
+    "ko": [
+      "아라시야마 식칼 체험 비교"
+    ],
+    "zh-tw": [
+      "嵐山菜刀體驗怎麼選？"
+    ],
+    "es": [
+      "Cuchillos en Arashiyama"
+    ],
+    "fr": [
+      "Couteaux à Arashiyama"
+    ]
+  },
+  "send-postcard-from-japan": {
+    "tags": [
+      "travel",
+      "post"
+    ],
+    "ja": [
+      "日本から海外へ絵はがきを送る"
+    ],
+    "en": [
+      "Mail a postcard from Japan"
+    ],
+    "ko": [
+      "일본에서 해외로 엽서 보내기"
+    ],
+    "zh-tw": [
+      "日本寄明信片回台灣"
+    ],
+    "es": [
+      "Enviar postales desde Japón"
+    ],
+    "fr": [
+      "Envoyer une carte du Japon"
+    ]
+  },
+  "incense-making-workshop-tokyo": {
+    "tags": [
+      "crafts",
+      "tokyo"
+    ],
+    "ja": [
+      "上野のお香作り、どの講座を選ぶ？"
+    ],
+    "en": [
+      "Ueno incense: sachets or sticks?"
+    ],
+    "ko": [
+      "우에노 향낭과 선향 체험"
+    ],
+    "zh-tw": [
+      "上野香包或線香怎麼選？"
+    ],
+    "es": [
+      "Incienso en Ueno: ¿qué taller?"
+    ],
+    "fr": [
+      "Encens à Ueno : quel atelier ?"
+    ]
+  },
+  "osaka-to-kyoto-special-rapid-icoca": {
+    "tags": [
+      "travel",
+      "osaka",
+      "kyoto"
+    ],
+    "ja": [
+      "大阪→京都、新快速は580円？"
+    ],
+    "en": [
+      "Osaka to Kyoto for ¥580"
+    ],
+    "ko": [
+      "오사카→교토 신쾌속 580엔"
+    ],
+    "zh-tw": [
+      "大阪到京都新快速580日圓"
+    ],
+    "es": [
+      "Osaka–Kioto por 580 yenes"
+    ],
+    "fr": [
+      "Osaka–Kyoto pour 580 yens"
+    ]
+  },
   "kyoto-geisha-maiko-photos": {
     tags: ["culture", "kyoto"],
     ja: ["京都で舞妓さんと写真を撮る方法"],
@@ -443,8 +540,8 @@ const entries: Record<string,Entry> = {
   ko: ["일본 골프장 예약 방법","골프장과 시작 시각, 단계별 결제 방법과 취소 조건을 서면으로 확인하세요."],"ja":["日本のゴルフ予約と支払い","コース名、スタート時刻、支払いのタイミング、取消条件を文面で確認しましょう。"],"es":["Reservar y pagar el golf en Japón","Confirma por escrito el campo, la hora de salida, los pagos y la cancelación."],"fr":["Réserver et payer son parcours","Confirmez par écrit le parcours, le départ, les étapes de paiement et les conditions d’annulation."],"zh-tw":["日本高爾夫預約與付款","以書面確認球場、開球時間、付款時程及取消條件。"]},
 };
 
-// GA4 page views, 22 Nov – 19 Dec 2026. All locales grouped by journal slug.
-const views: Record<string,number> = {"lost-and-found-tokyo":10,"nihonbashi-tokyo-half-day-itinerary":10,"play-golf-in-japan-as-a-visitor":8};
+// GA4 page views, 27 Nov – 24 Dec 2026. All locales grouped by journal slug.
+const views: Record<string,number> = {"nihonbashi-tokyo-half-day-itinerary":16,"lost-and-found-tokyo":13,"play-golf-in-japan-as-a-visitor":13,"shinkansen-luggage-rules":13};
 export function journalInfo(a: Article, lang: Lang) {
   const entry = entries[a.slug];
   const local = entry?.[lang];
@@ -477,6 +574,8 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   if (article.slug === "japan-luggage-forwarding-hotel-to-hotel") preferred.unshift("japan-plug-adapter-and-100v");
   if (article.slug === "kyoto-geisha-dinner-with-kids") preferred.unshift("kyoto-geisha-maiko-photos");
   if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("haneda-airport-wrong-terminal");
+  if (article.slug === "arashiyama-ninja-experience-with-kids") preferred.unshift("kyoto-knife-making-workshop-arashiyama");
+  if (article.slug === "japan-luggage-forwarding-hotel-to-hotel") preferred.unshift("send-postcard-from-japan");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);

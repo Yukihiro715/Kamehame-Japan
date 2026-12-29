@@ -429,3 +429,47 @@ test('the Hofu indigo-dyeing workshop is a preview page with two plan prices and
   const home = await (await render('/en/')).text();
   assert.ok(!home.includes('href="/en/yamaguchi/"'), 'Yamaguchi is hidden until the workshop is live');
 });
+
+// Thirty-four previews built from one tour and workshop operator's tariff
+// (Slack, 2026-12-28). Selling price = the operator's net rate / 0.8.
+const guidedBatch = [["ginza-sumo-show-ring-challenge", "tokyo", "¥5,625"], ["osaka-sumo-show-ring-challenge", "osaka", "¥10,800"], ["asakusa-chopstick-making-workshop", "tokyo", "¥1,125"], ["shinjuku-chopstick-making-workshop", "tokyo", "¥1,125"], ["ginza-chopstick-making-workshop", "tokyo", "¥1,125"], ["kyoto-chopstick-making-workshop", "kyoto", "¥1,125"], ["shibuya-chopstick-making-workshop", "tokyo", "¥1,125"], ["osaka-namba-chopstick-making-workshop", "osaka", "¥1,125"], ["asakusa-coin-ring-workshop", "tokyo", "¥3,375"], ["shinjuku-kintsugi-workshop", "tokyo", "¥3,375"], ["kyoto-kintsugi-workshop", "kyoto", "¥3,375"], ["osaka-namba-kintsugi-workshop", "osaka", "¥3,375"], ["shinjuku-calligraphy-kanji-name-workshop", "tokyo", "¥5,625"], ["tokyo-sumo-stable-morning-practice", "tokyo", "¥15,750"], ["tokyo-tea-ceremony-wagashi-making", "tokyo", "¥5,625"], ["osaka-dotonbori-walk-river-cruise", "osaka", "¥5,670"], ["osaka-castle-walking-tour-tower-admission", "osaka", "¥5,880"], ["osaka-food-tour-12-dishes", "osaka", "¥12,760"], ["osaka-highlights-hidden-gems-walk", "osaka", "¥3,720"], ["tokyo-imperial-palace-edo-castle-walk", "tokyo", "¥4,050"], ["shibuya-highlights-walking-tour", "tokyo", "¥4,050"], ["shinjuku-backstreets-walking-tour", "tokyo", "¥3,375"], ["asakusa-sensoji-walking-tour", "tokyo", "¥4,050"], ["tsukiji-market-street-food-culture-walk", "tokyo", "¥3,150"], ["tokyo-meiji-shrine-walking-tour", "tokyo", "¥3,200"], ["shinjuku-food-tour-15-dishes", "tokyo", "¥10,000"], ["kyoto-arashiyama-bamboo-tenryuji-walk", "kyoto", "¥7,425"], ["kyoto-nijo-castle-guided-tour", "kyoto", "¥7,060"], ["kyoto-gion-geisha-district-walk", "kyoto", "¥4,500"], ["tokyo-highlights-private-one-day-tour", "tokyo", "¥56,250"], ["tokyo-custom-private-guide", "tokyo", "¥11,250"], ["tokyo-sightseeing-chopstick-making-day", "tokyo", "¥112,500"], ["tokyo-mt-fuji-hakone-private-day-trip", "tokyo", "¥112,500"], ["group-chopstick-workshop-at-your-venue", "tokyo", "¥3,150"]];
+test('the guided experiences batch renders as unlisted preview pages with the calculated prices and no operator identity', async () => {
+  const operator = /Contents ?Like|Japan ?Guide ?Star|japanguidestar|lgsjp|Sumo Studio|Chopsticks? Studio|sumowrestlingshow|第22東ビル|TheRoom|楠本第1ビル|Dビルディング|川原ビル|三信ビル|花園町AIビル|銀座111|090-5762-0748|080-4169-1595|03-6231-7207|03-6205-6567|075-468-7052|06-6710-9077/i;
+  for (const [slug, city, price] of guidedBatch) {
+    for (const lang of ['en', 'ja']) {
+      const path = `/${lang}/${city}/${slug}/`;
+      const res = await render(path);
+      assert.equal(res.status, 200, path);
+      const html = await res.text();
+      const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+      assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the operator confirms`);
+      assert.ok(text.includes(price), `${path} shows ${price}`);
+      assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+      assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+      assert.ok(html.includes('id="access"'), `${path} access section`);
+      assert.doesNotMatch(text, operator, `${path} operator identity stays private`);
+      assert.doesNotMatch(html, /<img[^>]+src=""/, `${path} no empty image`);
+    }
+  }
+  const sumo = (await (await render('/ja/tokyo/ginza-sumo-show-ring-challenge/')).text()).replace(/<[^>]+>/g, ' ');
+  for (const price of ['¥5,625', '¥7,875', '¥13,500', '¥4,500']) assert.ok(sumo.includes(price), `sumo show price ${price}`);
+  assert.doesNotMatch(sumo, /¥5,000|¥12,000|¥7,000/, 'the tariff prices of the sumo show stay internal');
+  const fuji = (await (await render('/en/tokyo/tokyo-mt-fuji-hakone-private-day-trip/')).text()).replace(/<[^>]+>/g, ' ');
+  assert.ok(fuji.includes('¥112,500') && fuji.includes('¥135,000'), 'the Fuji day trip shows the group price and the vehicle starting price');
+  const home = await (await render('/en/')).text();
+  for (const cat of ['chopsticks', 'guided-tours', 'food-tours', 'jewellery']) assert.ok(!home.includes(`href="/en/${cat}/"`), `${cat} is hidden until an experience is live`);
+});
+
+test('the Roppongi okonomiyaki and takoyaki class draft shows the proposed price and keeps the host private', async () => {
+  for (const lang of ['en', 'ja']) {
+    const res = await render(`/previews/partner-listings/roppongi-okonomiyaki-takoyaki-class/?lang=${lang}`);
+    assert.equal(res.status, 200, lang);
+    const html = await res.text();
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+    assert.match(html, /noindex/, `${lang} unlisted`);
+    assert.ok(!html.includes('<form'), `${lang} no booking form`);
+    assert.ok(text.includes('¥11,250'), `${lang} proposed price`);
+    assert.doesNotMatch(text, /9,000/, `${lang} the host's rate stays internal`);
+    assert.doesNotMatch(text, /MUSUBI|むすび|Haiyuza|俳優座|4丁目9|4-9-2|106-0032|Room 605/i, `${lang} host identity stays private`);
+  }
+});

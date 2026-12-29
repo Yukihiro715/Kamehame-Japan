@@ -1,3 +1,4 @@
+import {publications,bySlug,manual} from "@/lib/venue-publications"
 import { issueReceipt } from "@/lib/email-recovery";
 import { sanitizeAttribution } from "@/lib/attribution";
 import { terraceName, terraceSlug } from "@/lib/bamboo-sky-terrace";
@@ -15,7 +16,7 @@ import { clubRentalTotal, clubSetById, clubSetName, GOLF_CLUB_RENTAL_CUTOFF_DAYS
 
 /** One key per golfer, up to twelve: "required:right", "own", "unsure", or "designated:left:<set id>" for the chosen-set rental. */
 const RENTAL_KEYS = /^(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?(,(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?){0,11}$/;
-import { yen } from "@/lib/pricing";
+import { pricingFor, quote, yen, yakushimaDiveRates } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/phone";
 import { golfPriceNoteJa, notificationBody, slackSummary } from "@/lib/notification";
 import { translateForTeam, type TranslatedField } from "@/lib/translate";
@@ -50,7 +51,9 @@ const FROM = "enquiries@kamehame-japan.com";
 const REPLY = "hello@kamehame-japan.com";
 
 /** The experience's Japanese title, for the team's Slack alert. */
+const listingTitles=new WeakMap<Enquiry,string>()
 function jaTitle(e: Enquiry): string | undefined {
+  if(listingTitles.has(e))return listingTitles.get(e)
   if (!e.experience) return undefined;
   if (e.experience === terraceSlug) return terraceName;
   if (e.experience === sumiEPreviewSlug) return sumiEPreviewTitle.ja;
@@ -59,6 +62,7 @@ function jaTitle(e: Enquiry): string | undefined {
 
 /** The experience's title in the visitor's language, for the acknowledgement. */
 function titleFor(e: Enquiry): string | undefined {
+  if(listingTitles.has(e))return listingTitles.get(e)
   if (!e.experience || !isLang(e.lang)) return undefined;
   if (e.experience === terraceSlug) return terraceName;
   if (e.experience === sumiEPreviewSlug) return sumiEPreviewTitle[e.lang === "ja" ? "ja" : "en"];
@@ -306,6 +310,40 @@ export async function POST(request: Request): Promise<Response> {
   const enquiry = parse(body);
   if (!enquiry) return Response.json({ ok: false, error: "invalid" }, { status: 400 });
 
+  let managed=false
+  if(enquiry.kind==="guest"&&(enquiry.experience||enquiry.areaId)){
+    const slug=enquiry.areaId?"mt-fuji-golf-day":enquiry.experience!
+    let row
+    try{row=bySlug(await publications(true),slug)}catch{return Response.json({ok:false,error:"unavailable"},{status:503})}
+    if(row?.paused||(!row&&(slug.startsWith("venue-")||body.listingRevision)))return Response.json({ok:false,error:"experience_closed"},{status:409})
+    if(row){
+      const f=row.fields
+      if(row.changed.includes("title"))listingTitles.set(enquiry,f.title)
+      managed=manual(row)&&slug!=="mt-fuji-golf-day"
+      if(managed){
+       const n=Number(enquiry.party),i=String(body.listingRate)
+       if(Number(body.listingRevision)!==row.revision||!Number.isSafeInteger(n)||n<Number(f.min)||n>Number(f.max)||!enquiry.dates||!/^\d{4}-\d{2}-\d{2}$/.test(enquiry.dates)||enquiry.dates<new Date(Date.now()+32400000).toISOString().slice(0,10)|| (f.quote!=="yes"&&(!/^[0-4]$/.test(i)||!Number(f["amount"+i]))))return Response.json({ok:false,error:"refresh_listing"},{status:409})
+       const product=catalogFor("en").experiences.find(x=>x.slug===slug)
+       const estimate=product?.pricing||product?.variants||f.quote==="yes"?undefined:yen(Number(f["amount"+i])*(f["unit"+i]==="group"?1:n))
+       enquiry.estimate=estimate
+       enquiry.plan=f.quote==="yes"?"Quote":f["label"+i]
+       enquiry.message=["["+slug+" v"+row.revision+"] "+f.title, ...[0,1,2,3,4].filter(j=>f["amount"+j]).map(j=>f["label"+j]+" ¥"+f["amount"+j]+"/"+f["unit"+j]),f.price,f.cancellation,enquiry.message].filter(Boolean).join("\n")
+      }else if(body.listingRevision)return Response.json({ok:false,error:"refresh_listing"},{status:409})
+    }
+  }
+  // Don't accept stale links or trust an estimate submitted from an old tab.
+  if (!managed && enquiry.kind === "guest" && enquiry.experience?.startsWith("yakushima-")) {
+    const product = catalogFor("en").experiences.find(x => x.slug === enquiry.experience && x.status === "live");
+    if (!product) return Response.json({ok:false,error:"unavailable"},{status:400});
+    if (yakushimaDiveRates[product.slug]) {
+      const date = enquiry.dates?.slice(0,10);
+      const guests = Number(enquiry.party);
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isSafeInteger(guests) || guests<1 || guests>(product.partySize?.max ?? 6))
+        return Response.json({ok:false,error:"invalid"},{status:400});
+      const estimate = quote(pricingFor(product,"en"),"",guests,date);
+      enquiry.estimate = estimate ? yen(estimate.total) : undefined;
+    }
+  }
   // Old copies of the two Yuki booking forms may still submit a closed date.
   if (enquiry.kind === "guest" && /^hiroshima-yuki-(?:salamander-)?konnyaku-making$/.test(enquiry.experience ?? "")) {
     const date = /^\d{4}-\d{2}-\d{2}(?=\s|$)/.exec(enquiry.dates ?? "")?.[0];
@@ -315,7 +353,7 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
-  if (enquiry.kind === "guest" && enquiry.experience === "kohgen-ueno-incense") {
+  if (!managed && enquiry.kind === "guest" && enquiry.experience === "kohgen-ueno-incense") {
     const product = catalogFor("en").experiences.find(x => x.slug === enquiry.experience);
     const match = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(enquiry.dates ?? "");
     if (!product || !match || !availableDate(match[1], bookingSchedule(product)) || !timesFor(bookingSchedule(product), match[1]).includes(match[2])) {

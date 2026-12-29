@@ -4,6 +4,21 @@ export { REVIEWS_PUBLISHED, reviewDate, sampleReviewsFor, featuredReviews } from
 export type { Review, Aggregate } from "@/lib/reviews";
 
 const DIRECT_REVIEWS: Review[] = [
+  // Direct submission matched to the completed 26 Dec North Shore shared-bus booking.
+  // Original English preserved; first name only; course-only consented photo.
+  {
+    id: "adrian-golf-bus-2026-12", experience: "golf-bus", rating: 5,
+    author: "Adrian", country: "", source: "direct", verified: true, date: "2026-12-26",
+    body: "Was a great day out and well organised with directions, bus and emails leading up to the day.\n\nWe also appreciated the support on the day as English speaking customers.",
+    photos: ["/images/reviews/adrian-2026-12/course.webp"],
+    i18n: {
+      ja: { body: "素晴らしい一日でした。当日までの道案内、バス、メールでの案内など、手配がしっかりしていました。\n\n英語を話す私たちへの当日のサポートにも感謝しています。" },
+      ko: { body: "정말 즐거운 하루였고, 당일까지 길 안내와 버스, 이메일 안내가 잘 정리되어 있었습니다.\n\n영어를 사용하는 저희를 위해 당일에도 도움을 주셔서 감사했습니다." },
+      es: { body: "Fue un día estupendo y estuvo muy bien organizado, con indicaciones, autobús y correos electrónicos previos al día del tour.\n\nTambién agradecemos el apoyo que recibimos ese día como clientes angloparlantes." },
+      fr: { body: "Ce fut une excellente journée, très bien organisée grâce aux indications, au bus et aux e-mails envoyés avant le jour de l’excursion.\n\nNous avons également apprécié l’assistance apportée le jour même en tant que clients anglophones." },
+      "zh-tw": { body: "這是非常愉快的一天，事前的交通指引、巴士和電子郵件都安排得很周到。\n\n身為英語旅客，我們也很感謝當天所提供的協助。" },
+    },
+  },
   // Direct submission matched to the confirmed 6 Nov golf booking.
   // Text publication consent covers the original review and first name.
   {

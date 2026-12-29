@@ -1,9 +1,12 @@
+import {existingClass,groups} from './catalog-import'
+import {syncMetrics} from './listing-metrics'
+import {listingNotice,type Confirmation} from './listing-notice'
 import {sendPortalMail,type PortalMailEnv} from "./mail";
 import type { SqlDb } from "../referral/db";
 import { principalFromRequest, opsRole, sha256Hex } from "./auth";
 
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
-async function office(db:SqlDb, command:Record<string,unknown>){
+export async function office(db:SqlDb, command:Record<string,unknown>){
  const key=(crypto.randomUUID()+crypto.randomUUID()).replace(/-/g,"");
  await db.run("CREATE TABLE IF NOT EXISTS creator_bridge_tickets(hash TEXT PRIMARY KEY,command TEXT NOT NULL,expires INTEGER NOT NULL)");
  await db.batch([
@@ -26,7 +29,17 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  const p=await principalFromRequest(db,r,"ops");
  if(!p||p.demo||!opsRole(p,"ops_admin"))return reply({},403);
  const body=await r.json() as Record<string,unknown>;
- if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","hostAccounts","hostIssue","hostResend","hostToggle","hostProfile"].includes(body.action)||JSON.stringify(body).length>(body.action==="translationSave"?22000:4000))return reply({},400);
+ if(!body||typeof body.action!=="string"||!["translationRead","translationSave","translationGenerate","list","detail","review","post","inquiries","brochureStats","inquiryUpdate","catalogImport","catalogBind","catalogSync","hostAccounts","hostLaunch","hostSetup","hostAudit","hostIssue","hostResend","hostToggle","hostProfile","travelList","travelGet","travelSave","travelSubmit","travelReturn","travelApprove","travelPublish","travelDesign","travelRestore","travelMail","newsRead","newsSave"].includes(body.action)||JSON.stringify(body).length>(["travelSave","travelSubmit"].includes(body.action)?850000:(body.action.startsWith("travel")||body.action==="newsSave")?32000:body.action==="translationSave"?22000:4000))return reply({},400);
+ if(body.action==='catalogSync'){const reconciled=await office(db,{action:'catalogReconcile',actor:'ops:'+p.userId});if(!reconciled.ok)return reconciled;await syncMetrics(db,office);return reply({ok:true})}
+ if(body.action==='catalogImport'){
+  const slugs=body.slugs
+  if(!Array.isArray(slugs)||!slugs.length||new Set(slugs).size!==slugs.length||!groups.some(g=>slugs.every(s=>g.includes(s))))return reply({},400)
+  const saved=await office(db,{action:'catalogImport',owner:body.owner,note:body.note,actor:'ops:'+p.userId,products:slugs.map(existingClass)})
+  if(!saved.ok)return saved
+  const {imported}=await saved.json() as {imported:number}
+  if(body.batch===true)return reply({imported,synced:false})
+  try{await syncMetrics(db,office);return reply({imported,synced:true})}catch{return reply({imported,synced:false})}
+ }
  if(body.action==="brochureStats"){
    const query=String(body.query??"").trim().slice(0,160);
    const offset=Number(body.offset??0);
@@ -46,9 +59,19 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  try{return reply({copy:await offerEnglish(env.AI,source)})}catch{return reply({},502)}
  }
  const res=await office(db,{...body,actor:"ops:"+p.userId});
+ if(res.ok&&(body.action==='travelSubmit'||body.action==='travelMail')){
+   const saved=await res.json() as Confirmation
+   const attempt=body.action==='travelMail'?crypto.randomUUID():'initial'
+   const mail=saved.contact?.email?await sendPortalMail(env,listingNotice(saved,attempt)):'failed'
+   return reply({ok:true,stage:'confirm',mail})
+ }
  if(!res.ok||(body.action!=="hostIssue"&&body.action!=="hostResend"))return res;
  const account=await res.json() as {id:number,email:string,facility:string};
- const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面へのご招待",text:[account.facility+" ご担当者様","","KAMEHAME JAPANの施設管理画面をご利用いただけます。","https://admin.kamehame-japan.com/","","このメールを受け取ったアドレスでGoogleログイン、または「初回登録」からパスワードの設定とメール確認をお願いします。","すでに同じアドレスでご登録の場合は、そのアカウントでログインできます。","施設情報の登録後、クリエイター向けの募集案件を作成できます。","","お心当たりがない場合やご不明な点は hello@kamehame-japan.com までお知らせください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
+ const issued=await office(db,{action:'hostSetup',id:account.id,actor:'ops:'+p.userId})
+ if(!issued.ok)return reply({id:account.id,mail:'failed'})
+ const {code}=await issued.json() as {code:string}
+ if(!/^(?:KH-[0-9a-f]{24}|[A-Za-z0-9]{12})$/.test(code))return reply({id:account.id,mail:'failed'})
+ const mail=await sendPortalMail(env,{to:account.email,subject:"【KAMEHAME JAPAN】施設管理画面のログインID・仮パスワード（48時間有効）",text:[account.facility+" ご担当者様","","以下の専用ページから施設管理画面をご利用ください。","","1. ログインIDと仮パスワードを入力","https://admin.kamehame-japan.com/?invite=1","","ログインID："+account.email,"仮パスワード："+code,"発行から48時間、初回設定に1回だけ使えます。再発行前の仮パスワードは使えません。","","2. 本パスワードを設定してログイン","以前に登録を試した方は、そのとき設定したパスワードを入力してください。追加の確認メールや新規登録は不要です。","","次回からは https://admin.kamehame-japan.com/ でログインできます。","このメールは転送せず、心当たりがない場合や期限切れの場合は hello@kamehame-japan.com へご連絡ください。","KAMEHAME JAPAN｜株式会社プロセント"].join("\n")});
  return reply({id:account.id,mail});
  }catch{return reply({},502)}
 }
@@ -163,4 +186,19 @@ export async function readCreatorRoster(db: SqlDb) {
     roster.push(...page);
   }
   return roster;
+}
+
+export async function notifyListings(db:SqlDb,url:string){
+ if(!url.startsWith("https://hooks.slack.com/services/"))return
+ for(let i=0;i<5;i++){
+  const job=await office(db,{action:"listingClaim",actor:"scheduler"})
+  if(!job.ok)throw Error("listing claim")
+  const {lease,event:e}=await job.json() as {lease:string;event?:{entry:string;facility:string;kind:string;summary:string;url?:string}}
+  if(!e)return
+  const links=[{type:"button",text:{type:"plain_text",text:"事業管理画面"},url:"https://console.kamehame-japan.com/ops/travel-listings/#"+e.entry}]
+  if(e.url)links.push({type:"button",text:{type:"plain_text",text:"公開ページ"},url:e.url})
+  const sent=await fetch(url,{method:"POST",redirect:"manual",headers:{"content-type":"application/json"},body:JSON.stringify({text:"サイト掲載 · "+e.kind,blocks:[{type:"section",text:{type:"plain_text",text:[e.kind,e.facility,e.summary].join("\n")}},{type:"actions",elements:links}],unfurl_links:false,unfurl_media:false}),signal:AbortSignal.timeout(7000)})
+  if(!sent.ok||(await sent.text()).trim()!=="ok")throw Error("listing delivery")
+  if(!(await office(db,{action:"listingAck",actor:"scheduler",lease})).ok)throw Error("listing ack")
+ }
 }

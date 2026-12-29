@@ -52,14 +52,18 @@ test('Private-product JSON-LD uses the visible count from verified reviews only'
 test('The golf-tours carousel presents the new private review first; the separate bus review stays last', () => {
   assert.equal(isSiteGolfReviewPage(host, '/en/golf-tours/'), true);
   const slides = golfLandingSlides(locale, [reviewed, ...existing]);
-  assert.equal(slides.length, 7);
+  assert.equal(slides.length, 8);
+  assert.equal(slides[7].author, 'Lisa');
+  assert.equal(slides[7].excerpt, 'Well organized, great experience');
+  assert.equal(slides[7].href, '/en/golf-bus/#reviews');
   assert.equal(slides[6].author, 'Lisa');
-  assert.equal(slides[6].excerpt, 'Well organized, great experience');
+  assert.equal(slides[6].excerpt, 'Quick response to enquiry, well organized');
   assert.equal(slides[6].href, '/en/golf-bus/#reviews');
-  assert.equal(slides[5].author, 'Lisa');
-  assert.equal(slides[5].excerpt, 'Quick response to enquiry, well organized');
-  assert.equal(slides[5].href, '/en/golf-bus/#reviews');
-  assert.equal(slides[4].author, 'Mitch');
+  assert.equal(slides[5].author, 'Mitch');
+  assert.equal(slides[4].author, 'Neil');
+  assert.equal(slides[3].author, 'Adrian');
+  assert.equal(slides[3].photo, '/images/reviews/adrian-2026-12/course-600.webp');
+  assert.equal(slides[3].href, '/en/golf-bus/#reviews');
   assert.equal(slides[0].author, reviewed.author);
   assert.equal(slides[0].photo, '/media/example/1-600.webp');
   assert.equal(slides[0].excerpt, 'Exact first paragraph.');
@@ -73,9 +77,9 @@ test('The golf-tours carousel presents the new private review first; the separat
 });
 
 test('Neil’s shared bus review follows the golf landing page language', () => {
-  const [review] = ownReviewsFor('golf-bus');
+  const review = ownReviewsFor('golf-bus').find(r => r.id === 'neil-golf-2026-11');
   for (const lang of ['en', 'ja', 'es', 'fr', 'zh-tw']) {
-    const [slide] = golfLandingSlides(lang, []);
+    const slide = golfLandingSlides(lang, []).find(r => r.id === review.id);
     assert.equal(slide.author, 'Neil');
     assert.equal(slide.language, lang);
     assert.equal(slide.translated, lang !== 'en');

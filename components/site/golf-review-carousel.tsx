@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Children, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import styles from "./golf-review-carousel.module.css";
@@ -18,34 +18,54 @@ const copy = {
   "zh-tw": { heading: "旅客評價", hint: "左右滑動查看更多", read: "閱讀完整評價", previous: "上一則評價", next: "下一則評價", verified: "已驗證預訂", translated: "由英文翻譯" },
 };
 export function GolfReviewCarousel({ lang, slides }: { lang: Lang; slides: GolfReviewSlide[] }) {
-  const rail = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
   const c = copy[lang];
-  if (!slides.length) return null;
-  const move = (index: number) => {
-    const root = rail.current, card = root?.children[index] as HTMLElement | undefined;
-    if (root && card) root.scrollTo({ left: card.offsetLeft - (root.children[0] as HTMLElement).offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-  return <section className={styles.section} aria-labelledby="golf-reviews-heading" aria-roledescription="carousel">
-    <header className={styles.header}><div><h2 id="golf-reviews-heading">{c.heading} ({slides.length})</h2><p>{c.hint}</p></div><div className={styles.controls}>
-      <button type="button" aria-label={c.previous} disabled={active === 0} onClick={() => move(active - 1)}><ArrowLeft size={19} /></button>
-      <span aria-live="polite">{active + 1} / {slides.length}</span>
-      <button type="button" aria-label={c.next} disabled={active === slides.length - 1} onClick={() => move(active + 1)}><ArrowRight size={19} /></button>
-    </div></header>
-    <div className={styles.rail} ref={rail} onScroll={() => {
-      const root = rail.current; if (!root) return;
-      if (root.scrollLeft >= root.scrollWidth - root.clientWidth - 2) { setActive(slides.length - 1); return; }
-      const first = (root.children[0] as HTMLElement).offsetLeft;
-      let nearest = 0, distance = Infinity;
-      Array.from(root.children).forEach((el, i) => { const d = Math.abs((el as HTMLElement).offsetLeft - first - root.scrollLeft); if (d < distance) { nearest = i; distance = d; } });
-      setActive(nearest);
-    }}>
+  return (
+    <GolfReviewRail lang={lang} headingId="golf-reviews-heading">
       {slides.map((slide, i) => <article key={slide.id} className={styles.card} aria-label={`${i + 1} / ${slides.length}`}>
         <div className={styles.top}>{slide.photo && <img src={slide.photo} alt="" width={64} height={64} loading="lazy" />}<div><p className={styles.service}>{slide.service}</p><span className={styles.stars} aria-label={`${slide.rating} / 5`}>★★★★★</span></div></div>
         <blockquote lang={slide.language}>{slide.excerpt}</blockquote>
         <div className={styles.meta}><b>{slide.author}</b><span>{slide.date}</span><span><ShieldCheck size={13} />{c.verified}</span></div>
         <div className={styles.bottom}><a href={slide.href}>{c.read}<ArrowRight size={16} /></a>{slide.translated && <small>{c.translated}</small>}</div>
       </article>)}
+    </GolfReviewRail>
+  );
+}
+
+interface RailProps {
+  lang: Lang;
+  headingId: string;
+  heading?: string;
+  summary?: ReactNode;
+  full?: boolean;
+  children: ReactNode;
+}
+
+export function GolfReviewRail({ lang, headingId, heading, summary, full, children }: RailProps) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const c = copy[lang];
+  const count = Children.count(children);
+  if (!count) return null;
+  const move = (index: number) => {
+    const root = rail.current, card = root?.children[index] as HTMLElement | undefined;
+    if (root && card) root.scrollTo({ left: card.offsetLeft - (root.children[0] as HTMLElement).offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  return <section className={`${styles.section} ${full ? styles.full : ""}`} aria-labelledby={headingId} aria-roledescription="carousel">
+    <header className={styles.header}><div><h2 id={headingId}>{heading ?? `${c.heading} (${count})`}</h2><p>{c.hint}</p></div><div className={styles.controls}>
+      <button type="button" aria-label={c.previous} disabled={active === 0} onClick={() => move(active - 1)}><ArrowLeft size={19} /></button>
+      <span aria-live="polite">{active + 1} / {count}</span>
+      <button type="button" aria-label={c.next} disabled={active === count - 1} onClick={() => move(active + 1)}><ArrowRight size={19} /></button>
+    </div></header>
+    {summary}
+    <div className={styles.rail} ref={rail} onScroll={() => {
+      const root = rail.current; if (!root) return;
+      if (root.scrollLeft >= root.scrollWidth - root.clientWidth - 2) { setActive(count - 1); return; }
+      const first = (root.children[0] as HTMLElement).offsetLeft;
+      let nearest = 0, distance = Infinity;
+      Array.from(root.children).forEach((el, i) => { const d = Math.abs((el as HTMLElement).offsetLeft - first - root.scrollLeft); if (d < distance) { nearest = i; distance = d; } });
+      setActive(nearest);
+    }}>
+      {children}
     </div>
   </section>;
 }

@@ -1,3 +1,5 @@
+import {publications,applyListing,manual} from "@/lib/venue-publications"
+import {VenueDetail} from "@/components/site/venue-detail"
 import { kohgenCalendar, kohgenDetails } from "@/lib/kohgen-workshop";
 import { ExperienceFacts } from "@/components/site/experience-facts";
 import { experienceJsonLd } from "@/lib/experience-seo";
@@ -88,7 +90,11 @@ function resolve(lang: Lang, collection: string, slug: string): { exp?: Experien
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, collection, slug } = await params;
   if (!isLang(lang)) return {};
-  const { exp, tour } = resolve(lang, collection, slug);
+  const row=(await publications()).find(r=>r.path===collection+'/'+slug)
+  if(row?.paused)notFound()
+  const { exp:base, tour } = resolve(lang, collection, slug);
+  const exp=base&&applyListing(base,row);
+  if(row&&manual(row))return {title:row.fields.title+" | KAMEHAME JAPAN",description:row.fields.tagline,openGraph:{images:[row.fields.image0]}}
   const item = exp ?? tour;
   if (!item) return {};
   if (exp && isPreview(exp)) return { title: `${exp.title} | KAMEHAME JAPAN`, robots: { index: false, follow: false } };
@@ -136,6 +142,14 @@ function AddOnList({ pricing, D }: { pricing: PricingView; D: ReturnType<typeof 
 function PriceTable({ pricing, D, perGroup, lang }: { pricing: PricingView; D: ReturnType<typeof t>["detail"]; perGroup: boolean; lang: Lang }) {
   return (
     <>
+      {pricing.visitRates && <p className="xp-pricing-note">{({
+        ja: "2027年1月1日以降の体験料金です。5〜6名は受け入れ可否と料金を個別に確認します。",
+        en: "For visits from 1 January 2027. For 5–6 guests, availability and prices are on request.",
+        fr: "Tarifs à partir du 1er janvier 2027. Pour 5 ou 6 personnes, disponibilité et prix sur demande.",
+        es: "Para visitas desde el 1 de enero de 2027. Para 5 o 6 personas, consulta disponibilidad y precios.",
+        ko: "2027년 1월 1일 체험부터 적용됩니다. 5~6명은 예약 가능 여부와 요금을 별도로 확인합니다.",
+        "zh-tw": "適用於 2027 年 1 月 1 日起的體驗。5 至 6 人的名額與費用需另行確認。"
+      })[lang]}</p>}
       <table className="xp-pricing">
         <thead><tr><th>{D.partyCol}</th><th>{D.totalCol}</th><th>{D.perPersonCol}</th></tr></thead>
         <tbody>
@@ -170,8 +184,22 @@ function PriceTable({ pricing, D, perGroup, lang }: { pricing: PricingView; D: R
 export default async function DetailPage({ params }: Props) {
   const { lang, collection, slug } = await params;
   if (!isLang(lang)) notFound();
-  const { exp, tour } = resolve(lang, collection, slug);
+  const row=(await publications()).find(r=>r.path===collection+'/'+slug)
+  if(row?.paused)notFound()
+  const { exp:base, tour } = resolve(lang, collection, slug);
+  const exp=base&&applyListing(base,row);
+  if(row&&manual(row)&&slug!=="mt-fuji-golf-day"){
+    const f=row.fields
+    return <main className="subpage detail-page" lang={lang}>
+     <SiteHeader variant="solid" lang={lang}/>
+     <VenueDetail record={row} lang={lang} full/>
+     <section style={{maxWidth:760,margin:"40px auto",padding:20}} id="request-form">
+      <h2>{lang==="ja"?"空き状況・料金を問い合わせる":"Request availability and pricing"}</h2>
+      <EnquiryForm kind="guest" lang={lang} fallbackEmail={CONTACT_EMAIL} experience={{slug,title:f.title,revision:row.revision,min:Number(f.min),max:Number(f.max),rates:[0,1,2,3,4].filter(i=>f["amount"+i]).map(i=>({id:i,label:f["label"+i]+" · ¥"+Number(f["amount"+i]).toLocaleString("en-US")}))}}/>
+     </section><SiteFooter lang={lang}/></main>
+  }
   if (!exp && !tour) notFound();
+  const extra=row&&(row.design||row.changed.some(k=>!['title','description','tagline','duration','durationText','languages','area','photoNote','includes','excludes','faq'].includes(k)&&!k.startsWith('image')))?<VenueDetail record={row} lang={lang} full={false}/>:null
 
   if (tour) return <TourDetail tour={tour} lang={lang} />;
   if (exp!.variants) {
@@ -180,14 +208,14 @@ export default async function DetailPage({ params }: Props) {
     // The custom golf page points back to the shared-bus tours and the landing that compares the two, once those are live.
     const golfWays = exp!.slug === "mt-fuji-golf-day" && (await golfpaqEnabled());
     const golfReviews = exp!.slug === PRIVATE_GOLF_EXPERIENCE ? await verifiedPrivateGolfReviews() : undefined;
-    return <ClubRentalProvider enabled={clubRental}><VariantDetail exp={exp!} lang={lang} clubRental={clubRental} golfWays={golfWays} golfReviews={golfReviews} /></ClubRentalProvider>;
+    return <>{extra}<ClubRentalProvider enabled={clubRental}><VariantDetail exp={exp!} lang={lang} clubRental={clubRental} golfWays={golfWays} golfReviews={golfReviews} /></ClubRentalProvider></>;
   }
-  return <ExperienceDetail exp={exp!} lang={lang} />;
+  return <ExperienceDetail exp={exp!} lang={lang} extra={extra} editedFaq={row?.changed.includes("faq")}/>;
 }
 
 const HIGHLIGHT_ICONS = { group: Users, chat: MessageCircle, interpreter: Languages, dance: Music, meal: Utensils, photo: Camera, spark: Sparkles, brush: Brush, car: Car, flag: Flag };
 
-async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) {
+async function ExperienceDetail({ exp, lang, extra, editedFaq }: { editedFaq?:boolean; exp: Experience; lang: Lang; extra?:React.ReactNode }) {
   const T = t(lang);
   const D = T.detail;
   const preview = isPreview(exp);
@@ -219,7 +247,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   const first = pricing.rows[0];
   // Group-priced products headline the per-person figure, with the group total beside it.
   const consultOnly = !!exp.consultationOnly;
-  const headlinePrice = consultOnly ? D.consultOnlyH : perGroup ? yen(first.perPerson) : exp.price;
+  const headlinePrice = consultOnly ? D.consultOnlyH : perGroup ? yen(first.perPerson) : pricing.visitRates ? [D.fromPrice,exp.price].filter(Boolean).join(" ")+(D.fromSuffix??"") : exp.price;
   const headlineCondition = consultOnly ? D.consultOnlyPrice : perGroup ? D.totalForParty(yen(first.total), first.party) : T.perPersonUnit;
   const plans = pricing.plans ?? [];
   const eg = pricing.extraGuest;
@@ -237,7 +265,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
   // through the English source so no language can keep the old pay=confirmed text.
   const bookingFaqIndex = catalogFor("en").experiences.find(v => v.slug === exp.slug)?.faq?.findIndex(f => f.q === "How does booking work?" || f.q === "How long until the date is confirmed?");
   const geikoCancellation = exp.slug === "evening-with-geiko" ? GEIKO_CANCELLATION_COPY[lang] : undefined;
-  const faq = [...(exp.faq ?? []).map((f, i) => provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
+  const faq = [...(exp.faq ?? []).map((f, i) => !editedFaq && provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
   const defaultFlow = exp.flow ?? D.flow;
   const flow = provisional ? P.flow : geikoCancellation ? [...defaultFlow.slice(0, -1), { title: geikoCancellation.title, body: geikoCancellation.flow }] : defaultFlow;
   const cancellation = exp.cancellation ?? cancellationFor(lang);
@@ -256,7 +284,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
     cancellationText: cancellation, cancellationTiers: exp.cancellationTiers,
     minGuests: exp.partySize?.min ?? 1,
     defaultGuests: exp.slug === "kohgen-ueno-incense" ? 1 : undefined,
-    listedMax: provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
+    listedMax: pricing.visitRates ? pricing.rows.length : provisional ? EXPERIENCE_PRODUCTS[exp.slug].max : eg?.upTo ?? (perGroup && pricing.rows.length ? Math.max(...pricing.rows.map((r) => r.party)) : Math.min(exp.partySize?.max ?? 12, 12)),
     maxGuests: exp.partySize?.max,
     dates: avail?.dates, interpreter: exp.interpreter,
     studentRate: exp.slug === "kohgen-ueno-incense" ? { label: kohgenDetails[lang].studentLabel, price: 8250 } : undefined,
@@ -293,6 +321,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
               {live && exp.perk && <span className="perk-badge">{exp.perk.badge}</span>}
             </HeroCarousel>
           </div>
+          {extra}
           <Gallery photos={photos} lang={lang} note={estimateOnly ? undefined : exp.galleryNote} />
           {/* the facts (city, length, group, language) sit under the photos, so the title leads straight to them */}
           <ul className="xp-conditions">
@@ -596,7 +625,7 @@ async function ExperienceDetail({ exp, lang }: { exp: Experience; lang: Lang }) 
               <h2>{D.faqH}</h2>
               <div className="faq-list">
                 {faq.map((f) => (
-                  <details key={f.q}><summary>{f.q}</summary><p>{faqAnswer(f.a, lang)}</p></details>
+                  <details key={f.q}><summary>{f.q}</summary><p style={{whiteSpace:"pre-line"}}>{faqAnswer(f.a, lang)}</p></details>
                 ))}
               </div>
             </section>

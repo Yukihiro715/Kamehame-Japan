@@ -1,0 +1,19 @@
+.kh-text{margin:16px 0 10px;min-width:0}
+.kh-tools,.kh-pair>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:14px}
+.kh-tools>div{display:flex;gap:3px;margin-left:auto}
+.kh-tools i{font-style:normal;color:#ad3c13}
+:is(.host,.kh-travel) .kh-tools button,:is(.host,.kh-travel) .kh-pair button{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;min-height:38px;font-size:12px;color:#634c3c;background:transparent;padding:4px 7px;border:0;margin:0}
+.kh-tools button svg{width:16px;height:16px}
+.kh-tools button:is(:focus-visible,:hover){background:#f3ede8}
+:is(.host,.kh-travel) .kh-text textarea,.kh-travel .kh-pair textarea{box-sizing:border-box;width:100%;display:block;font:inherit;font-size:16px;font-weight:400;line-height:1.55;padding:12px;min-height:74px;max-height:none;border-radius:10px;background:white;border:1px solid #cfc8bf;margin-top:4px;resize:vertical}
+.kh-count{display:block;text-align:right;font-size:12px;color:#746d64;margin-top:4px}
+.kh-travel .kh-pair{padding:8px 0 12px;border-top:1px solid #e6e1da}
+.kh-travel .kh-pair label{margin:12px 0 4px}
+.kh-travel .kh-pair button{color:#993811}
+.kh-travel .le .le-box>h3:first-child,.kh-travel .le .kh-faq>h3{margin:0 0 10px;padding:0;line-height:1.45;font-size:16px}
+.kh-travel .le .le-box>label:first-of-type{margin-top:8px}
+.kh-travel .le .le-box{padding:16px;margin:16px 0}
+.kh-travel .le .le-box>h3+div.kh-text{margin-top:6px}
+.kh-travel .le h2{margin-top:14px}
+.kh-travel .le-shell h3 small{display:none}
+@media(max-width:540px){.kh-travel .le-grid{grid-template-columns:minmax(0,1fr);gap:14px}}

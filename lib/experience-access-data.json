@@ -2101,6 +2101,500 @@
           "en": "Hofu Tenmangu Shrine and the Mori Garden",
           "ja": "防府天満宮・毛利氏庭園"
         }
+      },
+      "ginza": {
+        "destination": {
+          "en": "Ginza Station, Tokyo",
+          "ja": "銀座駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Imperial Hotel Tokyo",
+              "ja": "帝国ホテル 東京"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "Keio Plaza Hotel Tokyo",
+              "ja": "京王プラザホテル"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Ginza",
+          "ja": "銀座"
+        }
+      },
+      "hanazonocho": {
+        "destination": {
+          "en": "Hanazonocho Station, Osaka",
+          "ja": "花園町駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Shin-Osaka Station, Osaka",
+              "ja": "新大阪駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Osaka Station, Osaka",
+              "ja": "大阪駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Namba Station, Osaka",
+              "ja": "なんば駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Swissôtel Nankai Osaka",
+              "ja": "スイスホテル南海大阪"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Shinsekai / Tennoji",
+          "ja": "新世界・天王寺"
+        }
+      },
+      "kiyosumi": {
+        "destination": {
+          "en": "Kiyosumi-shirakawa Station, Tokyo",
+          "ja": "清澄白河駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Mandarin Oriental, Tokyo",
+              "ja": "マンダリン オリエンタル 東京"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Keio Plaza Hotel Tokyo",
+              "ja": "京王プラザホテル"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Kiyosumi Garden / Ryogoku",
+          "ja": "清澄庭園・両国"
+        }
+      },
+      "hakusan": {
+        "destination": {
+          "en": "Hakusan Station, Tokyo",
+          "ja": "白山駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Hotel Chinzanso Tokyo",
+              "ja": "ホテル椿山荘東京"
+            },
+            "mode": "driving"
+          },
+          {
+            "place": {
+              "en": "Imperial Hotel Tokyo",
+              "ja": "帝国ホテル 東京"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Koishikawa / Nezu",
+          "ja": "小石川・根津"
+        }
+      },
+      "dotonbori": {
+        "destination": {
+          "en": "Dotonbori, Osaka",
+          "ja": "道頓堀"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Shin-Osaka Station, Osaka",
+              "ja": "新大阪駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Osaka Station, Osaka",
+              "ja": "大阪駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Namba Station, Osaka",
+              "ja": "なんば駅"
+            },
+            "mode": "walking"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Swissôtel Nankai Osaka",
+              "ja": "スイスホテル南海大阪"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "The Ritz-Carlton, Osaka",
+              "ja": "ザ・リッツ・カールトン大阪"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Dotonbori / Namba / Shinsaibashi",
+          "ja": "道頓堀・難波・心斎橋"
+        }
+      },
+      "osakaCastle": {
+        "destination": {
+          "en": "Osaka Castle Park, Osaka",
+          "ja": "大阪城公園"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Shin-Osaka Station, Osaka",
+              "ja": "新大阪駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Osaka Station, Osaka",
+              "ja": "大阪駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Tanimachi 4-chome Station, Osaka",
+              "ja": "谷町四丁目駅"
+            },
+            "mode": "walking"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Hotel New Otani Osaka",
+              "ja": "ホテルニューオータニ大阪"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "Swissôtel Nankai Osaka",
+              "ja": "スイスホテル南海大阪"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Osaka Castle",
+          "ja": "大阪城"
+        }
+      },
+      "otemachi": {
+        "destination": {
+          "en": "Wadakura Fountain Park, Tokyo",
+          "ja": "和田倉噴水公園"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Palace Hotel Tokyo",
+              "ja": "パレスホテル東京"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "The Tokyo Station Hotel",
+              "ja": "東京ステーションホテル"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "Keio Plaza Hotel Tokyo",
+              "ja": "京王プラザホテル"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Imperial Palace / Marunouchi",
+          "ja": "皇居・丸の内"
+        }
+      },
+      "tsukiji": {
+        "destination": {
+          "en": "Tsukiji Hongan-ji, Tokyo",
+          "ja": "築地本願寺"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Imperial Hotel Tokyo",
+              "ja": "帝国ホテル 東京"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Keio Plaza Hotel Tokyo",
+              "ja": "京王プラザホテル"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Tsukiji / Ginza",
+          "ja": "築地・銀座"
+        }
+      },
+      "harajuku": {
+        "destination": {
+          "en": "Harajuku Station, Tokyo",
+          "ja": "原宿駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shibuya Station, Tokyo",
+              "ja": "渋谷駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Cerulean Tower Tokyu Hotel",
+              "ja": "セルリアンタワー東急ホテル"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Keio Plaza Hotel Tokyo",
+              "ja": "京王プラザホテル"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Meiji Shrine / Harajuku / Omotesando",
+          "ja": "明治神宮・原宿・表参道"
+        }
+      },
+      "nijo": {
+        "destination": {
+          "en": "Nijojo-mae Station, Kyoto",
+          "ja": "二条城前駅"
+        },
+        "scope": "area",
+        "stations": [
+          {
+            "place": {
+              "en": "Kyoto Station, Kyoto",
+              "ja": "京都駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Karasuma Oike Station, Kyoto",
+              "ja": "烏丸御池駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "ANA Crowne Plaza Kyoto",
+              "ja": "ANAクラウンプラザホテル京都"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "HOTEL THE MITSUI KYOTO",
+              "ja": "HOTEL THE MITSUI KYOTO"
+            },
+            "mode": "walking"
+          },
+          {
+            "place": {
+              "en": "Hotel Granvia Kyoto",
+              "ja": "ホテルグランヴィア京都"
+            },
+            "mode": "transit"
+          }
+        ],
+        "nearby": {
+          "en": "Nijo Castle",
+          "ja": "二条城"
+        }
+      },
+      "tokyoHotel": {
+        "destination": null,
+        "scope": "variable",
+        "stations": [
+          {
+            "place": {
+              "en": "Tokyo Station, Tokyo",
+              "ja": "東京駅"
+            },
+            "mode": "transit"
+          },
+          {
+            "place": {
+              "en": "Shinjuku Station, Tokyo",
+              "ja": "新宿駅"
+            },
+            "mode": "transit"
+          }
+        ],
+        "hotels": [
+          {
+            "place": {
+              "en": "Keio Plaza Hotel Tokyo",
+              "ja": "京王プラザホテル"
+            },
+            "mode": "transit"
+          }
+        ]
       }
   },
   "experiences": {
@@ -2164,6 +2658,40 @@
     "sanjo-blacksmith-workshop": "kitaSanjo",
     "kyoto-buddha-amulet-metal-chasing": "kuinabashi",
     "tokushima-handa-somen-factory-visit": "awaHanda",
-    "hofu-indigo-dyeing-workshop": "tonomi"
+    "hofu-indigo-dyeing-workshop": "tonomi",
+    "ginza-sumo-show-ring-challenge": "ginza",
+    "osaka-sumo-show-ring-challenge": "hanazonocho",
+    "asakusa-chopstick-making-workshop": "asakusa",
+    "shinjuku-chopstick-making-workshop": "shinjuku",
+    "ginza-chopstick-making-workshop": "ginza",
+    "kyoto-chopstick-making-workshop": "gion",
+    "shibuya-chopstick-making-workshop": "shibuya",
+    "osaka-namba-chopstick-making-workshop": "namba",
+    "asakusa-coin-ring-workshop": "asakusa",
+    "shinjuku-kintsugi-workshop": "shinjuku",
+    "kyoto-kintsugi-workshop": "gion",
+    "osaka-namba-kintsugi-workshop": "namba",
+    "shinjuku-calligraphy-kanji-name-workshop": "shinjuku",
+    "tokyo-sumo-stable-morning-practice": "kiyosumi",
+    "tokyo-tea-ceremony-wagashi-making": "hakusan",
+    "osaka-dotonbori-walk-river-cruise": "dotonbori",
+    "osaka-castle-walking-tour-tower-admission": "osakaCastle",
+    "osaka-food-tour-12-dishes": "dotonbori",
+    "osaka-highlights-hidden-gems-walk": "dotonbori",
+    "tokyo-imperial-palace-edo-castle-walk": "otemachi",
+    "shibuya-highlights-walking-tour": "shibuya",
+    "shinjuku-backstreets-walking-tour": "shinjuku",
+    "asakusa-sensoji-walking-tour": "asakusa",
+    "tsukiji-market-street-food-culture-walk": "tsukiji",
+    "tokyo-meiji-shrine-walking-tour": "harajuku",
+    "shinjuku-food-tour-15-dishes": "shinjuku",
+    "kyoto-arashiyama-bamboo-tenryuji-walk": "arashiyama",
+    "kyoto-nijo-castle-guided-tour": "nijo",
+    "kyoto-gion-geisha-district-walk": "gion",
+    "tokyo-highlights-private-one-day-tour": "tokyoHotel",
+    "tokyo-custom-private-guide": "tokyoHotel",
+    "tokyo-sightseeing-chopstick-making-day": "tokyoHotel",
+    "tokyo-mt-fuji-hakone-private-day-trip": "shinjuku",
+    "group-chopstick-workshop-at-your-venue": "tokyoHotel"
   }
 }
