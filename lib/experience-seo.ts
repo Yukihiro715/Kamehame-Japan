@@ -80,3 +80,15 @@ export function experienceJsonLd(exp: Experience, lang: Lang, faq: { q: string; 
     ...(faq.length ? [faqJsonLd(faq, url, lang)] : []),
   ] };
 }
+
+/** Ordered links only. Prices and reviews belong to the individual experiences. */
+export function guideList(items: Experience[], href: (x: Experience) => string) {
+  return {
+    "@context": "https://schema.org", "@type": "ItemList", numberOfItems: items.length,
+    itemListElement: items.map((x, i) => ({
+      "@type": "ListItem", position: i + 1, name: x.title,
+      url: new URL(href(x), SITE_ORIGIN).href,
+      description: [x.area, x.duration, x.ages, x.group].filter(Boolean).join(" · "),
+    })),
+  };
+}

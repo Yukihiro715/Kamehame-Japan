@@ -1,3 +1,5 @@
+import { guideList } from "@/lib/experience-seo";
+import { serializeJsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { guideForProduct } from "@/lib/guide-paths";
 import { compareLabel } from "@/lib/guide-copy";
@@ -92,6 +94,7 @@ export function Choices({ items, lang, current, guide }: { items: Experience[]; 
   const c = teaCopy[lang], f = FACT_COPY[lang];
   if (!items.length || (current && items.length < 2)) return null;
   return <section className="xp-section xp-choices" id="compare-experiences">
+    {!current && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(guideList(items,x=>href(lang,x)))}}/>}
     <h2>{guide ? compareLabel[guide][lang] : current ? c.compare : c.choose}</h2>
     <div className="choice-grid">{items.map(x => {
       const url = href(lang,x), self = current === x.slug;

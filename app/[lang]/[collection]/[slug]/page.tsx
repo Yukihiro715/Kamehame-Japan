@@ -1,3 +1,4 @@
+import { addTripQuestions } from "@/lib/trip-questions";
 import { GuestVoice, PhotoStory, RelatedExperiences } from "@/components/site/experience-choices";
 import { teaCopy } from "@/lib/kyoto-tea";
 import {publications,applyListing,manual} from "@/lib/venue-publications"
@@ -268,7 +269,9 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
   // through the English source so no language can keep the old pay=confirmed text.
   const bookingFaqIndex = catalogFor("en").experiences.find(v => v.slug === exp.slug)?.faq?.findIndex(f => f.q === "How does booking work?" || f.q === "How long until the date is confirmed?");
   const geikoCancellation = exp.slug === "evening-with-geiko" ? GEIKO_CANCELLATION_COPY[lang] : undefined;
-  const faq = [...(exp.faq ?? []).map((f, i) => !editedFaq && provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
+  const baseFaq = [...(exp.faq ?? []).map((f, i) => !editedFaq && provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
+  const faq = lang === "en" && live && !preview && !editedFaq && !provisional && !exp.pricePending && !exp.consultationOnly
+    ? addTripQuestions(exp, baseFaq) : baseFaq;
   const defaultFlow = exp.flow ?? D.flow;
   const flow = provisional ? P.flow : geikoCancellation ? [...defaultFlow.slice(0, -1), { title: geikoCancellation.title, body: geikoCancellation.flow }] : defaultFlow;
   const cancellation = exp.cancellation ?? cancellationFor(lang);

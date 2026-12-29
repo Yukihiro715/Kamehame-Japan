@@ -1,0 +1,45 @@
+import type { Experience } from "./catalog";
+import { experienceFacts, FACT_COPY } from "./experience-seo";
+import { guideForProduct } from "./guide-paths";
+import { geiko, teaPath } from "./kyoto-tea";
+import { pricingFor, yen } from "./pricing";
+
+type Answer = { q: string; a: string };
+export function addTripQuestions(x: Experience, existing: Answer[]) {
+  const kind = guideForProduct(x.slug);
+  const dinner = x.slug === geiko;
+  if (!kind && !dinner) return existing;
+  const result = [...existing];
+  function add(q: string, a?: string) {
+    if (a && result.length < 18 && !result.some(f => f.q === q)) result.push({q,a});
+  }
+  const facts = experienceFacts(x,"en");
+  const fact = (key: keyof typeof FACT_COPY.en) => facts.find(f => f.name === FACT_COPY.en[key])?.value;
+  const price = pricingFor(x,"en");
+  const pair = price.rows.find(r => r.party === 2);
+  const peak = price.highSeason?.rows.find(r => r.party === 2);
+  if (dinner) {
+    add("Can we plan a Kyoto geisha dinner for just two?", x.group + ". The room is reserved for your party. Include your preferred date and any alternative evenings in your request.");
+    add("Should we book tea and dinner together?", "They are separate requests. [Compare Kyoto tea rooms](" + teaPath("en") + ") first, then allow time to travel between venues once both locations are confirmed.");
+    add("What should we tell you about our family before we travel?", "Include each child’s age on the day of the meal, any dietary needs and your preferred start time so the venue can check arrangements.");
+    add("Can we plan our route before the restaurant is confirmed?", "Keep the time before dinner flexible. The restaurant varies by date, so plan the final journey once you have the confirmed address.");
+  }
+  if (kind === "tea") {
+    add("Which Kyoto tea room suits a family or a larger group?", "This option: " + x.ages + " · " + x.group + ". [Compare private rooms and shared sessions](/en/kyoto-private-tea/) before choosing a date.");
+    add("Do we need to know the tea ceremony steps?", "The host explains the steps in English. You can follow the demonstration when it is your turn to whisk the matcha.");
+    add("What should I include in a family booking request?", "Give the total number attending, each child’s age on the visit date and any seating needs. Ask about nonparticipants before counting them out of your group.");
+    add("Can I fit a tea ceremony and a geisha dinner into one day?", "Plan the tea session first and leave time to cross Kyoto. The [private dinner](/en/kyoto/evening-with-geiko/) requires its own availability check.");
+  }
+  if (kind === "ramen") add("Should I choose Tokyo or Osaka for my class?", "Choose the city where you already have a free half day. [Compare Shibuya and Dotonbori start times](/en/ramen-making-classes/) before booking a train.");
+  if (kind === "kendo") add("How do I choose between a small class and a group dojo?", "This session: " + x.ages + " · " + x.group + ". [Compare training styles and cities](/en/kendo-experiences/) if your group includes younger guests or has a tight schedule.");
+  add("How much time should we set aside in our itinerary?", x.duration + " for the experience itself. Allow extra time for travel to and from " + x.area + ".");
+  if (pair && price.unit === "group" && !price.visitRates) {
+    add("How much should two guests budget for the base plan?", (peak ? "Regular season: " : "") + yen(pair.total) + " for two" + (peak ? ". Peak season: " + yen(peak.total) + " for two" : "") + ". Check your date and any extras in the quote.");
+  } else add("What is the starting price in Japanese yen?", fact("price"));
+  add("What does the base price cover?", fact("included"));
+  add("Which costs should I budget for separately?", fact("excluded"));
+  add("What start times can I request from abroad?", x.availability?.startTimes.length ? x.availability.startTimes.join(", ") + " (Japan time). Availability depends on the date." : undefined);
+  if (!dinner) add("What is the deadline for a request?", fact("cutoff"));
+  add("Can I request a date before I arrive in Japan?", "Yes. Use the date you will be in Japan and check the local time carefully if you are crossing the international date line. Wait for confirmation before fixing the rest of your itinerary.");
+  return result;
+}

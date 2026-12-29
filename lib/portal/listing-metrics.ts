@@ -10,8 +10,19 @@ export async function recordView(db:SqlDb,r:Request,out:Response){
  const url=new URL(r.url)
  if(r.method!=='GET'||out.status!==200||!out.headers.get('content-type')?.includes('text/html')||
  !['www.kamehame-japan.com','kamehame-japan.com'].includes(url.hostname)||
- r.headers.has('next-router-prefetch')||r.headers.has('rsc')||/prefetch/i.test((r.headers.get('purpose')||'')+(r.headers.get('sec-purpose')||''))||
- /bot|crawler|spider|preview|headless/i.test(r.headers.get('user-agent')||''))return
+ r.headers.has('next-router-prefetch')||r.headers.has('rsc')||/prefetch/i.test((r.headers.get('purpose')||'')+(r.headers.get('sec-purpose')||'')) )return
+ const ua=r.headers.get('user-agent')||''
+ // Self-reported agent, not verified identity. Never log request URLs, IPs or raw headers.
+ const agent=/\b(OAI-SearchBot|GPTBot|ChatGPT-User)\b/i.exec(ua)?.[1]
+ if(agent){
+   const topic=/tea-ceremony|kyoto-private-tea/.test(url.pathname)?'tea':
+     /geiko|geisha|maiko/.test(url.pathname)?'geisha':
+     /kendo|bushido/.test(url.pathname)?'kendo':
+     /ramen/.test(url.pathname)?'ramen':/golf/.test(url.pathname)?'golf':null
+   if(topic)console.log(JSON.stringify({event:'ai_public_html',agent:agent.toLowerCase(),topic}))
+   return
+ }
+ if(/bot|crawler|spider|preview|headless/i.test(ua))return
  const slug=slugOf(url.pathname)
  if(!slug)return
  await db.run(`INSERT INTO host_page_views(slug,day,views) SELECT slug,${day},1 FROM host_page_tracking WHERE slug=?
