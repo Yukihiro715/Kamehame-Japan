@@ -169,10 +169,12 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
         window.location.assign(target.href);
         return;
       }
+      const attribution = await collectAttribution(experience?.slug).catch(() => undefined);
+      const visit = attribution?.guideVisit;
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, kind, lang, experience: groupGolf ? "group-golf" : experience?.slug, attribution: await collectAttribution().catch(() => undefined) }),
+        body: JSON.stringify({ ...data, kind, lang, experience: groupGolf ? "group-golf" : experience?.slug, attribution }),
       });
       const json = (await res.json()) as { ok: boolean; recovery?: string; request_id?: string };
       if (!json.ok) { setStatus("failed"); return; }
@@ -181,6 +183,7 @@ export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, expe
         const event = {
           // Unique per submission: Google Ads uses it as the transaction ID so a
           // double submit or a reload never counts twice.
+          ...(visit ? {guide:visit.guide,guide_source:visit.source,guide_spot:visit.spot} : {}),
           enquiry_id: json.request_id || eventId("enq"),
           // Enhanced conversions / Meta advanced matching: GTM's tags read this and
           // it leaves the browser hashed. Only after an explicit Accept, not the

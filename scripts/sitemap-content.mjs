@@ -209,6 +209,13 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     }
   }
 
+  for (const page of ["kendo-experiences","ramen-making-classes"]) {
+    const route = lang => `/${lang}/${page}/`;
+    for (const lang of LANGS) {
+      add(route(lang), {priority:"0.8", changefreq:"weekly", alternates:siblings(route),
+        key:join(src(`app/[lang]/${page}/page.tsx`),src("components/site/activity-guide.tsx"),src("lib/guide-copy.ts"),src("components/site/experience-choices.tsx"))});
+    }
+  }
   const teaPath = (lang) => `/${lang}/kyoto-private-tea/`;
   for (const lang of LANGS) {
     add(teaPath(lang), { priority: "0.8", changefreq: "weekly", alternates: siblings(teaPath),

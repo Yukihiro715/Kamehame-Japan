@@ -1,3 +1,5 @@
+import { GuideStrip, listedGuides } from "./guide-links";
+import { guideKinds } from "@/lib/guide-paths";
 import {applyListing,bySlug,cards,publications} from "@/lib/venue-publications"
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, CalendarDays, Clock3, Flame, MapPin, ShieldCheck, Users } from "lucide-react";
@@ -523,6 +525,8 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
           </div>
         </section>
       )}
+
+      <GuideStrip kinds={listedGuides(guideKinds,changes)} lang={lang} spot="home"/>
 
       {/* The Ofukuro Dinner campaign (published 2026-10-23): a small "Campaign" card under the popular row, in every language, to the English page. */}
       <section className="campaign-band" aria-labelledby="campaign-heading">

@@ -1,9 +1,10 @@
+import { safeGuideVisit, type GuideVisit } from "./guide-paths";
 /** First and latest non-direct touch. Client hints, never proof of an ad charge. */
 export const ATTRIBUTION_KEY = 'kh-attribution-v1';
 export const ATTRIBUTION_TTL = 30 * 86400000;
 const fields = ['utm_source','utm_medium','utm_campaign','utm_id','utm_content','utm_term','gclid','gbraid','wbraid','fbclid','campaign_id','adset_id','ad_id'] as const;
 export type Touch = Partial<Record<typeof fields[number], string>> & { landing: string; referrer: string; at: number };
-export type Attribution = { version: 1; first: Touch; last: Touch; golfJourney?: GolfStop[]; ga?: { clientId: string; sessionId?: string } };
+export type Attribution = { version: 1; guideVisit?: GuideVisit; first: Touch; last: Touch; golfJourney?: GolfStop[]; ga?: { clientId: string; sessionId?: string } };
 export type GolfStop = "compare" | "bus" | "custom" | "group";
 export function golfStop(pathname: string): GolfStop | undefined {
   const slug = pathname.match(/^\/(?:en|ja|es|fr|zh-tw|ko)\/(golf-tours|golf-bus|tokyo\/mt-fuji-golf-day|group-golf)\/?$/)?.[1];
@@ -36,11 +37,12 @@ export function sanitizeAttribution(v: unknown, now = Date.now()): Attribution |
     for (const key of fields) { const s=clean(t[key], /clid|braid/.test(key)?500:200); if(s) out[key]=s; }
     return out;
   }
+  const guideVisit = safeGuideVisit(a.guideVisit);
   const golfJourney = golfTrail(a.golfJourney);
   const first=touch(a.first),last=touch(a.last);
   const clientId = typeof a.ga?.clientId === 'string' && /^\d{1,20}\.\d{1,20}$/.test(a.ga.clientId) ? a.ga.clientId : undefined;
   const sessionId = typeof a.ga?.sessionId === 'string' && /^\d{1,20}$/.test(a.ga.sessionId) ? a.ga.sessionId : undefined;
-  return first && last && first.at <= last.at ? {version:1,first,last,...(golfJourney.length ? { golfJourney } : {}),...(clientId ? {ga:{clientId,...(sessionId ? {sessionId} : {})}} : {})} : undefined;
+  return first && last && first.at <= last.at ? {version:1,first,last,...(guideVisit ? {guideVisit} : {}),...(golfJourney.length ? { golfJourney } : {}),...(clientId ? {ga:{clientId,...(sessionId ? {sessionId} : {})}} : {})} : undefined;
 }
 export function captureTouch(href: string, referrer: string, at = Date.now()): Touch {
   const u=new URL(href);const t:Touch={landing:urlOnly(href),referrer:urlOnly(referrer,true),at};
@@ -65,7 +67,7 @@ export function channel(t: Touch): string {
   return 'unknown / direct';
 }
 
-export type StoredBookingAcquisition = { firstChannel: string; lastChannel: string; firstLanding: string; firstCampaign?: string; lastCampaign?: string; firstContent?: string; lastContent?: string; golfJourney?: GolfStop[] };
+export type StoredBookingAcquisition = { guideVisit?: GuideVisit; firstChannel: string; lastChannel: string; firstLanding: string; firstCampaign?: string; lastCampaign?: string; firstContent?: string; lastContent?: string; golfJourney?: GolfStop[] };
 
 // Surface only campaign identifiers, never raw query strings, click IDs or user-entered text.
 function campaignTag(value?: string) {
@@ -78,6 +80,7 @@ export function storedBookingAcquisition(raw: string | null | undefined): Stored
     const attribution = sanitizeAttribution(stored, stored?.last?.at);
     if (!attribution) return;
     return {
+      ...(attribution.guideVisit ? {guideVisit:attribution.guideVisit} : {}),
       firstChannel: channel(attribution.first),
       lastChannel: channel(attribution.last),
       ...(campaignTag(attribution.first.utm_campaign) ? { firstCampaign: campaignTag(attribution.first.utm_campaign) } : {}),

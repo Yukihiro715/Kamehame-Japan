@@ -15,7 +15,8 @@ import { catalogFor } from "@/lib/catalog";
 import { PRIVATE_GOLF_EXPERIENCE, verifiedGolfAggregate, verifiedPrivateGolfReviews, withPrivateGolfRating } from "@/lib/site-golf-reviews-context";
 import { collectionSlugs, getCollection } from "@/lib/collections";
 import { golfpaqEnabled } from "@/lib/golfpaq-env";
-import { teaCopy, teaPath } from "@/lib/kyoto-tea";
+import { GuideStrip, listedGuides } from "@/components/site/guide-links";
+import { collectionGuides } from "@/lib/guide-paths";
 import { isLang, langHome, LANGS, t } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 import sportsStyles from "./sports.module.css";
@@ -52,7 +53,8 @@ export default async function CollectionPage({ params }: Props) {
   const sportsOverview = collection === "sports" && lang === "en";
   const golfRating = data.items.some(i => i.slug === PRIVATE_GOLF_EXPERIENCE) ? verifiedGolfAggregate(await verifiedPrivateGolfReviews()) : null;
   const busTours = (collection === "golf" || collection === "sports") && await golfpaqEnabled();
-  const items = cards(data.items,await publications(),lang,collection==="experiences").map(item => {
+  const changes = await publications();
+  const items = cards(data.items,changes,lang,collection==="experiences").map(item => {
     const rated = withPrivateGolfRating(item, golfRating);
     if (!sportsOverview || !busTours || item.slug !== PRIVATE_GOLF_EXPERIENCE) return rated;
     return {
@@ -98,6 +100,7 @@ export default async function CollectionPage({ params }: Props) {
       </section>
 
       <section className={`collection-body${sportsOverview ? ` ${sportsStyles.body}` : ""}`}>
+        <GuideStrip kinds={listedGuides(collectionGuides(collection),changes)} lang={lang} spot="collection"/>
         {busTours && !sportsOverview ? (
           <div className="gb-two-inline">
             <p className="eyebrow"><span /> Two ways to play golf in Japan</p>
@@ -118,13 +121,6 @@ export default async function CollectionPage({ params }: Props) {
         ) : <ListingGrid items={items} lang={lang} />}
 
         {!sportsOverview && <p className="collection-lead below">{data.lead}</p>}
-        {["kyoto","tea-ceremony","geisha"].includes(collection) && (
-          <div className="contact-route">
-            <h2>{teaCopy[lang].title}</h2>
-            <p>{teaCopy[lang].lead}</p>
-            <Link className="underlined-link" href={teaPath(lang)}>{teaCopy[lang].choose} <ArrowRight size={15} /></Link>
-          </div>
-        )}
         {collection === "kyoto" && (
           <div className="contact-route">
             <h2>{terraceName}</h2>
