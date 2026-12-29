@@ -68,6 +68,10 @@ export const citiesEs: City[] = [
     slug: "yamaguchi", title: "Yamaguchi", jp: "山口", img: "/images/city-yamaguchi.jpg",
     lead: "Yamaguchi ocupa el extremo occidental de Honshu, entre el mar de Japón y el mar Interior de Seto. Empezamos en Tonomi, un antiguo y tranquilo puerto de la costa de Hofu, donde un taller de índigo instalado en una casa casi centenaria le deja teñir tela en tinas fermentadas a la manera tradicional.",
   },
+  {
+    slug: "saijo", title: "Saijo", jp: "西条", img: "/images/city-saijo.jpg",
+    lead: "Saijo, en Ehime (isla de Shikoku), se extiende entre el monte Ishizuchi, la cima más alta del oeste de Japón, y el mar Interior de Seto. El agua de manantial brota por toda la ciudad, y el bosque, el río y la costa quedan a un paseo en bicicleta. Empezamos con un día guiado en bicicleta eléctrica por todo ello.",
+  },
 ];
 
 export const categoriesEs: Category[] = [
@@ -128,6 +132,8 @@ export const categoriesEs: Category[] = [
     lead: "Una noche comiendo donde come la gente del lugar, con un guía que pide y explica." },
   { slug: "jewellery", title: "Joyería artesanal", tag: "Arte y artesanía", mark: "輪", img: "/images/partner-listings/asakusa-coin-ring-workshop/01.webp",
     lead: "Pequeñas piezas hechas a mano para llevar puestas." },
+  { slug: "cycling", title: "Ciclismo", tag: "Naturaleza", mark: "漕", img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp",
+    lead: "Rutas guiadas en bicicleta eléctrica por paisajes rurales que los coches pasan de largo." },
   { slug: "pottery", title: "Cerámica", tag: "Arte y artesanía", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Cada horno de Japón tiene su propia arcilla, su esmalte y su azul. Siéntate al torno junto a un ceramista en activo, modela y pinta a mano, y recibe en casa lo que hiciste, cocido en ese mismo horno." },
 ];
