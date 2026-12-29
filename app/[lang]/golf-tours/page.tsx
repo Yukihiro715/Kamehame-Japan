@@ -5,7 +5,7 @@ import { JOURNAL_COPY } from "@/lib/journal-copy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Bus, Flag, Users } from "lucide-react";
+import { groupGolfCopy } from "@/lib/group-golf";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { GolfLandingReviews } from "@/components/site/golf-landing-reviews";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return withAlternates(
-    socialMeta({ lang, title: golfPlans[lang].heading + " | KAMEHAME JAPAN", description: golfPlans[lang].lede, path: `/${lang}/golf-tours/` }),
+    socialMeta({ lang, title: golfPlans[lang].label + " | " + golfPlans[lang].heading + " | KAMEHAME JAPAN", description: golfPlans[lang].lede, path: `/${lang}/golf-tours/` }),
     Object.fromEntries(LANGS.map((l) => [l, `/${l}/golf-tours/`])),
   );
 }
@@ -46,75 +46,99 @@ export default async function GolfToursPage({ params }: Props) {
     const open = tours.filter((t) => !t.soldOut).map((t) => t.perPersonYen);
     if (open.length) fromPrice = yen(Math.min(...open));
   } catch { /* show dates instead of an unverified fare */ }
+  const trip = groupGolfCopy[lang];
   const cards = [
-    { href:golfHref(lang,"bus"), img:"/images/golf-bus/bus-card.webp", Icon:Bus },
-    { href:golfHref(lang,"custom"), img:"/images/golf-gallery-07-fuji-fairway.webp", Icon:Flag },
-    { href:golfHref(lang,"group"), img:"/images/group-golf-mountain.webp", Icon:Users },
+    { href:golfHref(lang,"bus"), img:"/images/golf-gallery-02-golf-swing.webp" },
+    { href:golfHref(lang,"custom"), img:"/images/golf-gallery-07-fuji-fairway.webp" },
+    { href:golfHref(lang,"group"), img:"/images/golf-gallery-06-golf-cart.webp" },
   ];
-  const table = [C.sizes, C.dates, C.ride, C.cost, C.play, C.booking];
+  // The four-player example is the same Tokyo-area estimate as the booking guide.
+  const prices = [fromPrice, yen(24500), ""];
+  const topics = [C.ride, C.cost, C.dates, C.play, C.booking];
+  const headings = [C.rows[2], C.rows[3], C.rows[1], C.rows[4], C.rows[5]];
+  const articles = articlesForExperience("mt-fuji-golf-day", lang, 3);
   return (
     <>
       <SiteHeader variant="solid" lang={lang} />
       <GolfPlanNav lang={lang} current="compare" />
-      <main className="gb gl gl-plans" lang={lang}>
-        <section className="gb-hero gl-hero">
+      <main className="gb gl-trips" lang={lang}>
+        <header className="gl-cover">
+          <div>
+            <p className="gl-kicker">KAMEHAME JAPAN &nbsp; / &nbsp; GOLF</p>
+            <h1>{lang === "ja" ? <><span>日本で楽しむ</span><wbr/><span>ゴルフ旅</span></> : C.label}</h1>
+            <p>{C.lede}</p>
+          </div>
           <img src="/images/golf-gallery-01-fuji-aerial.webp" alt="" fetchPriority="high" />
-          <div className="gb-hero-text">
-            <p className="gb-eyebrow">KAMEHAME JAPAN · GOLF</p>
-            <h1>{C.label}</h1>
-            <p className="gb-hero-lede">{C.lede}</p>
-          </div>
-        </section>
-        <section className="gl-options" id="choose" aria-labelledby="gl-opt-h">
-          <div className="gb-wrap">
+        </header>
+
+        <section className="gb-wrap gl-planner" id="choose" aria-labelledby="gl-opt-h">
+          <div className="gl-picker">
             <h2 id="gl-opt-h">{C.heading}</h2>
-            <div className="gl-hero-cards gl-three">
-              {cards.map(({href,img,Icon},i) => <Link className="gl-hcard" key={href} href={href}>
-                <img src={img} alt="" />
-                <span className="gl-hcard-tag">{C.sizes[i]}</span>
-                <div>
-                  <h2><Icon size={17} aria-hidden />{C.names[i]}</h2>
-                  <p className="gl-hcard-who">{C.who[i]}</p>
-                  {(i !== 0 || fromPrice) && <p className="gl-hcard-price">{C.price[i].replace("{price}",fromPrice)}</p>}
-                  <span className="gb-btn gb-btn-small">{C.cta[i]}</span>
-                </div>
-              </Link>)}
+            <fieldset>
+              <legend>{C.players}</legend>
+              {C.filters.map((text,i) => <label key={text}>
+                <input type="radio" name="golf-party" value={["all","solo","small","four","large"][i]} defaultChecked={i===0} />
+                <span>{text}</span>
+              </label>)}
+            </fieldset>
+          </div>
+          <p className="gl-advice">{C.guide}</p>
+          <div className="gl-deck" aria-live="polite">
+            {cards.map(({href,img},i) => <Link key={href} href={href} className="gl-offer">
+              <div className="gl-scene"><img src={img} alt=""/></div>
+              <div className="gl-copy">
+                <span className="gl-count">{C.sizes[i]}</span>
+                {i === 2 && <span className="gl-count gl-four">{C.fourDays}</span>}
+                <h3>{C.names[i]}</h3>
+                <p>{C.who[i]}</p>
+              </div>
+              <div className="gl-amount">
+                <strong>{i===0 && !fromPrice ? C.dates[0] : C.price[i].replace("{price}",prices[i])}</strong>
+                <span>{C.conditions[i]}</span>
+              </div>
+              <span className="gl-action">{C.cta[i]}</span>
+            </Link>)}
+          </div>
+        </section>
+
+        <section className="gl-facts" aria-labelledby="gl-cmp-h">
+          <div className="gb-wrap gl-split">
+            <div>
+              <h2 id="gl-cmp-h">{C.select}</h2>
+              <p>{C.extra}</p>
+              <GolfGuideSampleLink lang={lang} href={cards[1].href+"#sample-guide"} />
             </div>
-            <p className="gl-options-note">{C.guide}</p>
-            <GolfLandingReviews lang={lang} />
-            <p className="gl-options-note"><GolfGuideSampleLink lang={lang} href={cards[1].href+"#sample-guide"} /></p>
-          </div>
-        </section>
-        <section className="gl-compare" aria-labelledby="gl-cmp-h">
-          <div className="gb-wrap">
-            <h2 id="gl-cmp-h">{C.select}</h2>
-            <table className="gl-table gl-matrix">
-              <thead><tr><th scope="col" />{C.names.map((name,i) => <th scope="col" key={name}><Link href={cards[i].href}>{name}</Link></th>)}</tr></thead>
-              <tbody>{table.map((row,i) => <tr key={C.rows[i]}>
-                <th scope="row">{C.rows[i]}</th>
-                {row.map((v,j) => <td key={j} data-plan={C.tabs[j+1]}>{v}</td>)}
-              </tr>)}</tbody>
-            </table>
-            <p className="gl-options-note">{C.extra}</p>
-          </div>
-        </section>
-        <section className="gl-estimate">
-          <div className="gb-wrap"><GolfTravelComparison lang={lang} /></div>
-        </section>
-        <section className="gl-choose" aria-label={C.select}>
-          <div className="gb-wrap">
-            <div className="gl-choose-grid gl-three">
-              {cards.map(({href},i) => <div className="gl-choose-card" key={href}>
-                <p>{C.sizes[i]} · {C.names[i]}</p>
-                <Link className="gb-btn gb-btn-outline" href={href}>{C.cta[i]}</Link>
-              </div>)}
+            <div className="faq-list gl-topics">
+              {topics.map((row,i) => <details key={headings[i]} open={i===0}>
+                <summary>{headings[i]}</summary>
+                <dl>{row.map((v,j) => <div key={cards[j].href}>
+                  <dt><Link href={cards[j].href}>{C.tabs[j+1]}</Link></dt>
+                  <dd>{v}</dd>
+                </div>)}</dl>
+              </details>)}
+              <details>
+                <summary>{C.guideCost}</summary>
+                <GolfTravelComparison lang={lang} />
+              </details>
             </div>
           </div>
         </section>
-        {articlesForExperience("mt-fuji-golf-day", lang, 3).length > 0 && <section className={`${journalStyles.section} gb-wrap`} aria-labelledby="golf-reading-heading">
+
+        <section className="gb-wrap gl-feature" aria-labelledby="gl-trip-title">
+          <img src="/images/group-golf-mountain.webp" alt={trip.photos.split("|")[0]} loading="lazy" />
+          <div>
+            <p className="gl-kicker">{C.names[2]}</p>
+            <h2 id="gl-trip-title">{lang === "ja" ? "6名で巡る3日間" : trip.sample}</h2>
+            <ol>{[trip.firstTitle,trip.secondTitle,trip.thirdTitle].map((title,i) =>
+              <li key={title}><span>DAY 0{i+1}</span>{title}</li>)}</ol>
+            <Link className="gl-story-link" href={cards[2].href+"#overview"}>{C.storyCta}</Link>
+          </div>
+        </section>
+        <div className="gb-wrap gl-feedback"><GolfLandingReviews lang={lang} /></div>
+        {articles.length > 0 && <section className={`${journalStyles.section} gb-wrap`} aria-labelledby="golf-reading-heading">
           <h2 id="golf-reading-heading">{JOURNAL_COPY[lang].planningGuides}</h2>
-          <ul className={journalStyles.list}>{articlesForExperience("mt-fuji-golf-day", lang, 3).map((article) => <li key={article.slug}><Link href={`/${lang}/journal/${article.slug}/`}><span>{article.copy[lang]!.title}</span><ArrowRight size={18} aria-hidden="true" /></Link></li>)}</ul>
-          <Link className={journalStyles.all} href={`/${lang}/journal/`}>{JOURNAL_COPY[lang].all} <ArrowRight size={16} /></Link>
+          <ul className={journalStyles.list}>{articles.map((article) => <li key={article.slug}><Link href={`/${lang}/journal/${article.slug}/`}><span>{article.copy[lang]!.title}</span></Link></li>)}</ul>
+          <Link className={journalStyles.all} href={`/${lang}/journal/`}>{JOURNAL_COPY[lang].all} </Link>
         </section>}
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ "@context": "https://schema.org", "@type": "CollectionPage", name: C.heading, description: C.lede, url: absolute(`/${lang}/golf-tours/`), inLanguage: lang, mainEntity: { "@type": "ItemList", itemListElement: cards.map(({href},i) => ({ "@type":"ListItem", position:i+1, name:C.names[i], url:absolute(href) })) } }) }} />
