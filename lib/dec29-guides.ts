@@ -1929,14 +1929,14 @@ export const DEC29: Article[] = [
               [
                 "京都国立博物館",
                 "休館",
-                "1月1日まで休館、2日以降に再開予定",
-                "1月2日以降を確認"
+                "1月1日休館、2・3日開館、4日休館",
+                "1月4日は休館に注意"
               ],
               [
                 "京都伝統産業ミュージアム",
                 "12月29日〜31日休館",
                 "1月1日〜3日休館",
-                "1月4日以降を確認"
+                "1月4日10時から再開"
               ],
               [
                 "京都文化博物館",
@@ -1953,7 +1953,7 @@ export const DEC29: Article[] = [
               [
                 "二条城",
                 "12月29日〜31日は休城",
-                "1月1日〜3日は庭園のみ、4日は見学範囲を要確認",
+                "1月1〜3日は庭園・障壁画展示収蔵館（別料金）、御殿休止。4日は要確認",
                 "建物の見学範囲に注意"
               ],
               [
@@ -1998,15 +1998,15 @@ export const DEC29: Article[] = [
               "休館していない商業施設"
             ]
           },
-          "二条城は12月29日〜31日は休城です。1月1日〜3日は庭園のみ見学でき、二の丸御殿と本丸御殿には入れません。営業中と表示されていても、通常と同じ範囲を見学できるとは限りません。",
+          "二条城は12月29日〜31日は休城です。1月1日〜3日は庭園と障壁画展示収蔵館（入城料とは別に100円）が開館予定ですが、二の丸御殿と本丸御殿には入れません。営業中と表示されていても、通常と同じ範囲を見学できるとは限りません。",
           "### 1月1日",
           "1月1日は休館が最も集中する日です。",
           "寺社の初詣を中心にして、営業が確認できた施設を1つだけ追加する計画が安全です。複数の博物館を同日に組み込むと、すべて休館している可能性があります。",
           "嵐山モンキーパークは1月1日が休園予定のため、嵐山へ行く場合は竹林、渡月橋、寺社など別の行き先を組み合わせてください。",
           "### 1月2日から4日",
           "1月2日から一部の施設が再開します。",
-          "京都国立博物館は1月2日以降、京都鉄道博物館も1月2日以降が候補になります。ただし、施設ごとに再開日と開館時間が異なるため、公式ページの確認が必要です。",
-          "京都文化博物館は1月4日まで、京都国際マンガミュージアムは1月6日まで、京都伝統産業ミュージアムは1月3日まで休館する予定です。",
+          "京都国立博物館は1月2・3日開館、4日休館です。京都鉄道博物館は1月2日以降が候補になります。公式ページで訪問日の開館時間を確認してください。",
+          "京都文化博物館は1月4日まで、京都国際マンガミュージアムは1月6日まで休館予定です。京都伝統産業ミュージアムは1月4日10時から再開します。",
           {
             type: "photos",
             photos: [
@@ -2164,6 +2164,24 @@ export const DEC29: Article[] = [
             text: "",
             label: "二条城の休城日と御殿観覧休止日",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "二条城障壁画展示収蔵館の年始案内",
+            href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "京都国立博物館1月の開館カレンダー",
+            href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "京都伝統産業ミュージアム年始再開",
+            href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
         ]
       },
@@ -2205,14 +2223,14 @@ export const DEC29: Article[] = [
               [
                 "Kyoto National Museum",
                 "Closed",
-                "Closed through Jan 1, due to reopen Jan 2",
-                "Check dates from Jan 2"
+                "Closed Jan 1 and 4; open Jan 2–3",
+                "Note the Jan 4 closure"
               ],
               [
                 "Kyoto Museum of Crafts and Design",
                 "Closed Dec 29–31",
                 "Closed Jan 1–3",
-                "Check from Jan 4"
+                "Reopens Jan 4 at 10:00 am"
               ],
               [
                 "The Museum of Kyoto",
@@ -2229,7 +2247,7 @@ export const DEC29: Article[] = [
               [
                 "Nijo Castle",
                 "Closed Dec 29–31",
-                "Gardens only Jan 1–3, check access for Jan 4",
+                "Gardens and Painting Gallery (extra fee) open Jan 1–3; palaces closed. Check Jan 4 access",
                 "Check which buildings you can enter"
               ],
               [
@@ -2274,15 +2292,15 @@ export const DEC29: Article[] = [
               "Shopping centers that are open"
             ]
           },
-          "Nijo Castle closes December 29–31. January 1–3 only the gardens are open. Neither Ninomaru nor Honmaru Palace admits visitors. An open listing can still mean limited access.",
+          "Nijo Castle closes December 29–31. On January 1–3 the gardens and the Painting Gallery are scheduled to open (gallery admission is ¥100 in addition to castle admission). Neither Ninomaru nor Honmaru Palace admits visitors. An open listing can still mean limited access.",
           "### January 1",
           "New Year’s Day has the most closures on this list.",
           "Plan around hatsumode, the first shrine or temple visit of the year, and add just one confirmed open attraction. A series of museums may all be closed.",
           "Arashiyama Monkey Park is scheduled to close January 1. Combine the bamboo grove, Togetsukyo Bridge and local temples or shrines instead.",
           "### January 2–4",
           "Some venues reopen January 2.",
-          "Kyoto National Museum and Kyoto Railway Museum are both possibilities from January 2. Check official sites because reopening dates and hours vary by venue.",
-          "The Museum of Kyoto is due to close through January 4, Kyoto International Manga Museum through January 6 and Kyoto Museum of Crafts and Design through January 3.",
+          "Kyoto National Museum opens January 2–3 but closes January 4. Kyoto Railway Museum is an option from January 2. Check official sites for opening hours on your visit date.",
+          "The Museum of Kyoto is due to close through January 4 and Kyoto International Manga Museum through January 6. Kyoto Museum of Crafts and Design reopens January 4 at 10:00 am.",
           {
             type: "photos",
             photos: [
@@ -2440,6 +2458,24 @@ export const DEC29: Article[] = [
             text: "",
             label: "Nijo Castle and palace closures",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Nijo Castle Painting Gallery holiday schedule",
+            href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Kyoto National Museum January calendar",
+            href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Kyoto Museum of Crafts and Design reopening",
+            href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
         ]
       },
@@ -2481,14 +2517,14 @@ export const DEC29: Article[] = [
               [
                 "Museo Nacional de Kioto",
                 "Cerrado",
-                "Cierra hasta el 1, prevé reabrir el 2",
-                "Consulta desde el 2 ene."
+                "Cierra el 1 y el 4; abre el 2 y el 3",
+                "Atención al cierre del 4 ene."
               ],
               [
                 "Museo de Artesanía y Diseño de Kioto",
                 "Cierra 29–31 dic.",
                 "Cierra 1–3 ene.",
-                "Consulta desde el 4 ene."
+                "Reabre el 4 ene. a las 10:00"
               ],
               [
                 "Museo de Kioto",
@@ -2505,7 +2541,7 @@ export const DEC29: Article[] = [
               [
                 "Castillo de Nijo",
                 "Cierra 29–31 dic.",
-                "Solo jardines del 1 al 3, consulta el acceso del 4",
+                "Jardines y galería de pinturas (suplemento) del 1 al 3; palacios cerrados. Consulta el acceso del 4",
                 "Comprueba qué edificios se visitan"
               ],
               [
@@ -2550,15 +2586,15 @@ export const DEC29: Article[] = [
               "Centros comerciales abiertos"
             ]
           },
-          "El castillo de Nijo cierra del 29 al 31 de diciembre. Del 1 al 3 de enero solo abren los jardines. No se puede entrar en los palacios Ninomaru y Honmaru. Un lugar abierto puede tener zonas cerradas.",
+          "El castillo de Nijo cierra del 29 al 31 de diciembre. Del 1 al 3 de enero está prevista la apertura de los jardines y de la galería de pinturas (100 yenes adicionales a la entrada al castillo). No se puede entrar en los palacios Ninomaru y Honmaru. Un lugar abierto puede tener zonas cerradas.",
           "### 1 de enero",
           "Es el día con más cierres de la lista.",
           "Organiza la jornada alrededor del hatsumode, la primera visita del año a un templo o santuario, y añade solo un lugar cuya apertura hayas confirmado. Varios museos seguidos podrían estar todos cerrados.",
           "El Parque de los Monos de Arashiyama prevé cerrar el 1 de enero. Combina el bosque de bambú, el puente Togetsukyo y templos o santuarios de la zona.",
           "### Del 2 al 4 de enero",
           "Algunos lugares reabren el día 2.",
-          "El Museo Nacional de Kioto y el Museo Ferroviario de Kioto son opciones desde el día 2. Comprueba las páginas oficiales porque varían las fechas y horas de reapertura.",
-          "El Museo de Kioto prevé cerrar hasta el 4 de enero, el Museo Internacional del Manga hasta el 6 y el Museo de Artesanía y Diseño hasta el 3.",
+          "El Museo Nacional de Kioto abre el 2 y el 3 de enero, pero cierra el 4. El Museo Ferroviario de Kioto es una opción desde el día 2. Comprueba los horarios en las páginas oficiales para el día de tu visita.",
+          "El Museo de Kioto prevé cerrar hasta el 4 de enero y el Museo Internacional del Manga hasta el 6. El Museo de Artesanía y Diseño reabre el 4 de enero a las 10:00.",
           {
             type: "photos",
             photos: [
@@ -2716,6 +2752,24 @@ export const DEC29: Article[] = [
             text: "",
             label: "Cierres del castillo de Nijo y sus palacios",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Horario festivo de la galería de pinturas del castillo de Nijo",
+            href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Calendario de enero del Museo Nacional de Kioto",
+            href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Reapertura del Museo de Artesanía y Diseño",
+            href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
         ]
       },
@@ -2757,14 +2811,14 @@ export const DEC29: Article[] = [
               [
                 "Musée national de Kyoto",
                 "Fermé",
-                "Fermé jusqu’au 1er inclus, reprise prévue le 2",
-                "Vérifiez à partir du 2"
+                "Fermé les 1er et 4 ; ouvert les 2 et 3",
+                "Attention à la fermeture du 4 janvier"
               ],
               [
                 "Musée des arts et métiers de Kyoto",
                 "Fermé du 29 au 31 déc.",
                 "Fermé du 1er au 3 janv.",
-                "Vérifiez à partir du 4"
+                "Réouverture le 4 janvier à 10 h"
               ],
               [
                 "Musée de Kyoto",
@@ -2781,7 +2835,7 @@ export const DEC29: Article[] = [
               [
                 "Château de Nijo",
                 "Fermé du 29 au 31 déc.",
-                "Jardins seuls du 1er au 3, accès à vérifier le 4",
+                "Jardins et galerie de peintures (supplément) du 1er au 3 ; palais fermés. Accès à vérifier le 4",
                 "Vérifiez les bâtiments accessibles"
               ],
               [
@@ -2826,15 +2880,15 @@ export const DEC29: Article[] = [
               "Centres commerciaux ouverts"
             ]
           },
-          "Le château de Nijo ferme du 29 au 31 décembre. Du 1er au 3 janvier, seuls les jardins sont accessibles. Les palais Ninomaru et Honmaru restent fermés. Un site ouvert peut donc se visiter en partie seulement.",
+          "Le château de Nijo ferme du 29 au 31 décembre. Du 1er au 3 janvier, les jardins et la galerie de peintures doivent être ouverts (100 yens en supplément du billet d’entrée au château). Les palais Ninomaru et Honmaru restent fermés. Un site ouvert peut donc se visiter en partie seulement.",
           "### 1er janvier",
           "C’est le jour qui compte le plus de fermetures dans cette sélection.",
           "Organisez la journée autour du hatsumode, première visite de l’année au temple ou au sanctuaire. Ajoutez un seul lieu confirmé ouvert. Plusieurs musées prévus le même jour pourraient tous être fermés.",
           "Le parc aux singes d’Arashiyama prévoit de fermer le 1er janvier. Combinez plutôt la bambouseraie, le pont Togetsukyo et les temples ou sanctuaires du quartier.",
           "### Du 2 au 4 janvier",
           "Certains sites rouvrent dès le 2.",
-          "Le Musée national de Kyoto et le Musée ferroviaire de Kyoto sont deux possibilités dès le 2 janvier. Vérifiez les sites officiels car dates et heures de reprise varient.",
-          "Le Musée de Kyoto prévoit de fermer jusqu’au 4 janvier inclus, le Musée international du manga jusqu’au 6 inclus et le Musée des arts et métiers jusqu’au 3 inclus.",
+          "Le Musée national de Kyoto ouvre les 2 et 3 janvier, mais ferme le 4. Le Musée ferroviaire de Kyoto est une possibilité dès le 2 janvier. Vérifiez les horaires des sites officiels pour le jour de votre visite.",
+          "Le Musée de Kyoto prévoit de fermer jusqu’au 4 janvier inclus et le Musée international du manga jusqu’au 6 inclus. Le Musée des arts et métiers rouvre le 4 janvier à 10 h.",
           {
             type: "photos",
             photos: [
@@ -2992,6 +3046,24 @@ export const DEC29: Article[] = [
             text: "",
             label: "Fermetures du château de Nijo et des palais",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Horaires de fêtes de la galerie de peintures du château de Nijo",
+            href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Calendrier de janvier du Musée national de Kyoto",
+            href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "Réouverture du Musée des arts et métiers",
+            href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
         ]
       },
@@ -3033,14 +3105,14 @@ export const DEC29: Article[] = [
               [
                 "京都國立博物館",
                 "休館",
-                "休至1月1日，預計2日起開館",
-                "查詢1月2日以後"
+                "1月1、4日休館，2、3日開館",
+                "留意1月4日休館"
               ],
               [
                 "京都傳統產業博物館",
                 "12月29至31日休館",
                 "1月1至3日休館",
-                "查詢1月4日以後"
+                "1月4日10時重新開館"
               ],
               [
                 "京都文化博物館",
@@ -3057,7 +3129,7 @@ export const DEC29: Article[] = [
               [
                 "二條城",
                 "12月29至31日休城",
-                "1月1至3日僅開放庭園，4日請確認範圍",
+                "1月1至3日開放庭園及障壁畫展示館（另收費），御殿暫停參觀；4日請確認範圍",
                 "留意可參觀的建築"
               ],
               [
@@ -3102,15 +3174,15 @@ export const DEC29: Article[] = [
               "有營業的商場"
             ]
           },
-          "二條城12月29日至31日休城。1月1日至3日只開放庭園，無法進入二之丸御殿和本丸御殿。即使顯示開放，也可能只能參觀部分區域。",
+          "二條城12月29日至31日休城。1月1日至3日預計開放庭園及障壁畫展示館（入城費以外另收100日圓），但無法進入二之丸御殿和本丸御殿。即使顯示開放，也可能只能參觀部分區域。",
           "### 1月1日",
           "元旦是表中休館最集中的日子。",
           "建議以初詣，也就是新年第一次到寺院或神社參拜為主，再加一處確定開放的景點。一天排好幾間博物館，有可能全部休館。",
           "嵐山猴子公園預計元旦休園。前往嵐山可以改逛竹林、渡月橋及附近的寺院和神社。",
           "### 1月2日至4日",
           "部分設施1月2日起重新開放。",
-          "京都國立博物館和京都鐵道博物館都可以考慮排在1月2日以後。各館恢復開放的日期與時間不同，請查官網。",
-          "京都文化博物館預計休至1月4日，京都國際漫畫博物館休至1月6日，京都傳統產業博物館休至1月3日。",
+          "京都國立博物館1月2、3日開館，4日休館。京都鐵道博物館可考慮排在1月2日以後。請到官網確認當日開館時間。",
+          "京都文化博物館預計休至1月4日，京都國際漫畫博物館休至1月6日。京都傳統產業博物館將於1月4日10時重新開館。",
           {
             type: "photos",
             photos: [
@@ -3268,6 +3340,24 @@ export const DEC29: Article[] = [
             text: "",
             label: "二條城休城與御殿暫停參觀日期",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "二條城障壁畫展示館年節開放資訊",
+            href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "京都國立博物館1月開館日曆",
+            href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "京都傳統產業博物館重新開館資訊",
+            href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
         ]
       },
@@ -3309,14 +3399,14 @@ export const DEC29: Article[] = [
               [
                 "교토 국립박물관",
                 "휴관",
-                "1일까지 휴관, 2일부터 재개 예정",
-                "1월 2일 이후 확인"
+                "1일과 4일 휴관, 2~3일 개관",
+                "1월 4일 휴관에 유의"
               ],
               [
                 "교토 전통산업 뮤지엄",
                 "12월 29~31일 휴관",
                 "1월 1~3일 휴관",
-                "1월 4일 이후 확인"
+                "1월 4일 오전 10시 재개관"
               ],
               [
                 "교토 문화박물관",
@@ -3333,7 +3423,7 @@ export const DEC29: Article[] = [
               [
                 "니조성",
                 "12월 29~31일 휴성",
-                "1~3일 정원만 개방, 4일 관람 범위 확인",
+                "1~3일 정원과 장벽화 전시관(별도 요금) 개방, 궁전 관람 중지. 4일 관람 범위 확인",
                 "건물별 입장 가능 여부 확인"
               ],
               [
@@ -3378,15 +3468,15 @@ export const DEC29: Article[] = [
               "영업 중인 쇼핑 시설"
             ]
           },
-          "니조성은 12월 29~31일 문을 닫습니다. 1월 1~3일에는 정원만 볼 수 있고 니노마루 궁전과 혼마루 궁전은 들어갈 수 없습니다. 영업 중이어도 평소와 관람 범위가 다를 수 있습니다.",
+          "니조성은 12월 29~31일 문을 닫습니다. 1월 1~3일에는 정원과 장벽화 전시관(입성료 외 100엔)이 개방될 예정이지만 니노마루 궁전과 혼마루 궁전은 들어갈 수 없습니다. 영업 중이어도 평소와 관람 범위가 다를 수 있습니다.",
           "### 1월 1일",
           "표에서 휴관이 가장 많이 겹치는 날입니다.",
           "절이나 신사에 새해 첫 참배인 하쓰모데를 하러 가고 개관을 확인한 시설 한 곳만 추가하는 편이 안전합니다. 여러 박물관을 같은 날 잡으면 전부 닫을 수도 있습니다.",
           "아라시야마 원숭이공원은 1월 1일 휴원 예정입니다. 대신 대나무숲과 도게츠교, 절과 신사를 엮어 보세요.",
           "### 1월 2~4일",
           "1월 2일부터 일부 시설이 다시 엽니다.",
-          "교토 국립박물관과 교토 철도박물관은 모두 1월 2일부터 고려할 만합니다. 시설마다 재개일과 개관 시간이 다르니 공식 안내를 확인하세요.",
-          "교토 문화박물관은 1월 4일까지, 교토 국제만화뮤지엄은 6일까지, 교토 전통산업 뮤지엄은 3일까지 휴관 예정입니다.",
+          "교토 국립박물관은 1월 2~3일 개관하고 4일 휴관합니다. 교토 철도박물관은 1월 2일부터 고려할 만합니다. 방문일의 개관 시간은 공식 사이트에서 확인하세요.",
+          "교토 문화박물관은 1월 4일까지, 교토 국제만화뮤지엄은 6일까지 휴관 예정입니다. 교토 전통산업 뮤지엄은 1월 4일 오전 10시에 다시 엽니다.",
           {
             type: "photos",
             photos: [
@@ -3544,6 +3634,24 @@ export const DEC29: Article[] = [
             text: "",
             label: "니조성 휴성일과 궁전 관람 중지일",
             href: "https://nijo-jocastle.city.kyoto.lg.jp/guide/annai/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "니조성 장벽화 전시관 연말연시 운영 안내",
+            href: "https://nijo-jocastle.city.kyoto.lg.jp/event/soushun2027/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "교토 국립박물관 1월 개관 달력",
+            href: "https://www.kyohaku.go.jp/jp/calendar/2027/01/"
+          },
+          {
+            type: "link",
+            text: "",
+            label: "교토 전통산업 뮤지엄 재개관 안내",
+            href: "https://kmtc.jp/news/2026/12/08/9433/"
           }
         ]
       },
