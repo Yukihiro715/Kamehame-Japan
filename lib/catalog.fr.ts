@@ -133,6 +133,8 @@ export const categoriesFr: Category[] = [
     lead: "De petites pièces faites à la main, à porter en repartant." },
   { slug: "cycling", title: "Vélo", tag: "Nature", mark: "漕", img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp",
     lead: "Des sorties guidées en vélo électrique à travers des campagnes que les voitures ne font que traverser." },
+  { slug: "sky", title: "Ciel", tag: "Nature", mark: "空", img: "/images/partner-listings/saijo-ishizuchi-hot-air-balloon-flight/01.webp",
+    lead: "Des vols pour découvrir un lieu vu d'en haut, à l'heure où l'air est le plus calme." },
   { slug: "pottery", title: "Poterie", tag: "Arts et artisanat", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Chaque four du Japon a sa terre, son émail et son bleu. Installez-vous au tour aux côtés d'un potier en activité, modelez et peignez à la main, puis recevez vos pièces, cuites dans ce même four." },
 ];

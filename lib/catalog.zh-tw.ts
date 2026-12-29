@@ -133,6 +133,8 @@ export const categoriesZh: Category[] = [
     lead: "親手製作、戴著回家的小物。" },
   { slug: "cycling", title: "自行車", tag: "自然", mark: "漕", img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp",
     lead: "騎乘電動輔助自行車，由嚮導帶領穿越汽車匆匆駛過的鄉間。" },
+  { slug: "sky", title: "天空", tag: "自然", mark: "空", img: "/images/partner-listings/saijo-ishizuchi-hot-air-balloon-flight/01.webp",
+    lead: "在風最平穩的時刻升空，從空中俯瞰一方土地。" },
   { slug: "pottery", title: "陶藝", tag: "藝術與工藝", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "日本每座窯元都有自己的土、釉與青。在現役陶藝家身旁坐上轆轤，手捏、彩繪，作品在同一座窯燒成後寄到您手中。" },
 ];

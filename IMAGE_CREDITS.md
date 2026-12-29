@@ -144,3 +144,5 @@ Guided experiences batch (2026-12-28): the `.webp` files in these folders under 
 `public/images/partner-listings/roppongi-okonomiyaki-takoyaki-class/*.webp` (2026-12-29) are seven photos from the Roppongi cooking-class host's own listing page, supplied by the owner after Richard asked us to take the photos from that page. The host's access guide (which names the building) and one image that looks computer-generated were left out.
 
 `public/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/*.webp` and `public/images/city-saijo.jpg` (2026-12-29) are photos from the Saijo cycling-tour organiser's own website; the organiser agreed to their use for its listing (via Richard). A photo of the organiser's premises with its rental price sign was left out.
+
+`public/images/partner-listings/saijo-ishizuchi-hot-air-balloon-flight/*.webp` (2026-12-29) are photos from the Saijo balloon-flight organiser's own website and its listing on a domestic booking site; the organiser agreed to their use for its listing (via Richard). Photos showing the organiser's name on the balloon or guests' faces were left out.

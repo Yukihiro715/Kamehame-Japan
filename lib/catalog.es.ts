@@ -134,6 +134,8 @@ export const categoriesEs: Category[] = [
     lead: "Pequeñas piezas hechas a mano para llevar puestas." },
   { slug: "cycling", title: "Ciclismo", tag: "Naturaleza", mark: "漕", img: "/images/partner-listings/saijo-ishizuchi-ebike-satoyama-ride/01.webp",
     lead: "Rutas guiadas en bicicleta eléctrica por paisajes rurales que los coches pasan de largo." },
+  { slug: "sky", title: "Cielo", tag: "Naturaleza", mark: "空", img: "/images/partner-listings/saijo-ishizuchi-hot-air-balloon-flight/01.webp",
+    lead: "Vuelos para ver un lugar desde arriba, a la hora en que el aire está más en calma." },
   { slug: "pottery", title: "Cerámica", tag: "Arte y artesanía", mark: "陶", img: "/images/partner-listings/matsuyama-pottery/wheel-instruction.webp",
     lead: "Cada horno de Japón tiene su propia arcilla, su esmalte y su azul. Siéntate al torno junto a un ceramista en activo, modela y pinta a mano, y recibe en casa lo que hiciste, cocido en ese mismo horno." },
 ];

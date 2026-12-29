@@ -501,3 +501,25 @@ test('the Saijo e-bike day ride is a preview page with the agency-listing condit
   const home = await (await render('/en/')).text();
   assert.ok(!home.includes('href="/en/saijo/"'), 'Saijo is hidden until the ride is live');
 });
+
+test('the Saijo balloon flight is a preview page with the organiser\'s listed conditions and no organiser identity', async () => {
+  const organiser = /ソラヤマ|Sorayama|ishizuchijourney|いしづちジャーニー|Ishizuchi Journey|0897-47-6030|大町798|793-0030|jalan|じゃらん|氷見乙/i;
+  for (const lang of ['en', 'ja', 'ko']) {
+    const path = `/${lang}/saijo/saijo-ishizuchi-hot-air-balloon-flight/`;
+    const res = await render(path);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+    assert.match(html, /name="robots" content="noindex/, `${path} stays unlisted until the organiser confirms`);
+    assert.ok(text.includes('¥36,000') && text.includes('¥25,000'), `${path} placeholder prices`);
+    assert.match(html, /class="bk-card" id="booking"/, `${path} booking card`);
+    assert.match(html, /<form[^>]+action="\/api\/contact"/, `${path} request form`);
+    assert.ok(html.includes('id="access"'), `${path} access section`);
+    assert.doesNotMatch(text, organiser, `${path} organiser identity stays private`);
+    assert.doesNotMatch(text, /26,000|15,000/, `${path} residents' prices are not offered here`);
+  }
+  const ja = (await (await render('/ja/saijo/saijo-ishizuchi-hot-air-balloon-flight/')).text()).replace(/<[^>]+>/g, ' ');
+  for (const term of ['2〜6名', '約2時間30分', '約30分', '300m', '西条西部公園', '6〜12歳', '13歳以上', '7日前〜前日', '30%', '相乗り']) assert.ok(ja.includes(term), `ja ${term}`);
+  const home = await (await render('/en/')).text();
+  assert.ok(!home.includes('href="/en/saijo/"') && !home.includes('/en/experiences/sky/'), 'Saijo and the sky category stay hidden until a page is live');
+});
