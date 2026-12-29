@@ -1,4 +1,6 @@
 'use client'
+import {BookingSummary,BookingFields} from './BookingFields'
+import {problems,read as readRules} from './bookingRules'
 import {TextField,Questions} from './FormTools'
 import {pairs} from '@/lib/venue-format'
 import './form-tools.css'
@@ -8,9 +10,7 @@ import {Check,Eye,ImagePlus,MapPin,Clock,Users,Plus,Trash2,Save} from 'lucide-re
 type Fields=Record<string,string>
 type Props={support?:boolean;current?:number;navigate?:(n:number)=>void;f:Fields;update:(patch:Fields)=>void;en:boolean;ops:boolean;locked:boolean;dirty:boolean;stage:string;save:()=>void;submit:()=>void;exit:()=>void}
 type Translate=(ja:string,en:string)=>string
-const yen=(s:string)=>s?'¥'+Number(s).toLocaleString('ja-JP'):'—'
 const photos=(f:Fields)=>Array.from({length:15},(_,i)=>f['image'+i]).filter(Boolean)
-const rates=(f:Fields)=>Array.from({length:5},(_,i)=>({label:f['label'+i]||'',amount:f['amount'+i]||'',unit:f['unit'+i]||'person'}))
 async function resize(file:File){
  if(file.size>15*1024*1024||!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type))throw Error()
  const img=new Image(),url=URL.createObjectURL(file)
@@ -27,7 +27,7 @@ async function resize(file:File){
  }finally{URL.revokeObjectURL(url)}
 }
 export function ListingPreview({f,t}:{f:Fields;t:Translate}){
- const images=photos(f),[index,pick]=useState(0),lines=rates(f).filter(v=>v.amount)
+ const images=photos(f),[index,pick]=useState(0)
  const facts=[
   [t('体験内容','About this experience'),f.description],
   [t('当日の流れ','Itinerary'),f.flow],
@@ -56,8 +56,7 @@ export function ListingPreview({f,t}:{f:Fields;t:Translate}){
  {f.tagline&&<p>{f.tagline}</p>}
  <div className="le-facts">{(f.durationText||f.duration)&&<span><Clock/>{f.durationText||f.duration+t('分',' min')}</span>}{f.min&&f.max&&<span><Users/>{f.min}–{f.max}{t('名',' guests')}</span>}{f.languages&&<span>{f.languages}</span>}</div>
  <h3>{t('料金（税込）','Prices including tax')}</h3>
- {f.quote==='yes'&&<p>{t('相談後に料金決定','Price after consultation')}</p>}
- {lines.map((l,i)=><div className="le-rate" key={i}><span>{l.label}</span><b>{yen(l.amount)} <small>{l.unit==='group'?t('/ 組','/ group'):t('/ 名','/ person')}</small></b></div>)}
+ <BookingSummary f={f} en={t('ja','en')==='en'}/>
  {f.price&&<p>{f.price}</p>}
  {facts.filter(([,v])=>v).map(([name,v])=><div key={name}><h3>{name}</h3> {name===t('よくある質問と回答','Frequently asked questions')?pairs(v).map(({q,a},i)=><div key={i} className="kh-answer"><b>Q. {q}</b><p>A. {a}</p></div>):<p style={{whiteSpace:'pre-wrap'}}>{v}</p>}</div>)}
  </div></div>
@@ -71,9 +70,8 @@ export default function ListingEditor({support,current,navigate,f,update,en,ops,
   resize();window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize)
  },[step,f])
 
- const [count,setCount]=useState(Math.max(1,...rates(f).map((r,i)=>r.label||r.amount?i+1:0)))
  const [reading,read]=useState(false),[err,error]=useState('')
- const images=photos(f),lines=rates(f)
+ const images=photos(f)
  const steps=[t('基本情報','Basics'),t('料金・条件','Pricing'),t('写真','Photos'),t('確認','Review')]
  const titles=[t('体験の魅力を伝える','Describe your experience'),t('料金と予約条件を決める','Pricing and availability'),t('掲載写真を選ぶ','Choose your photos'),t('旅行者向けプレビュー','Traveler preview')]
  function go(n:number){setStep(n);navigate?.(n);error('');window.scrollTo(0,0)}
@@ -82,9 +80,9 @@ export default function ListingEditor({support,current,navigate,f,update,en,ops,
  needs(0,'title',t('体験名','Title'));needs(0,'area',t('エリア','Area'));needs(0,'category',t('ジャンル','Category'));needs(0,'description',t('体験内容','Description'))
  needs(0,'languages',t('言語','Languages'));if(!f.durationText?.trim())needs(0,'duration',t('所要時間','Duration'))
  if(!Number(f.duration)&&f.duration)missing[0].push(t('所要時間は1分以上','Duration must be positive'))
- if(f.quote!=='yes'&&(!lines[0].amount||lines.some(l=>(l.amount||l.label.trim())&&(!l.label.trim()||!Number(l.amount)))))missing[1].push(t('料金区分と1円以上の金額','Rate name and price of at least ¥1'))
+ missing[1].push(...problems(readRules(f),en))
  if(!Number(f.min)||Number(f.max)<Number(f.min)||!Number(f.max))missing[1].push(t('最少・最大人数','Minimum and maximum guests'))
- for(const [k,l] of [['schedule',t('開催日時','Schedule')],['cutoff',t('予約締切','Booking deadline')],['includes',t('料金に含まれるもの','Inclusions')],['access',t('集合場所','Meeting point')],['cancellation',t('キャンセル条件','Cancellation policy')]])needs(1,k,l)
+ for(const [k,l] of [['schedule',t('開催日時','Schedule')],['cutoff',t('予約締切','Booking deadline')],['includes',t('料金に含まれるもの','Inclusions')],['access',t('集合場所','Meeting point')],['cancellation',t('キャンセル条件','Cancellation policy')]])if(!((k==='schedule'&&readRules(f).slots.length)||(k==='cutoff'&&readRules(f).deadline!=='manual')||(k==='cancellation'&&readRules(f).fees.length)))needs(1,k,l)
  if(!images.length)missing[2].push(t('メイン写真','Cover photo'))
  if(f.permission!=='yes')missing[2].push(t('写真の掲載許可','Photo permission'))
  if(pairs(f.faq).some(x=>!x.q.trim()||!x.a.trim()))missing[1].push(t('質問と回答を両方入力してください','Complete each question and answer'))
@@ -104,12 +102,6 @@ export default function ListingEditor({support,current,navigate,f,update,en,ops,
   catch{error(t('写真を読み込めません。15MB以内のJPEG・PNG・WebPでお試しください。','Choose JPEG, PNG or WebP files up to 15 MB each.'))}
   finally{read(false)}
  }
- function removeRate(i:number){
-  const a=lines.filter((_,j)=>j!==i)
-  const patch:Fields={}
-  for(let j=0;j<5;j++){patch['label'+j]=a[j]?.label||'';patch['amount'+j]=a[j]?.amount||'';patch['unit'+j]=a[j]?.unit||''}
-  update(patch);setCount(count-1)
- }
  return <div className="le">
  <div className="le-top"><button onClick={exit} disabled={reading}>{t('一覧に戻る','Back to list')}</button><b>{({draft:t('下書き','Draft'),confirm:t('施設確認待ち','Check draft'),review:t('審査中','In review'),returned:t('要修正','Revise'),approved:t('承認済み','Approved'),live:t('公開中','Live')} as Fields)[stage]}</b>{!locked&&<button disabled={reading||!dirty||!f.title?.trim()} onClick={save}><Save/>{t('下書き保存','Save draft')}</button>}</div>
  {!locked&&<nav aria-label={t('入力ステップ','Steps')}>{steps.map((name,i)=><button key={name} disabled={reading} aria-current={i===step?'step':undefined} onClick={()=>go(i)}><b>{i<3&&!missing[i].length?<Check/>:i+1}</b>{name}</button>)}</nav>}
@@ -128,17 +120,7 @@ export default function ListingEditor({support,current,navigate,f,update,en,ops,
  </div>
  </>}
  {step===1&&<>
- <h3>{t('販売料金（税込）','Rates including tax')}<i> *</i></h3>
- {f.quote==='yes'?<p>{t('相談後に料金決定','Price after consultation')}</p>:<>
- <p>{t('大人・子どもやプランごとに分けて登録します。','Add a rate for each age group or plan.')}</p>
- {lines.slice(0,count).map((l,i)=><div className="le-box" key={i}>
- <div className="le-title"><b>{t('料金','Rate')} {i+1}</b>{count>1&&<button onClick={()=>removeRate(i)}><Trash2/>{t('削除','Remove')}</button>}</div>
- {input('label'+i,t('区分・プラン名','Rate name'),i?t('例　子ども（6〜12歳）','Child (6–12)'):t('例　大人（13歳以上）','Adult (13+)'),80,'text',true)}
- <div className="le-grid">{input('amount'+i,t('税込金額（円）','Amount (JPY)'),'5000',8,'number',true)}
- <label>{t('料金単位','Unit')}<select value={l.unit} onChange={e=>update({['unit'+i]:e.target.value})}><option value="person">{t('1名あたり','Per person')}</option><option value="group">{t('1組あたり','Per group')}</option></select></label></div>
- </div>)}
- {count<5&&<button className="le-add" onClick={()=>setCount(count+1)}><Plus/>{t('料金区分を追加','Add a rate')}</button>}
- </>}
+ <BookingFields f={f} en={en} update={update}/>
  {input('price',t('料金の補足','Pricing notes'),t('例　5歳以下は無料。貸切は4名まで同料金。','Free under age 6'),800,'long')}
  {input('includes',t('料金に含まれるもの','Included'),t('例　体験料、材料費、お茶・和菓子','Instruction, materials, tea'),800,'long',true)}
  <div className="le-box"><h3>{t('追加費用・食事制限','Extras and dietary needs')}</h3>
@@ -146,19 +128,19 @@ export default function ListingEditor({support,current,navigate,f,update,en,ops,
  {input('diet',t('食事制限・アレルギー対応','Dietary options and allergens'),t('別プラン、追加料金、対応できないアレルギーなど','Dietary options and allergens'),800,'long')}
  </div>
  <h3>{t('開催・予約条件','Booking details')}</h3>
- <div className="le-grid">{input('min',t('最少人数（名）','Min guests'),'1',4,'number',true)}{input('max',t('最大人数（名）','Max guests'),'8',4,'number',true)}</div>
+ <div className="le-grid">{input('min',t('1予約の最少人数（名）','Min guests'),'1',4,'number',true)}{input('max',t('1予約の定員（名）','Max guests'),'8',4,'number',true)}</div>
  <div className="le-box"><h3>{t('参加条件・団体対応','Eligibility and groups')}</h3>
  {input('capacity',t('年齢制限・参加条件','Age and eligibility'),t('例　6歳以上、未成年は保護者同伴','Ages 6+, minors with an adult'),300)}
  {input('groups',t('団体・貸切の受付条件','Groups and private bookings'),t('通常定員を超える場合の人数・料金・問い合わせ条件','Groups and private bookings'),500,'long')}
  </div>
- {input('schedule',t('開催曜日・開始時刻・休業日','Days, start times and closures'),t('例　火〜日 10:00／14:00、月曜休み','Tue–Sun 10:00 and 14:00'),3500,'long',true)}
- {input('cutoff',t('予約締切','Booking deadline'),t('例　開催前日の18時まで','By 18:00 the day before'),160,'text',true)}
+ {input('schedule',t('開催日時の補足・原文','Days, start times and closures'),t('例　火〜日 10:00／14:00、月曜休み','Tue–Sun 10:00 and 14:00'),3500,'long',false)}
+ {input('cutoff',t('予約締切の補足・原文','Booking deadline notes'),t('例　開催前日の18時まで','By 18:00 the day before'),160,'text',false)}
  {input('access',t('集合場所・アクセス（公開用）','Meeting point and directions'),t('例　祇園四条駅から徒歩5分。詳細は予約後にご案内。','5 minutes from Gion-Shijo Station'),800,'long',true)}
  <div className="le-box"><h3>{t('バリアフリー・持ち物','Access and preparation')}</h3>
  {input('barrierFree',t('車椅子・ベビーカーの利用','Wheelchairs and strollers'),t('利用可否や段差など','Wheelchairs and strollers'),500,'long')}
  {input('notes',t('持ち物・注意事項','What to bring'),t('服装、アレルギー対応など','Clothing, allergies, accessibility'),800,'long')}
  </div>
- {input('cancellation',t('キャンセル条件','Cancellation policy'),t('期限とキャンセル料を具体的にご記入ください。','Specify deadlines and charges.'),800,'long',true)}
+ {input('cancellation',t('キャンセル条件の補足・原文','Cancellation notes'),t('期限とキャンセル料を具体的にご記入ください。','Specify deadlines and charges.'),800,'long',false)}
  <div className="le-box"><h3>{t('予約の流れ','Booking steps')}</h3>
  {input('bookingFlow',t('予約から確定までの流れ','How to book'),t('空き状況の確認、支払い、確定後のご案内','How to book'),1200,'long')}
  <Questions value={f.faq||''} en={en} change={faq=>update({faq})}/>

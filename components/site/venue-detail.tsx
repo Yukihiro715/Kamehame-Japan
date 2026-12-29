@@ -11,10 +11,11 @@ export function VenueDetail({record:r,lang,full}:{record:Publication;lang:Lang;f
  const f=r.fields,ja=lang==="ja"
  const blocks=[
   ['story',ja?'体験について':'About this experience',['description','highlights','flow','languages','diet','barrierFree']],
-  ['plan',ja?'料金・プラン':'Rates & plans',['price','includes','excludes','groups','capacity']],
+  ['plan',ja?'料金・プラン':'Rates & plans',['bookingSummary','price','includes','excludes','groups','capacity']],
   ['terms',ja?'開催・予約条件':'Before you book',['schedule','cutoff','access','notes','cancellation','bookingFlow','faq']]
  ] as const
  const labels:Record<string,string>=ja?{highlights:'見どころ',flow:'当日の流れ',languages:'言語',diet:'食事制限',barrierFree:'バリアフリー',price:'費用・補足',includes:'含まれるもの',excludes:'別途必要な費用',groups:'団体',capacity:'参加条件',schedule:'開催日時',cutoff:'予約締切',access:'集合場所',notes:'注意事項',cancellation:'キャンセル',bookingFlow:'予約の流れ',faq:'よくある質問'}:{highlights:'Highlights',flow:'Itinerary',languages:'Language',diet:'Diet',barrierFree:'Accessibility',price:'Fees',includes:'Included',excludes:'Not included',groups:'Groups',capacity:'Who can join',schedule:'Schedule',cutoff:'Booking deadline',access:'Meeting point',notes:'Notes',cancellation:'Cancellation',bookingFlow:'How to book',faq:'FAQ'}
+ labels.bookingSummary=ja?'料金・予約条件':'Rates and booking terms'
  const photos=images(r).map(img=>({img,alt:f.title}))
  const start=Math.max(0,blocks.findIndex(b=>b[0]===first))
  return <div style={{maxWidth:1020,margin:'28px auto',padding:'clamp(18px,4vw,48px)',background:bg,color:style==='premium'?'#fff':'#26241e',borderRadius:20,lineHeight:1.8,overflowWrap:'anywhere'}}>
@@ -27,7 +28,7 @@ export function VenueDetail({record:r,lang,full}:{record:Publication;lang:Lang;f
   if(!fields.length&&!full)return null
   return <section key={key} style={{marginTop:30,borderTop:'1px solid '+ink,paddingTop:18}}>
    <h2 style={{fontFamily:style==='premium'||style==='food'?'serif':'inherit',fontSize:24,marginBottom:12}}>{title}</h2>
-   {key==='plan'&&full&&<><p>{f.min} – {f.max} {ja?'名':'guests'}</p>{f.quote==='yes'?(ja?'要見積もり':'On request'):[0,1,2,3,4].map(i=>f['amount'+i]&&<p key={i}><b>{f['label'+i]}　¥{Number(f['amount'+i]).toLocaleString('en-US')}</b> / {f['unit'+i]==='group'?(ja?'組':'group'):(ja?'名':'guest')}</p>)}</>}
+   {key==='plan'&&full&&!f.bookingSummary&&<><p>{f.min} – {f.max} {ja?'名':'guests'}</p>{f.quote==='yes'?(ja?'要見積もり':'On request'):[0,1,2,3,4].map(i=>f['amount'+i]&&<p key={i}><b>{f['label'+i]}　¥{Number(f['amount'+i]).toLocaleString('en-US')}</b> / {f['unit'+i]==='group'?(ja?'組':'group'):(ja?'名':'guest')}</p>)}</>}
    {fields.map(k=><div key={k} style={{marginTop:16,whiteSpace:'pre-line'}}><b>{labels[k]}</b>{k==="faq"?pairs(f[k]).map(({q,a},i)=><div key={i}><b>Q. {q}</b><p>A. {a}</p></div>):<p>{f[k]}</p>}</div>)}
   </section>
  })}
