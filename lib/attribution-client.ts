@@ -1,3 +1,4 @@
+import { guideForEnquiry } from "./guide-client";
 import { acceptedExplicitly } from './consent';
 import { ATTRIBUTION_KEY, captureTouch, golfStop, golfTrail, sanitizeAttribution, type Attribution } from './attribution';
 let consumedReferrer = false;
@@ -34,9 +35,12 @@ export function readAttribution(): Attribution | undefined {
 /** Read GA identifiers through Google's supported getter, only after opt-in.
  * Never delay a booking indefinitely when GTM is blocked. Do not read GA cookies.
  * Re-check consent after the callbacks: revocation must win a pending read. */
-export async function collectAttribution(): Promise<Attribution | undefined> {
+export async function collectAttribution(product?:string): Promise<Attribution | undefined> {
   const value = readAttribution();
   if (!value) return;
+  const visit = guideForEnquiry(product);
+  if (visit) value.guideVisit = visit;
+  else delete value.guideVisit;
   if (!golfStop(new URL(location.href).pathname)) delete value.golfJourney;
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
   if (!gtag) return value;

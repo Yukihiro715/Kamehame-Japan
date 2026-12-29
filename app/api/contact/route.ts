@@ -1,6 +1,7 @@
 import { groupGolfCopy } from "@/lib/group-golf";
 import {publications,bySlug,manual} from "@/lib/venue-publications"
 import { issueReceipt } from "@/lib/email-recovery";
+import { guideForProduct } from "@/lib/guide-paths";
 import { sanitizeAttribution } from "@/lib/attribution";
 import { terraceName, terraceSlug } from "@/lib/bamboo-sky-terrace";
 import { GOLF_ARRANGEMENT_POLICY_VERSION } from "@/lib/golf-arrangement-policy";
@@ -183,6 +184,8 @@ function parse(body: Record<string, unknown>): Enquiry | null {
   // Booking forms carry their substance in the selected experience, date and
   // party size. Their notes are optional; general/trade messages are not.
   const experience = clean(body.experience, MAX.experience) || undefined;
+  const attribution = sanitizeAttribution(body.attribution);
+  if (attribution?.guideVisit && (kind!=="guest" || guideForProduct(experience)!==attribution.guideVisit.guide)) delete attribution.guideVisit;
   const dates = clean(body.dates, MAX.dates) || undefined;
   const party = clean(body.party, MAX.party) || undefined;
   if (experience === "group-golf" && (kind !== "guest" || !dates || !/^(?:[4-9]|1[0-6])$/.test(party ?? "") || area || body.area_id !== undefined)) return null;
@@ -235,7 +238,7 @@ function parse(body: Record<string, unknown>): Enquiry | null {
     };
   }
   return {
-    attribution: sanitizeAttribution(body.attribution),
+    attribution,
     requestId: typeof body.request_id === "string" && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(body.request_id) ? body.request_id : crypto.randomUUID(),
     pickupRegion: ["tokyo", "saitama", "chiba", "other"].includes(String(body.pickup_region)) ? body.pickup_region as Enquiry["pickupRegion"] : undefined,
     caddie: ["none", "required", "unsure"].includes(String(body.caddie)) ? body.caddie as Enquiry["caddie"] : undefined,

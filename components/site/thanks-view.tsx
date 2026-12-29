@@ -89,7 +89,7 @@ export function ThanksView({ lang }: { lang: Lang }) {
 
       {sent?.event?.experience === geiko && <p className="thanks-note">
         {sent.event.tea_quote_requested ? teaCopy[lang].note : teaCopy[lang].together}{" "}
-        <Link className="underlined-link" href={teaPath(lang)}>{teaCopy[lang].choose}</Link>
+        <Link className="underlined-link" href={teaPath(lang)} data-guide="tea" data-spot="thanks">{teaCopy[lang].choose}</Link>
       </p>}
       <div className="thanks-actions">
         {sent?.experienceUrl && <Link className="thanks-btn" href={sent.experienceUrl}>{K.backToExperience}</Link>}

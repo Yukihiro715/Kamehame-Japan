@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { guideForProduct } from "@/lib/guide-paths";
+import { compareLabel } from "@/lib/guide-copy";
+import { GuideLink } from "./guide-links";
 import { type Experience, catalogFor, isLive } from "@/lib/catalog";
 import { type Lang, t } from "@/lib/i18n";
 import { type Publication, bySlug, applyListing, manual } from "@/lib/venue-publications";
@@ -85,11 +88,11 @@ export function TeaExamples({ items, lang }: { items: Experience[]; lang: Lang }
   </section>;
 }
 
-export function Choices({ items, lang, current }: { items: Experience[]; lang: Lang; current?: string }) {
+export function Choices({ items, lang, current, guide }: { items: Experience[]; lang: Lang; current?: string; guide?: "kendo" | "ramen" }) {
   const c = teaCopy[lang], f = FACT_COPY[lang];
-  if (items.length < 2) return null;
+  if (!items.length || (current && items.length < 2)) return null;
   return <section className="xp-section xp-choices" id="compare-experiences">
-    <h2>{current ? c.compare : c.choose}</h2>
+    <h2>{guide ? compareLabel[guide][lang] : current ? c.compare : c.choose}</h2>
     <div className="choice-grid">{items.map(x => {
       const url = href(lang,x), self = current === x.slug;
       const facts = experienceFacts(x,lang).filter(z => z.name === f.price || z.name === f.group || z.name === f.cutoff);
@@ -103,6 +106,8 @@ export function Choices({ items, lang, current }: { items: Experience[]; lang: L
           <span>{x.duration} · {x.ages}</span>
           <RatingSummary lang={lang} experience={x.slug} href={self ? "#reviews" : url+"#reviews"} />
           <p>{x.tagline}</p>
+          {guide === "ramen" && !!x.availability?.startTimes.length &&
+            <div className="guide-starts"><strong>{D.availStart}</strong> {x.availability.startTimes.join(" · ")}</div>}
           <dl>{facts.map(z => z.name === f.price && pair && pricing.unit === "group" && !x.consultationOnly && !pricing.visitRates
             ? <div key={z.name}><dt>{D.estimateH} · {D.estimateFor(2)}</dt><dd>
               {peak && D.seasonRegular + " "}<Fx>{yen(pair.total)}</Fx>
@@ -123,11 +128,13 @@ export function RelatedExperiences({ exp, lang, rows }: { exp: Experience; lang:
   const same = pool.filter(x => x.category === exp.category && x.slug !== exp.slug);
   const others = exp.slug === geiko ? pool.filter(x => [garden,privateRoom].includes(x.slug)) :
     [...same.filter(x => x.city === exp.city), ...same.filter(x => x.city !== exp.city)].slice(0,3);
-  if (!others.length && !kyotoTea && exp.slug !== geiko) return null;
+  const guide = guideForProduct(exp.slug);
+  if (!guide && !others.length && !kyotoTea && exp.slug !== geiko) return null;
   return <>
+    {guide && guide !== "tea" && <GuideLink kind={guide} lang={lang} spot="detail"/>}
     {(kyotoTea || exp.slug === geiko) && pool.some(x => teaOptions.includes(x.slug)) &&
       <aside className="tea-pair"><p>{c.together}</p>
-        <Link href={teaPath(lang)}>{exp.slug === geiko ? c.more : c.choose}</Link>
+        <Link href={teaPath(lang)} data-guide="tea" data-spot="detail">{exp.slug === geiko ? c.more : c.choose}</Link>
         {kyotoTea && pool.some(x => x.slug === geiko) &&
           <Link href={`/${lang}/kyoto/${geiko}/`}>{pool.find(x => x.slug === geiko)?.title}</Link>}
       </aside>}

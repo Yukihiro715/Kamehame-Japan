@@ -1,3 +1,6 @@
+import { articleGuide } from "@/lib/guide-paths";
+import { GuideLink, listedGuides } from "@/components/site/guide-links";
+import { publications } from "@/lib/venue-publications";
 import { JournalTracking } from "@/components/site/journal-tracking";
 import { ownAggregateFor } from "@/lib/published-reviews";
 import { ArticleDiagram, Contents } from "@/components/site/journal-ui";
@@ -137,6 +140,11 @@ export default async function ArticlePage({ params }: Props) {
   });
 
   const numbers = new Map(headings.map((h,index)=>[h.id,index+1] as const));
+  const match = articleGuide(slug);
+  const guide = match && listedGuides([match[0]],await publications()).length ? match : undefined;
+  const inlineGuide = guide && <GuideLink lang={lang} kind={guide[0]} topic={guide[1]} spot="body"/>;
+  // Insert between sections without changing the existing heading IDs or FAQ schema.
+  const inlineAt = headings.length > 1 ? headings[1].id : undefined;
   const stories = await golfStories(slug, lang);
   const beforeHeading = new Map(headings.map((h, index) => [h.id, stories.get(index)] as const));
   const { experiences } = catalogFor(lang);
@@ -208,6 +216,7 @@ export default async function ArticlePage({ params }: Props) {
           {headings.length > 0 && <Contents items={headings} label={J.contents} hint={ui.jump} />}
 
           <div className={["kyoto-geisha-maiko-photos", "haneda-airport-wrong-terminal", "himeji-castle-and-kendo-in-one-day", "japan-plug-adapter-and-100v", "osaka-dotonbori-ramen-class-times", "missed-nozomi-shinkansen-tokyo"].includes(article.slug) ? `article-body ${styles.stableAnchors}` : "article-body"}>
+            {!inlineAt && inlineGuide}
             {body.map((block, i) => {
               const { section, subheading, isAnswer } = context[i];
               if (isAnswer) return null;
@@ -215,7 +224,7 @@ export default async function ArticlePage({ params }: Props) {
               if (question) return <Question key={i} {...question} />;
               if (typeof block === "string" && block.startsWith("### ")) return <h3 key={i} className={styles.subhead}>{block.slice(4)}</h3>;
               if (typeof block === "string") return block.startsWith("## ")
-                ? <Fragment key={i}>{beforeHeading.get(sectionId[i])}{(numbers.get(sectionId[i]) ?? 0)>1 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}<h2 className={styles.anchor} id={sectionId[i]} tabIndex={-1}><span className={styles.number} aria-hidden="true">{String(numbers.get(sectionId[i])).padStart(2,"0")}</span>{block.slice(3)}</h2></Fragment>
+                ? <Fragment key={i}>{inlineAt === sectionId[i] && inlineGuide}{beforeHeading.get(sectionId[i])}{(numbers.get(sectionId[i]) ?? 0)>1 && <a className={styles.return} href="#contents">↑ {ui.back}</a>}<h2 className={styles.anchor} id={sectionId[i]} tabIndex={-1}><span className={styles.number} aria-hidden="true">{String(numbers.get(sectionId[i])).padStart(2,"0")}</span>{block.slice(3)}</h2></Fragment>
                 : block.split("\n\n").map((paragraph, n) => <p key={`${i}-${n}`} className={sourceTitle.test(section) ? styles.reference : undefined}>{inlineLinks(paragraph)}</p>);
               if (block.type === "youtube") return (
                 <figure key={i} className={styles.video}>
@@ -329,6 +338,7 @@ export default async function ArticlePage({ params }: Props) {
             <tbody>{compared.map(e => <tr key={e.slug}><th scope="row"><Link href={`/${e.contentLang}/${e.city}/${e.slug}/`} hrefLang={e.contentLang}>{e.title}{e.contentLang !== lang ? " (English)" : ""}</Link></th><td>{e.area}</td><td>{e.duration}</td><td>{e.langTag ?? (e.interpreter === false ? "—" : T.interpreterGuide)}</td><td>{e.ages}</td><td>{experienceFacts(e, e.contentLang).find(f => f.name === FACT_COPY[e.contentLang].price)?.value}</td></tr>)}</tbody></table>
           </div>}
 
+          {guide && <GuideLink lang={lang} kind={guide[0]} spot="end"/>}
           {article.cta && <section className="article-booking">{article.cta.text && <><h2>{isGolf ? J.plan : T.articleRelatedH}</h2><p>{article.cta.text}</p></>}<Link className="underlined-link" href={article.cta.href}>{article.cta.label} <ArrowRight size={18} /></Link></section>}
 
 
