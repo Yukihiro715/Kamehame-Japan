@@ -21,22 +21,26 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     return;
   }
   const now=Date.now();
+  let stage="oauth";
+  try {
   const token=await googleAccessToken({...env,GOOGLE_ADS_REFRESH_TOKEN:env.CREATOR_SHEETS_REFRESH_TOKEN});
   const base="https://sheets.googleapis.com/v4/spreadsheets/"+env.CREATOR_SHEET_ID;
   async function call(path:string,body?:object) {
-    const r=await fetch(base+path,{method:body?"POST":"GET",redirect:"error",signal:AbortSignal.timeout(18000),
+    const r=await fetch(base+path,{method:body?"POST":"GET",redirect:"error",signal:AbortSignal.timeout(45000),
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
-    if(!r.ok)throw Error("Sheets access failed");
+    if(!r.ok)throw Error("Sheets HTTP "+r.status);
     return r.json() as Promise<{valueRanges?:{values:Grid}[];values?:Grid; sheets?:{protectedRanges?:{namedRangeId?:string;range?:{startRowIndex?:number;endRowIndex?:number}}[];properties:{sheetId:number;title:string;gridProperties:{rowCount:number}}}[]}>;
   }
   const query=new URLSearchParams();
   for(const range of ranges) query.append("ranges",range);
+  stage="read-inputs";
   const data=(await call("/values:batchGet?"+query)).valueRanges;
   if(data?.length!==ranges.length) throw Error("Incomplete sheets");
   const tabs:Record<string,Grid>={};
   data.forEach((v,i)=>{tabs[ranges[i].split("!")[0]]=v.values});
   const old=tabs["登録照合"], leadHeader=tabs["開拓候補"];
   if(old?.[0]?.[0]!=="照合日時（UTC）" || old[0][8]!=="照合根拠" || leadHeader?.[0]?.[5]!=="投稿URL")throw Error("Output schema");
+  stage="parse";
   const {inputs,history}=parseTabs(tabs);
   const grow=async(name:string,needed:number)=>{
     const {sheets}=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)))");
@@ -45,7 +49,9 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     if(p.gridProperties.rowCount<needed)await call(":batchUpdate",{requests:[{appendDimension:{sheetId:p.sheetId,dimension:"ROWS",length:needed-p.gridProperties.rowCount+500}}]});
   };
   async function match() {
+    stage="roster";
     const roster=await readCreatorRoster(db);
+    stage="reconcile";
     const stamp=new Date(now).toISOString();
     const result:Grid=reconcile(inputs,roster,history,stamp);
     if(!roster.length || !tabs["送信履歴"][1] || result.length!==inputs.length || !result.length)throw Error("Incomplete snapshot");
@@ -64,6 +70,7 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
       if(seen.has(k))duplicates.add(k);
       seen.add(k);
     }
+    stage="protections";
     const meta=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)),protectedRanges(range,namedRangeId))");
     const sheet=meta.sheets?.find(s=>s.properties.title==="登録照合");
     if(!sheet)throw Error("Missing registry");
@@ -101,6 +108,7 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     const check=new URLSearchParams();
     for(const range of ranges.slice(0,5))check.append("ranges",range);
     
+    stage="reread";
     const fresh=(await call("/values:batchGet?"+check)).valueRanges;
     if(!fresh || fresh.length!==5)throw Error("Missing comparison data");
     for(let i=0;i<5;i++){
@@ -113,18 +121,23 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
         }
       }else if(JSON.stringify(before)!==JSON.stringify(after))throw Error("Source edit");
     }
+    stage="formulas";
     const formula=(await call("/values/"+encodeURIComponent("登録照合!A1:I")+"?valueRenderOption=FORMULA")).values;
     if(!formula || formula.length!==old.length)throw Error("Registry changed");
     for(let j=1;j<old.length;j++){
       if(expected[j]!==old[j] && (formula[j].some(v=>String(v).startsWith("=")) ||
         JSON.stringify(formula[j])!==JSON.stringify(old[j])))throw Error("Registry formula or change");
     }
+    stage="recheck-protection";
     const latest=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)),protectedRanges(range,namedRangeId))");
     if(JSON.stringify(latest.sheets?.find(s=>s.properties.title==="登録照合"))!==JSON.stringify(sheet))throw Error("Protection changed");
     if(Date.now()-now>180000)throw Error("Expired snapshot");
+    stage="publish";
     await call("/values:batchUpdate",{valueInputOption:"RAW",data:edits});
+    stage="verify";
     const back=(await call("/values/"+encodeURIComponent("登録照合!A1:I"))).values;
     if(!back||JSON.stringify(back)!==JSON.stringify(expected))throw Error("Verify failed");
+    console.log("Creator registry verified",edits.length,roster.length);
   }
   async function discover() {
     const minute=new Date(now).getUTCMinutes();
@@ -177,5 +190,16 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     if(!added||!rows.every(r=>added.some(a=>a[5]===r[5] && a[0]===r[0]))) throw Error("Lead verification failed");
   }
   const tasks=await Promise.allSettled([match(),discover()]);
-  if(tasks.some(t=>t.status==="rejected"))throw Error("Creator sync incomplete");
+  if(tasks[0].status==="rejected")throw tasks[0].reason;
+  if(tasks[1].status==="rejected") {
+    stage="discovery";
+    throw tasks[1].reason;
+  }
+  } catch(error) {
+    // Never log payloads, request URLs, OAuth errors or user-controlled values.
+    const reason=error instanceof Error ? error.message : "";
+    const safe=/^(?:Sheets HTTP \d{3}|Creator (?:cursor|list format|registry unavailable|detail unavailable|record incomplete|application incomplete)|creator service unavailable|Missing (?:social handle|application profile)|Unknown social provider|Registry (?:changed|edit or formula|formula or change)|Source edit|Verify failed|Output schema|Sheet format|Unidentified record|Mail history incomplete|Incomplete snapshot|Expired snapshot)$/.test(reason);
+    console.error("Creator sync failure",stage,safe?reason:error instanceof Error && error.name==="TimeoutError"?"timeout":"unclassified",Date.now()-now);
+    throw Error("Creator sync incomplete");
+  }
 }
