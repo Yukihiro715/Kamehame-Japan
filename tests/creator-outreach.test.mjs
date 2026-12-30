@@ -65,13 +65,20 @@ test("Worker writes only the dedicated result range, verifies RAW data, and pres
  const header=["","","","","プロフィール",...Array(10).fill(""),"Gmail送信記録"];
  const source=[header,["same","保留","a","",p.profile,"","","","",p.email]];
  const pages=[source,[header,["b","保留","b","",other.profile,"","","","",other.email]],[["","プロフィール","","","","Gmail送信記録"],["x",other.profile,"",other.email,"送信済","sent"]],[["GmailメッセージID"],["a","","",p.email,p.profile]],[["照合日時（UTC）","","","","","","","","照合根拠"]],[["","","","","","投稿URL"]]];
+ let capacity=3, expansions=0;
  let snapshot=pages[4],writes=0,broken=false,protectedRow=true,formula=true;
  snapshot.push(["2026-01-01T00:00:00Z","一致なし","一致なし","追加開拓1225",other.profile,other.email,"","b","管理画面CSV mock"]);
  snapshot.push(["manual","要確認","要確認","照合410",other.profile,"","","","manual"]);
  t.mock.method(globalThis,"fetch",async (url,init)=>{
    assert.equal(new URL(url).hostname,"sheets.googleapis.com");
    if(url.includes(":batchGet"))return Response.json({valueRanges:pages.slice(0,new URL(url).searchParams.getAll("ranges").length).map(values=>({values}))});
-   if(url.includes("?fields="))return Response.json({sheets:[{protectedRanges:protectedRow?[{range:{startRowIndex:1,endRowIndex:4}}]:[],properties:{title:"登録照合",gridProperties:{rowCount:100}}}]});
+   if(url.includes("?fields="))return Response.json({sheets:[{protectedRanges:protectedRow?[{range:{startRowIndex:1,endRowIndex:4}}]:[],properties:{sheetId:123,title:"登録照合",gridProperties:{rowCount:capacity}}}]});
+   if(url.endsWith("/fixture_only_1234567890:batchUpdate")){
+     assert.deepEqual(JSON.parse(init.body),{requests:[{appendDimension:{sheetId:123,dimension:"ROWS",length:501}}]});
+     expansions++;
+     capacity+=501;
+     return Response.json({});
+   }
    if(url.includes("valueRenderOption=FORMULA") && formula){
      const copy=structuredClone(snapshot);
      copy[1][8]="=CUSTOM()";
@@ -96,6 +103,8 @@ test("Worker writes only the dedicated result range, verifies RAW data, and pres
  assert.equal(writes,0);
  formula=false;
  await run({},env);
+ assert.equal(expansions,1);
+ assert.equal(capacity,504);
  assert.equal(snapshot[2][8],"manual");
  assert.equal(snapshot[3][1],"登録済");
  assert.equal(snapshot[3][2],"再送禁止");
