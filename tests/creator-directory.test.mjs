@@ -55,7 +55,7 @@ test('authorized list returns a fresh response for each read and rejects replay'
     assert.equal(options.cache,'no-store');
     const origin='https://console.example.org';
     const req=new Request(origin+url,{...options,headers:{...options.headers,origin}});
-    const response=await route({},req);
+    const response=await route({},req,{CREATOR_OFFICE:{fetch:()=>assert.fail()}});
     if(!saved)saved=response.clone();
     return response;
   });
@@ -68,4 +68,53 @@ test('list request IDs do not authorize anonymous callers',async()=>{
   const origin='https://console.example.org';
   const response=await route({},new Request(origin+'/api/creator-office?read='+crypto.randomUUID(),{method:'POST',headers:{origin,'x-kh-portal':'1'},body:'{"action":"list"}'}));
   assert.equal(response.status,403);
+});
+
+const transport=new Function('fetch','sha256Hex',stripTypeScriptTypes(
+  src.slice(src.indexOf('const reply='),src.indexOf('type DirectoryRow')).replace('export async function','async function')
+)+'\nreturn office');
+function fixture(){
+  const commands=[], requests=[], external=[];
+  const db={run:async()=>{},batch:async sql=>commands.push(JSON.parse(sql[1].params[1]))};
+  const office=transport(async req=>{external.push(req);return Response.json({rows:[]})},async()=>'fixture');
+  const route=handler(office,async()=>({userId:'fixture'}),()=>true);
+  const service={fetch:async req=>{
+    requests.push(req);
+    const cmd=commands.at(-1);
+    return Response.json(cmd.action==='list'?{rows:cmd.cursor?[]:records.slice(0,3)}:{ok:true});
+  }};
+  const origin='https://console.example.org';
+  const call=(action,binding)=>route(db,new Request(origin+'/api/creator-office',{
+    method:'POST',headers:{origin,'x-kh-portal':'1',cookie:'private=fixture'},
+    body:JSON.stringify({action,actor:'untrusted'})
+  }),{CREATOR_OFFICE:binding});
+  return {call,commands,requests,external,service};
+}
+test('both list reads, details and moderation use the same bound worker with independent tickets',async()=>{
+  const {call,commands,requests,external,service}=fixture();
+  assert.deepEqual((await (await call('list',service)).json()).rows,records.slice(0,3));
+  for(const action of ['detail','review','post'])assert.equal((await call(action,service)).status,200);
+  assert.deepEqual(commands.map(c=>c.action),['list','list','detail','review','post']);
+  assert.ok(commands.every(c=>c.actor==='ops:fixture'));
+  assert.equal(commands[1].cursor,records[2].seq);
+  assert.equal(requests.length,5);
+  for(const request of requests){
+    assert.equal(request.url.split('?')[0],'https://creators.kamehame-japan.com/api/office');
+    assert.equal(request.method,'POST');
+    assert.equal(request.redirect,'manual');
+    assert.match(request.headers.get('x-kh-ticket'),/^[a-f0-9]{64}$/);
+    assert.equal(request.headers.has('cookie'),false);
+  }
+  assert.equal(new Set(requests.map(r=>r.headers.get('x-kh-ticket'))).size,5);
+  assert.equal(external.length,0);
+});
+test('missing or failing service cannot send creator commands to a legacy origin',async()=>{
+  const {call,commands,external,service}=fixture();
+  for(const action of ['list','detail','review','post'])assert.equal((await call(action)).status,503);
+  assert.equal(commands.length,0);
+  for(const action of ['list','detail','review','post'])
+    assert.equal((await call(action,{fetch:async()=>{throw Error('offline')}})).status,502);
+  assert.equal(external.length,0);
+  assert.equal((await call('inquiries',service)).status,200);
+  assert.equal(external.length,1);
 });

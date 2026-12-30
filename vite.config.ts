@@ -24,6 +24,12 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
+  // The creator hostname is a Worker route in this zone. Bind directly
+  // for the production deploy only, never from local builds or previews.
+  ...(process.env.KAMEHAME_D1_ID && ledgerD1Name === "kamehame-ledger" &&
+      process.env.GITHUB_WORKFLOW_REF?.endsWith("/.github/workflows/deploy.yml@refs/heads/main")
+    ? { services: [{ binding: "CREATOR_OFFICE", service: "kamehame-creators-admin" }] }
+    : {}),
   // Contact-form delivery. No destination is pinned here: the route sends to
   // the CONTACT_TO secret, which must be a verified Email Routing address.
   send_email: [{ name: "EMAIL" }],
