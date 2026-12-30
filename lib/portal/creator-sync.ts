@@ -26,7 +26,7 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
   const token=await googleAccessToken({...env,GOOGLE_ADS_REFRESH_TOKEN:env.CREATOR_SHEETS_REFRESH_TOKEN});
   const base="https://sheets.googleapis.com/v4/spreadsheets/"+env.CREATOR_SHEET_ID;
   async function call(path:string,body?:object) {
-    const r=await fetch(base+path,{method:body?"POST":"GET",redirect:"error",signal:AbortSignal.timeout(45000),
+    const r=await fetch(base+path,{method:body?"POST":"GET",redirect:"manual",signal:AbortSignal.timeout(45000),
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
     if(!r.ok)throw Error("Sheets HTTP "+r.status);
     return r.json() as Promise<{valueRanges?:{values:Grid}[];values?:Grid; sheets?:{protectedRanges?:{namedRangeId?:string;range?:{startRowIndex?:number;endRowIndex?:number}}[];properties:{sheetId:number;title:string;gridProperties:{rowCount:number}}}[]}>;
@@ -199,7 +199,7 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     // Never log payloads, request URLs, OAuth errors or user-controlled values.
     const reason=error instanceof Error ? error.message : "";
     const safe=/^(?:Sheets HTTP \d{3}|Creator (?:cursor|list format|registry unavailable|detail unavailable|record incomplete|application incomplete)|creator service unavailable|Missing (?:social handle|application profile)|Unknown social provider|Registry (?:changed|edit or formula|formula or change)|Source edit|Verify failed|Output schema|Sheet format|Unidentified record|Mail history incomplete|Incomplete snapshot|Expired snapshot)$/.test(reason);
-    console.error("Creator sync failure",stage,safe?reason:error instanceof Error && error.name==="TimeoutError"?"timeout":"unclassified",Date.now()-now);
+    console.error("Creator sync failure",stage,safe?reason:error instanceof Error && ["TimeoutError","SyntaxError","TypeError","RangeError"].includes(error.name)?error.name:"unclassified",Date.now()-now);
     throw Error("Creator sync incomplete");
   }
 }
