@@ -13,7 +13,9 @@ export async function office(db:SqlDb, command:Record<string,unknown>){
   {sql:"DELETE FROM creator_bridge_tickets WHERE expires<unixepoch()"},
   {sql:"INSERT INTO creator_bridge_tickets VALUES(?,?,unixepoch()+45)",params:[await sha256Hex(key),JSON.stringify(command)]}
  ]);
- const response=await fetch("https://creators.kamehame-japan.com/api/office",{method:"POST",headers:{"x-kh-ticket":key},redirect:"manual",signal:AbortSignal.timeout(16000)});
+ const endpoint=new URL("https://creators.kamehame-japan.com/api/office");
+ if(command.action==="list")endpoint.searchParams.set("read",crypto.randomUUID());
+ const response=await fetch(endpoint.toString(),{method:"POST",headers:{"x-kh-ticket":key},redirect:"manual",signal:AbortSignal.timeout(16000)});
  if(!response.headers.get("content-type")?.includes("application/json")||response.status===403)throw Error("creator service unavailable");
  return reply(await response.json(),response.status);
 }
@@ -91,7 +93,12 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  if(version!==body.version)return reply({},409);
  try{return reply({copy:await offerEnglish(env.AI,source)})}catch{return reply({},502)}
  }
- if(body.action==="list")return await directoryPage(db,"ops:"+p.userId,Number(body.cursor??0));
+ if(body.action==="list"){
+   const result=await directoryPage(db,"ops:"+p.userId,Number(body.cursor??0));
+   const read=new URL(r.url).searchParams.get("read");
+   if(result.ok&&read&&/^[a-f0-9-]{36}$/.test(read))result.headers.set("X-Directory-Read",read);
+   return result;
+ }
  const res=await office(db,{...body,actor:"ops:"+p.userId});
  if(res.ok&&(body.action==='travelSubmit'||body.action==='travelMail')){
    const saved=await res.json() as Confirmation
