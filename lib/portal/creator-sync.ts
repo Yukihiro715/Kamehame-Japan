@@ -70,10 +70,16 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
       if(seen.has(k))duplicates.add(k);
       seen.add(k);
     }
+    // Reserve one row per candidate plus the header, accounting for retained manual rows.
+    stage="registry-capacity";
+    let missing=0;
+    for(const k of seen)if(!index.has(k) && !duplicates.has(k))missing++;
+    const needed=Math.max(inputs.length+1,old.length+missing);
+    await grow("登録照合",needed);
     stage="protections";
     const meta=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)),protectedRanges(range,namedRangeId))");
     const sheet=meta.sheets?.find(s=>s.properties.title==="登録照合");
-    if(!sheet)throw Error("Missing registry");
+    if(!sheet || !(sheet.properties.gridProperties.rowCount>=needed))throw Error("Registry changed");
     const blocked=(i:number)=>sheet.protectedRanges?.some(p=>!p.range || p.namedRangeId ||
       (i>=(p.range.startRowIndex??0) && i<(p.range.endRowIndex??Infinity)));
     const excluded=new Set<string>();
@@ -91,7 +97,7 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
          person.sent || person.lock || !person.email || !person.profile || duplicates.has(k))continue;
       const i=index.get(k)??expected.length;
       if(excluded.has(k) || blocked(i))continue;
-      if(i>=sheet.properties.gridProperties.rowCount)continue;
+      if(i>=sheet.properties.gridProperties.rowCount)throw Error("Registry changed");
       const prev=old[i];
       if(prev){
         const owned=/^(管理画面CSV|Worker照合 v1 )/.test(prev[8]||"");
