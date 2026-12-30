@@ -17,50 +17,37 @@ export async function office(db:SqlDb, command:Record<string,unknown>){
  if(!response.headers.get("content-type")?.includes("application/json")||response.status===403)throw Error("creator service unavailable");
  return reply(await response.json(),response.status);
 }
-type CreatorKey = {owner:string;seq:number};
-type DirectoryRow = CreatorKey & {email:string;profile:string;name:string};
+type DirectoryRow = {owner:string;seq:number;email:string;profile:string;name:string};
 
-// This helper is only called after the ops_admin check. Never expose scheduler
-// rows or detail payloads. Resolve missing identities with the operator's role.
-async function verifiedDirectoryPage(db:SqlDb, actor:string, cursor:number) {
-  if (!Number.isSafeInteger(cursor) || cursor<0) return reply({},400);
-  const unavailable=()=>reply({error:"incomplete_directory"},503);
-  async function page<T extends CreatorKey>(role:string):Promise<T[]> {
-    const response=await office(db,{action:"list",actor:role,cursor});
-    if(!response.ok) throw Error("List unavailable");
-    const {rows}=await response.json() as {rows:T[]};
-    if(!Array.isArray(rows)||rows.length>200) throw Error("Invalid page");
-    const seen=new Set<string>();
-    let last=cursor;
-    for(const row of rows) {
-      if(!row.owner||seen.has(row.owner)||!Number.isSafeInteger(row.seq)||row.seq<=last)
-        throw Error("Invalid identity");
-      last=row.seq;
-      seen.add(row.owner);
+// Keep the authenticated directory available independently of outreach.
+// A short first page can be stale. Ask for the tail using its last actual
+// sequence, not the number of records (deleted owners leave gaps).
+async function directoryPage(db:SqlDb, actor:string, cursor:number) {
+  if(!Number.isSafeInteger(cursor)||cursor<0)return reply({},400);
+  const first=await office(db,{action:"list",actor,cursor});
+  if(!first.ok)return first;
+  const data=await first.json() as {rows:DirectoryRow[]};
+  const rows=data.rows;
+  if(!Array.isArray(rows))return reply({},502);
+  if(rows.length===0||rows.length>=200)return reply(data);
+  try {
+    const last=rows[rows.length-1].seq;
+    if(!Number.isSafeInteger(last)||last<=cursor)return reply(data);
+    const tail=await office(db,{action:"list",actor,cursor:last});
+    if(!tail.ok)return reply(data);
+    const {rows:extra}=await tail.json() as {rows:DirectoryRow[]};
+    if(!Array.isArray(extra)||!extra.length)return reply(data);
+    const owners=new Set(rows.map(p=>p.owner));
+    let previous=last;
+    for(const p of extra){
+      if(!p.owner||owners.has(p.owner)||!Number.isSafeInteger(p.seq)||p.seq<=previous)return reply(data);
+      owners.add(p.owner);
+      previous=p.seq;
     }
-    return rows;
+    return reply({rows:rows.concat(extra).slice(0,200)});
+  } catch {
+    return reply(data);
   }
-  const keys=(rows:CreatorKey[])=>JSON.stringify(rows.map(p=>[p.seq,p.owner]));
-  const valid=(p:DirectoryRow)=>Boolean(p.email&&p.profile);
-  const read=()=>Promise.all([page<DirectoryRow>(actor),page<CreatorKey>("scheduler")]);
-  let [rows,roster]=await read();
-  if(keys(rows)!==keys(roster)) [rows,roster]=await read();
-  if(!rows.every(valid)) return unavailable();
-  if(keys(rows)===keys(roster)) return reply({rows});
-  const byOwner=new Map(rows.map(p=>[p.owner,p]));
-  const ids=new Map(roster.map(p=>[p.owner,p.seq]));
-  if(rows.some(p=>ids.get(p.owner)!==p.seq)) return unavailable();
-  const missing=roster.filter(p=>!byOwner.has(p.owner));
-  if(!missing.length) return unavailable();
-  for(const {owner,seq} of missing) {
-    const response=await office(db,{action:"detail",actor,owner});
-    if(!response.ok) return unavailable();
-    const {person}=await response.json() as {person:DirectoryRow};
-    if(person?.owner!==owner||person.seq!==seq||!valid(person)) return unavailable();
-    byOwner.set(owner,person);
-  }
-  if(keys(await page<CreatorKey>("scheduler"))!==keys(roster)) return unavailable();
-  return reply({rows:roster.map(p=>byOwner.get(p.owner))});
 }
 
 export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:OfferAI}={}){
@@ -104,7 +91,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  if(version!==body.version)return reply({},409);
  try{return reply({copy:await offerEnglish(env.AI,source)})}catch{return reply({},502)}
  }
- if(body.action==="list")return await verifiedDirectoryPage(db,"ops:"+p.userId,Number(body.cursor??0));
+ if(body.action==="list")return await directoryPage(db,"ops:"+p.userId,Number(body.cursor??0));
  const res=await office(db,{...body,actor:"ops:"+p.userId});
  if(res.ok&&(body.action==='travelSubmit'||body.action==='travelMail')){
    const saved=await res.json() as Confirmation
