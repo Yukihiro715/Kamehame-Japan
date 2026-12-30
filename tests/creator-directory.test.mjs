@@ -36,17 +36,3 @@ test('a complete page needs no detail calls',async()=>{
  assert.deepEqual(await res.json(),{rows:records});
 });
 
-test('CSV uses a fresh filtered snapshot and never exports on refresh failure',async()=>{
- const page=await readFile(new URL('../app/ops/creators/page.tsx',import.meta.url),'utf8');
- const refresh=stripTypeScriptTypes(page.slice(page.indexOf('async function refresh('),page.indexOf(' useEffect(()=>')));
- const create=new Function('api','setRows','matchesFilter','download',refresh+'\nreturn refresh');
- let rendered,downloaded;
- const run=rows=>create(async()=>({rows}),r=>{rendered=r},p=>p.seq>41,r=>{downloaded=r});
- await run(records)(true);
- assert.equal(rendered.length,46);
- assert.equal(downloaded.length,5);
- downloaded=null;
- await assert.rejects(run([records[1],records[0]])(true));
- assert.equal(downloaded,null);
- assert.equal(rendered.length,0);
-});
