@@ -2,7 +2,7 @@ import { recordView, syncMetrics } from "../lib/portal/listing-metrics";
 import { runOutreach, type OutreachEnv } from "../lib/portal/creator-sync";
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
 import { koreanIndexablePath } from "../lib/korean-indexing";
-import { office, translateOffers, creatorOffice, notifyListings, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
+import { type CreatorOfficeService, office, translateOffers, creatorOffice, notifyListings, notifyCreators, deliverCreatorMail } from "../lib/portal/creator-bridge";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import { syncLedger } from "../lib/business/ledger-sync";
@@ -20,6 +20,7 @@ import { expireQuotes } from "../lib/portal/cases";
 import { isSiteGolfReviewPage, isSiteGolfReviewPhoto, SITE_GOLF_REVIEW_HEADER, serveSiteGolfReviewPhoto } from "../lib/site-reviewed-golf";
 
 interface Env extends AdsEnv, OutreachEnv {
+  CREATOR_OFFICE?: CreatorOfficeService;
   SLACK_WEBHOOK_URL?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** D1 (the commission ledger, lib/referral). Absent until the deploy workflow has created the database. */
