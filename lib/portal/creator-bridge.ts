@@ -17,6 +17,52 @@ export async function office(db:SqlDb, command:Record<string,unknown>){
  if(!response.headers.get("content-type")?.includes("application/json")||response.status===403)throw Error("creator service unavailable");
  return reply(await response.json(),response.status);
 }
+type CreatorKey = {owner:string;seq:number};
+type DirectoryRow = CreatorKey & {email:string;profile:string;name:string};
+
+// This helper is only called after the ops_admin check. Never expose scheduler
+// rows or detail payloads. Resolve missing identities with the operator's role.
+async function verifiedDirectoryPage(db:SqlDb, actor:string, cursor:number) {
+  if (!Number.isSafeInteger(cursor) || cursor<0) return reply({},400);
+  const unavailable=()=>reply({error:"incomplete_directory"},503);
+  async function page<T extends CreatorKey>(role:string):Promise<T[]> {
+    const response=await office(db,{action:"list",actor:role,cursor});
+    if(!response.ok) throw Error("List unavailable");
+    const {rows}=await response.json() as {rows:T[]};
+    if(!Array.isArray(rows)||rows.length>200) throw Error("Invalid page");
+    const seen=new Set<string>();
+    let last=cursor;
+    for(const row of rows) {
+      if(!row.owner||seen.has(row.owner)||!Number.isSafeInteger(row.seq)||row.seq<=last)
+        throw Error("Invalid identity");
+      last=row.seq;
+      seen.add(row.owner);
+    }
+    return rows;
+  }
+  const keys=(rows:CreatorKey[])=>JSON.stringify(rows.map(p=>[p.seq,p.owner]));
+  const valid=(p:DirectoryRow)=>Boolean(p.email&&p.profile);
+  const read=()=>Promise.all([page<DirectoryRow>(actor),page<CreatorKey>("scheduler")]);
+  let [rows,roster]=await read();
+  if(keys(rows)!==keys(roster)) [rows,roster]=await read();
+  if(!rows.every(valid)) return unavailable();
+  if(keys(rows)===keys(roster)) return reply({rows});
+  const byOwner=new Map(rows.map(p=>[p.owner,p]));
+  const ids=new Map(roster.map(p=>[p.owner,p.seq]));
+  if(rows.some(p=>ids.get(p.owner)!==p.seq)) return unavailable();
+  const missing=roster.filter(p=>!byOwner.has(p.owner));
+  if(!missing.length) return unavailable();
+  for(const {owner,seq} of missing) {
+    const response=await office(db,{action:"detail",actor,owner});
+    if(!response.ok) return unavailable();
+    const {person}=await response.json() as {person:DirectoryRow};
+    if(person?.owner!==owner||person.seq!==seq||!valid(person)) return unavailable();
+    byOwner.set(owner,person);
+  }
+  if(keys(await page<CreatorKey>("scheduler"))!==keys(roster)) return unavailable();
+  return reply({rows:roster.map(p=>byOwner.get(p.owner))});
+}
+
 export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:OfferAI}={}){
  try{
  if(r.method!=="POST")return reply({},405);
@@ -58,6 +104,7 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  if(version!==body.version)return reply({},409);
  try{return reply({copy:await offerEnglish(env.AI,source)})}catch{return reply({},502)}
  }
+ if(body.action==="list")return await verifiedDirectoryPage(db,"ops:"+p.userId,Number(body.cursor??0));
  const res=await office(db,{...body,actor:"ops:"+p.userId});
  if(res.ok&&(body.action==='travelSubmit'||body.action==='travelMail')){
    const saved=await res.json() as Confirmation
