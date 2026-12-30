@@ -206,6 +206,55 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "tokyo-golf-rain-snow-refunds": {
+    "tags": [
+      "golf",
+      "tokyo",
+      "fuji"
+    ],
+    "ja": [
+      "雨・雪でゴルフ中止、いくら戻る？"
+    ],
+    "en": [
+      "Golf refunds in bad weather"
+    ],
+    "es": [
+      "Golf con lluvia y reembolsos"
+    ],
+    "fr": [
+      "Golf et intempéries : les remboursements"
+    ],
+    "zh-tw": [
+      "雨雪取消高爾夫能退多少？"
+    ],
+    "ko": [
+      "골프 우천·폭설 취소 환불액"
+    ]
+  },
+  "tokyo-mishima-suica-atami": {
+    "tags": [
+      "travel",
+      "tokyo"
+    ],
+    "ja": [
+      "熱海を越えるとSuicaは使えない？"
+    ],
+    "en": [
+      "Suica beyond Atami"
+    ],
+    "es": [
+      "Suica al pasar Atami"
+    ],
+    "fr": [
+      "Suica au-delà d’Atami"
+    ],
+    "zh-tw": [
+      "經熱海到三島怎麼刷Suica？"
+    ],
+    "ko": [
+      "아타미를 지나 미시마까지 스이카 사용법"
+    ]
+  },
   "nihon-buyo-tokyo-kabuki-dance": {
     "tags": [
       "culture",
@@ -626,6 +675,8 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   if (article.slug === "japan-luggage-forwarding-hotel-to-hotel") preferred.unshift("send-postcard-from-japan");
   if (article.slug === "nihonbashi-tokyo-half-day-itinerary") preferred.unshift("nihon-buyo-tokyo-kabuki-dance");
   if (article.slug === "kyoto-station-to-kiyomizudera-bus") preferred.unshift("kyoto-new-year-closures-2027");
+  if (article.slug === "golf-day-trip-tokyo-cost") preferred.unshift("tokyo-golf-rain-snow-refunds");
+  if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("tokyo-mishima-suica-atami");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);
