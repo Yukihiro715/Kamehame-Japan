@@ -27,7 +27,7 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     const r=await fetch(base+path,{method:body?"POST":"GET",redirect:"error",signal:AbortSignal.timeout(18000),
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
     if(!r.ok)throw Error("Sheets access failed");
-    return r.json() as Promise<{valueRanges?:{values:Grid}[];values?:Grid; sheets?:{properties:{sheetId:number;title:string;gridProperties:{rowCount:number}}}[]}>;
+    return r.json() as Promise<{valueRanges?:{values:Grid}[];values?:Grid; sheets?:{protectedRanges?:{namedRangeId?:string;range?:{startRowIndex?:number;endRowIndex?:number}}[];properties:{sheetId:number;title:string;gridProperties:{rowCount:number}}}[]}>;
   }
   const query=new URLSearchParams();
   for(const range of ranges) query.append("ranges",range);
@@ -45,18 +45,86 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     if(p.gridProperties.rowCount<needed)await call(":batchUpdate",{requests:[{appendDimension:{sheetId:p.sheetId,dimension:"ROWS",length:needed-p.gridProperties.rowCount+500}}]});
   };
   async function match() {
-    const stamp=new Date(now).toISOString();
     const roster=await readCreatorRoster(db);
+    const stamp=new Date(now).toISOString();
     const result:Grid=reconcile(inputs,roster,history,stamp);
-    if(!result.length || Date.now()-now>180000)throw Error("Expired snapshot");
-    // One RAW write. Never edit the source tabs. Clear stale result rows in this same write.
-    const rows=result.slice();
-    while(rows.length<old.length-1)rows.push(Array(9).fill(""));
-    await grow("登録照合",rows.length+1);
-    const range="登録照合!A2:I"+(rows.length+1);
-    await call("/values:batchUpdate",{valueInputOption:"RAW",data:[{range,values:rows}]});
-    const back=(await call("/values/"+encodeURIComponent(range))).values;
-    if(!back||JSON.stringify(back)!==JSON.stringify(result))throw Error("Verify failed");
+    if(!roster.length || !tabs["送信履歴"][1] || result.length!==inputs.length || !result.length)throw Error("Incomplete snapshot");
+    const key=(tab:string,url:string)=>JSON.stringify([tab,url]);
+    const index=new Map<string,number>();
+    const duplicates=new Set<string>();
+    for(const [i,r] of old.entries()){
+      if(!i || !r?.some(Boolean))continue;
+      const k=key(r[3],r[4]);
+      if(index.has(k))duplicates.add(k);
+      index.set(k,i);
+    }
+    const seen=new Set<string>();
+    for(const r of result){
+      const k=key(r[3],r[4]);
+      if(seen.has(k))duplicates.add(k);
+      seen.add(k);
+    }
+    const meta=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)),protectedRanges(range,namedRangeId))");
+    const sheet=meta.sheets?.find(s=>s.properties.title==="登録照合");
+    if(!sheet)throw Error("Missing registry");
+    const blocked=(i:number)=>sheet.protectedRanges?.some(p=>!p.range || p.namedRangeId ||
+      (i>=(p.range.startRowIndex??0) && i<(p.range.endRowIndex??Infinity)));
+    const excluded=new Set<string>();
+    for(const tab of ["残り590","追加開拓1225"]){
+      for(const row of tabs[tab].slice(1)){
+        if(/再送禁止|再試行禁止|自動審査で|結果不明|送信拒否|配信停止済|営業不可|用途限定|送信NG/.test(String(row[12]??"").split("\n")[0]))
+          excluded.add(key(tab,row[4]));
+      }
+    }
+    const edits:{range:string;values:Grid}[]=[];
+    const expected=old.slice();
+    for(const [n,r] of result.entries()){
+      const person=inputs[n], k=key(r[3],r[4]);
+      if(!["残り590","追加開拓1225"].includes(person.tab) || person.state!=="保留" ||
+         person.sent || person.lock || !person.email || !person.profile || duplicates.has(k))continue;
+      const i=index.get(k)??expected.length;
+      if(excluded.has(k) || blocked(i))continue;
+      if(i>=sheet.properties.gridProperties.rowCount)continue;
+      const prev=old[i];
+      if(prev){
+        const owned=/^(管理画面CSV|Worker照合 v1 )/.test(prev[8]||"");
+        if(!owned || !Number.isFinite(Date.parse(prev[0])) || Date.parse(prev[0])>=now || prev[1]!=="一致なし" || prev[2]!=="一致なし" ||
+           JSON.stringify(prev.slice(3,8))!==JSON.stringify(r.slice(3,8)))continue;
+      }
+      const row=r.slice();
+      row[8]="Worker照合 v1 登録"+roster.length+"件 / 候補"+inputs.length+"件 / "+r[8];
+      expected[i]=row;
+      edits.push({range:"登録照合!A"+(i+1)+":I"+(i+1),values:[row]});
+    }
+    if(!edits.length)return;
+    // Re-read source, output and protections before publishing the scoped changes.
+    const check=new URLSearchParams();
+    for(const range of ranges.slice(0,5))check.append("ranges",range);
+    
+    const fresh=(await call("/values:batchGet?"+check)).valueRanges;
+    if(!fresh || fresh.length!==5)throw Error("Missing comparison data");
+    for(let i=0;i<5;i++){
+      const before=tabs[ranges[i].split("!")[0]];
+      const after=fresh[i].values;
+      if(i===4){
+        if(before.length!==after.length || JSON.stringify(before[0])!==JSON.stringify(after[0]))throw Error("Registry changed");
+        for(let j=1;j<before.length;j++){
+          if(expected[j]!==before[j] && JSON.stringify(before[j])!==JSON.stringify(after[j]))throw Error("Registry edit or formula");
+        }
+      }else if(JSON.stringify(before)!==JSON.stringify(after))throw Error("Source edit");
+    }
+    const formula=(await call("/values/"+encodeURIComponent("登録照合!A1:I")+"?valueRenderOption=FORMULA")).values;
+    if(!formula || formula.length!==old.length)throw Error("Registry changed");
+    for(let j=1;j<old.length;j++){
+      if(expected[j]!==old[j] && (formula[j].some(v=>String(v).startsWith("=")) ||
+        JSON.stringify(formula[j])!==JSON.stringify(old[j])))throw Error("Registry formula or change");
+    }
+    const latest=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)),protectedRanges(range,namedRangeId))");
+    if(JSON.stringify(latest.sheets?.find(s=>s.properties.title==="登録照合"))!==JSON.stringify(sheet))throw Error("Protection changed");
+    if(Date.now()-now>180000)throw Error("Expired snapshot");
+    await call("/values:batchUpdate",{valueInputOption:"RAW",data:edits});
+    const back=(await call("/values/"+encodeURIComponent("登録照合!A1:I"))).values;
+    if(!back||JSON.stringify(back)!==JSON.stringify(expected))throw Error("Verify failed");
   }
   async function discover() {
     const minute=new Date(now).getUTCMinutes();
