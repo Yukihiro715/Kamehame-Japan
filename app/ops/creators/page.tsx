@@ -6,8 +6,11 @@ const labels:Record<string,string>={pending:"審査待ち",fix_link:"要修正�
 type Person={seq:number;owner:string;name:string;email:string;platform:string;profile:string;followers:number;residence:string;region:string;language:string;referral:string;campaign:string;experience:string;status:string;note:string;revision:number;created:string;applications:number;posts:number;sent:string|null};
 type Detail={intake?:{answers:string;avatar:string}|null;person:Person;names:Record<string,string>;applications:{listing:string;visit:string;guests:number;message:string;withdrawn:string|null;created:string}[];socials:{provider:string;username:string;followers:number}[];posts:{id:number;listing:string;url:string;posted:string}[];history:{actor:string;created:string;action:string;note:string}[]};
 async function api<T>(action:string,params:object={}):Promise<T>{
- const r=await fetch("/api/creator-office",{method:"POST",headers:{"Content-Type":"application/json","x-kh-portal":"1"},body:JSON.stringify({action,...params})});
+ const read=action==="list"?crypto.randomUUID():null;
+ const url=read?"/api/creator-office?read="+read:"/api/creator-office";
+ const r=await fetch(url,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","x-kh-portal":"1"},body:JSON.stringify({action,...params})});
  if(!r.ok)throw Error(r.status===403?"管理者アカウントで再ログインしてください。":r.status===409?"登録済みの投稿、または審査内容の競合です。詳細を開き直してください。":r.status===400?"入力した日付やSNSのURLを確認してください。":"データを取得できません。再読み込みしてください。");
+ if(read&&r.headers.get("X-Directory-Read")!==read)throw Error("最新の一覧を確認できません。更新してください。");
  return r.json();
 }
 const area=(p:Person)=>p.residence==="resident"?"日本在住・"+p.region:"訪日予定・"+p.region;
@@ -28,7 +31,18 @@ function Directory(){
  async function run(fn:()=>Promise<void>){setBusy(true);setError("");try{await fn()}catch(e){setError(e instanceof Error?e.message:"通信に失敗しました。")}finally{setBusy(false)}}
  async function refresh(){
  let cursor=0;const all:Person[]=[];
- for(;;){const {rows:part}=await api<{rows:Person[]}>("list",{cursor});all.push(...part);if(part.length<200)break;cursor=part[part.length-1].seq}
+ const seen=new Set<string>();
+ for(;;){
+   const {rows:part}=await api<{rows:Person[]}>("list",{cursor});
+   for(const person of part){
+     if(!person.owner||seen.has(person.owner)||!Number.isSafeInteger(person.seq)||person.seq<=cursor)
+       throw Error("登録一覧を再取得してください。");
+     seen.add(person.owner);
+     cursor=person.seq;
+     all.push(person);
+   }
+   if(part.length<200)break;
+ }
  setRows(all.reverse());
  }
  useEffect(()=>{void run(refresh)},[]);
@@ -57,7 +71,7 @@ function Directory(){
  <form key={p.posts} onSubmit={e=>{e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));void run(async()=>{await api("post",{owner:p.owner,...fields});await open(p.owner)})}}>
  <label>案件<select name="listing" required defaultValue=""><option value="">選択してください</option>{Object.entries(detail.names).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><label>投稿日<input type="date" required name="posted"/></label><label>投稿URL<input type="url" required name="url" placeholder="https://" maxLength={700}/></label><button className="primary" disabled={busy}>投稿を記録</button></form></section>
  <section className="panel"><h3>操作履歴（直近100件）</h3>{detail.history.map((a,i)=><article key={i}>{date(a.created)}　{labels[a.action]}　{a.actor}<p>{a.note}</p></article>)}</section></>:
- <><section className="panel"><div className="crbar"><h2>本登録 {rows.length}人</h2><button disabled={busy} onClick={()=>void run(refresh)}>更新</button><button disabled={!list.length||busy} className="primary" onClick={()=>download(list)}>CSV出力（{list.length}人）</button></div>
+ <><section className="panel"><div className="crbar"><h2>本登録 {rows.length}人</h2><button disabled={busy} onClick={()=>void run(refresh)}>更新</button><button disabled={!list.length||busy||!!error} className="primary" onClick={()=>download(list)}>CSV出力（{list.length}人）</button></div>
  <div className="crfilter"><label>名前・メール・SNS URL<input {...input("q")} type="search"/></label><label>居住区分<select {...input("residence")}><option value="">すべて</option><option value="resident">日本在住</option><option value="visitor">訪日予定</option></select></label>
  <label>国・地域<input {...input("region")} placeholder="Taiwan、Tokyo など"/></label><label>投稿言語<input {...input("language")}/></label>
  <label>SNS<select {...input("platform")}><option value="">すべて</option>{Array.from(new Set(rows.map(p=>p.platform))).map(v=><option key={v}>{v}</option>)}</select></label>
