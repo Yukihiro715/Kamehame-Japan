@@ -3,6 +3,7 @@ import type { Article } from "@/lib/articles";
 
 export const labels = {
   "en": {
+    "fukuoka": "Fukuoka",
     "himeji": "Himeji", "power": "Electricity", "post": "Postcards",
     "all": "All articles",
     "latest": "Latest",
@@ -36,6 +37,7 @@ export const labels = {
     "fuji": "Mt. Fuji"
   },
   "ko": {
+    "fukuoka": "후쿠오카",
     "himeji": "히메지", "power": "전기", "post": "엽서",
     "all": "전체 글",
     "latest": "최신순",
@@ -69,6 +71,7 @@ export const labels = {
     "fuji": "후지산"
   },
   "ja": {
+    "fukuoka": "福岡",
     "himeji": "姫路", "power": "電源", "post": "郵便",
     "all": "すべて",
     "latest": "新着",
@@ -102,6 +105,7 @@ export const labels = {
     "fuji": "富士山"
   },
   "es": {
+    "fukuoka": "Fukuoka",
     "himeji": "Himeji", "power": "Electricidad", "post": "Postales",
     "all": "Todos",
     "latest": "Novedades",
@@ -135,6 +139,7 @@ export const labels = {
     "fuji": "Monte Fuji"
   },
   "fr": {
+    "fukuoka": "Fukuoka",
     "himeji": "Himeji", "power": "Électricité", "post": "Cartes postales",
     "all": "Tous",
     "latest": "Nouveautés",
@@ -168,6 +173,7 @@ export const labels = {
     "fuji": "Mont Fuji"
   },
   "zh-tw": {
+    "fukuoka": "福岡",
     "himeji": "姬路", "power": "用電", "post": "明信片",
     "all": "全部文章",
     "latest": "最新文章",
@@ -202,10 +208,59 @@ export const labels = {
   }
 };
 type Topic = "crafts"|"food"|"culture"|"sports"|"travel"|"golf";
-type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail"|"himeji"|"power"|"post";
+type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail"|"himeji"|"power"|"post"|"fukuoka";
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "tokyo-station-souvenir-sweets": {
+    "tags": [
+      "food",
+      "tokyo"
+    ],
+    "ja": [
+      "東京駅のおみやげ人気TOP5"
+    ],
+    "en": [
+      "Tokyo Station’s top 5 sweets"
+    ],
+    "es": [
+      "5 dulces de la estación de Tokio"
+    ],
+    "fr": [
+      "5 douceurs de la gare de Tokyo"
+    ],
+    "zh-tw": [
+      "東京車站伴手禮前五名"
+    ],
+    "ko": [
+      "도쿄역 과자 TOP 5"
+    ]
+  },
+  "fukuoka-airport-international-to-hakata": {
+    "tags": [
+      "travel",
+      "fukuoka",
+      "rail"
+    ],
+    "ja": [
+      "福岡空港から博多へ、5番乗り場"
+    ],
+    "en": [
+      "Fukuoka to Hakata via stop 5"
+    ],
+    "es": [
+      "Fukuoka a Hakata, parada 5"
+    ],
+    "fr": [
+      "Fukuoka–Hakata, arrêt 5"
+    ],
+    "zh-tw": [
+      "福岡機場到博多，5號站牌"
+    ],
+    "ko": [
+      "후쿠오카에서 하카타로, 5번"
+    ]
+  },
   "tokyo-golf-rain-snow-refunds": {
     "tags": [
       "golf",
@@ -677,6 +732,8 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   if (article.slug === "kyoto-station-to-kiyomizudera-bus") preferred.unshift("kyoto-new-year-closures-2027");
   if (article.slug === "golf-day-trip-tokyo-cost") preferred.unshift("tokyo-golf-rain-snow-refunds");
   if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("tokyo-mishima-suica-atami");
+  if (article.slug === "incense-making-workshop-tokyo") preferred.unshift("tokyo-station-souvenir-sweets");
+  if (article.slug === "haneda-airport-wrong-terminal") preferred.unshift("fukuoka-airport-international-to-hakata");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);
