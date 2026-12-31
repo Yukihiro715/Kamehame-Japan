@@ -1,0 +1,11 @@
+/* Leave browser validation in charge of focus and the localized message.
+   Keep all remaining invalid fields visible after the first attempt. */
+:is(.golf-form, .gb-form) :is(input, select, textarea) {
+  scroll-margin-block: 7rem;
+}
+
+:is(.golf-form, .gb-form)[data-show-invalid] :is(input, select, textarea):invalid {
+  outline: 2px solid #b3261e;
+  outline-offset: 2px;
+  background-color: #fff4e8;
+}

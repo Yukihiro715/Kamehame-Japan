@@ -1,6 +1,7 @@
 import { acceptedExplicitly } from "./consent";
 
-type GolfStep = "date_selected" | "form_started" | "form_error" | "request_received";
+type GolfFailure = "invalid_email" | "invalid_name" | "invalid_date" | "invalid_phone" | "invalid_level" | "invalid_clubs" | "invalid_other" | "submit_rejected" | "submit_unavailable" | "submit_interrupted";
+type GolfStep = GolfFailure | "date_selected" | "form_started" | "form_error" | "request_received";
 type GolfProduct = "mt-fuji-golf-day" | "golf-bus" | "group-golf";
 type GoogleTag = (command: "event", name: string, params: Record<string, string>) => void;
 
@@ -20,4 +21,26 @@ export function golfStep(product: GolfProduct, step: GolfStep, requestId?: strin
   } catch {
     // A blocked analytics tag must never interrupt an enquiry.
   }
+}
+
+/** Keep the aggregate event for historical comparisons. GA4 also reports the
+ * fixed reason as an event name, without collecting field values or API text. */
+export function golfFailure(product: GolfProduct, reason: GolfFailure) {
+  golfStep(product, "form_error");
+  golfStep(product, reason);
+}
+
+export function golfInvalid(product: GolfProduct, form: HTMLFormElement, target: EventTarget) {
+  // One native submit attempt can dispatch an invalid event for every missing field.
+  const first = form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:invalid, select:invalid, textarea:invalid");
+  if (!first || first !== target) return;
+  form.dataset.showInvalid = "true";
+  const name = first.name;
+  if (first.type === "email") golfFailure(product, "invalid_email");
+  else if (first.type === "tel") golfFailure(product, "invalid_phone");
+  else if (name === "date") golfFailure(product, "invalid_date");
+  else if (name === "level") golfFailure(product, "invalid_level");
+  else if (name === "name") golfFailure(product, "invalid_name");
+  else if (name.startsWith("rental-")) golfFailure(product, "invalid_clubs");
+  else golfFailure(product, "invalid_other");
 }
