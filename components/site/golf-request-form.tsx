@@ -161,7 +161,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, request_id: requestId.current.id, attribution: await collectAttribution().catch(() => undefined) }) });
-      const json = (await res.json()) as { ok: boolean; recovery?: string };
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; recovery?: string };
       if (!res.ok || !json.ok) {
         golfFailure("mt-fuji-golf-day", res.status >= 500 ? "submit_unavailable" : "submit_rejected");
         setStatus("failed");
