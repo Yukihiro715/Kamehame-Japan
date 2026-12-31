@@ -239,8 +239,7 @@ const entries: Record<string,Entry> = {
   "fukuoka-airport-international-to-hakata": {
     "tags": [
       "travel",
-      "fukuoka",
-      "rail"
+      "fukuoka"
     ],
     "ja": [
       "福岡空港から博多へ、5番乗り場"
