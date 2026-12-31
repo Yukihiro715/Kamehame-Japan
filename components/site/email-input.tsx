@@ -33,7 +33,7 @@ function suggestionsFor(value: string, lang: Lang): string[] {
     .map((d) => `${local}@${d}`);
 }
 
-export function EmailInput({ lang, name = "email", required, maxLength = 200, initial = "", onValue }: { lang: Lang; name?: string; required?: boolean; maxLength?: number; initial?: string; onValue?: (email: string) => void }) {
+export function EmailInput({ golf = false, lang, name = "email", required, maxLength = 200, initial = "", onValue }: { golf?: boolean; lang: Lang; name?: string; required?: boolean; maxLength?: number; initial?: string; onValue?: (email: string) => void }) {
   const [value, setValue] = useState(initial);
   const suggestion = suggestedEmail(value);
   const update = (v: string) => { setValue(v); onValue?.(v); };
@@ -49,11 +49,17 @@ export function EmailInput({ lang, name = "email", required, maxLength = 200, in
   return (
     <div className="email-field">
       <input
-        ref={input} name={name} type="email" required={required} maxLength={maxLength}
+        ref={input} name={name} type="email" pattern={golf ? String.raw`.+@.+\..+` : undefined} required={required} maxLength={maxLength}
         autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next"
         value={value}
         aria-controls={items.length ? listId : undefined} aria-expanded={items.length > 0}
-        onChange={(e) => { update(e.target.value); setOpen(true); setActive(-1); }}
+        onChange={(e) => {
+          const typed = e.target.value;
+          // Full-width punctuation is common with mobile CJK keyboards.
+          update(golf ? typed.replace(/＠/g, "@").replace(/[。．]/g, ".").trim() : typed);
+          setOpen(true);
+          setActive(-1);
+        }}
         onBlur={() => { if (tapping.current === null) setOpen(false); }}
         onKeyDown={(e) => {
           if (!items.length) return;

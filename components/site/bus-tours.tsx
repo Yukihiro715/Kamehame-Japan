@@ -1,7 +1,8 @@
 "use client";
 import { golfHref, golfPlans } from "@/lib/golf-plans";
 
-import { golfStep } from "@/lib/golf-funnel";
+import "./golf-validation.css";
+import { golfFailure, golfInvalid, golfStep } from "@/lib/golf-funnel";
 
 import { useOverlayHistory } from "./use-overlay-history";
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
@@ -321,7 +322,7 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
       const r = await fetch("/api/golfpaq/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({...payload, attribution: await collectAttribution().catch(() => undefined)}) });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; recovery?: string; duplicate?: boolean; error?: string };
       if (!r.ok || !j.ok) {
-        golfStep("golf-bus", "form_error");
+        golfFailure("golf-bus", r.status >= 500 ? "submit_unavailable" : "submit_rejected");
         setError(C.errors[j.error ?? ""] ?? C.errors.default);
         setStatus("idle");
         return;
@@ -339,7 +340,7 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
       // The live GTM container uses this shared event for GA4 and the Meta Lead pixel.
       track("enquiry_sent", event);
     } catch {
-      golfStep("golf-bus", "form_error");
+      golfFailure("golf-bus", "submit_interrupted");
       setError(C.errors.default);
       setStatus("idle");
     }
@@ -364,11 +365,7 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
         started.current = true;
         golfStep("golf-bus", "form_started");
       }}
-      onInvalidCapture={(e) => {
-        if (e.target === e.currentTarget.querySelector("input:invalid, select:invalid, textarea:invalid")) {
-          golfStep("golf-bus", "form_error");
-        }
-      }}>
+      onInvalidCapture={(e) => golfInvalid("golf-bus", e.currentTarget, e.target)}>
       <button type="button" className="gb-btn gb-btn-ghost gb-btn-small gb-back" onClick={onBack}><ChevronLeft size={16} /> {C.back}</button>
       <h3>{C.formH}</h3>
       <p className="gb-chosen"><b>{courseName(tour, lang)}</b> · {dateLabel(tour.date, lang)} · {areaOf(tour.departure.area, C)}{viaOf(tour.departure.via, C)}{tour.departure.time ? ` · ${C.departs} ${tour.departure.time}` : ""}</p>
@@ -385,7 +382,7 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
               <div className="gb-golfer-head"><b>{C.golferN.replace("{n}", String(i + 1))}</b>{i === 0 && <span className="gb-tag">{C.golferLead}</span>}</div>
               <div className="gb-golfer-fields">
                 <label className="gb-golfer-name"><span>{C.golferName}</span>{i === 0
-                  ? <input required name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" />
+                  ? <input required name="name" pattern={String.raw`.*\S.*`} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" />
                   : <input name={`golfer_${i}_name`} value={g.name} onChange={(e) => setGolfer(i, { name: e.target.value })} maxLength={80} />}</label>
                 <label className="gb-check"><input type="checkbox" name={`golfer_${i}_clubs`} checked={g.clubs} onChange={(e) => setGolfer(i, { clubs: e.target.checked })} /> <span>{C.golferClubs}</span></label>
                 {g.clubs && <label className="gb-golfer-hand"><span>{C.golferHand}</span><select name={`golfer_${i}_hand`} value={g.hand} onChange={(e) => setGolfer(i, { hand: e.target.value === "left" ? "left" : "right" })}><option value="right">{C.handRight}</option><option value="left">{C.handLeft}</option></select></label>}
@@ -406,7 +403,7 @@ export function Enquiry({ tour, initialPeople, lang, C, onBack }: { tour: Public
       </dl>
       <p className="gb-small">{C.includesLine}. {C.howAvailability}</p>
       <div className="gb-fields">
-        <label><span>{C.email}</span><EmailInput required lang={lang} onValue={setEmail} /></label>
+        <label><span>{C.email}</span><EmailInput golf required lang={lang} onValue={setEmail} /></label>
         <div className="gb-phone" role="group" aria-label={C.phone}>
           <span>{C.phone}</span>
           <WhatsAppInput lang={lang} name="phone" ariaLabel={C.phone} />
