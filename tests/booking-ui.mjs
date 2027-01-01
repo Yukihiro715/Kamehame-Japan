@@ -9,6 +9,11 @@ const bundle = await build({
     resolveDir: process.cwd(),
     loader: "jsx",
     contents: `
+      import { Choices, TeaExamples, localTea, publicChoices } from "./components/site/experience-choices";
+      import { BookingFacts } from "./components/site/experience-facts";
+      import { teaOptions, geiko, privateRoom } from "./lib/kyoto-tea";
+      import { experienceFacts } from "./lib/experience-seo";
+      import { kyotoFacts } from "./lib/kyoto-planning";
       import {VenueRequest} from "./components/site/venue-request";
       import { createRoot } from "react-dom/client";
       import { BookingProvider } from "./components/site/booking-context";
@@ -35,7 +40,19 @@ const bundle = await build({
         perPersonYen: 33700, departure: { area: "Shinjuku" } };
       const photos = Array.from({ length: 15 }, (_, i) => ({ img: "/photo-" + i, alt: "Image " + i }));
       const root = createRoot(document.getElementById("root"));
-      if(location.pathname === "/venue"){
+      if (location.pathname === "/kyoto-planning") {
+        const local = publicChoices(lang, []), en = publicChoices("en", []);
+        const items = teaOptions.map(slug => localTea(local.find(e => e.slug === slug) ?? en.find(e => e.slug === slug), lang));
+        const x = local.find(e => e.slug === (location.search === "?dinner" ? geiko : privateRoom));
+        const facts = kyotoFacts(x, lang, experienceFacts(x, lang), "detail");
+        root.render(<main className="subpage detail-page xp xp2 tea-guide">
+          <div className="tea-body">
+            <TeaExamples items={items} lang={lang} />
+            <Choices items={items} lang={lang} />
+            <div className="xp-main"><BookingFacts lang={lang} facts={facts}/></div>
+          </div>
+        </main>);
+      } else if(location.pathname === "/venue"){
         const terms={version:1,deadline:"manual",slots:[],closures:[],fees:[],rates:[{name:"Adult",kind:"fixed",unit:"person",amount:"5000",ageMin:"13"},{name:"Child",kind:"free",ageMax:"12",unit:"person"}],extras:[{name:"Bus",kind:"fixed",amount:"500",unit:"group",required:"yes"},{name:"Tea",kind:"fixed",amount:"300",unit:"person",required:"no"}]}
         root.render(<form className="enquiry-form"><VenueRequest terms={terms} lang={lang} min={1} max={6}/></form>)
       }else if (location.pathname === "/golf") {
@@ -378,9 +395,64 @@ async function checkGeikoPolicy(browser, width, lang) {
   } finally { await page.close(); }
 }
 
+async function checkKyotoPlanning(browser, width, lang) {
+  const mobile = width < 700;
+  const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: mobile, isMobile: mobile });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.setDefaultTimeout(8000);
+  try {
+    await page.route("**/*", route => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/kyoto-planning") return route.fulfill({ contentType: "text/html", body:
+        `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}</style><div id="root"></div></html>` });
+      if (/^\/images\/tea-kyoto-[\w-]+\.jpg$/.test(path)) return route.fulfill({path: "public" + path});
+      return route.fulfill({status:404});
+    });
+    await page.goto("https://booking.invalid/kyoto-planning" + (width === 320 ? "" : "?dinner"));
+    await page.addStyleTag({content:globalCSS+asset(".css")});
+    await page.addScriptTag({content:asset(".js")});
+    await page.locator("#booking-facts").waitFor();
+    const cards = page.locator(".choice-grid article");
+    assert.equal(await cards.count(), 4);
+    assert.ok((await page.locator("#booking-facts").innerText()).includes(width === 320 ? "24" : "17:00"));
+    assert.ok((await cards.nth(1).innerText()).includes("11:00"));
+    const links = page.locator(".tea-examples a, a.choice-action");
+    assert.equal(await links.count(), 7);
+    const mixed = !["en","ko"].includes(lang);
+    for (let i = 0; i < 7; i++) {
+      const link = links.nth(i);
+      const url = new URL(await link.getAttribute("href"), page.url());
+      const expected = mixed && ![0,3].includes(i) ? "en" : lang;
+      assert.equal(await link.getAttribute("hreflang"), expected);
+      assert.ok(url.pathname.startsWith("/"+expected+"/kyoto/"));
+      if (i < 3) assert.equal(url.searchParams.get("guests"), ["2","8","12"][i]);
+      if (expected !== lang) assert.ok((await link.innerText()).includes("("));
+    }
+    await page.locator(".tea-examples img, .choice-grid img").evaluateAll(images =>
+      Promise.all(images.map(img => { img.loading = "eager"; return img.decode(); })));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang+" planning fits "+width);
+    assert.deepEqual(errors, []);
+    await page.screenshot({path:`test-results/booking/kyoto-${browser.browserType().name()}-${width}-${lang}.png`,fullPage:true});
+    // Observe the selected destination without leaving the isolated fixture.
+    await page.evaluate(() => document.addEventListener("click", e => {
+      const a = e.target.closest("a");
+      if (a) { e.preventDefault(); document.body.dataset.selected = a.getAttribute("href"); }
+    }));
+    for (const i of [0,1,2,4]) {
+      const link = links.nth(i);
+      if (mobile) await link.tap(); else await link.click();
+      assert.equal(await page.locator("body").getAttribute("data-selected"), await link.getAttribute("href"));
+    }
+  } finally { await page.close(); }
+}
+
 for (const engine of [webkit, chromium]) {
   const browser = await engine.launch();
   try {
+    for (const [width, lang] of [[320,"ja"],[320,"es"],[390,"ko"],[390,"zh-tw"],[390,"en"],[1380,"fr"],[1380,"en"]]) {
+      await checkKyotoPlanning(browser, width, lang);
+    }
     for (const width of [390,1380]) {
       for (const lang of ["en","ja","ko","es","fr","zh-tw"]) await checkGeikoPolicy(browser,width,lang);
     }
