@@ -212,6 +212,55 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+  "kyoto-vegetarian-geisha-dinner": {
+    "tags": [
+      "culture",
+      "kyoto"
+    ],
+    "ja": [
+      "舞妓との夕食、菜食でも大丈夫？"
+    ],
+    "en": [
+      "Vegetarian geisha dinner in Kyoto"
+    ],
+    "es": [
+      "Cena vegetariana con geisha"
+    ],
+    "fr": [
+      "Dîner végétarien avec une geisha"
+    ],
+    "zh-tw": [
+      "京都舞妓晚宴可以吃素嗎？"
+    ],
+    "ko": [
+      "교토 마이코와 채식 저녁 식사"
+    ]
+  },
+  "suica-refund-osaka": {
+    "tags": [
+      "travel",
+      "tokyo",
+      "osaka"
+    ],
+    "ja": [
+      "Suicaは大阪で返せる？"
+    ],
+    "en": [
+      "Suica refunds in Osaka?"
+    ],
+    "es": [
+      "¿Devolver la Suica en Osaka?"
+    ],
+    "fr": [
+      "Rendre sa Suica à Osaka ?"
+    ],
+    "zh-tw": [
+      "大阪可以退 Suica 嗎？"
+    ],
+    "ko": [
+      "오사카에서 스이카 환불 가능할까?"
+    ]
+  },
   "tokyo-station-souvenir-sweets": {
     "tags": [
       "food",
@@ -733,6 +782,8 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("tokyo-mishima-suica-atami");
   if (article.slug === "incense-making-workshop-tokyo") preferred.unshift("tokyo-station-souvenir-sweets");
   if (article.slug === "haneda-airport-wrong-terminal") preferred.unshift("fukuoka-airport-international-to-hakata");
+  if (article.slug === "kyoto-geisha-dinner-with-kids") preferred.unshift("kyoto-vegetarian-geisha-dinner");
+  if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("suica-refund-osaka");
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);
