@@ -19,7 +19,8 @@ const bundle = await build({
       import { BookingProvider } from "./components/site/booking-context";
       import { GolfOptions } from "./components/site/golf-options";
       import { GolfRequestForm } from "./components/site/golf-request-form";
-      import { experienceBySlug } from "./lib/catalog";
+      import { activityFacts, plannedActivity } from "./lib/activity-planning";
+      import { experienceBySlug, catalogFor } from "./lib/catalog";
       import { CancellationTable } from "./components/site/cancellation-table";
       import { GEIKO_CANCELLATION_COPY } from "./lib/geiko-cancellation";
       import { t } from "./lib/i18n";
@@ -40,7 +41,17 @@ const bundle = await build({
         perPersonYen: 33700, departure: { area: "Shinjuku" } };
       const photos = Array.from({ length: 15 }, (_, i) => ({ img: "/photo-" + i, alt: "Image " + i }));
       const root = createRoot(document.getElementById("root"));
-      if (location.pathname === "/kyoto-planning") {
+      if (location.pathname === "/activity-planning") {
+        const guide = location.search.slice(1);
+        const items = catalogFor(lang).experiences.filter(e => plannedActivity(e) === guide).slice(0,2);
+        const x = items[0], facts = activityFacts(x,lang,experienceFacts(x,lang),"detail");
+        root.render(<main className="subpage detail-page xp xp2 tea-guide">
+          <div className="tea-body">
+            {guide !== "golf" && <Choices items={items} lang={lang} guide={guide}/>}
+            <div className="xp-main"><BookingFacts lang={lang} facts={facts}/></div>
+          </div>
+        </main>);
+      } else if (location.pathname === "/kyoto-planning") {
         const local = publicChoices(lang, []), en = publicChoices("en", []);
         const items = teaOptions.map(slug => localTea(local.find(e => e.slug === slug) ?? en.find(e => e.slug === slug), lang));
         const x = local.find(e => e.slug === (location.search === "?dinner" ? geiko : privateRoom));
@@ -404,9 +415,9 @@ async function checkKyotoPlanning(browser, width, lang) {
   try {
     await page.route("**/*", route => {
       const path = new URL(route.request().url()).pathname;
-      if (path === "/kyoto-planning") return route.fulfill({ contentType: "text/html", body:
+      if (path === "/kyoto-planning" || path === "/activity-planning") return route.fulfill({ contentType: "text/html", body:
         `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}</style><div id="root"></div></html>` });
-      if (/^\/images\/tea-kyoto-[\w-]+\.jpg$/.test(path)) return route.fulfill({path: "public" + path});
+      if (/^\/images\/[\w-]+\.(jpg|webp|png)$/.test(path)) return route.fulfill({path: "public" + path});
       return route.fulfill({status:404});
     });
     await page.goto("https://booking.invalid/kyoto-planning" + (width === 320 ? "" : "?dinner"));
@@ -443,6 +454,26 @@ async function checkKyotoPlanning(browser, width, lang) {
       const link = links.nth(i);
       if (mobile) await link.tap(); else await link.click();
       assert.equal(await page.locator("body").getAttribute("data-selected"), await link.getAttribute("href"));
+    }
+    for (const guide of ["ramen","kendo","golf"]) {
+      const label = [guide, lang, width].join(" ");
+      await page.goto("https://booking.invalid/activity-planning?" + guide);
+      await page.addStyleTag({content:globalCSS+asset(".css")});
+      await page.addScriptTag({content:asset(".js")});
+      const facts = page.locator("#booking-facts");
+      await facts.waitFor();
+      assert.ok((await facts.innerText()).includes("¥"),label);
+      const activityLinks = page.locator("a.choice-action");
+      assert.equal(await activityLinks.count(), guide==="golf" ? 0 : 2, label);
+      for (const link of await activityLinks.all()) {
+        assert.equal(await link.getAttribute("hreflang"),lang,label);
+        assert.ok((await link.getAttribute("href")).startsWith("/"+lang+"/"),label);
+      }
+      await page.locator(".choice-grid img").evaluateAll(images =>
+        Promise.all(images.map(img => { img.loading = "eager"; return img.decode(); })));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),label);
+      assert.deepEqual(errors, []);
+      await page.screenshot({path:`test-results/booking/${guide}-${browser.browserType().name()}-${width}-${lang}.png`,fullPage:true});
     }
   } finally { await page.close(); }
 }

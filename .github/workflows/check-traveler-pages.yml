@@ -44,3 +44,25 @@ jobs:
         if: always()
       - run: npm run lint
         if: always()
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check sitemap and build
+        env:
+          GOLFPAQ_LIVE: "true"
+          READY_STATE_KV_ID: "00000000000000000000000000000kv1"
+        run: npm run build
+      - run: node --test tests/*.test.mjs
+        if: always()
+      - run: npm run lint
+        if: always()
