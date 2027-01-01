@@ -4,6 +4,11 @@ export { REVIEWS_PUBLISHED, reviewDate, sampleReviewsFor, featuredReviews } from
 export type { Review, Aggregate } from "@/lib/reviews";
 
 const DIRECT_REVIEWS: Review[] = [
+  {
+    id: "maryury-kyoto-garden-2026-12", experience: "kyoto-garden-teahouse-tea-ceremony", rating: 5,
+    author: "Maryury", country: "", source: "direct", verified: true, date: "2026-12-31",
+    body: "So beutiful",
+  },
   // Direct submission matched to the completed 26 Dec North Shore shared-bus booking.
   // Original English preserved; first name only; course-only consented photo.
   {
