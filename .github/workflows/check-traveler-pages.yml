@@ -1,0 +1,46 @@
+name: Check traveler pages
+on:
+  pull_request:
+    paths:
+      - 'lib/search-snippets.json'
+      - 'lib/catalog-copy/**'
+      - 'scripts/sitemap*.mjs'
+      - 'scripts/generate-sitemap.mjs'
+      - '.github/workflows/check-traveler-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check public HTML before scripts execute
+        run: node scripts/check-public-traveler-html.mjs
+      - run: npm ci
+      - name: Check sitemap and build
+        env:
+          GOLFPAQ_LIVE: "true"
+          READY_STATE_KV_ID: "00000000000000000000000000000kv1"
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sitemap-check
+          path: |
+            scripts/sitemap-dates.json
+            public/sitemap.xml
+          retention-days: 3
+      - run: npx tsc --noEmit -p .
+        if: always()
+      - run: node --test tests/*.test.mjs
+        if: always()
+      - run: npm run lint
+        if: always()
