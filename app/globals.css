@@ -2767,3 +2767,8 @@ body[data-kh-modal] .sticky-request { display:none; }
   .gl-feature li { font-size:14px; }
   .gl-story-link { width:100%; }
 }
+
+/* Keep both sides of the January 1 comparison diagrams visible on narrow screens. */
+@media (max-width: 500px) {
+  .detail-gallery.single .gallery-main:is([src*="/images/jan01-00-"], [src*="/images/jan01-10-"]) { height: auto; }
+}
