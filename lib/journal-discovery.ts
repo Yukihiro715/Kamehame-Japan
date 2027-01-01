@@ -784,6 +784,7 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   if (article.slug === "haneda-airport-wrong-terminal") preferred.unshift("fukuoka-airport-international-to-hakata");
   if (article.slug === "kyoto-geisha-dinner-with-kids") preferred.unshift("kyoto-vegetarian-geisha-dinner");
   if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("suica-refund-osaka");
+  if (article.slug === "kyoto-vegetarian-geisha-dinner" && !list.some(a => a.slug === "booking-a-maiko-evening")) preferred[2] = "geiko-vs-maiko-kyoto";
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);
