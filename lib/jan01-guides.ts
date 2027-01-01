@@ -58,7 +58,12 @@ export const JAN01: Article[] = [
               ]
             ]
           },
-          "[京都の貸切お座敷で、希望日の空きと食事の対応を問い合わせる](https://kamehame-japan.com/ja/kyoto/evening-with-geiko/)",
+          {
+            type: "link",
+            text: "",
+            label: "京都の貸切お座敷で、希望日の空きと食事の対応を問い合わせる",
+            href: "https://kamehame-japan.com/ja/kyoto/evening-with-geiko/"
+          },
           "2027年1月1日確認。対象はこの貸切プランの4メニューです。右列は個別に確認するための質問で、すべての組み合わせに対応できるという意味ではありません。",
           "和牛セットは、サラダ、ステーキ、ご飯が最初にまとめて出ます。懐石を頼んだ人とは食べ終わる時間がずれることがあります。同行者と相談するときは、料理の内容に加えて、どんなペースで食事を楽しみたいかも話しておくと選びやすくなります。",
           {
@@ -166,7 +171,12 @@ export const JAN01: Article[] = [
               ]
             ]
           },
-          "[Ask about availability and meal options for your preferred date at a private dinner in Kyoto](https://kamehame-japan.com/en/kyoto/evening-with-geiko/)",
+          {
+            type: "link",
+            text: "",
+            label: "Ask about availability and meal options for your preferred date at a private dinner in Kyoto",
+            href: "https://kamehame-japan.com/en/kyoto/evening-with-geiko/"
+          },
           "Checked January 1, 2027. This table covers the four menus for this private experience. The right column lists questions to discuss individually. Availability of every combination is not guaranteed.",
           "With the wagyu set, the salad, steak and rice all arrive at the start. You may finish at a different time from guests having kaiseki. When deciding together, talk about the pace you’d like as well as the food.",
           {
@@ -274,7 +284,12 @@ export const JAN01: Article[] = [
               ]
             ]
           },
-          "[Consultar la disponibilidad y las opciones de menú para tu fecha en una cena privada en Kioto](https://kamehame-japan.com/es/kyoto/evening-with-geiko/)",
+          {
+            type: "link",
+            text: "",
+            label: "Consultar la disponibilidad y las opciones de menú para tu fecha en una cena privada en Kioto",
+            href: "https://kamehame-japan.com/es/kyoto/evening-with-geiko/"
+          },
           "Comprobado el 1 de enero de 2027. La tabla recoge los cuatro menús de esta experiencia privada. La última columna indica qué consultar en cada caso. No se garantizan todas las combinaciones.",
           "En el menú de wagyu sirven juntos la ensalada, el bistec y el arroz al principio. Puede que termines a una hora distinta de quienes pidan kaiseki. Para elegir en grupo, hablad tanto de los platos como del ritmo al que queréis cenar.",
           {
@@ -382,7 +397,12 @@ export const JAN01: Article[] = [
               ]
             ]
           },
-          "[Vérifier les disponibilités et les possibilités de menu à la date souhaitée pour un dîner privé à Kyoto](https://kamehame-japan.com/fr/kyoto/evening-with-geiko/)",
+          {
+            type: "link",
+            text: "",
+            label: "Vérifier les disponibilités et les possibilités de menu à la date souhaitée pour un dîner privé à Kyoto",
+            href: "https://kamehame-japan.com/fr/kyoto/evening-with-geiko/"
+          },
           "Vérifié le 1er janvier 2027. Ce tableau porte sur les quatre menus de cette soirée privée. La dernière colonne indique les questions à poser au cas par cas. Toutes les combinaisons ne sont pas garanties.",
           "Avec le menu wagyu, la salade, le steak et le riz sont servis ensemble dès le début. Vous risquez de finir à un autre moment que les convives qui ont choisi le kaiseki. Pour vous décider ensemble, parlez aussi du rythme auquel vous aimeriez dîner.",
           {
@@ -490,7 +510,12 @@ export const JAN01: Article[] = [
               ]
             ]
           },
-          "[查詢京都包場座敷宴席的指定日期空位與餐點安排](https://kamehame-japan.com/zh-tw/kyoto/evening-with-geiko/)",
+          {
+            type: "link",
+            text: "",
+            label: "查詢京都包場座敷宴席的指定日期空位與餐點安排",
+            href: "https://kamehame-japan.com/zh-tw/kyoto/evening-with-geiko/"
+          },
           "2027 年 1 月 1 日確認。表格僅涵蓋本包場方案的四種餐點。右欄列出須個別確認的問題，無法保證每種搭配都能安排。",
           "和牛套餐的沙拉、牛排和白飯一開始就會一起上桌，吃完的時間可能和選懷石料理的人不同。和同行親友討論時，除了想吃什麼，也聊聊希望用什麼步調享用晚餐，會更好選擇。",
           {
@@ -598,7 +623,12 @@ export const JAN01: Article[] = [
               ]
             ]
           },
-          "[교토 단독 오자시키 희망 날짜의 예약 가능 여부와 식사 문의하기](https://kamehame-japan.com/ko/kyoto/evening-with-geiko/)",
+          {
+            type: "link",
+            text: "",
+            label: "교토 단독 오자시키 희망 날짜의 예약 가능 여부와 식사 문의하기",
+            href: "https://kamehame-japan.com/ko/kyoto/evening-with-geiko/"
+          },
           "2027년 1월 1일 확인했습니다. 이 단독 상품의 네 가지 메뉴만 다룹니다. 오른쪽 열은 개별적으로 확인할 사항이며 모든 조합이 가능하다는 뜻은 아닙니다.",
           "와규 세트는 샐러드와 스테이크, 밥이 처음에 한꺼번에 나옵니다. 가이세키를 주문한 일행과 식사를 마치는 시간이 달라질 수 있습니다. 메뉴와 함께 어떤 속도로 식사를 즐기고 싶은지도 이야기해 보세요.",
           {
