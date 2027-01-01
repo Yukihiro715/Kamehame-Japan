@@ -83,6 +83,10 @@
     "hash": "0bf652c38991",
     "lastmod": "2026-11-26"
   },
+  "/en/incense/": {
+    "hash": "4907833fa062",
+    "lastmod": "2027-01-01"
+  },
   "/en/journal/": {
     "hash": "4954ccf587d7",
     "lastmod": "2026-09-17"
@@ -308,7 +312,7 @@
     "lastmod": "2027-01-01"
   },
   "/en/kendo-experiences/": {
-    "hash": "f113da59d0fc",
+    "hash": "c17cdebbfdfd",
     "lastmod": "2027-01-01"
   },
   "/en/kendo/": {
@@ -320,7 +324,7 @@
     "lastmod": "2026-11-26"
   },
   "/en/kyoto-private-tea/": {
-    "hash": "d1062df55c68",
+    "hash": "7af556c7171f",
     "lastmod": "2027-01-01"
   },
   "/en/kyoto/": {
@@ -424,7 +428,7 @@
     "lastmod": "2026-11-29"
   },
   "/en/ramen-making-classes/": {
-    "hash": "167f0355e97d",
+    "hash": "3b838d41178d",
     "lastmod": "2027-01-01"
   },
   "/en/ramen/": {
@@ -640,16 +644,20 @@
     "lastmod": "2026-11-29"
   },
   "/es/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "eacaaff323f0",
+    "hash": "ebdce7086b94",
     "lastmod": "2027-01-01"
   },
   "/es/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "c9a350fda066",
+    "hash": "64cb4e406d3e",
     "lastmod": "2027-01-01"
   },
   "/es/idol/": {
     "hash": "23f07dda7b48",
     "lastmod": "2026-11-26"
+  },
+  "/es/incense/": {
+    "hash": "f91316c8c998",
+    "lastmod": "2027-01-01"
   },
   "/es/journal/": {
     "hash": "4954ccf587d7",
@@ -864,7 +872,7 @@
     "lastmod": "2027-01-01"
   },
   "/es/kendo-experiences/": {
-    "hash": "f113da59d0fc",
+    "hash": "c17cdebbfdfd",
     "lastmod": "2027-01-01"
   },
   "/es/kendo/": {
@@ -876,7 +884,7 @@
     "lastmod": "2026-11-26"
   },
   "/es/kyoto-private-tea/": {
-    "hash": "d1062df55c68",
+    "hash": "7af556c7171f",
     "lastmod": "2027-01-01"
   },
   "/es/kyoto/": {
@@ -912,7 +920,7 @@
     "lastmod": "2027-01-01"
   },
   "/es/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "505ce41e1221",
+    "hash": "7bf5f0d1720e",
     "lastmod": "2027-01-01"
   },
   "/es/matsuyama/": {
@@ -968,7 +976,7 @@
     "lastmod": "2026-11-29"
   },
   "/es/ramen-making-classes/": {
-    "hash": "167f0355e97d",
+    "hash": "3b838d41178d",
     "lastmod": "2027-01-01"
   },
   "/es/ramen/": {
@@ -1108,19 +1116,19 @@
     "lastmod": "2027-01-01"
   },
   "/es/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "1f7b67f86b65",
+    "hash": "3e4a77432a54",
     "lastmod": "2027-01-01"
   },
   "/es/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "d70f118d243a",
+    "hash": "58d5aa07da6e",
     "lastmod": "2027-01-01"
   },
   "/es/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "e65b5114df20",
+    "hash": "9d0064ec99f1",
     "lastmod": "2027-01-01"
   },
   "/es/yakushima/yakushima-sea-turtle-snorkeling/": {
-    "hash": "88c5342ae737",
+    "hash": "35f0f50e846d",
     "lastmod": "2027-01-01"
   },
   "/fr/": {
@@ -1184,16 +1192,20 @@
     "lastmod": "2026-11-29"
   },
   "/fr/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "218d26133729",
+    "hash": "0d80c988c546",
     "lastmod": "2027-01-01"
   },
   "/fr/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "dfecc111c55f",
+    "hash": "6e5785a2b2e6",
     "lastmod": "2027-01-01"
   },
   "/fr/idol/": {
     "hash": "fcf2f010bc6d",
     "lastmod": "2026-11-26"
+  },
+  "/fr/incense/": {
+    "hash": "cfbbd97b0256",
+    "lastmod": "2027-01-01"
   },
   "/fr/journal/": {
     "hash": "4954ccf587d7",
@@ -1408,7 +1420,7 @@
     "lastmod": "2027-01-01"
   },
   "/fr/kendo-experiences/": {
-    "hash": "f113da59d0fc",
+    "hash": "c17cdebbfdfd",
     "lastmod": "2027-01-01"
   },
   "/fr/kendo/": {
@@ -1420,7 +1432,7 @@
     "lastmod": "2026-11-26"
   },
   "/fr/kyoto-private-tea/": {
-    "hash": "d1062df55c68",
+    "hash": "7af556c7171f",
     "lastmod": "2027-01-01"
   },
   "/fr/kyoto/": {
@@ -1456,7 +1468,7 @@
     "lastmod": "2027-01-01"
   },
   "/fr/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "b89e2922f91c",
+    "hash": "dd427ef0b6e9",
     "lastmod": "2027-01-01"
   },
   "/fr/matsuyama/": {
@@ -1512,7 +1524,7 @@
     "lastmod": "2026-11-29"
   },
   "/fr/ramen-making-classes/": {
-    "hash": "167f0355e97d",
+    "hash": "3b838d41178d",
     "lastmod": "2027-01-01"
   },
   "/fr/ramen/": {
@@ -1652,15 +1664,15 @@
     "lastmod": "2027-01-01"
   },
   "/fr/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "6747c00d3181",
+    "hash": "807d650597b9",
     "lastmod": "2027-01-01"
   },
   "/fr/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "e541a320df2a",
+    "hash": "8e719a56cb11",
     "lastmod": "2027-01-01"
   },
   "/fr/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "ba5a526e1601",
+    "hash": "519e082502d8",
     "lastmod": "2027-01-01"
   },
   "/fr/yakushima/yakushima-sea-turtle-snorkeling/": {
@@ -1746,6 +1758,10 @@
   "/ja/idol/": {
     "hash": "c884b318f457",
     "lastmod": "2026-11-26"
+  },
+  "/ja/incense/": {
+    "hash": "3ed9ef16f6a7",
+    "lastmod": "2027-01-01"
   },
   "/ja/journal/": {
     "hash": "4954ccf587d7",
@@ -1972,7 +1988,7 @@
     "lastmod": "2027-01-01"
   },
   "/ja/kendo-experiences/": {
-    "hash": "f113da59d0fc",
+    "hash": "c17cdebbfdfd",
     "lastmod": "2027-01-01"
   },
   "/ja/kendo/": {
@@ -1984,7 +2000,7 @@
     "lastmod": "2026-11-26"
   },
   "/ja/kyoto-private-tea/": {
-    "hash": "d1062df55c68",
+    "hash": "7af556c7171f",
     "lastmod": "2027-01-01"
   },
   "/ja/kyoto/": {
@@ -2076,7 +2092,7 @@
     "lastmod": "2026-11-29"
   },
   "/ja/ramen-making-classes/": {
-    "hash": "167f0355e97d",
+    "hash": "3b838d41178d",
     "lastmod": "2027-01-01"
   },
   "/ja/ramen/": {
@@ -2312,7 +2328,7 @@
     "lastmod": "2027-01-01"
   },
   "/ko/incense/": {
-    "hash": "8faacb894dad",
+    "hash": "7c5d917e07d0",
     "lastmod": "2027-01-01"
   },
   "/ko/journal/": {
@@ -2540,7 +2556,7 @@
     "lastmod": "2027-01-01"
   },
   "/ko/kendo-experiences/": {
-    "hash": "f6c1f70db610",
+    "hash": "87edf322a8de",
     "lastmod": "2027-01-01"
   },
   "/ko/kendo/": {
@@ -2552,7 +2568,7 @@
     "lastmod": "2027-01-01"
   },
   "/ko/kyoto-private-tea/": {
-    "hash": "5c83cb899a3d",
+    "hash": "dabe575e6fb0",
     "lastmod": "2027-01-01"
   },
   "/ko/kyoto/": {
@@ -2664,7 +2680,7 @@
     "lastmod": "2027-01-01"
   },
   "/ko/ramen-making-classes/": {
-    "hash": "0f91a10756e3",
+    "hash": "8443b97db860",
     "lastmod": "2027-01-01"
   },
   "/ko/ramen/": {
@@ -2888,16 +2904,20 @@
     "lastmod": "2026-11-29"
   },
   "/zh-tw/hiroshima/hiroshima-yuki-konnyaku-making/": {
-    "hash": "8d809f992f6c",
+    "hash": "51a55cd9398b",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/hiroshima/hiroshima-yuki-salamander-konnyaku-making/": {
-    "hash": "e160344c228d",
+    "hash": "efbfd15d8771",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/idol/": {
     "hash": "99dc0de1c677",
     "lastmod": "2026-11-26"
+  },
+  "/zh-tw/incense/": {
+    "hash": "434f7e5361e4",
+    "lastmod": "2027-01-01"
   },
   "/zh-tw/journal/": {
     "hash": "4954ccf587d7",
@@ -3112,7 +3132,7 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/kendo-experiences/": {
-    "hash": "f113da59d0fc",
+    "hash": "c17cdebbfdfd",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/kendo/": {
@@ -3124,7 +3144,7 @@
     "lastmod": "2026-11-26"
   },
   "/zh-tw/kyoto-private-tea/": {
-    "hash": "d1062df55c68",
+    "hash": "7af556c7171f",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/kyoto/": {
@@ -3152,7 +3172,7 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "0769e877f667",
+    "hash": "66060a6b8528",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/kyoto/kyoto-kendo-experience-tour/": {
@@ -3160,7 +3180,7 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/kyoto/kyoto-ryokan-beauty-clinic/": {
-    "hash": "81dc4b957ad9",
+    "hash": "ac3f6e6d557e",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/matsuyama/": {
@@ -3216,7 +3236,7 @@
     "lastmod": "2026-11-29"
   },
   "/zh-tw/ramen-making-classes/": {
-    "hash": "167f0355e97d",
+    "hash": "3b838d41178d",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/ramen/": {
@@ -3252,7 +3272,7 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/asakusa-english-rakugo-walk/": {
-    "hash": "15e823241728",
+    "hash": "58b9669b1228",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/kanji-name-calligraphy/": {
@@ -3260,7 +3280,7 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/kichijoji-japanese-cuisine-class/": {
-    "hash": "5b4e7f7e3925",
+    "hash": "b34c176c155d",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/kohgen-ueno-incense/": {
@@ -3272,7 +3292,7 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/nerima-herbal-bath-private-spa/": {
-    "hash": "8618acfe5f3a",
+    "hash": "e468ae8f8520",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/nihonbashi-bushido-experience/": {
@@ -3280,11 +3300,11 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/nihonbashi-english-rakugo-salon/": {
-    "hash": "9963ff07ae30",
+    "hash": "c5116f520658",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/nihonbashi-japanese-dance-salon/": {
-    "hash": "7d2c4bd68d55",
+    "hash": "cfd37f6535fe",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/nihonbashi-kendo-experience/": {
@@ -3292,11 +3312,11 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/nihonbashi-shamisen-salon/": {
-    "hash": "e223d782a5ff",
+    "hash": "7b52dbaa4517",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/samurai-street-walk-kitasenju/": {
-    "hash": "894b53d6de89",
+    "hash": "518c982f60cd",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/setagaya-omotesenke-tea-ceremony/": {
@@ -3308,7 +3328,7 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/tokyo-english-rakugo-edo-tokyo-museum/": {
-    "hash": "492d7e6e4a8c",
+    "hash": "412179e30261",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/tokyo-idol-live-night/": {
@@ -3320,15 +3340,15 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/tokyo-matcha-cultural-experience/": {
-    "hash": "842dda82707f",
+    "hash": "f3e20f967a56",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/tokyo-ninja-zen-night-walk/": {
-    "hash": "a013f531e23c",
+    "hash": "67ba6174ccdd",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/tokyo-tate-samurai-sword-experience/": {
-    "hash": "b45503e74843",
+    "hash": "e4870ea80551",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/tokyo/yotsuya-tea-ceremony/": {
@@ -3356,19 +3376,19 @@
     "lastmod": "2027-01-01"
   },
   "/zh-tw/yakushima/yakushima-discover-scuba-extended-dive/": {
-    "hash": "f665199c8ff0",
+    "hash": "5d9436772cbc",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/yakushima/yakushima-discover-scuba-one-dive/": {
-    "hash": "55edb4b36d07",
+    "hash": "8b4f79bd3616",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/yakushima/yakushima-discover-scuba-two-dives/": {
-    "hash": "0ca757d859b2",
+    "hash": "c45ae61178e9",
     "lastmod": "2027-01-01"
   },
   "/zh-tw/yakushima/yakushima-sea-turtle-snorkeling/": {
-    "hash": "f257cfe39ca9",
+    "hash": "6ec86660bcc1",
     "lastmod": "2027-01-01"
   }
 }

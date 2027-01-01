@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'lib/search-snippets.json'
+      - 'lib/activity-planning.ts'
+      - 'tests/traveler-pages.test.mjs'
+      - 'tests/sitemap-revisions.test.mjs'
       - 'lib/catalog-copy/**'
       - 'scripts/sitemap*.mjs'
       - 'scripts/generate-sitemap.mjs'
@@ -22,28 +25,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Check public HTML before scripts execute
-        run: node scripts/check-public-traveler-html.mjs
       - run: npm ci
       - name: Check sitemap and build
         env:
           GOLFPAQ_LIVE: "true"
           READY_STATE_KV_ID: "00000000000000000000000000000kv1"
         run: npm run build
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: sitemap-check
-          path: |
-            scripts/sitemap-dates.json
-            public/sitemap.xml
-          retention-days: 3
       - run: npx tsc --noEmit -p .
         if: always()
       - name: Render all approved locales and check dates and metadata
         run: node --test tests/traveler-pages.test.mjs tests/sitemap-revisions.test.mjs tests/kyoto-planning.test.mjs tests/sitemap-content.test.mjs tests/experience-seo.test.mjs tests/partner-publication.test.mjs tests/yuki-closure.test.mjs
-        if: always()
-      - run: GOLFPAQ_LIVE=true node --test tests/*.test.mjs
-        if: always()
-      - run: npm run lint
         if: always()

@@ -48,7 +48,19 @@ test("localized experience catalog, FAQ, alt, title and booking invariants",asyn
       const {html,body}=await render(path);
       assert.ok(plain(body.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/)?.[0]??"").includes(plain(x.title)),path);
       assert.ok(plain(body).includes(plain(x.faq[0].q)),path);
+      const meta = [...html.matchAll(/<meta\b[^>]+>/g)].map(m=>m[0]);
+      const title = plain(body.match(/<title[^>]*>[\s\S]*?<\/title>/)?.[0] ?? "");
+      assert.ok(title.includes(plain(x.title)),path);
+      const description = meta.find(m=>m.includes('name="description"')) ?? "";
+      assert.ok(plain(description.match(/content="([^"]*)"/)?.[1] ?? "").includes(plain(x.tagline)),path);
       assert.ok(html.includes("application/ld+json"),path);
+      if (slug === "hiroshima-yuki-salamander-konnyaku-making") {
+        assert.ok(body.includes('href="/'+l+'/hiroshima/hiroshima-yuki-konnyaku-making/"'),path);
+        assert.ok(!body.includes('~/hiroshima/'),path);
+      }
+      if (slug.startsWith("yakushima-discover-scuba-")) {
+        assert.ok(plain(body).includes({fr:"épilepsie",es:"epilepsia","zh-tw":"癲癇"}[l]),path);
+      }
       assert.ok(!/<meta\b[^>]*noindex/.test(html),path);
       count++;
     }
