@@ -318,5 +318,22 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   }
   entries.push(...koreanEntries);
 
+  // Add page-specific presentation copy after expanding Korean variants so an
+  // English metadata change cannot invalidate dates in the other languages.
+  const snippets = JSON.parse(src("lib/search-snippets.json") || "{}");
+  const display = Object.fromEntries(LANGS.filter(l => l !== "en").map(l =>
+    [l, JSON.parse(src("lib/catalog-copy/" + l + ".json") || "{}")]));
+  const activities = new Set(experiences.filter(x =>
+    /^(kendo|ramen)$/.test(x.category) || x.slug === "mt-fuji-golf-day").map(x => x.slug));
+  const planning = src("lib/activity-planning.ts");
+  for (const entry of entries) {
+    const [, lang, section, slug] = entry.path.split("/");
+    const extra = [];
+    if (Object.hasOwn(snippets,entry.path)) extra.push(JSON.stringify(snippets[entry.path]));
+    if (slug && section !== "journal" && display[lang]?.[slug]) extra.push(JSON.stringify(display[lang][slug]));
+    if (activities.has(slug) || ["kendo-experiences","ramen-making-classes"].includes(section)) extra.push(planning);
+    if (entry.key != null && extra.length) entry.key = join(entry.key,...extra);
+  }
+
   return { entries, stats: { experiences: experiences.length, tours: toursPublished ? tours.length : 0, collections: collections.length } };
 }

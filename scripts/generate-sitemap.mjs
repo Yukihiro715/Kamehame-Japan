@@ -5,9 +5,9 @@
 //
 // <lastmod> is the day a page's copy or conditions last changed, not the
 // build date: scripts/sitemap-content.mjs derives a content key for each
-// page, and scripts/sitemap-dates.json remembers the key's hash with the date
+// page, and the last published sitemap remembers the key’s hash with the date
 // it was first seen. A page whose hash is unchanged keeps its date; a changed
-// one is dated today (Japan time) and the JSON is updated — commit it with the
+// one is dated today (Japan time) and the JSON is updated — commit this fallback with the
 // content change, so every later build reproduces the same date. A listing
 // page (home, city, category, journal) is also at least as new as the newest
 // page it lists.
@@ -15,7 +15,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { buildEntries, hashOf } from "./sitemap-content.mjs";
+import { publishedRevisions, resolveDates } from "./sitemap-revisions.mjs";
+import { buildEntries } from "./sitemap-content.mjs";
 
 const ORIGIN = "https://kamehame-japan.com";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,23 +29,8 @@ const stored = existsSync(datesFile) ? JSON.parse(readFileSync(datesFile, "utf8"
 // Today in Japan: the business day the change was published.
 const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
-const own = new Map();
-const next = {};
-let bumped = 0;
-for (const e of entries) {
-  if (e.date) { own.set(e.path, e.date); continue; }
-  if (e.key == null) continue;
-  const hash = hashOf(e.key);
-  const prev = stored[e.path];
-  const lastmod = prev && prev.hash === hash ? prev.lastmod : today;
-  if (lastmod === today && prev?.lastmod !== today) bumped++;
-  next[e.path] = { hash, lastmod };
-  own.set(e.path, lastmod);
-}
-const lastmodOf = (e) => {
-  const dates = [own.get(e.path), ...e.deps.map((p) => own.get(p))].filter(Boolean).sort();
-  return dates.length ? dates[dates.length - 1] : today;
-};
+const published = await publishedRevisions(today);
+const { next, bumped, lastmodOf, revisionOf } = resolveDates(entries, stored, published, today);
 
 const json = JSON.stringify(Object.fromEntries(Object.keys(next).sort().map((k) => [k, next[k]])), null, 2) + "\n";
 if (!existsSync(datesFile) || readFileSync(datesFile, "utf8") !== json) writeFileSync(datesFile, json);
@@ -59,9 +45,10 @@ ${entries
           .map(([l, p]) => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${p}"/>`)
           .join("")
       : "";
-    return `  <url>
-    <loc>${ORIGIN}${e.path}</loc>
-    <lastmod>${lastmodOf(e)}</lastmod>
+    const date = lastmodOf(e);
+    const lastmod = date ? "\n    <lastmod>" + date + "</lastmod>" : "";
+    return `  <url>${revisionOf(e)}
+    <loc>${ORIGIN}${e.path}</loc>${lastmod}
     <changefreq>${e.changefreq}</changefreq>
     <priority>${e.priority}</priority>${links}
   </url>`;
