@@ -1,11 +1,12 @@
 import { addTripQuestions } from "@/lib/trip-questions";
 import { GuestVoice, PhotoStory, RelatedExperiences } from "@/components/site/experience-choices";
-import { teaCopy } from "@/lib/kyoto-tea";
+import { teaCopy, teaOptions, geiko } from "@/lib/kyoto-tea";
 import {publications,applyListing,manual} from "@/lib/venue-publications"
 import {VenueDetail} from "@/components/site/venue-detail"
 import { kohgenCalendar, kohgenDetails } from "@/lib/kohgen-workshop";
-import { ExperienceFacts } from "@/components/site/experience-facts";
-import { experienceJsonLd } from "@/lib/experience-seo";
+import { BookingFacts, ExperienceFacts } from "@/components/site/experience-facts";
+import { kyotoFacts, withKyotoFacts } from "@/lib/kyoto-planning";
+import { experienceJsonLd, experienceFacts } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
 import { BookingRequestHeading } from "@/components/site/quote-request-switch";
 import Link from "next/link";
@@ -269,6 +270,9 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
   // through the English source so no language can keep the old pay=confirmed text.
   const bookingFaqIndex = catalogFor("en").experiences.find(v => v.slug === exp.slug)?.faq?.findIndex(f => f.q === "How does booking work?" || f.q === "How long until the date is confirmed?");
   const geikoCancellation = exp.slug === "evening-with-geiko" ? GEIKO_CANCELLATION_COPY[lang] : undefined;
+  const bookingFacts = live && !preview && !editedFaq && !provisional && !exp.consultationOnly && !estimateOnly &&
+    (teaOptions.includes(exp.slug) || exp.slug === geiko)
+    ? kyotoFacts(exp, lang, experienceFacts(exp, lang), "detail") : undefined;
   const baseFaq = [...(exp.faq ?? []).map((f, i) => !editedFaq && provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
   const faq = lang === "en" && live && !preview && !editedFaq && !provisional && !exp.pricePending && !exp.consultationOnly
     ? addTripQuestions(exp, baseFaq) : baseFaq;
@@ -346,7 +350,8 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
             )}
           </aside>
           <div className="xp-main">
-            <ExperienceFacts exp={estimateOnly ? { ...exp, bookingNotice: exp.price + " " + T.perPersonUnit } : exp} lang={lang} />
+            {bookingFacts ? <BookingFacts facts={bookingFacts} lang={lang} /> :
+              <ExperienceFacts exp={estimateOnly ? { ...exp, bookingNotice: exp.price + " " + T.perPersonUnit } : exp} lang={lang} />}
             {/* ③ Overview */}
             <section className="xp-section" id="overview">
               <h2>{D.overviewH}</h2>
@@ -693,7 +698,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
         </section>
       )}
 
-      {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(experienceJsonLd(exp, lang, faq)) }} />}
+      {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(withKyotoFacts(experienceJsonLd(exp, lang, faq), bookingFacts)) }} />}
       <SiteFooter lang={lang} />
     </main>
   );

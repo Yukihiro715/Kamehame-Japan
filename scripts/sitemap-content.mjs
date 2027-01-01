@@ -144,12 +144,16 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     }
   }
 
+  // Only these details include the planning rows. Don't advance unrelated lastmod dates.
+  const kyotoPlanning = new Set(["kyoto-garden-teahouse-tea-ceremony", "kyoto-higashiyama-private-tea-ceremony",
+    "kyoto-higashiyama-annex-tea-ceremony", "kyoto-higashiyama-shared-tea-ceremony", "evening-with-geiko"]);
   for (const e of experiences) {
     // A live English entry does not imply that every locale has a route.
     // Only authored translations and explicitly approved fallbacks resolve.
     const langs = LANGS.filter((lang) => expKey(lang, e.slug) != null);
     for (const lang of langs) {
-      add(expPath(lang, e), { priority: "0.9", alternates: siblings((l) => expPath(l, e), langs), key: join(expKey(lang, e.slug), src("lib/experience-seo.ts"), src("components/site/experience-facts.tsx")) });
+      add(expPath(lang, e), { priority: "0.9", alternates: siblings((l) => expPath(l, e), langs), key: join(expKey(lang, e.slug), src("lib/experience-seo.ts"), src("components/site/experience-facts.tsx"),
+        ...(kyotoPlanning.has(e.slug) ? [src("lib/kyoto-planning.ts")] : [])) });
     }
   }
 
@@ -219,7 +223,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   const teaPath = (lang) => `/${lang}/kyoto-private-tea/`;
   for (const lang of LANGS) {
     add(teaPath(lang), { priority: "0.8", changefreq: "weekly", alternates: siblings(teaPath),
-      key: join(src("app/[lang]/kyoto-private-tea/page.tsx"),src("lib/kyoto-tea.ts"),src("components/site/experience-choices.tsx")) });
+      key: join(src("app/[lang]/kyoto-private-tea/page.tsx"),src("lib/kyoto-tea.ts"),src("components/site/experience-choices.tsx"),src("lib/kyoto-planning.ts")) });
   }
 
   if (golfpaqLive) {

@@ -17,7 +17,8 @@
 .tea-examples b,.choice-action,.tea-pair a {margin-top:auto; color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--kame); text-decoration-thickness:3px; text-underline-offset:4px; line-height:1.55}
 .tea-examples b,.choice-action {display:flex; align-items:center; min-height:44px}
 .tea-examples span,.choice-grid article>div>span,.photo-story figcaption {font-size:13px; line-height:1.5; color:#4a463e}
-.tea-examples>p:last-child {font-size:14px; margin-top:26px}
+.tea-examples>.tea-request-note {font-size:14px; margin-bottom:20px}
+.choice-grid dd {white-space:pre-line}
 .tea-pair {margin:42px 0 0; border-left:4px solid var(--kame); padding:4px 20px 12px; background:var(--white); overflow-wrap:anywhere}
 .tea-pair a {display:inline-block; padding:10px 16px 10px 0}
 .tea-pair p {margin:10px 0 0}
