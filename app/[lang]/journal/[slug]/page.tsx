@@ -64,12 +64,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
   const c = article.copy[lang]!;
   const path = `/${lang}/journal/${slug}/`;
-  const copy = (snippets as Record<string, { title: string; description: copy?.description ?? string }>)[path];
+  const copy = (snippets as Record<string, { title: string; description: string }>)[path];
   return withAlternates(
     socialMeta({
       lang,
       title: `${copy?.title ?? c.title} | KAMEHAME JAPAN`,
-      description: c.description ?? c.standfirst,
+      description: copy?.description ?? c.description ?? c.standfirst,
       path,
       image: article.img,
       type: "article",

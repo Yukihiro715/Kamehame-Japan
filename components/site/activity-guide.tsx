@@ -1,3 +1,6 @@
+import { activityFacts, beginnerNote } from "@/lib/activity-planning";
+import { experienceFacts, FACT_COPY } from "@/lib/experience-seo";
+import { planningCopy } from "@/lib/kyoto-planning";
 import { notFound } from "next/navigation";
 import { catalogFor, categoryBySlug, cityBySlug } from "@/lib/catalog";
 import { isLang, langHome, LANGS, t } from "@/lib/i18n";
@@ -55,17 +58,19 @@ export async function ActivityGuide({params,kind}:GuideProps & {kind:Kind}) {
       <Gallery photos={photos} lang={lang} note={kind==="ramen" && otherClass ? title : hero.title}/>
     </section>
     <div className="tea-body">
-      <p className="xp-note">{teaCopy[lang].note}</p>
+      <p className="xp-note">{kind === "kendo" && beginnerNote[lang] + " "}{planningCopy[lang].tea}</p>
       {!!classes.length && <Choices lang={lang} items={classes} guide={kind}/>}
       {!!groups.length && <section id="dojo-cities" className="guide-cities">
         <h2>{dojoCities[lang]}</h2><p>{groupNote[lang]}</p>
         <div>{groups.map(x=>{
           const rate=listPrice(x,lang);
+          const rows=activityFacts(x,lang,experienceFacts(x,lang).filter(z=>z.name===FACT_COPY[lang].price),"compare").slice(1);
           return <a className="guide-city" key={x.slug} href={`/${lang}/${x.city}/${x.slug}/`}>
             <strong>{cityBySlug(x.city,lang)?.title ?? x.title}</strong>
             <span>{x.duration} · {x.ages}</span>
             <span>{x.group}</span>
             <span>{T.from} <Fx>{rate.price}</Fx> {rate.unit==="group"?T.perGroupShort:T.perPerson}</span>
+            {rows.map(r => <span key={r.name}>{r.name} · <Fx>{r.value.replaceAll("\n"," / ")}</Fx></span>)}
             <b>{teaCopy[lang].see}</b>
           </a>;
         })}</div>

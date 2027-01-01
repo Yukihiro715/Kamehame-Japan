@@ -1,3 +1,4 @@
+import { activityFacts, plannedActivity } from "@/lib/activity-planning";
 import { addTripQuestions } from "@/lib/trip-questions";
 import { GuestVoice, PhotoStory, RelatedExperiences } from "@/components/site/experience-choices";
 import { teaCopy, teaOptions, geiko } from "@/lib/kyoto-tea";
@@ -271,8 +272,8 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
   const bookingFaqIndex = catalogFor("en").experiences.find(v => v.slug === exp.slug)?.faq?.findIndex(f => f.q === "How does booking work?" || f.q === "How long until the date is confirmed?");
   const geikoCancellation = exp.slug === "evening-with-geiko" ? GEIKO_CANCELLATION_COPY[lang] : undefined;
   const bookingFacts = live && !preview && !editedFaq && !provisional && !exp.consultationOnly && !estimateOnly &&
-    (teaOptions.includes(exp.slug) || exp.slug === geiko)
-    ? kyotoFacts(exp, lang, experienceFacts(exp, lang), "detail") : undefined;
+    (teaOptions.includes(exp.slug) || exp.slug === geiko || plannedActivity(exp))
+    ? activityFacts(exp, lang, kyotoFacts(exp, lang, experienceFacts(exp, lang), "detail"), "detail") : undefined;
   const baseFaq = [...(exp.faq ?? []).map((f, i) => !editedFaq && provisional && i === bookingFaqIndex ? { ...f, a: `${P.note} ${P.refund}` } : f), ...(exp.skipSiteFaq ? [] : D.siteFaq.flatMap((f, i) => exp.interpreter === false && i === 0 ? [] : [i === 1 && geikoCancellation ? { ...f, a: geikoCancellation.booking } : provisional && i === 1 ? { ...f, a: `${P.note} ${P.refund}` } : f]))];
   const faq = lang === "en" && live && !preview && !editedFaq && !provisional && !exp.pricePending && !exp.consultationOnly
     ? addTripQuestions(exp, baseFaq) : baseFaq;

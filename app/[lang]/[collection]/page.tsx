@@ -34,12 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = getCollection(collection, lang);
   if (!data) return {};
   const path = `/${lang}/${collection}/`;
-  const copy = (snippets as Record<string, { title: string; description: copy?.description ?? string }>)[path];
+  const copy = (snippets as Record<string, { title: string; description: string }>)[path];
   return withAlternates(
     socialMeta({
       lang,
       title: `${copy?.title ?? data.h1} | KAMEHAME JAPAN`,
-      description: data.lead,
+      description: copy?.description ?? data.lead,
       path,
       image: data.heroImg,
     }),
