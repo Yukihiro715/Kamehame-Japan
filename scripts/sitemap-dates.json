@@ -240,24 +240,24 @@
     "lastmod": "2026-11-27"
   },
   "/en/kyoto/evening-with-geiko/": {
-    "hash": "3a1c5ebce747",
-    "lastmod": "2026-12-17"
+    "hash": "3d8bc9177bc4",
+    "lastmod": "2027-01-01"
   },
   "/en/kyoto/kyoto-garden-teahouse-tea-ceremony/": {
-    "hash": "ffccb13aa9a5",
-    "lastmod": "2026-12-17"
+    "hash": "75113bf192ef",
+    "lastmod": "2027-01-01"
   },
   "/en/kyoto/kyoto-higashiyama-annex-tea-ceremony/": {
-    "hash": "8222e626a75c",
-    "lastmod": "2026-12-17"
+    "hash": "c8478911a64d",
+    "lastmod": "2027-01-01"
   },
   "/en/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "f27cdc1ca0a6",
-    "lastmod": "2026-12-17"
+    "hash": "0cd13e676950",
+    "lastmod": "2027-01-01"
   },
   "/en/kyoto/kyoto-higashiyama-shared-tea-ceremony/": {
-    "hash": "06850df2e889",
-    "lastmod": "2026-12-17"
+    "hash": "3a25c1a5f373",
+    "lastmod": "2027-01-01"
   },
   "/en/kyoto/kyoto-kendo-experience-tour/": {
     "hash": "3b692fcf0923",
@@ -704,12 +704,12 @@
     "lastmod": "2026-11-27"
   },
   "/es/kyoto/evening-with-geiko/": {
-    "hash": "dd862291adcf",
-    "lastmod": "2026-12-17"
+    "hash": "ee7e467d98dd",
+    "lastmod": "2027-01-01"
   },
   "/es/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "f27cdc1ca0a6",
-    "lastmod": "2026-12-17"
+    "hash": "0cd13e676950",
+    "lastmod": "2027-01-01"
   },
   "/es/kyoto/kyoto-kendo-experience-tour/": {
     "hash": "08552c966946",
@@ -1156,12 +1156,12 @@
     "lastmod": "2026-11-27"
   },
   "/fr/kyoto/evening-with-geiko/": {
-    "hash": "f426210d2f11",
-    "lastmod": "2026-12-17"
+    "hash": "17df847dc404",
+    "lastmod": "2027-01-01"
   },
   "/fr/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "f27cdc1ca0a6",
-    "lastmod": "2026-12-17"
+    "hash": "0cd13e676950",
+    "lastmod": "2027-01-01"
   },
   "/fr/kyoto/kyoto-kendo-experience-tour/": {
     "hash": "703389024dae",
@@ -1628,12 +1628,12 @@
     "lastmod": "2026-11-27"
   },
   "/ja/kyoto/evening-with-geiko/": {
-    "hash": "7022110cb446",
-    "lastmod": "2026-12-17"
+    "hash": "c1edf9c64710",
+    "lastmod": "2027-01-01"
   },
   "/ja/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "f27cdc1ca0a6",
-    "lastmod": "2026-12-17"
+    "hash": "0cd13e676950",
+    "lastmod": "2027-01-01"
   },
   "/ja/kyoto/kyoto-kendo-experience-tour/": {
     "hash": "9eff37ca7da1",
@@ -2088,12 +2088,12 @@
     "lastmod": "2026-11-27"
   },
   "/zh-tw/kyoto/evening-with-geiko/": {
-    "hash": "dbf9e1b8d9b8",
-    "lastmod": "2026-12-17"
+    "hash": "41f2a1666abc",
+    "lastmod": "2027-01-01"
   },
   "/zh-tw/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
-    "hash": "f27cdc1ca0a6",
-    "lastmod": "2026-12-17"
+    "hash": "0cd13e676950",
+    "lastmod": "2027-01-01"
   },
   "/zh-tw/kyoto/kyoto-kendo-experience-tour/": {
     "hash": "2d1b4a05ef7c",
@@ -2414,5 +2414,49 @@
   "/zh-tw/journal/kyoto-geisha-maiko-photos/": {
     "hash": "4e64befe210f",
     "lastmod": "2026-12-26"
+  },
+  "/en/kyoto-private-tea/": {
+    "hash": "7055bb22267d",
+    "lastmod": "2027-01-01"
+  },
+  "/es/kyoto-private-tea/": {
+    "hash": "7055bb22267d",
+    "lastmod": "2027-01-01"
+  },
+  "/ja/kyoto-private-tea/": {
+    "hash": "7055bb22267d",
+    "lastmod": "2027-01-01"
+  },
+  "/fr/kyoto-private-tea/": {
+    "hash": "7055bb22267d",
+    "lastmod": "2027-01-01"
+  },
+  "/zh-tw/kyoto-private-tea/": {
+    "hash": "7055bb22267d",
+    "lastmod": "2027-01-01"
+  },
+  "/ko/kyoto/kyoto-garden-teahouse-tea-ceremony/": {
+    "hash": "bdbaade5e90c",
+    "lastmod": "2027-01-01"
+  },
+  "/ko/kyoto/kyoto-higashiyama-shared-tea-ceremony/": {
+    "hash": "c862a5fcfbe7",
+    "lastmod": "2027-01-01"
+  },
+  "/ko/kyoto/kyoto-higashiyama-private-tea-ceremony/": {
+    "hash": "0697e935854c",
+    "lastmod": "2027-01-01"
+  },
+  "/ko/kyoto/kyoto-higashiyama-annex-tea-ceremony/": {
+    "hash": "2775e4fdb9d3",
+    "lastmod": "2027-01-01"
+  },
+  "/ko/kyoto/evening-with-geiko/": {
+    "hash": "96ae9b9e7247",
+    "lastmod": "2027-01-01"
+  },
+  "/ko/kyoto-private-tea/": {
+    "hash": "d7e664781f20",
+    "lastmod": "2027-01-01"
   }
 }

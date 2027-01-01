@@ -1,3 +1,4 @@
+import { planningCopy, kyotoFacts } from "@/lib/kyoto-planning";
 import { guideList } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
 import Link from "next/link";
@@ -18,7 +19,14 @@ import "./experience-choices.css";
 const targetLang = (lang: Lang, x: Experience) =>
   teaOptions.includes(x.slug) && x.slug !== privateRoom && lang !== "ko" ? "en" : lang;
 const href = (lang: Lang, x: Experience) => `/${targetLang(lang,x)}/${x.city}/${x.slug}/`;
-const suffix = (lang: Lang,x: Experience) => lang === targetLang(lang,x) ? "" : " (EN)";
+// The private room has a local booking form but its description can still be the English fallback.
+function suffix(lang: Lang, x: Experience) {
+  if (lang === "en" || !teaOptions.includes(x.slug)) return "";
+  const englishText = x.slug === privateRoom && lang !== "ko" &&
+    catalogFor(lang).experiences.find(e => e.slug === x.slug)?.title ===
+    catalogFor("en").experiences.find(e => e.slug === x.slug)?.title;
+  return targetLang(lang, x) !== lang || englishText ? " (" + planningCopy[lang].english + ")" : "";
+}
 
 const translations = {
   ja: [
@@ -73,20 +81,20 @@ export function TeaExamples({ items, lang }: { items: Experience[]; lang: Lang }
   ];
   return <section className="tea-examples" id="groups">
     <h2>{c.guide}</h2><p>{c.lead}</p>
+    <p className="tea-request-note">{planningCopy[lang].tea}</p>
     <div>{options.map(({slug,guests,label}) => {
       const x = items.find(e => e.slug === slug);
       if (!x || (x.partySize?.max && x.partySize.max < guests)) return null;
       const amount = pricingFor(x,lang).rows.find(r => r.party === guests)?.total;
       const picture = (slug === annex ? x.gallery.find(i => i.img.includes("annex-tables"))
         : slug === garden ? x.gallery.find(i => i.img.includes("garden-room")) : undefined) ?? x;
-      return <a key={slug} href={href(lang,x) + "?guests=" + guests + "#booking"}>
+      return <a key={slug} hrefLang={targetLang(lang,x)} href={href(lang,x) + "?guests=" + guests + "#booking"}>
         <img src={picture.img} alt={picture.alt} loading="lazy" />
         <div><h3>{label}</h3><span>{x.duration} · {x.ages}</span>
         {amount ? <p>{c.total} <strong><Fx>{yen(amount)}</Fx></strong></p> : <p>{t(lang).detail.quoteIndividually}</p>}
         <b>{amount ? c.see : c.quote}{suffix(lang,x)}</b></div>
       </a>;
     })}</div>
-    <p>{c.note}</p>
   </section>;
 }
 
@@ -98,7 +106,9 @@ export function Choices({ items, lang, current, guide }: { items: Experience[]; 
     <h2>{guide ? compareLabel[guide][lang] : current ? c.compare : c.choose}</h2>
     <div className="choice-grid">{items.map(x => {
       const url = href(lang,x), self = current === x.slug;
-      const facts = experienceFacts(x,lang).filter(z => z.name === f.price || z.name === f.group || z.name === f.cutoff);
+      const basic = experienceFacts(x,lang).filter(z => z.name === f.price || z.name === f.group || z.name === f.cutoff);
+      const facts = kyotoFacts(x,lang,basic,"compare");
+      const languageHint = self ? "" : suffix(lang,x);
       const pricing = pricingFor(x,lang);
       const pair = pricing.rows.find(row => row.party === 2);
       const peak = pricing.highSeason?.rows.find(row => row.party === 2);
@@ -117,7 +127,8 @@ export function Choices({ items, lang, current, guide }: { items: Experience[]; 
               {peak && <><br />{D.seasonPeak} <Fx>{yen(peak.total)}</Fx></>}
             </dd></div>
             : <div key={z.name}><dt>{z.name}</dt><dd>{z.name === f.price ? <Fx>{z.value}</Fx> : z.value}</dd></div>)}</dl>
-          <a className="choice-action" href={self ? "#booking" : url} aria-label={c.see + " · " + x.title}>{c.see}{suffix(lang,x)}</a>
+          <a className="choice-action" href={self ? "#booking" : url} hrefLang={self || !teaOptions.includes(x.slug) ? undefined : targetLang(lang,x)}
+            aria-label={c.see + " · " + x.title + languageHint}>{c.see}{languageHint}</a>
         </div>
       </article>;
     })}</div>
