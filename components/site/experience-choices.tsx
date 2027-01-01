@@ -128,7 +128,7 @@ export function Choices({ items, lang, current, guide }: { items: Experience[]; 
               {peak && <><br />{D.seasonPeak} <Fx>{yen(peak.total)}</Fx></>}
             </dd></div>
             : <div key={z.name}><dt>{z.name}</dt><dd>{z.name === f.price || z.value.includes("¥") ? <Fx>{z.value}</Fx> : z.value}</dd></div>)}</dl>
-          <a className="choice-action" href={self ? "#booking" : url} hrefLang={self || !teaOptions.includes(x.slug) ? undefined : targetLang(lang,x)}
+          <a className="choice-action" href={self ? "#booking" : url} hrefLang={self ? undefined : targetLang(lang,x)}
             aria-label={c.see + " · " + x.title + languageHint}>{c.see}{languageHint}</a>
         </div>
       </article>;

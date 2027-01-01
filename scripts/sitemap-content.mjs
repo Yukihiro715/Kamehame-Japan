@@ -130,6 +130,10 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     for (const lang of LANGS) {
       let key, members;
       if (cities.includes(c)) { members = inCity(c); key = join(entryBlock(cat.en, c), lang === "en" ? "" : entryBlock(cat[lang], c), members.map((e) => e.slug).join(",")); }
+      else if (c === "incense") {
+        members = inCategory(c);
+        key = join(workshop, lang, members.map((e) => e.slug).join(","));
+      }
       else if (categories.includes(c)) { members = inCategory(c); key = join(categoryBlock(cat.en, c), lang === "en" ? "" : categoryBlock(cat[lang], c), members.map((e) => e.slug).join(",")); }
       else if (themes.some((th) => th.slug === c)) {
         const th = themes.find((x) => x.slug === c); const cats = themeCategories(th).map((x) => x.slug);
