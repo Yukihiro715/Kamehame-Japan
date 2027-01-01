@@ -51,7 +51,9 @@ test("published pages render without preview or noindex and appear in sitemap an
       assert.ok(listing.includes(`href="${path}"`), `listing: ${path}`);
       if (slug === newlyPublished[0]) {
         for (const price of ["¥24,000", "¥42,000", "¥60,000"]) assert.ok(html.includes(price), `${path}: ${price}`);
-        assert.ok(html.includes(lang === "ja" ? "原則火曜定休" : "Normally closed on Tuesdays"));
+        const tuesday = { en: "Normally closed on Tuesdays", ja: "原則火曜定休", es: "Normalmente cierra los martes",
+          fr: "Normalement fermé le mardi", "zh-tw": "通常在星期二休息" };
+        assert.ok(html.includes(tuesday[lang]), path + " Tuesday closure");
         assert.ok(!html.includes("¥14,400"), "wholesale price is not exposed");
       }
     }

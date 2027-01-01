@@ -1,3 +1,4 @@
+import snippets from "@/lib/search-snippets.json";
 import { articleGuide } from "@/lib/guide-paths";
 import { GuideLink, listedGuides } from "@/components/site/guide-links";
 import { publications } from "@/lib/venue-publications";
@@ -62,12 +63,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = articleBySlug(slug, lang);
   if (!article) return {};
   const c = article.copy[lang]!;
+  const path = `/${lang}/journal/${slug}/`;
+  const copy = (snippets as Record<string, { title: string; description: string }>)[path];
   return withAlternates(
     socialMeta({
       lang,
-      title: `${c.title} | KAMEHAME JAPAN`,
-      description: c.description ?? c.standfirst,
-      path: `/${lang}/journal/${slug}/`,
+      title: `${copy?.title ?? c.title} | KAMEHAME JAPAN`,
+      description: copy?.description ?? c.description ?? c.standfirst,
+      path,
       image: article.img,
       type: "article",
     }),

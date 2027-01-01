@@ -1,3 +1,4 @@
+import snippets from "@/lib/search-snippets.json";
 import {cards,publications} from "@/lib/venue-publications"
 import { serializeJsonLd } from "@/lib/seo";
 import Link from "next/link";
@@ -32,12 +33,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLang(lang)) return {};
   const data = getCollection(collection, lang);
   if (!data) return {};
+  const path = `/${lang}/${collection}/`;
+  const copy = (snippets as Record<string, { title: string; description: string }>)[path];
   return withAlternates(
     socialMeta({
       lang,
-      title: `${data.h1} | KAMEHAME JAPAN`,
-      description: data.lead,
-      path: `/${lang}/${collection}/`,
+      title: `${copy?.title ?? data.h1} | KAMEHAME JAPAN`,
+      description: copy?.description ?? data.lead,
+      path,
       image: data.heroImg,
     }),
     Object.fromEntries(LANGS.map((l) => [l, `/${l}/${collection}/`])),

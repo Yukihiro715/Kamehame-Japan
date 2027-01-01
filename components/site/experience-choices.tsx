@@ -1,3 +1,4 @@
+import { activityFacts } from "@/lib/activity-planning";
 import { planningCopy, kyotoFacts } from "@/lib/kyoto-planning";
 import { guideList } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
@@ -107,7 +108,7 @@ export function Choices({ items, lang, current, guide }: { items: Experience[]; 
     <div className="choice-grid">{items.map(x => {
       const url = href(lang,x), self = current === x.slug;
       const basic = experienceFacts(x,lang).filter(z => z.name === f.price || z.name === f.group || z.name === f.cutoff);
-      const facts = kyotoFacts(x,lang,basic,"compare");
+      const facts = activityFacts(x,lang,kyotoFacts(x,lang,basic,"compare"),"compare");
       const languageHint = self ? "" : suffix(lang,x);
       const pricing = pricingFor(x,lang);
       const pair = pricing.rows.find(row => row.party === 2);
@@ -126,8 +127,8 @@ export function Choices({ items, lang, current, guide }: { items: Experience[]; 
               {peak && D.seasonRegular + " "}<Fx>{yen(pair.total)}</Fx>
               {peak && <><br />{D.seasonPeak} <Fx>{yen(peak.total)}</Fx></>}
             </dd></div>
-            : <div key={z.name}><dt>{z.name}</dt><dd>{z.name === f.price ? <Fx>{z.value}</Fx> : z.value}</dd></div>)}</dl>
-          <a className="choice-action" href={self ? "#booking" : url} hrefLang={self || !teaOptions.includes(x.slug) ? undefined : targetLang(lang,x)}
+            : <div key={z.name}><dt>{z.name}</dt><dd>{z.name === f.price || z.value.includes("¥") ? <Fx>{z.value}</Fx> : z.value}</dd></div>)}</dl>
+          <a className="choice-action" href={self ? "#booking" : url} hrefLang={self ? undefined : targetLang(lang,x)}
             aria-label={c.see + " · " + x.title + languageHint}>{c.see}{languageHint}</a>
         </div>
       </article>;

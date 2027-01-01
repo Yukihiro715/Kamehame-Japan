@@ -739,7 +739,10 @@ test("private tea routes are reachable in every supported locale", async () => {
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.ok(html.includes("Private Tea Ceremony in a Higashiyama Teahouse, Kyoto"), path);
+    const title = { en: "Private Tea Ceremony in a Higashiyama Teahouse, Kyoto",
+      ja: "京都・東山の貸切茶道体験｜八坂の塔近くで抹茶を点てる45分", es: "Ceremonia del té privada en Higashiyama, Kioto",
+      fr: "Cérémonie du thé privée à Higashiyama, Kyoto", "zh-tw": "京都東山・包場茶道體驗" };
+    assert.ok(html.includes(title[lang]), path);
     // The Node worker harness has no Cloudflare payment bindings, so checkout
     // readiness is false. Payment controls are covered in experience-checkout.
     assert.ok(html.includes('name="date"'), path);
