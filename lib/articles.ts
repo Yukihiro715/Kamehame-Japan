@@ -71,12 +71,14 @@ import { FAMILY_BALANCE_GUIDES } from "./family-balance-guides";
 import { DEC26 } from "./dec26-guides";
 import { DEC25 } from "./dec25-guides";
 import { DEC24 } from "./dec24-guides";
+import { JAN01 } from "./jan01-guides";
 import { DEC31 } from "./dec31-guides";
 import { DEC30 } from "./dec30-guides";
 import { DEC29 } from "./dec29-guides";
 import { DEC28 } from "./dec28-guides";
 import { DEC27 } from "./dec27-guides";
 const ARTICLES: Article[] = [
+  ...JAN01,
   ...DEC31,
   ...DEC30,
   ...DEC29,
@@ -3213,7 +3215,7 @@ for (const article of ARTICLES) {
 export const articlesFor = (lang: Lang): Article[] => {
   const listed = new Set(catalogFor(lang).experiences.map((e) => e.slug));
   return ARTICLES
-    .filter((a) => a.copy[lang] && (a.slug === "fukuoka-airport-international-to-hakata" || a.slug === "tokyo-mishima-suica-atami" || a.slug === "kyoto-new-year-closures-2027" || a.slug === "send-postcard-from-japan" || a.slug === "osaka-to-kyoto-special-rapid-icoca" || a.slug === "haneda-airport-wrong-terminal" || a.slug === "japan-plug-adapter-and-100v" || a.slug === "missed-nozomi-shinkansen-tokyo" || a.slug === "welcome-suica-remaining-balance" || a.slug === "japan-atm-foreign-card-withdrawal-limits" || BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
+    .filter((a) => a.copy[lang] && (a.slug === "suica-refund-osaka" || a.slug === "fukuoka-airport-international-to-hakata" || a.slug === "tokyo-mishima-suica-atami" || a.slug === "kyoto-new-year-closures-2027" || a.slug === "send-postcard-from-japan" || a.slug === "osaka-to-kyoto-special-rapid-icoca" || a.slug === "haneda-airport-wrong-terminal" || a.slug === "japan-plug-adapter-and-100v" || a.slug === "missed-nozomi-shinkansen-tokyo" || a.slug === "welcome-suica-remaining-balance" || a.slug === "japan-atm-foreign-card-withdrawal-limits" || BUS_GUIDES.includes(a) || a.slug === "earthquake-in-japan-for-travelers" || a.slug === "shinkansen-luggage-rules" || a.slug === "lost-and-found-tokyo" || a.slug === "japan-luggage-forwarding-hotel-to-hotel" || a.slug === "kansai-airport-to-namba-icoca" || a.experiences.some((slug) => listed.has(slug))))
     .map((a) => ({ ...a, img: a.copy[lang]!.img ?? (DECEMBER_GUIDES.includes(a) ? a.img.replace("-en.png", "-"+lang+".png") : a.img), alt: a.copy[lang]!.alt ?? a.alt, cta: a.copy[lang]!.cta ?? a.cta, editorial: a.copy[lang]!.editorial ?? a.editorial }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
