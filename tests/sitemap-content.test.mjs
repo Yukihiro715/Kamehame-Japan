@@ -45,14 +45,15 @@ test('the production golf pages advertise only their localized editions when ena
 
   assert.deepEqual(golfEntries(buildEntries(read)), []);
   const live = golfEntries(buildEntries(read, { golfpaqLive: true }));
-  // The bus page is written in English, Japanese and Korean; the golf planner in every language
-  // (its Spanish, French and Chinese editions were found translated but unlisted on 2027-01-02).
+  // Both pages are written in every language. The golf planner's Spanish, French and Chinese editions
+  // were found translated but unlisted on 2027-01-02, and the bus page's were written the same day.
   assert.deepEqual(live.map(e => e.path), [
-    '/en/golf-bus/', '/ja/golf-bus/',
+    '/en/golf-bus/', '/es/golf-bus/', '/ja/golf-bus/', '/fr/golf-bus/', '/zh-tw/golf-bus/',
     '/en/golf-tours/', '/es/golf-tours/', '/ja/golf-tours/', '/fr/golf-tours/', '/zh-tw/golf-tours/',
     '/ko/golf-bus/', '/ko/golf-tours/',
   ]);
-  const editions = { 'golf-bus': ['en', 'ja', 'ko'], 'golf-tours': ['en', 'es', 'ja', 'fr', 'zh-tw', 'ko'] };
+  const all = ['en', 'es', 'ja', 'fr', 'zh-tw', 'ko'];
+  const editions = { 'golf-bus': all, 'golf-tours': all };
   for (const [page, langs] of Object.entries(editions)) {
     for (const lang of langs) {
       const entry = live.find(e => e.path === `/${lang}/${page}/`);
