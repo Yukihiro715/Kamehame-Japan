@@ -76,6 +76,8 @@ const organizationJsonLd = {
   logo: `${SITE_ORIGIN}/icon-512.png`,
   email: "hello@kamehame-japan.com",
   taxID: "7010001232139",
+  // The operating company was established in January 2023 (owner, 2027-01-02).
+  foundingDate: "2023-01",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Kachidoki 1-3-1, 43F",

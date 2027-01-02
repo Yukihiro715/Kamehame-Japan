@@ -231,7 +231,8 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   }
 
   if (golfpaqLive) {
-    // The bus page has English and Japanese editions; the other locales render the English
+    // The bus page has English and Japanese editions (Korean is added with the other Korean
+    // pages, and Chinese covers the main sections only); Spanish and French render the English
     // copy and point their canonical at it. The golf planner is translated in every locale.
     const golfCopy = src("lib/golfpaq-copy.ts");
     for (const [page, locales] of [["golf-bus", ["en", "ja"]], ["golf-tours", LANGS]]) {

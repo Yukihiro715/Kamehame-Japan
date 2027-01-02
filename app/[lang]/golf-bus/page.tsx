@@ -12,7 +12,7 @@ import { BusTours } from "@/components/site/bus-tours";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { busCopy } from "@/lib/golfpaq-copy";
-import { golfpaqVisible, publicToursFrom, readGolfpaqSnapshot, yen } from "@/lib/golfpaq";
+import { golfpaqVisible, listedTours, publicToursFrom, readGolfpaqSnapshot, yen } from "@/lib/golfpaq";
 import { displayCourseName, loadCourseNames } from "@/lib/golf-courses-db";
 import { d1Db, isD1Like } from "@/lib/referral/db";
 import { isLang, LANGS } from "@/lib/i18n";
@@ -31,12 +31,12 @@ export function generateStaticParams() { return LANGS.map((lang) => ({ lang }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  // Spanish, French and Chinese visitors get the English copy here, so search engines are
-  // told the English page is the original; Japanese and Korean have their own editions.
-  const translated = lang === "en" || lang === "ja" || lang === "ko";
+  // Spanish and French visitors get the English copy here, so search engines are told the
+  // English page is the original; Japanese, Korean and (in its main sections) Chinese have their own.
+  const translated = lang !== "es" && lang !== "fr";
   const meta = withAlternates(
     socialMeta({ lang, title: lang === "ko" ? "도쿄 출발 합승 버스 골프 투어 | KAMEHAME JAPAN" : "Shared Bus Golf Tours from Tokyo | KAMEHAME JAPAN", description: lang === "ko" ? "신주쿠 또는 오이마치에서 왕복 합승 버스로 이동하는 18홀 골프 투어입니다. 달력에서 날짜와 전체 요금을 확인하고 무료로 문의하시면 여행 제휴사가 결제 안내를 이메일로 보내드립니다." : "18-hole golf with a round-trip shared bus from Shinjuku or Oimachi. Pick a date on the calendar, see the all-in price, send a free enquiry; our travel partner emails you the purchase details.", path: `/${lang}/golf-bus/` }),
-    Object.fromEntries(LANGS.filter((l) => l === "en" || l === "ja" || l === "ko").map((l) => [l, `/${l}/golf-bus/`])),
+    Object.fromEntries(LANGS.filter((l) => l !== "es" && l !== "fr").map((l) => [l, `/${l}/golf-bus/`])),
   );
   return translated ? meta : { ...meta, alternates: { ...meta.alternates, canonical: `${SITE_ORIGIN}/en/golf-bus/` } };
 }
@@ -52,6 +52,8 @@ export default async function GolfBusPage({ params }: Props) {
   const { tours: rawTours, updatedAt } = publicToursFrom(snapshot, new Date(), names);
   // courseEn carries the name for the page's language (the component shows the Japanese name on /ja/).
   const tours = rawTours.map((t) => ({ ...t, courseEn: displayCourseName(t.course, lang, names) }));
+  // The browser gets each course text once, in this page's language only (lib/golfpaq.ts listedTours).
+  const listed = listedTours(tours, lang === "ja");
   const C = busCopy(lang);
   const openPrices = tours.filter((tour) => !tour.soldOut && tour.perPersonYen > 0).map((tour) => tour.perPersonYen);
   const lowestOpenFare = openPrices.length ? Math.min(...openPrices) : null;
@@ -163,7 +165,7 @@ export default async function GolfBusPage({ params }: Props) {
 
         <div className="gb-wrap"><BusGuestReview lang={lang} tourFare={lowestOpenFare} /></div>
 
-        <BusTours tours={tours} updatedAt={updatedAt} lang={lang} C={C} mobileFare={mobileFare} />
+        <BusTours tours={listed.tours} texts={listed.texts} updatedAt={updatedAt} lang={lang} C={C} mobileFare={mobileFare} />
 
         <section className="gb-steps" aria-labelledby="gb-steps-h">
           <div className="gb-wrap">

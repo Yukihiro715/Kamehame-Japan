@@ -13,7 +13,7 @@ import { collectAttribution } from "@/lib/attribution-client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bus, CalendarDays, Check, ChevronLeft, ChevronRight, ShieldCheck, Users, Utensils, X } from "lucide-react";
-import { GOLFPAQ_RENTAL_JPY, GOLFPAQ_SHOE_RENTAL_JPY, enquiryTotal, yen, type PublicTour } from "@/lib/golfpaq";
+import { GOLFPAQ_RENTAL_JPY, GOLFPAQ_SHOE_RENTAL_JPY, enquiryTotal, yen, type ListedTour as PublicTour, type TourText } from "@/lib/golfpaq";
 import type { BusCopy } from "@/lib/golfpaq-copy";
 import type { Lang } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
@@ -44,7 +44,8 @@ function Lunch({ t, C }: { t: PublicTour; C: BusCopy }) {
 }
 
 /** The calendar, the filters, the catalogue, the enquiry form and the thank-you screen. */
-export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: PublicTour[]; updatedAt: string | null; lang: Lang; C: BusCopy; mobileFare?: string | null }) {
+/** `texts` holds each distinct course text once; a tour points at its entry (lib/golfpaq.ts listedTours). */
+export function BusTours({ tours, texts, updatedAt, lang, C, mobileFare }: { tours: PublicTour[]; texts: TourText[]; updatedAt: string | null; lang: Lang; C: BusCopy; mobileFare?: string | null }) {
   const [day, setDay] = useState(""), [people, setPeople] = useState(1), [area, setArea] = useState("");
   const [chosen, setChosen] = useState<PublicTour | null>(null);
   const { view: tourId, show: showTour, close: closeTour } = useOverlayHistory<PublicTour["id"]>();
@@ -182,7 +183,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
           <a className="gb-btn" href="#bus-dates" aria-label={lang === "zh-tw" ? "查看日期及剩餘名額" : "Check dates and availability"}>{lang === "zh-tw" ? "查看日期" : "Check dates"}</a>
         </div>
       )}
-      {open && <TourSheet tour={open} lang={lang} C={C} onClose={closeTour} onEnquire={(t) => { closeTour(); selectTour(t); }} />}
+      {open && <TourSheet tour={open} text={open.text === undefined ? undefined : texts[open.text]} lang={lang} C={C} onClose={closeTour} onEnquire={(t) => { closeTour(); selectTour(t); }} />}
     </section>
   );
 }
@@ -249,14 +250,12 @@ function Calendar({ tours, months, day, people, area, onPick, lang, C }: { tours
   );
 }
 
-function TourSheet({ tour, lang, C, onClose, onEnquire }: { tour: PublicTour; lang: Lang; C: BusCopy; onClose: () => void; onEnquire: (t: PublicTour) => void }) {
+function TourSheet({ tour, text, lang, C, onClose, onEnquire }: { tour: PublicTour; text?: TourText; lang: Lang; C: BusCopy; onClose: () => void; onEnquire: (t: PublicTour) => void }) {
   useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; document.addEventListener("keydown", onKey); return () => document.removeEventListener("keydown", onKey); }, [onClose]);
   useEffect(() => { const prev = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = prev; }; }, []);
   const ja = lang === "ja";
   // The partner's text in the page's language; on non-Japanese pages only once the cron has translated it.
-  const highlights = ja ? tour.highlights : tour.highlightsEn;
-  const schedule = ja ? tour.schedule : tour.scheduleEn;
-  const notes = ja ? tour.notes : tour.notesEn;
+  const { highlights, schedule, notes, pending } = text ?? {};
   const lunch = tour.departure.lunch === "included" ? C.lunchIncluded : tour.departure.lunch === "subsidy" ? C.lunchSubsidy : tour.departure.throughPlay ? C.sheetLunchThrough : C.sheetLunchExtra;
   return (
     <div className="gb-sheet" role="dialog" aria-modal="true" aria-label={courseName(tour, lang)} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -278,7 +277,7 @@ function TourSheet({ tour, lang, C, onClose, onEnquire }: { tour: PublicTour; la
         {highlights && <><h4>{C.highlightsH}</h4><p className="gb-pre">{highlights}</p></>}
         {schedule && <><h4>{C.scheduleH}</h4><p className="gb-pre">{schedule}</p></>}
         {notes?.length ? <><h4>{C.notesH}</h4><ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul></> : null}
-        {!ja && !highlights && !schedule && (tour.highlights || tour.schedule) && <p className="gb-small gb-pending">{C.enPending}</p>}
+        {!ja && pending && <p className="gb-small gb-pending">{C.enPending}</p>}
         <div className="gb-sheet-actions">
           {tour.soldOut ? <button type="button" className="gb-btn gb-btn-sold" disabled aria-disabled="true">{C.soldOut}</button> : <button type="button" className="gb-btn" onClick={() => onEnquire(tour)}>{C.enquireBtn}</button>}
           <button type="button" className="gb-btn gb-btn-ghost" onClick={onClose}>{C.close}</button>
