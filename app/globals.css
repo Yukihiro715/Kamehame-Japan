@@ -1065,6 +1065,7 @@ button.photo-count { font:inherit; font-size:12px; font-weight:700; cursor:point
 .legal-table > div:last-child { border-bottom:0; }
 .legal-table dt { font-size:12px; letter-spacing:.04em; color:var(--muted); padding-top:3px; }
 .legal-table dd { margin:0; font-size:14px; line-height:1.8; color:#4a463e; }
+.legal-table dd a { text-decoration:underline; text-underline-offset:3px; }
 @media(max-width:620px){ .legal-table > div { grid-template-columns:1fr; gap:4px; padding:12px 14px; } }
 
 /* --- Form fields outside a <label> (the calendar), and the email suggestions --- */
@@ -1363,7 +1364,8 @@ main.xp2, main.xp2 .xp-cols, main.xp2 .xp-main, main.xp2 .xp-side { overflow-x:c
 .hero h1 .hl:last-child { display:block; }
 .hero-lede { max-width:520px; margin:26px 0 30px; }
 @media(max-width:700px){
-  .hero { min-height:640px; background-image:linear-gradient(180deg,rgba(10,12,9,.82) 0%,rgba(10,12,9,.55) 45%,rgba(10,12,9,.25) 100%),url('/images/hero-sushi-counter.jpg'); }
+  /* The 1080 px copy (scripts/generate-image-variants.mjs); the home page preloads the same address. */
+  .hero { min-height:640px; background-image:linear-gradient(180deg,rgba(10,12,9,.82) 0%,rgba(10,12,9,.55) 45%,rgba(10,12,9,.25) 100%),url('/img-r/1080/images/hero-sushi-counter.jpg.webp'); }
   .hero h1 { font-size:clamp(38px,11.2vw,50px); }
   .hero h1 .hl { display:block; }
   .hero-lede { font-size:15.5px; margin:22px 0 26px; }

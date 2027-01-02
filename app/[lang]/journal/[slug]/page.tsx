@@ -25,6 +25,7 @@ import { isLang, langHome, LANGS, t } from "@/lib/i18n";
 import { JOURNAL_COPY } from "@/lib/journal-copy";
 import { listPrice } from "@/lib/pricing";
 import { absolute, socialMeta, withAlternates } from "@/lib/seo";
+import { responsive } from "@/lib/responsive-image";
 
 interface Props { params: Promise<{ lang: string; slug: string }> }
 const headingId = (index: number) => `section-${index}`;
@@ -57,6 +58,10 @@ export function generateStaticParams() {
   return LANGS.flatMap((lang) => articlesFor(lang).map((a) => ({ lang, slug: a.slug })));
 }
 
+/** The site name follows a headline only when both fit in a search result (about 60 Latin or 32 CJK characters). */
+const articleTitle = (headline: string, lang: string) =>
+  headline.length > (lang === "ja" || lang === "zh-tw" || lang === "ko" ? 32 : 60) ? headline : `${headline} | KAMEHAME JAPAN`;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isLang(lang)) return {};
@@ -68,7 +73,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return withAlternates(
     socialMeta({
       lang,
-      title: `${copy?.title ?? c.title} | KAMEHAME JAPAN`,
+      // A long headline already fills a search result: the site name would only be cut off.
+      title: articleTitle(copy?.title ?? c.title, lang),
       description: copy?.description ?? c.description ?? c.standfirst,
       path,
       image: article.img,
@@ -161,7 +167,7 @@ export default async function ArticlePage({ params }: Props) {
     const price = listPrice(e, lang);
     return (
       <Link className="article-cta-card" href={href} style={{overflowWrap:"anywhere"}}>
-                    <img src={e.img} alt={e.alt} loading="lazy" />
+                    <img src={e.img} {...responsive(e.img, "card")} alt={e.alt} loading="lazy" />
                     <span className="article-cta-copy">
                       <b>{e.title}</b>
                       <small>{e.duration} · {e.area}</small>
@@ -204,7 +210,7 @@ export default async function ArticlePage({ params }: Props) {
       ]} />
 
       <section className="detail-gallery single">
-        <img className="gallery-main" src={article.img} alt={article.alt} />
+        <img className="gallery-main" src={article.img} {...responsive(article.img, "full")} alt={article.alt} fetchPriority="high" />
       </section>
 
       <div className="prose-layout">
@@ -378,7 +384,7 @@ export default async function ArticlePage({ params }: Props) {
           {relatedReading.length>0 && <section className={styles.more}>
             <h2>{ui.related}</h2>
             {relatedReading.map(a=><Link key={a.slug} href={`/${lang}/journal/${a.slug}/`}>
-              <img src={a.img} alt="" loading="lazy" />
+              <img src={a.img} {...responsive(a.img, "thumb")} alt="" loading="lazy" />
               <span>{journalInfo(a,lang).name}<small>{journalInfo(a,lang).tags.join(" · ")} · {T.readMinutes(a.minutes)}</small></span>
               <ArrowRight size={18} aria-hidden="true"/>
             </Link>)}

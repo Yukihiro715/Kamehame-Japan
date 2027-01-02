@@ -8,7 +8,7 @@ export const metadata: Metadata = withAlternates(
     lang: "en",
     title: "KAMEHAME JAPAN | Curated experiences in Japan",
     description:
-      "The curated way to experience Japan: selected experiences with local experts, starting with a private geiko evening in Kyoto — food, craft, pop culture and more to come.",
+      "Hands-on experiences in Japan with local experts: tea ceremony, geiko evenings in Kyoto, kendo, cooking classes, crafts and golf. Prices in yen; book or enquire online.",
     path: "/",
   }),
   { en: "/", es: "/es/", ja: "/ja/", fr: "/fr/", "zh-tw": "/zh-tw/" },

@@ -17,6 +17,7 @@ import { displayCourseName, loadCourseNames } from "@/lib/golf-courses-db";
 import { d1Db, isD1Like } from "@/lib/referral/db";
 import { isLang, LANGS } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
+import { SITE_ORIGIN } from "@/lib/catalog";
 
 /** Shared Bus Golf Tours: explain the trip and show verified guest reviews
  *  before the calendar. Hero links let returning visitors skip to dates.
@@ -29,10 +30,14 @@ export function generateStaticParams() { return LANGS.map((lang) => ({ lang }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return withAlternates(
+  // Spanish, French and Chinese visitors get the English copy here, so search engines are
+  // told the English page is the original; Japanese and Korean have their own editions.
+  const translated = lang === "en" || lang === "ja" || lang === "ko";
+  const meta = withAlternates(
     socialMeta({ lang, title: lang === "ko" ? "도쿄 출발 합승 버스 골프 투어 | KAMEHAME JAPAN" : "Shared Bus Golf Tours from Tokyo | KAMEHAME JAPAN", description: lang === "ko" ? "신주쿠 또는 오이마치에서 왕복 합승 버스로 이동하는 18홀 골프 투어입니다. 달력에서 날짜와 전체 요금을 확인하고 무료로 문의하시면 여행 제휴사가 결제 안내를 이메일로 보내드립니다." : "18-hole golf with a round-trip shared bus from Shinjuku or Oimachi. Pick a date on the calendar, see the all-in price, send a free enquiry; our travel partner emails you the purchase details.", path: `/${lang}/golf-bus/` }),
-    Object.fromEntries(LANGS.map((l) => [l, `/${l}/golf-bus/`])),
+    Object.fromEntries(LANGS.filter((l) => l === "en" || l === "ja" || l === "ko").map((l) => [l, `/${l}/golf-bus/`])),
   );
+  return translated ? meta : { ...meta, alternates: { ...meta.alternates, canonical: `${SITE_ORIGIN}/en/golf-bus/` } };
 }
 
 export default async function GolfBusPage({ params }: Props) {

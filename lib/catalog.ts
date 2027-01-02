@@ -488,7 +488,7 @@ export const cities: City[] = [
 export const categories: Category[] = [
   { slug: "golf", title: "Golf", tag: "Sport", mark: "球", img: "/images/golf-gallery-01-fuji-aerial.webp",
     lead: "Golf in Japan has its own customs and some of the country's finest views. A private golf day in the Mt. Fuji region, with your course and tee time arranged for you, a private car from your Tokyo hotel and English-speaking support." },
-  { slug: "wellness", title: "Wellness", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "Wellness" },
+  { slug: "wellness", title: "Wellness", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "Slow down the Japanese way: blend your own herbal bath and soak in a private hot-spring spa kept for one group a day in Tokyo, or spend a quiet day at a doctor-led clinic in a ryokan-style house in Kyoto." },
   { slug: "sushi", title: "Sushi", tag: "Food", mark: "寿", img: "/images/cat-sushi.jpg",
     lead: "Sushi in Japan is a craft measured in decades, not recipes. These small-group masterclasses put you behind the counter with working chefs in Tokyo and Kyoto — shaping, seasoning and tasting as they do, with an interpreter guide beside you." },
   { slug: "sumo", title: "Sumo", tag: "Traditional", mark: "相", img: "/images/cat-sumo.jpg",
@@ -9014,6 +9014,9 @@ function localizedCatalog() {
   const result = koreanCopy(buildCatalog("ko"));
   const titles: Record<string,string> = koreanTitles;
   for (const row of [...result.cities, ...result.categories]) row.title = titles["/" + row.slug + "/"] ?? row.title;
+  // koreanCopy leaves anything under a "categories" key alone (it is an identifier on an
+  // experience), which also skipped the category list itself: translate each lead here.
+  for (const row of result.categories) row.lead = koreanCopy(row.lead);
   for (const row of result.experiences) row.title = titles[`/${row.city}/${row.slug}/`] ?? row.title;
   return result;
 }

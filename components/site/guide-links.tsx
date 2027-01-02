@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n";
 import { type Guide, type GuideSpot, type ReadingTopic, guidePath } from "@/lib/guide-paths";
 import { compareLabel, guideLead, guideTitle, picksTitle } from "@/lib/guide-copy";
 import "./guide-links.css";
+import { responsive } from "@/lib/responsive-image";
 
 export function listedGuides(kinds:Guide[], rows:Publication[]) {
   if (!kinds.length) return [];
@@ -25,7 +26,7 @@ type LinkProps = { lang:Lang; kind:Guide; topic?:ReadingTopic; spot:GuideSpot };
 
 export function GuideLink({lang,kind,spot,topic=kind}: LinkProps) {
   const link = <a className={"guide-promo guide-"+spot} data-guide={kind} data-spot={spot} href={guidePath(lang,kind)}>
-    {spot !== "body" && <img src={image[kind]} alt="" loading="lazy" />}
+    {spot !== "body" && <img src={image[kind]} {...responsive(image[kind], "card")} alt="" loading="lazy" />}
     <span className="guide-text">
       {spot !== "body" && <strong>{guideTitle[kind][lang]}</strong>}
       {(spot === "body" || spot === "home" || spot === "collection") && <span>{guideLead[topic][lang]}</span>}

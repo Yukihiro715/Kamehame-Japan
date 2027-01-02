@@ -82,7 +82,7 @@ export const citiesJa: City[] = [
 export const categoriesJa: Category[] = [
   { slug: "golf", title: "ゴルフ", tag: "スポーツ", mark: "球", img: "/images/golf-gallery-01-fuji-aerial.webp",
     lead: "日本のゴルフには独自の作法があり、国内屈指の景色があります。コースとティータイムを手配し、東京のホテルから専用車で、英語サポート付きで過ごす富士山エリアのプライベートゴルフの一日。" },
-  { slug: "wellness", title: "温泉・リラクゼーション", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "温泉・リラクゼーション" },
+  { slug: "wellness", title: "温泉・リラクゼーション", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "日本流にゆっくり過ごす時間。東京では、自分で調合した薬草を入れる貸切の温泉と1日1組だけのホームスパ。京都では、旅館のような静かな邸宅で医師が診るクリニックの1日を。" },
   { slug: "sushi", title: "寿司", tag: "食", mark: "寿", img: "/images/cat-sushi.jpg",
     lead: "日本の寿司は、レシピではなく十年単位で測られる仕事です。東京と京都の現役の職人の付け台に立ち、握り、締め、その場で味わう少人数のクラスを、通訳ガイド同行でご用意しています。" },
   { slug: "sumo", title: "相撲", tag: "伝統", mark: "相", img: "/images/cat-sumo.jpg",

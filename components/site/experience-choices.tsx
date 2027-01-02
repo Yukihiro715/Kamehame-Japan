@@ -16,6 +16,7 @@ import { Fx } from "./money";
 import { ratingReviewsFor } from "@/lib/published-reviews";
 import { RatingSummary } from "./reviews";
 import "./experience-choices.css";
+import { responsive } from "@/lib/responsive-image";
 
 const targetLang = (lang: Lang, x: Experience) =>
   teaOptions.includes(x.slug) && x.slug !== privateRoom && lang !== "ko" ? "en" : lang;
@@ -90,7 +91,7 @@ export function TeaExamples({ items, lang }: { items: Experience[]; lang: Lang }
       const picture = (slug === annex ? x.gallery.find(i => i.img.includes("annex-tables"))
         : slug === garden ? x.gallery.find(i => i.img.includes("garden-room")) : undefined) ?? x;
       return <a key={slug} hrefLang={targetLang(lang,x)} href={href(lang,x) + "?guests=" + guests + "#booking"}>
-        <img src={picture.img} alt={picture.alt} loading="lazy" />
+        <img src={picture.img} {...responsive(picture.img, "half")} alt={picture.alt} loading="lazy" />
         <div><h3>{label}</h3><span>{x.duration} · {x.ages}</span>
         {amount ? <p>{c.total} <strong><Fx>{yen(amount)}</Fx></strong></p> : <p>{t(lang).detail.quoteIndividually}</p>}
         <b>{amount ? c.see : c.quote}{suffix(lang,x)}</b></div>
@@ -115,7 +116,7 @@ export function Choices({ items, lang, current, guide }: { items: Experience[]; 
       const peak = pricing.highSeason?.rows.find(row => row.party === 2);
       const D = t(lang).detail;
       return <article key={x.slug}>
-        <img loading="lazy" alt={x.alt} src={x.img} />
+        <img loading="lazy" alt={x.alt} src={x.img} {...responsive(x.img, "half")} />
         <div><h3>{x.title}</h3>
           <span>{x.duration} · {x.ages}</span>
           <RatingSummary lang={lang} experience={x.slug} href={self ? "#reviews" : url+"#reviews"} />
@@ -179,7 +180,7 @@ export function PhotoStory({ exp, lang }: { exp: Experience; lang: Lang }) {
   return <section className="xp-section photo-story">
     <h2>{teaCopy[lang].story}</h2>
     <div>{Array.from(new Map(picks.map(p => [p.img,p])).values()).map(p =>
-      <figure key={p.img}><img loading="lazy" src={p.img} alt={p.alt} />
+      <figure key={p.img}><img loading="lazy" src={p.img} {...responsive(p.img, "half")} alt={p.alt} />
         <figcaption>{p.caption || p.alt}</figcaption></figure>)}</div>
     {exp.galleryNote && <p className="xp-note">{exp.galleryNote}</p>}
 

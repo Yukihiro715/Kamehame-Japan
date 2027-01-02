@@ -21,6 +21,7 @@ import { SUPPORT_SERVICES, supportCopy } from "@/lib/support";
 import { Fx } from "@/components/site/money";
 import { t, type Lang } from "@/lib/i18n";
 import type { PopularItem } from "@/lib/popular";
+import { responsive, responsiveUrl } from "@/lib/responsive-image";
 
 /** The shared-bus golf tours as a "Popular right now" card (app/[lang]/golf-bus/; ranked apart from the course booking service). */
 const BUS_CARD: Record<Lang, { title: string; meta: string; alt: string }> = {
@@ -411,7 +412,7 @@ function FeaturedExperience({ exp, lang, cityTitle, mark, eyebrow, cta, reviewAg
   return (
     <Link className="feature-card" href={`/${lang}/${exp.city}/${exp.slug}/`}>
       <div className="feature-art">
-        <img src={exp.img} alt={exp.alt} loading="lazy" />
+        <img src={exp.img} {...responsive(exp.img, "card")} alt={exp.alt} loading="lazy" />
         <span aria-hidden="true">{mark}</span>
         <small>{eyebrow}</small>
       </div>
@@ -474,6 +475,10 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
 
   return (
     <main id="top" lang={lang}>
+      {/* The hero photo is a CSS background (app/globals.css .hero), which the browser finds only after the
+          stylesheet. Preloading the address each width uses lets it start with the page. */}
+      <link rel="preload" as="image" href={responsiveUrl("/images/hero-sushi-counter.jpg", 1080)} media="(max-width: 700px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/images/hero-sushi-counter.jpg" media="(min-width: 701px)" fetchPriority="high" />
       <SiteHeader lang={lang} />
 
       <section className="hero" aria-labelledby="hero-heading">
@@ -500,7 +505,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
               // The shared-bus tours: their own card and page, apart from the course booking service.
               if (entry.kind === "bus") return (
                 <Link role="listitem" className="popular-card" href={p("/golf-bus/")} key={entry.slug}>
-                  <div className="popular-art"><img src="/images/golf-bus/bus-card.webp" alt={BUS_CARD[lang].alt} loading={loading} />{rank}</div>
+                  <div className="popular-art"><img src="/images/golf-bus/bus-card.webp" {...responsive("/images/golf-bus/bus-card.webp", "fixed")} alt={BUS_CARD[lang].alt} loading={loading} />{rank}</div>
                   <div className="popular-copy">
                     <p className="experience-city"><MapPin size={13} /> {cityTitle("tokyo")} · {BUS_CARD[lang].meta}</p>
                     <h3>{BUS_CARD[lang].title}</h3>
@@ -513,7 +518,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
               const href = item.slug === "mt-fuji-golf-day" && golfLanding && !busShown ? "/golf-tours/" : `/${item.city}/${item.slug}/`;
               return (
                 <Link role="listitem" className="popular-card" href={p(href)} key={item.slug}>
-                  <div className="popular-art"><img src={item.img} alt={item.alt} loading={loading} />{rank}</div>
+                  <div className="popular-art"><img src={item.img} {...responsive(item.img, "fixed")} alt={item.alt} loading={loading} />{rank}</div>
                   <div className="popular-copy">
                     <p className="experience-city"><MapPin size={13} /> {cityTitle(item.city)} · {item.duration}</p>
                     <h3>{item.title}</h3>
@@ -532,7 +537,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
       <section className="campaign-band" aria-labelledby="campaign-heading">
         <p className="eyebrow campaign-label"><span /> {C.campaignLabel}</p>
         <Link href={OFUKURO_FOUNDING.path} className="campaign-card">
-          <div className="campaign-art"><img src="/images/ofukuro-hero-table.webp" alt={OFUKURO_CAMPAIGN[lang].alt} loading="lazy" /></div>
+          <div className="campaign-art"><img src="/images/ofukuro-hero-table.webp" {...responsive("/images/ofukuro-hero-table.webp", "thumb")} alt={OFUKURO_CAMPAIGN[lang].alt} loading="lazy" /></div>
           <div className="campaign-copy">
             <span className="campaign-badge">{OFUKURO_CAMPAIGN[lang].badge}</span>
             <h2 id="campaign-heading">{OFUKURO_CAMPAIGN[lang].title}</h2>
@@ -550,7 +555,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
             const live = "href" in th && themeIsLive(th.href, categories);
             const inner = (
               <>
-                <img src={th.img} alt="" loading="lazy" />
+                <img src={th.img} {...responsive(th.img, "small")} alt="" loading="lazy" />
                 <span className="theme-mark" aria-hidden="true">{th.mark}</span>
                 <span className="theme-copy"><b>{th.t}</b><small>{th.s}</small></span>
                 {!live && <span className="theme-soon">{C.comingSoon}</span>}
@@ -575,7 +580,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
         </div>
         <div className="trust-seal"><ShieldCheck size={18} /> {C.trustSeal}</div>
         <figure className="craft-band">
-          <img src="/images/craft-hands.jpg" alt={C.craftAlt} loading="lazy" />
+          <img src="/images/craft-hands.jpg" {...responsive("/images/craft-hands.jpg", "full")} alt={C.craftAlt} loading="lazy" />
           <figcaption className="bubble tail-right craft-bubble">
             <p>&ldquo;{C.craftQuote}&rdquo;</p>
             <small>{C.craftSpeaker}</small>
@@ -595,7 +600,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
               const tag = C.cityTaglines[city.slug];
               return (
                 <Link className={`city-card ${city.slug}`} href={p(`/${city.slug}/`)} key={city.slug} aria-label={city.title}>
-                  <img className="city-photo" src={city.img} alt={C.cityAlts[city.slug]} loading="lazy" />
+                  <img className="city-photo" src={city.img} {...responsive(city.img, "small")} alt={C.cityAlts[city.slug]} loading="lazy" />
                   <span className="city-index">{String(i + 1).padStart(2, "0")} / {city.jp}</span>
                   <span className={`sfx ${CITY_SFX[city.slug].quiet ? "quiet" : ""}`} aria-hidden="true">{CITY_SFX[city.slug].text}</span>
                   <div>
@@ -617,7 +622,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
           <div className="category-grid">
             {categories.map((cat, index) => (
               <Link href={p(cat.slug === "golf" && golfLanding ? "/golf-tours/" : `/${cat.slug}/`)} className="category-card" key={cat.slug}>
-                <img className="category-photo" src={cat.img} alt={cat.title} loading="lazy" />
+                <img className="category-photo" src={cat.img} {...responsive(cat.img, "small")} alt={cat.title} loading="lazy" />
                 <span className="category-no">{String(index + 1).padStart(2, "0")}</span>
                 <span className="category-mark" aria-hidden="true">{cat.mark}</span>
                 <span className="category-label"><b>{cat.title}</b><small>{C.catTypes[cat.slug]}</small></span>
@@ -626,7 +631,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
             ))}
             {TOURS_PUBLISHED && (
               <Link href={p("/tours/")} className="category-card" key="tours">
-                <img className="category-photo" src="/images/cat-tours.jpg" alt={C.toursCard.title} loading="lazy" />
+                <img className="category-photo" src="/images/cat-tours.jpg" {...responsive("/images/cat-tours.jpg", "small")} alt={C.toursCard.title} loading="lazy" />
                 <span className="category-no">{String(categories.length + 1).padStart(2, "0")}</span>
                 <span className="category-mark" aria-hidden="true">旅</span>
                 <span className="category-label"><b>{C.toursCard.title}</b><small>{C.toursCard.type}</small></span>
@@ -666,7 +671,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
       {TOURS_PUBLISHED && (
       <section className="tour-section" id="tours">
         <div className="tour-monogram">
-          <img src="/images/tour-journey.jpg" alt={C.tourAlt} loading="lazy" />
+          <img src="/images/tour-journey.jpg" {...responsive("/images/tour-journey.jpg", "full")} alt={C.tourAlt} loading="lazy" />
           <span aria-hidden="true">旅</span>
         </div>
         <div className="tour-copy">
@@ -691,7 +696,7 @@ export async function HomePage({ lang, popular = [], golfLanding = false, busFro
           <div className="journal-grid home">
             {journal.map((a) => (
               <Link className="journal-card" key={a.slug} href={p(`/journal/${a.slug}/`)}>
-                <img src={a.img} alt={a.alt} loading="lazy" />
+                <img src={a.img} {...responsive(a.img, "tile")} alt={a.alt} loading="lazy" />
                 <div>
                   <p className="journal-meta">{articleDate(a.date, lang)} · {T.readMinutes(a.minutes)}</p>
                   <h3>{a.copy[lang]!.title}</h3>

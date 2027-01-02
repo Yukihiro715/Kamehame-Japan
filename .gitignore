@@ -45,3 +45,6 @@ next-env.d.ts
 /scratchpad/
 
 /public/og/share/
+
+# smaller copies of the photos, written by scripts/generate-image-variants.mjs before a build or dev server
+/public/img-r/

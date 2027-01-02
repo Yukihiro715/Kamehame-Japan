@@ -45,13 +45,18 @@ test('the production golf pages advertise only their localized editions when ena
 
   assert.deepEqual(golfEntries(buildEntries(read)), []);
   const live = golfEntries(buildEntries(read, { golfpaqLive: true }));
+  // The bus page is written in English, Japanese and Korean; the golf planner in every language
+  // (its Spanish, French and Chinese editions were found translated but unlisted on 2027-01-02).
   assert.deepEqual(live.map(e => e.path), [
-    '/en/golf-bus/', '/ja/golf-bus/', '/en/golf-tours/', '/ja/golf-tours/', '/ko/golf-bus/', '/ko/golf-tours/',
+    '/en/golf-bus/', '/ja/golf-bus/',
+    '/en/golf-tours/', '/es/golf-tours/', '/ja/golf-tours/', '/fr/golf-tours/', '/zh-tw/golf-tours/',
+    '/ko/golf-bus/', '/ko/golf-tours/',
   ]);
-  for (const page of ['golf-bus', 'golf-tours']) {
-    for (const lang of ['en', 'ja', 'ko']) {
+  const editions = { 'golf-bus': ['en', 'ja', 'ko'], 'golf-tours': ['en', 'es', 'ja', 'fr', 'zh-tw', 'ko'] };
+  for (const [page, langs] of Object.entries(editions)) {
+    for (const lang of langs) {
       const entry = live.find(e => e.path === `/${lang}/${page}/`);
-      assert.deepEqual(entry.alternates, { en: `/en/${page}/`, ja: `/ja/${page}/`, ko: `/ko/${page}/` });
+      assert.deepEqual(entry.alternates, Object.fromEntries(langs.map(l => [l, `/${l}/${page}/`])));
       assert.equal(typeof entry.key, 'string');
     }
   }

@@ -11,6 +11,7 @@ import type { ListingItem } from "@/lib/collections";
 import { listingCopy } from "@/lib/listing-copy";
 import { t, type Lang } from "@/lib/i18n";
 import { Fx } from "@/components/site/money";
+import { responsive } from "@/lib/responsive-image";
 
 export function ListingCard({ item, lang = "en", view = "grid", eager = false }: { item: ListingItem; lang?: Lang; view?: "grid" | "list"; eager?: boolean }) {
   const T = t(lang), L = listingCopy(lang);
@@ -43,7 +44,7 @@ export function ListingCard({ item, lang = "en", view = "grid", eager = false }:
           <div className="lc-track" ref={track}>
             {photos.map((src, i) => (
               <div className="lc-slide" key={src + i}>
-                <img src={i < seen ? src : undefined} data-src={src} alt={i === 0 ? item.alt : ""} loading={eager && i === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
+                <img src={i < seen ? src : undefined} {...(i < seen ? responsive(src, "card") : {})} data-src={src} alt={i === 0 ? item.alt : ""} loading={eager && i === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
               </div>
             ))}
           </div>

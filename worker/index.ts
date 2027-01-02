@@ -277,6 +277,14 @@ const worker = {
       }));
     }
 
+    // A smaller copy of a photo (scripts/generate-image-variants.mjs) that is not among the
+    // static files, for example on a dev server that has not built them. Static files are
+    // served before the Worker runs, so only a missing copy arrives here: send the original.
+    const missingCopy = /^\/img-r\/\d+(\/images\/[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp))\.webp$/i.exec(url.pathname);
+    if (missingCopy) {
+      return withSecurityHeaders(new Response(null, { status: 302, headers: { location: missingCopy[1], "cache-control": "public, max-age=300" } }));
+    }
+
     // A map of the public site for AI assistants (lib/llms-txt.ts).
     if (url.pathname === "/llms.txt") {
       return withSecurityHeaders(new Response(llmsTxt ??= buildLlmsTxt({ golfLive: env.GOLFPAQ_LIVE === "true" }), {

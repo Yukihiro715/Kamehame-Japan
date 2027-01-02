@@ -162,6 +162,7 @@ shadcn の `components/ui/*`（`Button` など）は Tailwind ベースで角丸
 - `alt` は6言語で、写真に写っているものを具体的に（「体験の様子」のような汎用文は不可）。
 - 提携先のロゴ・看板・グループ名が写っている写真は、文字として本文に転記しない。
 - OG 画像は 1200×630 を `public/og/<slug>.jpg` に置く（任意。無ければヒーロー写真が使われる）。
+- 写真を `<img>` で出すときは `lib/responsive-image.ts` の `responsive(src, 種類)` を広げて付ける（例: `<img src={src} {...responsive(src, "card")} />`）。ビルド時に 640px・1080px の軽い WebP が自動で作られ、スマホにはそちらが送られる。あとから別の写真に差し替わる要素（ライトボックスなど）には付けない。ページの一番上の写真は `loading="lazy"` を付けず `fetchPriority="high"` にする。
 
 ---
 

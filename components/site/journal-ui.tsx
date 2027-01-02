@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Search, ArrowDown, X, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import type { labels } from "@/lib/journal-discovery";
 import styles from "./journal-ui.module.css";
+import { responsive } from "@/lib/responsive-image";
 
 type Copy = (typeof labels)["en"];
 type Card = {slug:string;name:string;title:string;href:string;image:string;date:string;time:string;tags:string[];rank:number;keywords:string};
@@ -86,7 +87,7 @@ export function JournalBrowser({cards,ui}:{cards:Card[];ui:Copy}) {
     <div className={styles.grid}>
       {results.map((c,i)=><Link className={styles.card} href={c.href} key={c.slug} title={c.title}>
         <div className={styles.cover}>
-          <img loading={i<4?"eager":"lazy"} src={c.image} alt="" />
+          <img loading={i<4?"eager":"lazy"} src={c.image} {...responsive(c.image, "tile")} alt="" />
           {mode==="popular" && <b className={styles.rank}>#{c.rank}</b>}
         </div>
         <div className={styles.info}>

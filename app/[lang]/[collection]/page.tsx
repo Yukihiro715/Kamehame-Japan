@@ -21,6 +21,7 @@ import { collectionGuides } from "@/lib/guide-paths";
 import { isLang, langHome, LANGS, t } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 import sportsStyles from "./sports.module.css";
+import { responsive } from "@/lib/responsive-image";
 
 interface Props { params: Promise<{ lang: string; collection: string }> }
 
@@ -95,7 +96,7 @@ export default async function CollectionPage({ params }: Props) {
       <Breadcrumbs trail={[{ label: T.home, href: langHome(lang) }, { label: data.crumb }]} />
 
       <section className={`collection-hero${sportsOverview ? ` ${sportsStyles.hero}` : ""}`}>
-        <img src={data.heroImg} alt={data.heroAlt} />
+        <img src={data.heroImg} {...responsive(data.heroImg, "full")} alt={data.heroAlt} fetchPriority="high" />
         <div className="collection-hero-copy">
           {!sportsOverview && <p className="eyebrow"><span /> {T.eyebrowHero(heroCities.map((c) => c.title))}</p>}
           <h1>{data.h1}</h1>
@@ -146,7 +147,7 @@ export default async function CollectionPage({ params }: Props) {
             <div className="journal-grid">
               {reading.map((a) => (
                 <Link className="journal-card" key={a.slug} href={`/${lang}/journal/${a.slug}/`}>
-                  <img src={a.img} alt={a.alt} loading="lazy" />
+                  <img src={a.img} {...responsive(a.img, "tile")} alt={a.alt} loading="lazy" />
                   <div>
                     <p className="journal-meta">{articleDate(a.date, lang)} · {T.readMinutes(a.minutes)}</p>
                     <h3>{a.copy[lang]!.title}</h3>

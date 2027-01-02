@@ -231,21 +231,30 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   }
 
   if (golfpaqLive) {
-    // The bus copy currently has English and Japanese editions.
-    const golfLocales = ["en", "ja"];
+    // The bus page has English and Japanese editions; the other locales render the English
+    // copy and point their canonical at it. The golf planner is translated in every locale.
     const golfCopy = src("lib/golfpaq-copy.ts");
-    for (const page of ["golf-bus", "golf-tours"]) {
+    for (const [page, locales] of [["golf-bus", ["en", "ja"]], ["golf-tours", LANGS]]) {
       const pagePath = (lang) => `/${lang}/${page}/`;
       const key = join(src(`app/[lang]/${page}/page.tsx`), golfCopy);
-      for (const lang of golfLocales) {
+      for (const lang of locales) {
         add(pagePath(lang), {
           priority: "0.7",
           changefreq: "weekly",
-          alternates: siblings(pagePath, golfLocales),
+          alternates: siblings(pagePath, locales),
           key,
         });
       }
     }
+  }
+
+  // Group golf trips (lib/group-golf.ts): an enquiry page, translated in every locale.
+  const groupGolfPath = (lang) => `/${lang}/group-golf/`;
+  for (const lang of LANGS) {
+    add(groupGolfPath(lang), {
+      priority: "0.7", changefreq: "weekly", alternates: siblings(groupGolfPath),
+      key: join(src("app/[lang]/group-golf/page.tsx"), src("lib/group-golf.ts")),
+    });
   }
 
   const camperPath = lang => `/${lang}/campervan/`;

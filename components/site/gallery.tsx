@@ -5,6 +5,7 @@ import { useOverlayHistory } from "./use-overlay-history";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Images, ArrowLeft } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
+import { responsive } from "@/lib/responsive-image";
 
 export interface Photo { img: string; alt: string; caption?: string }
 
@@ -61,7 +62,7 @@ export function Gallery({ photos, lang, note }: { photos: Photo[]; lang: Lang; n
         {photos.map((p, i) => (
           <figure key={p.img + i} className="gallery-item">
             <button type="button" onClick={() => setOpen(i)} aria-label={D.viewAllPhotos}>
-              <img src={p.img} alt={p.alt} loading={i === 0 ? "eager" : "lazy"} />
+              <img src={p.img} {...responsive(p.img, i === 0 ? "full" : "half")} alt={p.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} />
             </button>
             {p.caption && <figcaption>{p.caption}</figcaption>}
           </figure>
