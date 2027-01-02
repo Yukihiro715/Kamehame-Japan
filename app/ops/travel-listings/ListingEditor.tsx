@@ -1,4 +1,5 @@
 'use client'
+import {VenueRequest} from "@/components/site/venue-request"
 import {BookingSummary,BookingFields} from './BookingFields'
 import {problems,read as readRules} from './bookingRules'
 import {TextField,Questions} from './FormTools'
@@ -57,6 +58,10 @@ export function ListingPreview({f,t}:{f:Fields;t:Translate}){
  <div className="le-facts">{(f.durationText||f.duration)&&<span><Clock/>{f.durationText||f.duration+t('分',' min')}</span>}{f.min&&f.max&&<span><Users/>{f.min}–{f.max}{t('名',' guests')}</span>}{f.languages&&<span>{f.languages}</span>}</div>
  <h3>{t('料金（税込）','Prices including tax')}</h3>
  <BookingSummary f={f} en={t('ja','en')==='en'}/>
+ {f.bookingRules&&!problems(readRules(f)).length&&+f.min>0&&+f.max>=+f.min&&<details>
+  <summary style={{cursor:"pointer"}}>予約フォームを試す（送信なし）</summary>
+  <div className="enquiry-form" key={f.bookingRules}><VenueRequest terms={{...readRules(f),review:!!readRules(f).notice}} min={+f.min} max={+f.max} lang="ja"/></div>
+ </details>}
  {f.price&&<p>{f.price}</p>}
  {facts.filter(([,v])=>v).map(([name,v])=><div key={name}><h3>{name}</h3> {name===t('よくある質問と回答','Frequently asked questions')?pairs(v).map(({q,a},i)=><div key={i} className="kh-answer"><b>Q. {q}</b><p>A. {a}</p></div>):<p style={{whiteSpace:'pre-wrap'}}>{v}</p>}</div>)}
  </div></div>

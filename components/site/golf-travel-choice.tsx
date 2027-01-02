@@ -63,7 +63,7 @@ export function GolfTravelChoice({ lang, compact = false }: { lang: Lang; compac
     </fieldset>
     {fuji && b.golfTransfer !== "none" && <div aria-live="polite">
       <FujiTransferEstimate lang={lang} golfers={b.guestsNumber} compact={compact} />
-      {b.guestsNumber <= 2 && <SharedBusBudget lang={lang} golfers={b.guestsNumber} date={b.date} transfer={b.golfTransfer} compact={compact} />}
+      {b.guestsNumber <= 3 && <SharedBusBudget lang={lang} golfers={b.guestsNumber} date={b.date} transfer={b.golfTransfer} compact={compact} />}
     </div>}
     {fuji && b.golfTransfer === "none" && <p className={styles.note}>{C.self}</p>}
     {!fuji && b.golfTransfer !== "none" && <p className={styles.note}>{golfProcessCopy(lang).transferNote}</p>}

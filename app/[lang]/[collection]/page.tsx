@@ -1,3 +1,4 @@
+import snippets from "@/lib/search-snippets.json";
 import {cards,publications} from "@/lib/venue-publications"
 import { serializeJsonLd } from "@/lib/seo";
 import Link from "next/link";
@@ -15,6 +16,8 @@ import { catalogFor } from "@/lib/catalog";
 import { PRIVATE_GOLF_EXPERIENCE, verifiedGolfAggregate, verifiedPrivateGolfReviews, withPrivateGolfRating } from "@/lib/site-golf-reviews-context";
 import { collectionSlugs, getCollection } from "@/lib/collections";
 import { golfpaqEnabled } from "@/lib/golfpaq-env";
+import { GuideStrip, listedGuides } from "@/components/site/guide-links";
+import { collectionGuides } from "@/lib/guide-paths";
 import { isLang, langHome, LANGS, t } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 import sportsStyles from "./sports.module.css";
@@ -30,12 +33,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLang(lang)) return {};
   const data = getCollection(collection, lang);
   if (!data) return {};
+  const path = `/${lang}/${collection}/`;
+  const copy = (snippets as Record<string, { title: string; description: string }>)[path];
   return withAlternates(
     socialMeta({
       lang,
-      title: `${data.h1} | KAMEHAME JAPAN`,
-      description: data.lead,
-      path: `/${lang}/${collection}/`,
+      title: `${copy?.title ?? data.h1} | KAMEHAME JAPAN`,
+      description: copy?.description ?? data.lead,
+      path,
       image: data.heroImg,
     }),
     Object.fromEntries(LANGS.map((l) => [l, `/${l}/${collection}/`])),
@@ -51,7 +56,8 @@ export default async function CollectionPage({ params }: Props) {
   const sportsOverview = collection === "sports" && lang === "en";
   const golfRating = data.items.some(i => i.slug === PRIVATE_GOLF_EXPERIENCE) ? verifiedGolfAggregate(await verifiedPrivateGolfReviews()) : null;
   const busTours = (collection === "golf" || collection === "sports") && await golfpaqEnabled();
-  const items = cards(data.items,await publications(),lang,collection==="experiences").map(item => {
+  const changes = await publications();
+  const items = cards(data.items,changes,lang,collection==="experiences").map(item => {
     const rated = withPrivateGolfRating(item, golfRating);
     if (!sportsOverview || !busTours || item.slug !== PRIVATE_GOLF_EXPERIENCE) return rated;
     return {
@@ -97,6 +103,7 @@ export default async function CollectionPage({ params }: Props) {
       </section>
 
       <section className={`collection-body${sportsOverview ? ` ${sportsStyles.body}` : ""}`}>
+        <GuideStrip kinds={listedGuides(collectionGuides(collection),changes)} lang={lang} spot="collection"/>
         {busTours && !sportsOverview ? (
           <div className="gb-two-inline">
             <p className="eyebrow"><span /> Two ways to play golf in Japan</p>

@@ -159,7 +159,10 @@ async function checkoutReadyInRequest(env: ExperienceCheckoutEnv, now: number): 
   }
   return refresh;
 }
+// Reversible quote-only trial. Existing sessions, signed webhooks and payment links remain valid.
+export const QUOTE_ONLY_TRIAL = true;
 export async function experienceCheckoutEnabled() {
+  if (QUOTE_ONLY_TRIAL) return false;
   try { const { env } = await import("cloudflare:workers"); return await checkoutReadyCached(env); }
   catch { return false; }
 }

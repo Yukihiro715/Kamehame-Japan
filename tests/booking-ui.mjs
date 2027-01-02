@@ -9,11 +9,18 @@ const bundle = await build({
     resolveDir: process.cwd(),
     loader: "jsx",
     contents: `
+      import { Choices, TeaExamples, localTea, publicChoices } from "./components/site/experience-choices";
+      import { BookingFacts } from "./components/site/experience-facts";
+      import { teaOptions, geiko, privateRoom } from "./lib/kyoto-tea";
+      import { experienceFacts } from "./lib/experience-seo";
+      import { kyotoFacts } from "./lib/kyoto-planning";
+      import {VenueRequest} from "./components/site/venue-request";
       import { createRoot } from "react-dom/client";
       import { BookingProvider } from "./components/site/booking-context";
       import { GolfOptions } from "./components/site/golf-options";
       import { GolfRequestForm } from "./components/site/golf-request-form";
-      import { experienceBySlug } from "./lib/catalog";
+      import { activityFacts, plannedActivity } from "./lib/activity-planning";
+      import { experienceBySlug, catalogFor } from "./lib/catalog";
       import { CancellationTable } from "./components/site/cancellation-table";
       import { GEIKO_CANCELLATION_COPY } from "./lib/geiko-cancellation";
       import { t } from "./lib/i18n";
@@ -34,7 +41,32 @@ const bundle = await build({
         perPersonYen: 33700, departure: { area: "Shinjuku" } };
       const photos = Array.from({ length: 15 }, (_, i) => ({ img: "/photo-" + i, alt: "Image " + i }));
       const root = createRoot(document.getElementById("root"));
-      if (location.pathname === "/golf") {
+      if (location.pathname === "/activity-planning") {
+        const guide = location.search.slice(1);
+        const items = catalogFor(lang).experiences.filter(e => plannedActivity(e) === guide).slice(0,2);
+        const x = items[0], facts = activityFacts(x,lang,experienceFacts(x,lang),"detail");
+        root.render(<main className="subpage detail-page xp xp2 tea-guide">
+          <div className="tea-body">
+            {guide !== "golf" && <Choices items={items} lang={lang} guide={guide}/>}
+            <div className="xp-main"><BookingFacts lang={lang} facts={facts}/></div>
+          </div>
+        </main>);
+      } else if (location.pathname === "/kyoto-planning") {
+        const local = publicChoices(lang, []), en = publicChoices("en", []);
+        const items = teaOptions.map(slug => localTea(local.find(e => e.slug === slug) ?? en.find(e => e.slug === slug), lang));
+        const x = local.find(e => e.slug === (location.search === "?dinner" ? geiko : privateRoom));
+        const facts = kyotoFacts(x, lang, experienceFacts(x, lang), "detail");
+        root.render(<main className="subpage detail-page xp xp2 tea-guide">
+          <div className="tea-body">
+            <TeaExamples items={items} lang={lang} />
+            <Choices items={items} lang={lang} />
+            <div className="xp-main"><BookingFacts lang={lang} facts={facts}/></div>
+          </div>
+        </main>);
+      } else if(location.pathname === "/venue"){
+        const terms={version:1,deadline:"manual",slots:[],closures:[],fees:[],rates:[{name:"Adult",kind:"fixed",unit:"person",amount:"5000",ageMin:"13"},{name:"Child",kind:"free",ageMax:"12",unit:"person"}],extras:[{name:"Bus",kind:"fixed",amount:"500",unit:"group",required:"yes"},{name:"Tea",kind:"fixed",amount:"300",unit:"person",required:"no"}]}
+        root.render(<form className="enquiry-form"><VenueRequest terms={terms} lang={lang} min={1} max={6}/></form>)
+      }else if (location.pathname === "/golf") {
         const exp = experienceBySlug("mt-fuji-golf-day", lang);
         const { variants, variantCopy, slug, title, defaultVariant } = exp;
         const parties = [1,2,3,4,5,6];
@@ -108,7 +140,7 @@ async function check(browser, width, lang) {
   await page.route("**/*", route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path === "/" || path === "/detail" || path === "/ko/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
+    if (path === "/venue" || path === "/" || path === "/detail" || path === "/ko/detail" || path === "/golf") return route.fulfill({ contentType: "text/html", body:
       `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:16px}#root{max-width:960px;margin:auto}</style><div id="root"></div></html>` });
     if (path === "/api/contact") {
       sent = request.postDataJSON();
@@ -123,11 +155,28 @@ async function check(browser, width, lang) {
     return route.fulfill({ status: 404 });
   });
   try {
+    await page.goto("https://booking.invalid/venue");
+    await page.addStyleTag({content:globalCSS+asset(".css")})
+    await page.addScriptTag({content:asset(".js")})
+    const quantities=page.locator('input[type=number]')
+    await quantities.nth(0).fill("2")
+    await quantities.nth(1).fill("1")
+    const options=page.locator('input[type=checkbox]')
+    assert.ok(await options.first().isDisabled())
+    if(mobile) await options.last().tap()
+    else await options.last().click()
+    assert.ok((await page.locator(".form-estimate").innerText()).includes("11,400"))
+    const selection=JSON.parse(await page.locator("input[name=selection]").inputValue())
+    assert.deepEqual(selection,{counts:[2,1],extra:[1,1],time:""})
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    assert.deepEqual(errors,[])
     await page.goto("https://booking.invalid/");
     await page.addStyleTag({ content: globalCSS + asset(".css") });
     await page.addScriptTag({ content: asset(".js") });
     const email = page.locator("input[type=email]");
     await page.locator("input[name=name]").fill("Test Guest");
+    await email.fill("sample＠gmail。com");
+    assert.equal(await email.inputValue(), "sample@gmail.com");
     await email.fill("sample@");
     const option = page.getByRole("button", { name: "sample@gmail.com", exact: true });
     await option.scrollIntoViewIfNeeded();
@@ -245,7 +294,22 @@ async function check(browser, width, lang) {
     assert.equal(await form.locator("#enq-date").inputValue(), day);
     assert.ok(await form.locator('input[name=form-area][value=tokyo]').isChecked());
     await form.locator("select[name=level]").selectOption({ index: 1 });
-    await form.locator("input[name=name]").fill("Example Player");
+    const submitGolf = form.locator('button[type="submit"]');
+    const playerName = form.locator("input[name=name]");
+    const golfEmail = form.locator("input[type=email]");
+    sent = undefined;
+    await playerName.fill("   ");
+    await golfEmail.fill("sample@example");
+    await press(submitGolf);
+    assert.equal(await form.getAttribute("data-show-invalid"), "true");
+    assert.equal(await playerName.evaluate(el => el.validity.patternMismatch), true);
+    assert.equal(await golfEmail.evaluate(el => el.validity.patternMismatch), true);
+    assert.equal(sent, undefined);
+    await playerName.fill("Example Player");
+    await press(submitGolf);
+    assert.equal(sent, undefined);
+    assert.equal(await playerName.inputValue(), "Example Player");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await form.locator("input[type=email]").fill("example@example.com");
     await press(form.locator('button[type="submit"]'));
     await form.locator(".form-error").waitFor();
@@ -342,9 +406,84 @@ async function checkGeikoPolicy(browser, width, lang) {
   } finally { await page.close(); }
 }
 
+async function checkKyotoPlanning(browser, width, lang) {
+  const mobile = width < 700;
+  const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: mobile, isMobile: mobile });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.setDefaultTimeout(8000);
+  try {
+    await page.route("**/*", route => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/kyoto-planning" || path === "/activity-planning") return route.fulfill({ contentType: "text/html", body:
+        `<!doctype html><html lang="${lang}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}</style><div id="root"></div></html>` });
+      if (/^\/images\/[\w-]+\.(jpg|webp|png)$/.test(path)) return route.fulfill({path: "public" + path});
+      return route.fulfill({status:404});
+    });
+    await page.goto("https://booking.invalid/kyoto-planning" + (width === 320 ? "" : "?dinner"));
+    await page.addStyleTag({content:globalCSS+asset(".css")});
+    await page.addScriptTag({content:asset(".js")});
+    await page.locator("#booking-facts").waitFor();
+    const cards = page.locator(".choice-grid article");
+    assert.equal(await cards.count(), 4);
+    assert.ok((await page.locator("#booking-facts").innerText()).includes(width === 320 ? "24" : "17:00"));
+    assert.ok((await cards.nth(1).innerText()).includes("11:00"));
+    const links = page.locator(".tea-examples a, a.choice-action");
+    assert.equal(await links.count(), 7);
+    const mixed = !["en","ko"].includes(lang);
+    for (let i = 0; i < 7; i++) {
+      const link = links.nth(i);
+      const url = new URL(await link.getAttribute("href"), page.url());
+      const expected = mixed && ![0,3].includes(i) ? "en" : lang;
+      assert.equal(await link.getAttribute("hreflang"), expected);
+      assert.ok(url.pathname.startsWith("/"+expected+"/kyoto/"));
+      if (i < 3) assert.equal(url.searchParams.get("guests"), ["2","8","12"][i]);
+      if (expected !== lang) assert.ok((await link.innerText()).includes("("));
+    }
+    await page.locator(".tea-examples img, .choice-grid img").evaluateAll(images =>
+      Promise.all(images.map(img => { img.loading = "eager"; return img.decode(); })));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang+" planning fits "+width);
+    assert.deepEqual(errors, []);
+    await page.screenshot({path:`test-results/booking/kyoto-${browser.browserType().name()}-${width}-${lang}.png`,fullPage:true});
+    // Observe the selected destination without leaving the isolated fixture.
+    await page.evaluate(() => document.addEventListener("click", e => {
+      const a = e.target.closest("a");
+      if (a) { e.preventDefault(); document.body.dataset.selected = a.getAttribute("href"); }
+    }));
+    for (const i of [0,1,2,4]) {
+      const link = links.nth(i);
+      if (mobile) await link.tap(); else await link.click();
+      assert.equal(await page.locator("body").getAttribute("data-selected"), await link.getAttribute("href"));
+    }
+    for (const guide of ["ramen","kendo","golf"]) {
+      const label = [guide, lang, width].join(" ");
+      await page.goto("https://booking.invalid/activity-planning?" + guide);
+      await page.addStyleTag({content:globalCSS+asset(".css")});
+      await page.addScriptTag({content:asset(".js")});
+      const facts = page.locator("#booking-facts");
+      await facts.waitFor();
+      assert.ok((await facts.innerText()).includes("¥"),label);
+      const activityLinks = page.locator("a.choice-action");
+      assert.equal(await activityLinks.count(), guide==="golf" ? 0 : 2, label);
+      for (const link of await activityLinks.all()) {
+        assert.equal(await link.getAttribute("hreflang"),lang,label);
+        assert.ok((await link.getAttribute("href")).startsWith("/"+lang+"/"),label);
+      }
+      await page.locator(".choice-grid img").evaluateAll(images =>
+        Promise.all(images.map(img => { img.loading = "eager"; return img.decode(); })));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),label);
+      assert.deepEqual(errors, []);
+      await page.screenshot({path:`test-results/booking/${guide}-${browser.browserType().name()}-${width}-${lang}.png`,fullPage:true});
+    }
+  } finally { await page.close(); }
+}
+
 for (const engine of [webkit, chromium]) {
   const browser = await engine.launch();
   try {
+    for (const [width, lang] of [[320,"ja"],[320,"es"],[390,"ko"],[390,"zh-tw"],[390,"en"],[1380,"fr"],[1380,"en"]]) {
+      await checkKyotoPlanning(browser, width, lang);
+    }
     for (const width of [390,1380]) {
       for (const lang of ["en","ja","ko","es","fr","zh-tw"]) await checkGeikoPolicy(browser,width,lang);
     }

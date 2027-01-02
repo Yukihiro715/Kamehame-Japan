@@ -15,7 +15,7 @@ import { courseArea, courseImage, courseNameEn, normaliseCourseName } from "./go
  */
 export const GOLFPAQ_SOURCE = "https://www.golfpaq.net";
 /** Added per person on top of the partner's price (internal; never shown). */
-export const GOLFPAQ_FEE_JPY = 15000;
+export const GOLFPAQ_FEE_JPY = 18300;
 /** Availability shown to visitors: a tour within this many days of today (JST) is sold out whatever the partner shows... */
 export const GOLFPAQ_SOLD_OUT_DAYS = 3;
 /** ...and within this many days it is sold out once only one seat is left (owner's rule, 2026-11-02). */
@@ -304,7 +304,9 @@ export async function readGolfpaqSnapshot(kv?: GolfpaqKv | null): Promise<Golfpa
   if (!kv) return null;
   try {
     const raw = await kv.get(GOLFPAQ_SNAPSHOT_KEY, "json") as GolfpaqSnapshot | null;
-    return raw && Array.isArray(raw.tours) && typeof raw.updatedAt === "string" ? raw : null;
+    if (!raw || !Array.isArray(raw.tours) || typeof raw.updatedAt !== "string") return null;
+    // Reprice inventory cached before a fee change. Historical enquiries retain their quoted amounts.
+    return { ...raw, tours: raw.tours.map(t => ({ ...t, perPersonYen: customerPricePerPerson(t.sourceYen) })) };
   } catch { return null; }
 }
 export function snapshotIsFresh(snapshot: GolfpaqSnapshot | null, now = Date.now()): boolean {

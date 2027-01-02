@@ -57,7 +57,9 @@ test("production bundle renders both products and the journal with the corrected
       assert.doesNotMatch(page,/taste it fresh|taste it straight|A tasting and|Tasting ·|1:40 — Taste|できたての試食|その場で試食し|1:40 — 試食|시식 ·/i);
       // Preserve each product, price and the changed annual closure.
       assert.match(page,slug===slugs[0] ? /¥54,000/ : /¥56,000/);
-      assert.match(page,lang==="ja" ? /12月29日〜1月3日/ : lang==="ko" ? /12월 29일~1월 3일/ : /29 December–3 January/);
+      const closing = {en:/29 December–3 January/,ja:/12月29日〜1月3日/,ko:/12월 29일~1월 3일/,
+        es:/29 de diciembre al 3 de enero/,fr:/29 décembre au 3 janvier/,"zh-tw":/12 月 29 日至 1 月 3 日/};
+      assert.match(page,closing[lang]);
     }
     const journal = await render(`/${lang}/journal/yuki-onsen-day-trip-from-hiroshima/`);
     assert.doesNotMatch(journal,/Taste and pack|Taste it fresh and take|Prueba el resultado|Goûtez sur place|現場試吃後|できたての試食/);

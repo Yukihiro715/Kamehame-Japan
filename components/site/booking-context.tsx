@@ -1,4 +1,5 @@
 "use client";
+import { teaOptions } from "@/lib/kyoto-tea";
 import { golfStep } from "@/lib/golf-funnel";
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -32,6 +33,7 @@ export interface BookingExperience {
   /** Weekly closing days, 0 = Sunday … 6 = Saturday. */
   closedWeekdays?: number[];
     weeklyClosureMoves?: { from: string; to: string }[];
+  cancellationCutoffTime?: string;
   cancellationText?: string;
   cancellationTiers?: { until: number; rate: number }[];
   /** Days of notice the venue needs; the date picker starts after them. */
@@ -85,6 +87,7 @@ export const DEFAULT_MAX_GUESTS = 15;
  *  form at the bottom show the same choice and the same estimate. */
 export interface BookingState {
   quoteRequested?: boolean;
+  teaRequested?: boolean;
   plan: string;
   date: string; time: string;
   guests: string;
@@ -168,6 +171,13 @@ export function BookingProvider({ experience, pricing, pricings, lang, children 
   // choice the visitor made, so no choice event is pushed.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    if (teaOptions.includes(experience.slug) && q.has("guests")) {
+      const guests = Number(q.get("guests"));
+      if (Number.isInteger(guests) && guests >= experience.minGuests && guests <= maxGuests) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- apply the example selected on the Kyoto page
+        setState(s => ({ ...s, guests: String(guests) }));
+      }
+    }
     if (experience.slug === "tokyo-matcha-cultural-experience" && q.get("utm_campaign") === "tokyo_add_on") {
       const date = q.get("date") || "";
       const guests = Number(q.get("guests"));

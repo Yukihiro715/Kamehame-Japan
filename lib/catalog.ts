@@ -1,3 +1,4 @@
+import { localizeDisplay } from "./catalog-copy";
 import { YUKI_WEEKLY_CLOSURE_MOVES } from "./booking-window";
 import { koreanCopy } from "./korean";
 import type { ScheduleSeason } from "@/lib/booking-window";
@@ -8962,7 +8963,7 @@ const APPROVED_ENGLISH_FALLBACK = new Set([
   "kyoto-higashiyama-private-tea-ceremony",
   "nerima-herbal-bath-private-spa", "yotsuya-tea-ceremony", "kyoto-ryokan-beauty-clinic",
   "nihonbashi-japanese-dance-salon", "nihonbashi-english-rakugo-salon", "nihonbashi-shamisen-salon",
-  // Released 2026-11-27 in English and Japanese; ES/FR/ZH-TW copy to follow.
+  // Released 2026-11-27 in English and Japanese; additional locales use catalog-copy when available.
   "yakushima-jomonsugi-trekking", "yakushima-shiratani-moss-forest", "yakushima-shiratani-taikoiwa", "yakushima-shiratani-taikoiwa-old-growth",
   "yakushima-sea-turtle-snorkeling", "yakushima-discover-scuba-one-dive", "yakushima-discover-scuba-extended-dive", "yakushima-discover-scuba-two-dives",
   "tokyo-ninja-zen-night-walk", "tokyo-matcha-cultural-experience",
@@ -8974,9 +8975,9 @@ const APPROVED_ENGLISH_FALLBACK = new Set([
 
 /** Preview pages and the approved entries above use English only when a
  *  locale has no authored entry. Existing translations always take precedence. */
-function withFallback(localized: Experience[]): Experience[] {
+function withFallback(localized: Experience[], lang: "es"|"fr"|"ja"|"zh-tw"): Experience[] {
   const missing = experiences.filter((e) => (isPreview(e) || APPROVED_ENGLISH_FALLBACK.has(e.slug)) && !localized.some((l) => l.slug === e.slug));
-  return [...withStructure(localized), ...missing];
+  return [...withStructure(localized), ...missing.map(x => localizeDisplay(x,lang))];
 }
 
 import { kohgenCategory, kohgenWorkshop } from "./kohgen-workshop";
@@ -8986,10 +8987,10 @@ function fullCatalog(lang: Lang) {
 }
 function baseCatalog(lang: Lang) {
   const published = <T,>(list: T[]) => (TOURS_PUBLISHED ? list : []);
-  if (lang === "es") return { cities: citiesEs, categories: categoriesEs, experiences: withFallback(experiencesEs), tours: published(toursEs) };
-  if (lang === "ja") return { cities: citiesJa, categories: categoriesJa, experiences: withFallback(experiencesJa), tours: published(toursJa) };
-  if (lang === "fr") return { cities: citiesFr, categories: categoriesFr, experiences: withFallback(experiencesFr), tours: published(toursFr) };
-  if (lang === "zh-tw") return { cities: citiesZh, categories: categoriesZh, experiences: withFallback(experiencesZh), tours: published(toursZh) };
+  if (lang === "es") return { cities: citiesEs, categories: categoriesEs, experiences: withFallback(experiencesEs, "es"), tours: published(toursEs) };
+  if (lang === "ja") return { cities: citiesJa, categories: categoriesJa, experiences: withFallback(experiencesJa, "ja"), tours: published(toursJa) };
+  if (lang === "fr") return { cities: citiesFr, categories: categoriesFr, experiences: withFallback(experiencesFr, "fr"), tours: published(toursFr) };
+  if (lang === "zh-tw") return { cities: citiesZh, categories: categoriesZh, experiences: withFallback(experiencesZh, "zh-tw"), tours: published(toursZh) };
   return { cities, categories, experiences, tours: published(tours) };
 }
 

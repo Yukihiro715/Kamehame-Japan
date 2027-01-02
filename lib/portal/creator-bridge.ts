@@ -5,19 +5,57 @@ import {sendPortalMail,type PortalMailEnv} from "./mail";
 import type { SqlDb } from "../referral/db";
 import { principalFromRequest, opsRole, sha256Hex } from "./auth";
 
+export type CreatorOfficeService = {fetch(request: Request): Promise<Response>};
+
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex"}});
-export async function office(db:SqlDb, command:Record<string,unknown>){
+export async function office(db:SqlDb, command:Record<string,unknown>, service?:CreatorOfficeService){
  const key=(crypto.randomUUID()+crypto.randomUUID()).replace(/-/g,"");
  await db.run("CREATE TABLE IF NOT EXISTS creator_bridge_tickets(hash TEXT PRIMARY KEY,command TEXT NOT NULL,expires INTEGER NOT NULL)");
  await db.batch([
   {sql:"DELETE FROM creator_bridge_tickets WHERE expires<unixepoch()"},
   {sql:"INSERT INTO creator_bridge_tickets VALUES(?,?,unixepoch()+45)",params:[await sha256Hex(key),JSON.stringify(command)]}
  ]);
- const response=await fetch("https://creators.kamehame-japan.com/api/office",{method:"POST",headers:{"x-kh-ticket":key},redirect:"manual",signal:AbortSignal.timeout(16000)});
+ const endpoint=new URL("https://creators.kamehame-japan.com/api/office");
+ if(command.action==="list")endpoint.searchParams.set("read",crypto.randomUUID());
+ const request=new Request(endpoint.toString(),{method:"POST",headers:{"x-kh-ticket":key},redirect:"manual",signal:AbortSignal.timeout(16000)});
+ const response=service?await service.fetch(request):await fetch(request);
  if(!response.headers.get("content-type")?.includes("application/json")||response.status===403)throw Error("creator service unavailable");
  return reply(await response.json(),response.status);
 }
-export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:OfferAI}={}){
+type DirectoryRow = {owner:string;seq:number;email:string;profile:string;name:string};
+
+// Keep the authenticated directory available independently of outreach.
+// A short first page can be stale. Ask for the tail using its last actual
+// sequence, not the number of records (deleted owners leave gaps).
+async function directoryPage(db:SqlDb, actor:string, cursor:number, service:CreatorOfficeService) {
+  if(!Number.isSafeInteger(cursor)||cursor<0)return reply({},400);
+  const first=await office(db,{action:"list",actor,cursor},service);
+  if(!first.ok)return first;
+  const data=await first.json() as {rows:DirectoryRow[]};
+  const rows=data.rows;
+  if(!Array.isArray(rows))return reply({},502);
+  if(rows.length===0||rows.length>=200)return reply(data);
+  try {
+    const last=rows[rows.length-1].seq;
+    if(!Number.isSafeInteger(last)||last<=cursor)return reply(data);
+    const tail=await office(db,{action:"list",actor,cursor:last},service);
+    if(!tail.ok)return reply(data);
+    const {rows:extra}=await tail.json() as {rows:DirectoryRow[]};
+    if(!Array.isArray(extra)||!extra.length)return reply(data);
+    const owners=new Set(rows.map(p=>p.owner));
+    let previous=last;
+    for(const p of extra){
+      if(!p.owner||owners.has(p.owner)||!Number.isSafeInteger(p.seq)||p.seq<=previous)return reply(data);
+      owners.add(p.owner);
+      previous=p.seq;
+    }
+    return reply({rows:rows.concat(extra).slice(0,200)});
+  } catch {
+    return reply(data);
+  }
+}
+
+export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:OfferAI;CREATOR_OFFICE?:CreatorOfficeService}={}){
  try{
  if(r.method!=="POST")return reply({},405);
  const key=r.headers.get("x-kh-redeem");
@@ -58,7 +96,17 @@ export async function creatorOffice(db:SqlDb,r:Request,env:PortalMailEnv & {AI?:
  if(version!==body.version)return reply({},409);
  try{return reply({copy:await offerEnglish(env.AI,source)})}catch{return reply({},502)}
  }
- const res=await office(db,{...body,actor:"ops:"+p.userId});
+ if(body.action==="list"){
+   if(!env.CREATOR_OFFICE)return reply({},503);
+   const result=await directoryPage(db,"ops:"+p.userId,Number(body.cursor??0),env.CREATOR_OFFICE);
+   const read=new URL(r.url).searchParams.get("read");
+   if(result.ok&&read&&/^[a-f0-9-]{36}$/.test(read))result.headers.set("X-Directory-Read",read);
+   return result;
+ }
+ // Never fall back to a same-zone public route for creator operations.
+ const creatorAction=["detail","review","post"].includes(body.action);
+ if(creatorAction&&!env.CREATOR_OFFICE)return reply({},503);
+ const res=await office(db,{...body,actor:"ops:"+p.userId},creatorAction?env.CREATOR_OFFICE:undefined);
  if(res.ok&&(body.action==='travelSubmit'||body.action==='travelMail')){
    const saved=await res.json() as Confirmation
    const attempt=body.action==='travelMail'?crypto.randomUUID():'initial'

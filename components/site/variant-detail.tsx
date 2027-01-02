@@ -1,6 +1,11 @@
+import { GolfPlanNav } from "@/components/site/golf-plan-nav";
+import { golfPlans } from "@/lib/golf-plans";
+import { groupGolfCopy } from "@/lib/group-golf";
 import { bookingSchedule } from "@/lib/booking-schedule";
-import { ExperienceFacts } from "@/components/site/experience-facts";
-import { experienceJsonLd } from "@/lib/experience-seo";
+import { activityFacts, plannedActivity } from "@/lib/activity-planning";
+import { withKyotoFacts } from "@/lib/kyoto-planning";
+import { BookingFacts, ExperienceFacts } from "@/components/site/experience-facts";
+import { experienceFacts, experienceJsonLd } from "@/lib/experience-seo";
 import { serializeJsonLd } from "@/lib/seo";
 import golfPageStyles from "./golf-page.module.css";
 import { SupportBanner } from "@/components/site/support-banner";
@@ -79,6 +84,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
   const reviews = reviewsFor(exp.slug);
   const hasReviews = REVIEWS_PUBLISHED && reviews.length > 0;
   const privateGolf = exp.slug === PRIVATE_GOLF_EXPERIENCE;
+  const facts = privateGolf && plannedActivity(exp) && exp.status === "live" ? activityFacts(exp, lang, experienceFacts(exp,lang), "detail") : undefined;
   const privateReviews = privateGolf ? golfReviews ?? reviews.filter(r => r.verified && r.source === "direct") : [];
   const reviewAggregate = privateGolf ? verifiedGolfAggregate(privateReviews) : undefined;
   const pricings = Object.fromEntries(variants.map((v) => [v.id, pricingForVariant(exp, v, lang)]));
@@ -112,6 +118,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
   return (
     <main className={`subpage detail-page xp xp2 xp-variant ${golfPageStyles.page}`} lang={lang}>
       <SiteHeader variant="solid" lang={lang} />
+      {golfWays && <GolfPlanNav lang={lang} current="custom" />}
       <Breadcrumbs trail={[
         { label: T.home, href: langHome(lang) },
         { label: city.title, href: cityBySlug(exp.city, lang) ? `/${lang}/${city.slug}/` : undefined },
@@ -122,7 +129,10 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
         {/* 1. Title block: a short H1 and one line, then straight to the photos */}
         <header className="xp-head vh-head">
           <h1>{exp.title}</h1>
-          {lang === "en" && isArrangement() && <p className="detail-tagline"><Fx>{exp.tagline}</Fx></p>}
+          {isArrangement() && exp.slug === "mt-fuji-golf-day" && <p className="detail-tagline">
+            {lang === "en" && <><Fx>{exp.tagline}</Fx>{" "}</>}
+            {golfPlans[lang].customOrigin}
+          </p>}
         </header>
 
         <div className="xp-cols vh-cols">
@@ -132,6 +142,9 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
               {vc.benefits.map((x) => <li key={x}><Check size={13} /> {x}</li>)}
               {clubRental && <li><a href="#rental-clubs"><Check size={13} /> {R.fvBenefit}</a></li>}
             </ul>
+            {exp.slug === "mt-fuji-golf-day" && (
+              <p className="gg-note"><Link href={`/${lang}/group-golf/`}><strong>{groupGolfCopy[lang].link}</strong>{" "}<u>{groupGolfCopy[lang].sample}</u></Link></p>
+            )}
             {/* The photo note is dropped from the booking service page (owner, 2026-10-25) */}
             {!isArrangement() && <p className="gg-note">{vc.photoNote}</p>}
           </section>
@@ -142,7 +155,8 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
           </aside>
 
           <div className="xp-main">
-            <ExperienceFacts exp={exp} lang={lang} />
+            {facts ? <BookingFacts facts={facts} lang={lang}/> : <ExperienceFacts exp={exp} lang={lang} />}
+            {facts && privateReviews.length > 0 && <p className="go-jump"><a href="#reviews">{D.reviewsSummaryLink}</a></p>}
             {/* 3. What the day is and what the guide does */}
             <section className="xp-section" id="about">
               <h2>{H.about}</h2>
@@ -314,10 +328,10 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
       </BookingProvider>
 
       {W && (
-        <section className="gb gb-ways-inline" aria-label={W.twoWaysH}>
+        <section className="gb gb-ways-inline" aria-label={golfPlans[lang].heading}>
           <div className="gb-cta-row">
-            <div className="gb-cta-card"><b>{W.sharedH}</b><p className="gb-small">{W.heroBusWho}</p><Link className="gb-btn gb-btn-outline" href={`/${lang}/golf-bus/`}>{W.sharedCta} →</Link></div>
-            <div className="gb-cta-card"><b>{W.twoWaysH}</b><p className="gb-small">{W.compareLede}</p><Link className="gb-btn gb-btn-ghost" href={`/${lang}/golf-tours/`}>{W.compareBtn} →</Link></div>
+            <div className="gb-cta-card"><b>{W.sharedH}</b><p className="gb-small">{golfPlans[lang].sizes[0]+" · "+golfPlans[lang].who[0]}</p><Link className="gb-btn gb-btn-outline" href={`/${lang}/golf-bus/`}>{W.sharedCta}</Link></div>
+            <div className="gb-cta-card"><b>{golfPlans[lang].heading}</b><p className="gb-small">{golfPlans[lang].lede}</p><Link className="gb-btn gb-btn-ghost" href={`/${lang}/golf-tours/`}>{golfPlans[lang].tabs[0]}</Link></div>
           </div>
         </section>
       )}
@@ -338,7 +352,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
       )}
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: serializeJsonLd(experienceJsonLd(exp, lang, faq, reviewAggregate)),
+        __html: serializeJsonLd(withKyotoFacts(experienceJsonLd(exp, lang, faq, reviewAggregate), facts)),
       }} />
       <SiteFooter lang={lang} />
     </main>

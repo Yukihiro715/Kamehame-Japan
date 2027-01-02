@@ -1,10 +1,15 @@
 "use client";
+import { geiko, teaCopy } from "@/lib/kyoto-tea";
+import {VenueRequest} from "./venue-request"
+import {BookingReview} from "./booking-review"
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 import "./provisional-consent.css";
+import { readGolfTravelQuery } from "@/lib/golf-travel";
+import { golfStep } from "@/lib/golf-funnel";
 import { collectAttribution } from "@/lib/attribution-client";
 import { QuoteRequestSwitch, quoteCopy } from "./quote-request-switch";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Mail } from "lucide-react";
 import type { EnquiryKind } from "@/lib/contact";
 import { t, type Lang } from "@/lib/i18n";
@@ -35,9 +40,11 @@ const fmtDate = (iso: string, lang: Lang) =>
  *  screens: the card already shows the plan, date, time, guests and estimate,
  *  so it adds only what is still missing. (The golf page has its own form:
  *  see golf-request-form.tsx.) */
-export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "page" }: {
+export function EnquiryForm({ camper, groupGolf, kind, lang, fallbackEmail, experience, variant = "page" }: {
+  camper?: { age: string; licence: string; note: string; title: string };
+  groupGolf?: { rounds: string; hint: string; preview?: boolean };
   kind: EnquiryKind; lang: Lang; fallbackEmail: string;
-  experience?: { slug: string; title: string; href?: string; revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
+  experience?: { slug: string; title: string; href?: string; terms?:string;revision?:number; min?:number; max?:number; rates?:{id:number;label:string}[] };
   variant?: "page" | "card";
 }) {
   const T = t(lang);
@@ -45,6 +52,15 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
   const D = T.detail;
   const [receipt, setReceipt] = useState<RecoveryInfo>();
   const [status, setStatus] = useState<Status>("idle");
+  const groupDates = useRef<HTMLInputElement>(null);
+  const groupParty = useRef<HTMLInputElement>(null);
+  const isGroup = !!groupGolf;
+  useEffect(() => {
+    if (!isGroup) return;
+    const { golfers, date } = readGolfTravelQuery(new URLSearchParams(window.location.search), 16);
+    if (groupParty.current && !groupParty.current.value && golfers && golfers >= 4) groupParty.current.value = String(golfers);
+    if (groupDates.current && !groupDates.current.value && date) groupDates.current.value = date;
+  }, [isGroup]);
   const trade = kind === "trade";
   const b = useBooking();
   const x = b?.experience;
@@ -61,7 +77,14 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
 
   /** One "form started" event per page view, on the first focus inside the form. */
   const markStarted = () => {
-    if (started.current || !b) return;
+    if (started.current || groupGolf?.preview) return;
+    if (groupGolf) {
+      started.current = true;
+      golfStep("group-golf","form_started");
+      track("group_golf_form_started", { language: lang });
+      return;
+    }
+    if (!b) return;
     started.current = true;
     track(`${x?.eventPrefix ?? "experience"}_booking_form_started`, { experience: experience?.slug });
   };
@@ -69,8 +92,10 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // A double click, or Enter while the request is on its way, sends nothing twice.
-    if (status === "sending") return;
+    if (groupGolf?.preview || status === "sending") return;
     const form = e.currentTarget;
+    const invalid=form.querySelector('[data-venue-valid="false"]')
+    if(invalid){invalid.querySelector<HTMLElement>('input:not([type=hidden])')?.focus();return}
     // In the card the date picker sits above the form, outside its validation.
     if (card && b && !b.date) {
       setNeedDate(true);
@@ -78,12 +103,31 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const teaRequested = experience?.slug === geiko && data.teaQuote === "yes";
+    delete data.teaQuote;
+    if (teaRequested) data.message = "[Additional quote requested: private Kyoto tea ceremony, priced separately]\n" + (data.message ?? "");
+    if (camper) {
+      data.message = `[Mt. Fuji campervan · 3 days / 2 nights]\nDriver age: ${data.driverAge}\nLicence region: ${data.licenceRegion}\n${data.message ?? ""}`;
+      delete data.driverAge;
+      delete data.licenceRegion;
+    }
+    if (groupGolf) {
+      const signature = JSON.stringify(data);
+      if (!attempt.current || attempt.current.signature !== signature) {
+        attempt.current = { signature, id: crypto.randomUUID() };
+      }
+      data.request_id = attempt.current.id;
+      data.message = `[Group golf · ${groupGolf.rounds} ${data.rounds}]\n${data.message ?? ""}`;
+      delete data.rounds;
+    }
     // The experience form asks for concrete dates and a head count; fold them
     // into the same two fields the generic form and the mailbox already use.
     if (b) {
       const slot = (d?: string, t?: string) => d ? [d, t].filter(Boolean).join(" ") : "";
       data.dates = slot(b.date, b.time);
       data.party = b.guests;
+      if(!x?.variants && !x?.studentRate && !x?.consultationOnly && !b.largeParty && !b.quoteRequested && b.estimate)
+        data.catalogChoice=JSON.stringify({plan:b.plan,extras:b.addOns})
       if (x?.studentRate) data.message = `[Students (elementary–high school): ${b.students}; standard guests: ${b.guestsNumber - b.students}]\n${data.message ?? ""}`;
       const plan = plans.find((p) => p.id === b.plan);
       if (plan) data.plan = `${plan.label} — ${plan.name}`;
@@ -125,10 +169,12 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         window.location.assign(target.href);
         return;
       }
+      const attribution = await collectAttribution(experience?.slug).catch(() => undefined);
+      const visit = attribution?.guideVisit;
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, kind, lang, experience: experience?.slug, attribution: await collectAttribution() }),
+        body: JSON.stringify({ ...data, kind, lang, experience: groupGolf ? "group-golf" : experience?.slug, attribution }),
       });
       const json = (await res.json()) as { ok: boolean; recovery?: string; request_id?: string };
       if (!json.ok) { setStatus("failed"); return; }
@@ -137,14 +183,16 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         const event = {
           // Unique per submission: Google Ads uses it as the transaction ID so a
           // double submit or a reload never counts twice.
+          ...(visit ? {guide:visit.guide,guide_source:visit.source,guide_spot:visit.spot} : {}),
           enquiry_id: json.request_id || eventId("enq"),
           // Enhanced conversions / Meta advanced matching: GTM's tags read this and
           // it leaves the browser hashed. Only after an explicit Accept, not the
           // regional default (see acceptedExplicitly).
           user_data: data.email && acceptedExplicitly() ? { email: data.email.trim().toLowerCase() } : undefined,
           enquiry_kind: kind,
-          experience: experience?.slug,
+          experience: camper ? "campervan" : groupGolf ? "group-golf" : experience?.slug,
           experience_title: experience?.title,
+          ...(teaRequested ? { tea_quote_requested: true } : {}),
           plan: b?.plan || undefined,
           language: lang,
           party_size: Number(data.party) || undefined,
@@ -154,12 +202,13 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         // Hand over to the confirmation page, which fires the conversion once it
         // has loaded (so leaving this page cannot cut the tag off) and shows a
         // clear "received". If storage is blocked, confirm here instead.
+        if (groupGolf) golfStep("group-golf","request_received",json.request_id);
         const sent: SentEnquiry = {
           recovery: json.recovery,
           kind: kind === "trade" ? "trade" : "guest",
           email: data.email?.trim() || undefined,
-          experienceTitle: experience?.title,
-          experienceUrl: experience ? experience.href ?? window.location.pathname : undefined,
+          experienceTitle: camper?.title ?? experience?.title,
+          experienceUrl: camper ? window.location.pathname : experience ? experience.href ?? window.location.pathname : undefined,
           // Readable dates for the page ("15 Oct 10:30"), not the raw ISO sent to the mailbox.
           dates: b ? (b.date ? `${fmtDate(b.date, lang)} ${b.time}` : undefined) : data.dates || undefined,
           guests: b ? D.estimateFor(b.guestsNumber) : undefined,
@@ -246,7 +295,8 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
             ) : !card && <span />}
           </div>
           {!card && x.studentRate && <label className="form-row"><span>{x.studentRate.label} · <Yen n={x.studentRate.price} /></span><select id="enq-students" value={b.students} onChange={e => b.set({ students: Number(e.target.value) })}>{Array.from({ length: b.guestsNumber + 1 }, (_, count) => <option key={count} value={count}>{count}</option>)}</select></label>}
-          <div className={card ? "form-row" : "form-row two"}>
+          {!card&&b&&<BookingReview lang={lang}/>}
+      <div className={card ? "form-row" : "form-row two"}>
             {addOns.length > 0 && (
               <fieldset className="form-addons">
                 <legend>{F.addOns}</legend>
@@ -293,25 +343,39 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           </label>
         </div>
       )}
-      {experience?.revision&&<><input type="hidden" name="listingRevision" value={experience.revision}/>{!!experience.rates?.length&&<label className="form-row"><span>{lang==="ja"?"料金区分":"Rate"}</span><select name="listingRate" required>{experience.rates.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}</>}
-      {!trade && !b && (
+      {experience?.terms&&<><input type="hidden" name="listingRevision" value={experience.revision}/><VenueRequest terms={JSON.parse(experience.terms)} min={experience.min||1} max={experience.max||9999} lang={lang}/></>}
+      {!experience?.terms&&experience?.revision&&<><input type="hidden" name="listingRevision" value={experience.revision}/>{!!experience.rates?.length&&<label className="form-row"><span>{lang==="ja"?"料金区分":"Rate"}</span><select name="listingRate" required>{experience.rates.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>}</>}
+      {!trade && !b && !experience?.terms && (
         <div className="form-row two">
           <label>
             <span>{F.dates}</span>
-            <input name="dates" required={!!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
+            <input ref={groupDates} name="dates" required={!!camper || !!groupGolf || !!experience?.revision} type={experience?.revision?"date":"text"} placeholder={F.datesHint} maxLength={120} />
           </label>
           <label>
             <span>{F.party}</span>
-            <input name="party" min={experience?.min} max={experience?.max} required={!!experience?.revision} type={experience?.revision?"number":"text"} placeholder={F.partyHint} maxLength={60} />
+            <input ref={groupParty} name="party" min={camper ? 1 : groupGolf ? 4 : experience?.min} max={groupGolf ? 16 : experience?.max} required={!!camper || !!groupGolf || !!experience?.revision} type={camper || groupGolf || experience?.revision?"number":"text"} placeholder={camper ? "2" : groupGolf ? "4–16" : F.partyHint} maxLength={60} />
           </label>
         </div>
       )}
 
+      {camper && <div className="form-row two">
+        <label><span>{camper.age}</span><input type="number" name="driverAge" min={18} max={110} required /></label>
+        <label><span>{camper.licence}</span><input name="licenceRegion" required maxLength={80} pattern=".*\S.*" /></label>
+      </div>}
+      {groupGolf && <label className="form-row">
+        <span>{groupGolf.rounds}</span>
+        <select name="rounds" required defaultValue="3">{[1,2,3].map(n => <option key={n} value={n}>{n}</option>)}</select>
+      </label>}
+      {experience?.slug === geiko && <label className="form-check tea-option">
+        <input type="checkbox" name="teaQuote" value="yes" checked={b ? !!b.teaRequested : undefined}
+          onChange={event => b?.set({teaRequested:event.currentTarget.checked})} style={{width:18,height:18,minHeight:18,flexShrink:0}} />
+        <span>{teaCopy[lang].add}</span>
+      </label>}
       <label className="form-row">
-        <span>{b?.quoteRequested ? Q.details : trade ? F.messageTrade : b ? (x?.notesLabel ?? F.notesXp) : F.message}</span>
+        <span>{camper ? camper.note : groupGolf ? groupGolf.hint : b?.quoteRequested ? Q.details : trade ? F.messageTrade : b ? (x?.notesLabel ?? F.notesXp) : F.message}</span>
         <textarea
-          name="message" required={!b || !!b.quoteRequested} rows={card ? 3 : b ? 4 : 7} maxLength={4000}
-          placeholder={b?.quoteRequested ? Q.details : trade ? F.messageTradeHint : b ? (x?.notesHint ?? F.notesXpHint) : F.messageHint}
+          name="message" required={!camper && (!b || !!b.quoteRequested)} rows={card ? 3 : b ? 4 : 7} maxLength={camper ? 3700 : groupGolf || experience?.slug === geiko ? 3900 : 4000}
+          placeholder={camper || groupGolf ? undefined : b?.quoteRequested ? Q.details : trade ? F.messageTradeHint : b ? (x?.notesHint ?? F.notesXpHint) : F.messageHint}
         />
       </label>
 
@@ -329,7 +393,7 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
           {b.estimate && <p><b>{D.totalCol}: <Yen n={b.estimate.total} /></b></p>}
           {b.guestsNumber < EXPERIENCE_PRODUCTS[x.slug].minCharge && <p>{D.minChargeNote(EXPERIENCE_PRODUCTS[x.slug].minCharge)}</p>}
           <details><summary>{D.cancellationH}</summary>
-            <CancellationTable exp={{ cancellationTiers: x.cancellationTiers }} text={x.cancellationText ?? ""} lang={lang} />
+            <CancellationTable exp={{ cancellationTiers: x.cancellationTiers,cancellationCutoffTime:x.cancellationCutoffTime }} text={x.cancellationText ?? ""} lang={lang} />
           </details>
           <p>{checkoutCancellationCopy(lang, x.slug)}</p>
           <label className="form-check"><input name="checkout_standard" type="checkbox" required /><span>{checkoutStandardCopy(lang, x.slug)}</span></label>
@@ -339,12 +403,12 @@ export function EnquiryForm({ kind, lang, fallbackEmail, experience, variant = "
         </div>
       )}
       <div className="enquiry-actions">
-        <button type="submit" className={card ? "bk-cta" : "contact-cta"} disabled={status === "sending"}>
+        <button type="submit" className={card ? "bk-cta" : "contact-cta"} disabled={groupGolf?.preview || status === "sending"}>
           {status === "sending" ? F.sending : provisional ? P.cta : b ? (x?.provisionalCheckout ? Q.heading : x?.ctaLabel ?? F.sendRequest) : F.send} <ArrowRight size={15} />
         </button>
         {!b && <span className="form-privacy">{F.privacy}</span>}
       </div>
-      {b && <p className="form-after">{!provisional && F.sendRequestNote} <span className="form-privacy">{F.privacy}</span></p>}
+      {b && <p className="form-after">{!provisional && (x && EXPERIENCE_PRODUCTS[x.slug] ? teaCopy[lang].note : F.sendRequestNote)} <span className="form-privacy">{F.privacy}</span></p>}
 
       {status === "failed" && (
         <p className="form-error" role="alert">

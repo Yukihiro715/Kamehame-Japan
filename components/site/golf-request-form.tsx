@@ -1,5 +1,6 @@
 "use client";
-import { golfStep } from "@/lib/golf-funnel";
+import "./golf-validation.css";
+import { golfFailure, golfInvalid, golfStep } from "@/lib/golf-funnel";
 import { EmailRecovery, type RecoveryInfo } from "./email-recovery";
 import { golfPlanningCopy, golfPlanningNotes } from "@/lib/golf-planning-copy";
 
@@ -160,9 +161,9 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, request_id: requestId.current.id, attribution: await collectAttribution().catch(() => undefined) }) });
-      const json = (await res.json()) as { ok: boolean; recovery?: string };
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; recovery?: string };
       if (!res.ok || !json.ok) {
-        golfStep("mt-fuji-golf-day", "form_error");
+        golfFailure("mt-fuji-golf-day", res.status >= 500 ? "submit_unavailable" : "submit_rejected");
         setStatus("failed");
         return;
       }
@@ -210,7 +211,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
         form.reset();
       }
     } catch {
-      golfStep("mt-fuji-golf-day", "form_error");
+      golfFailure("mt-fuji-golf-day", "submit_interrupted");
       setStatus("failed");
     }
   }
@@ -226,11 +227,7 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
 
   return (
     <form className="enquiry-form golf-form" method="post" action="/api/contact" onSubmit={submit} onFocusCapture={markStarted}
-      onInvalidCapture={(e) => {
-        if (e.target === e.currentTarget.querySelector("input:invalid, select:invalid, textarea:invalid")) {
-          golfStep("mt-fuji-golf-day", "form_error");
-        }
-      }} data-clarity-mask="True">
+      onInvalidCapture={(e) => golfInvalid("mt-fuji-golf-day", e.currentTarget, e.target)} data-clarity-mask="True">
       {/* The choice, repeated compactly so it can be changed here too (same state as the panel) */}
       <div className="go-summary" aria-live="polite">
         <span className="go-summary-h">{G.summaryH}</span>
@@ -355,7 +352,14 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
           {golfers.map((i) => (
             <div className="go-rental-row" key={i}>
               <b>{countOf(G.golferN, i)}</b>
-              <select name={`rental-${i}`} aria-label={`${countOf(G.golferN, i)} — ${G.rental}`} value={rentalOf(i)} required={clubRental} className={clubRental && !rentalOf(i) ? "go-rental-pick" : undefined} onChange={(e) => { const r = e.target.value as Rental; setRental((all) => ({ ...all, [i]: r })); if (r === "designated" && !sets[i]) setPicking(i); }}>
+              <select name={`rental-${i}`} aria-label={`${countOf(G.golferN, i)} — ${G.rental}`} value={rentalOf(i)} required={clubRental} className={clubRental && !rentalOf(i) ? "go-rental-pick" : undefined} onChange={(e) => {
+                const r = e.target.value as Rental;
+                if (r === "designated" && !sets[i]) {
+                  setPicking(i);
+                  return;
+                }
+                setRental((all) => ({ ...all, [i]: r }));
+              }}>
                 {clubRental && <option value="" disabled>{C.pickRental}</option>}
                 <option value="required">{standardRentalLabel}</option>
                 {clubRental && <option value="designated">{chosenRentalLabel}</option>}
@@ -386,7 +390,10 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
         </div>
         {picking !== null && (
           <ClubSetPicker lang={lang} hand={handedOf(picking) === "left" ? "left" : handedOf(picking) === "right" ? "right" : "unsure"} value={sets[picking]} golferLabel={countOf(G.golferN, picking)}
-            onChange={(id) => setSets((all) => ({ ...all, [picking]: id }))} onClose={() => setPicking(null)} />
+            onChange={(id) => {
+              setSets((all) => ({ ...all, [picking]: id }));
+              setRental((all) => ({ ...all, [picking]: "designated" }));
+            }} onClose={() => setPicking(null)} />
         )}
         {anyRental && (
           <label className="form-row">
@@ -401,11 +408,11 @@ export function GolfRequestForm({ lang, fallbackEmail, experience, variants, cop
         <div className="form-row two">
           <label>
             <span>{F.name}</span>
-            <input name="name" type="text" required autoComplete="name" maxLength={120} />
+            <input name="name" pattern={String.raw`.*\S.*`} type="text" required autoComplete="name" maxLength={120} />
           </label>
           <label>
             <span>{F.email}</span>
-            <EmailInput lang={lang} required />
+            <EmailInput golf lang={lang} required />
           </label>
         </div>
         <div className="form-row two">

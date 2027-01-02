@@ -1,5 +1,7 @@
+import { groupGolfCopy } from "@/lib/group-golf";
 import {publications,bySlug,manual} from "@/lib/venue-publications"
 import { issueReceipt } from "@/lib/email-recovery";
+import { guideForProduct } from "@/lib/guide-paths";
 import { sanitizeAttribution } from "@/lib/attribution";
 import { terraceName, terraceSlug } from "@/lib/bamboo-sky-terrace";
 import { GOLF_ARRANGEMENT_POLICY_VERSION } from "@/lib/golf-arrangement-policy";
@@ -7,6 +9,7 @@ import { CONTACT_EMAIL, FOLLOW_UP_ENABLED, TRADE_EMAIL, type Enquiry, type Suppo
 import { threadSubject } from "@/lib/mail-copy";
 import { golfCustomerEmail } from "@/lib/golf-customer-email";
 import { catalogFor } from "@/lib/catalog";
+import { EXPERIENCE_PRODUCTS } from "@/lib/provisional-booking";
 import { availableDate, bookingSchedule, isBookable, timesFor } from "@/lib/booking-schedule";
 import { isLang } from "@/lib/i18n";
 import { sumiEPreviewSlug, sumiEPreviewTitle } from "@/lib/partner-listing-drafts";
@@ -16,7 +19,8 @@ import { clubRentalTotal, clubSetById, clubSetName, GOLF_CLUB_RENTAL_CUTOFF_DAYS
 
 /** One key per golfer, up to twelve: "required:right", "own", "unsure", or "designated:left:<set id>" for the chosen-set rental. */
 const RENTAL_KEYS = /^(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?(,(required|own|unsure|designated)(:(right|left|unsure))?(:[a-z0-9-]{1,60})?){0,11}$/;
-import { pricingFor, quote, yen, yakushimaDiveRates } from "@/lib/pricing";
+import {validateSelection} from "@/lib/venue-quote"
+import { pricingFor, addOnTotal, quote, yen, yakushimaDiveRates } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/phone";
 import { golfPriceNoteJa, notificationBody, slackSummary } from "@/lib/notification";
 import { translateForTeam, type TranslatedField } from "@/lib/translate";
@@ -55,6 +59,7 @@ const listingTitles=new WeakMap<Enquiry,string>()
 function jaTitle(e: Enquiry): string | undefined {
   if(listingTitles.has(e))return listingTitles.get(e)
   if (!e.experience) return undefined;
+  if (e.experience === "group-golf") return groupGolfCopy.ja.title;
   if (e.experience === terraceSlug) return terraceName;
   if (e.experience === sumiEPreviewSlug) return sumiEPreviewTitle.ja;
   return catalogFor("ja").experiences.find((x) => x.slug === e.experience)?.title;
@@ -64,6 +69,7 @@ function jaTitle(e: Enquiry): string | undefined {
 function titleFor(e: Enquiry): string | undefined {
   if(listingTitles.has(e))return listingTitles.get(e)
   if (!e.experience || !isLang(e.lang)) return undefined;
+  if (e.experience === "group-golf") return groupGolfCopy[e.lang].title;
   if (e.experience === terraceSlug) return terraceName;
   if (e.experience === sumiEPreviewSlug) return sumiEPreviewTitle[e.lang === "ja" ? "ja" : "en"];
   return catalogFor(e.lang).experiences.find((x) => x.slug === e.experience)?.title;
@@ -178,8 +184,11 @@ function parse(body: Record<string, unknown>): Enquiry | null {
   // Booking forms carry their substance in the selected experience, date and
   // party size. Their notes are optional; general/trade messages are not.
   const experience = clean(body.experience, MAX.experience) || undefined;
+  const attribution = sanitizeAttribution(body.attribution);
+  if (attribution?.guideVisit && (kind!=="guest" || guideForProduct(experience)!==attribution.guideVisit.guide)) delete attribution.guideVisit;
   const dates = clean(body.dates, MAX.dates) || undefined;
   const party = clean(body.party, MAX.party) || undefined;
+  if (experience === "group-golf" && (kind !== "guest" || !dates || !/^(?:[4-9]|1[0-6])$/.test(party ?? "") || area || body.area_id !== undefined)) return null;
   const experienceRequest = kind === "guest" && !!dates && /^[1-9]\d*$/.test(party ?? "") &&
     catalogFor("en").experiences.some((x) => x.slug === experience && x.status === "live");
   // Travel support (babysitting): the request is the date, the place, the
@@ -229,7 +238,7 @@ function parse(body: Record<string, unknown>): Enquiry | null {
     };
   }
   return {
-    attribution: sanitizeAttribution(body.attribution),
+    attribution,
     requestId: typeof body.request_id === "string" && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(body.request_id) ? body.request_id : crypto.randomUUID(),
     pickupRegion: ["tokyo", "saitama", "chiba", "other"].includes(String(body.pickup_region)) ? body.pickup_region as Enquiry["pickupRegion"] : undefined,
     caddie: ["none", "required", "unsure"].includes(String(body.caddie)) ? body.caddie as Enquiry["caddie"] : undefined,
@@ -311,7 +320,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!enquiry) return Response.json({ ok: false, error: "invalid" }, { status: 400 });
 
   let managed=false
-  if(enquiry.kind==="guest"&&(enquiry.experience||enquiry.areaId)){
+  if(enquiry.kind==="guest"&&enquiry.experience!=="group-golf"&&(enquiry.experience||enquiry.areaId)){
     const slug=enquiry.areaId?"mt-fuji-golf-day":enquiry.experience!
     let row
     try{row=bySlug(await publications(true),slug)}catch{return Response.json({ok:false,error:"unavailable"},{status:503})}
@@ -321,6 +330,15 @@ export async function POST(request: Request): Promise<Response> {
       if(row.changed.includes("title"))listingTitles.set(enquiry,f.title)
       managed=manual(row)&&slug!=="mt-fuji-golf-day"
       if(managed){
+       if(f.publicTerms){
+        const quote=validateSelection(JSON.parse(f.publicTerms),Number(enquiry.party),Number(f.min),Number(f.max),enquiry.dates||"",body.selection)
+        if(!quote||Number(body.listingRevision)!==row.revision)return Response.json({ok:false,error:"refresh_listing"},{status:409})
+        enquiry.dates=[enquiry.dates,quote.time].filter(Boolean).join(" ")
+        enquiry.plan=quote.plans.join(", ").slice(0,160)
+        enquiry.addons=quote.addons.join(", ").slice(0,300)||undefined
+        enquiry.estimate=quote.total===null?undefined:yen(quote.total)+(quote.from?"+":"")
+        enquiry.message=["["+slug+" v"+row.revision+"] "+f.title,...quote.plans,...quote.addons,f.cancellation,enquiry.message].filter(Boolean).join("\n")
+       }else{
        const n=Number(enquiry.party),i=String(body.listingRate)
        if(Number(body.listingRevision)!==row.revision||!Number.isSafeInteger(n)||n<Number(f.min)||n>Number(f.max)||!enquiry.dates||!/^\d{4}-\d{2}-\d{2}$/.test(enquiry.dates)||enquiry.dates<new Date(Date.now()+32400000).toISOString().slice(0,10)|| (f.quote!=="yes"&&(!/^[0-4]$/.test(i)||!Number(f["amount"+i]))))return Response.json({ok:false,error:"refresh_listing"},{status:409})
        const product=catalogFor("en").experiences.find(x=>x.slug===slug)
@@ -328,6 +346,7 @@ export async function POST(request: Request): Promise<Response> {
        enquiry.estimate=estimate
        enquiry.plan=f.quote==="yes"?"Quote":f["label"+i]
        enquiry.message=["["+slug+" v"+row.revision+"] "+f.title, ...[0,1,2,3,4].filter(j=>f["amount"+j]).map(j=>f["label"+j]+" ¥"+f["amount"+j]+"/"+f["unit"+j]),f.price,f.cancellation,enquiry.message].filter(Boolean).join("\n")
+       }
       }else if(body.listingRevision)return Response.json({ok:false,error:"refresh_listing"},{status:409})
     }
   }
@@ -361,6 +380,27 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
+  // Reprice standard catalog selections against the same catalog as the booking card.
+  if(!managed&&enquiry.kind==="guest"&&enquiry.experience&&!enquiry.areaId&&typeof body.catalogChoice==="string"){
+    const product=catalogFor(isLang(enquiry.lang)?enquiry.lang:"en").experiences.find(p=>p.slug===enquiry.experience&&p.status==="live")
+    if(product&&!product.variants&&!product.consultationOnly){
+      const invalid=()=>Response.json({ok:false,error:"refresh_listing"},{status:409})
+      const [date,time]=(enquiry.dates||"").split(" "), n=Number(enquiry.party)
+      const schedule=bookingSchedule(product,EXPERIENCE_PRODUCTS[product.slug])
+      const times=timesFor(schedule,date)
+      if(!Number.isInteger(n)||n<(product.partySize?.min||1)||n>(product.partySize?.max||9999)||!availableDate(date,schedule)||times.length&&!times.includes(time))return invalid()
+      const view=pricingFor(product,isLang(enquiry.lang)?enquiry.lang:"en")
+      try{
+        const {plan,extras}=JSON.parse(body.catalogChoice) as {plan:string;extras:string[]}
+        const chosen=view.plans?.find(p=>p.id===plan)
+        if(view.plans?.length&&!chosen||!Array.isArray(extras)||extras.some(id=>!view.addOns?.some(a=>a.id===id)))return invalid()
+        const calc=quote(view,plan,n,date)
+        enquiry.plan=chosen?[chosen.label,chosen.name].join(" — "):undefined
+        enquiry.addons=view.addOns?.filter(a=>extras.includes(a.id)).map(a=>a.name).join(", ")||undefined
+        enquiry.estimate=calc?yen(calc.total+addOnTotal(view,extras,n)):undefined
+      }catch{return invalid()}
+    }
+  }
   // A filled honeypot is a bot. Answer as if it worked so it moves on.
   if (enquiry.website) return Response.json({ ok: true, request_id: enquiry.requestId });
 

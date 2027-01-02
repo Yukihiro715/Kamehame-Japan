@@ -21,22 +21,26 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     return;
   }
   const now=Date.now();
+  let stage="oauth";
+  try {
   const token=await googleAccessToken({...env,GOOGLE_ADS_REFRESH_TOKEN:env.CREATOR_SHEETS_REFRESH_TOKEN});
   const base="https://sheets.googleapis.com/v4/spreadsheets/"+env.CREATOR_SHEET_ID;
   async function call(path:string,body?:object) {
-    const r=await fetch(base+path,{method:body?"POST":"GET",redirect:"error",signal:AbortSignal.timeout(18000),
+    const r=await fetch(base+path,{method:body?"POST":"GET",redirect:"manual",signal:AbortSignal.timeout(45000),
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
-    if(!r.ok)throw Error("Sheets access failed");
-    return r.json() as Promise<{valueRanges?:{values:Grid}[];values?:Grid; sheets?:{properties:{sheetId:number;title:string;gridProperties:{rowCount:number}}}[]}>;
+    if(!r.ok)throw Error("Sheets HTTP "+r.status);
+    return r.json() as Promise<{valueRanges?:{values:Grid}[];values?:Grid; sheets?:{protectedRanges?:{namedRangeId?:string;range?:{startRowIndex?:number;endRowIndex?:number}}[];properties:{sheetId:number;title:string;gridProperties:{rowCount:number}}}[]}>;
   }
   const query=new URLSearchParams();
   for(const range of ranges) query.append("ranges",range);
+  stage="read-inputs";
   const data=(await call("/values:batchGet?"+query)).valueRanges;
   if(data?.length!==ranges.length) throw Error("Incomplete sheets");
   const tabs:Record<string,Grid>={};
   data.forEach((v,i)=>{tabs[ranges[i].split("!")[0]]=v.values});
   const old=tabs["登録照合"], leadHeader=tabs["開拓候補"];
   if(old?.[0]?.[0]!=="照合日時（UTC）" || old[0][8]!=="照合根拠" || leadHeader?.[0]?.[5]!=="投稿URL")throw Error("Output schema");
+  stage="parse";
   const {inputs,history}=parseTabs(tabs);
   const grow=async(name:string,needed:number)=>{
     const {sheets}=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)))");
@@ -45,18 +49,101 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     if(p.gridProperties.rowCount<needed)await call(":batchUpdate",{requests:[{appendDimension:{sheetId:p.sheetId,dimension:"ROWS",length:needed-p.gridProperties.rowCount+500}}]});
   };
   async function match() {
-    const stamp=new Date(now).toISOString();
+    stage="roster";
     const roster=await readCreatorRoster(db);
+    stage="reconcile";
+    const stamp=new Date(now).toISOString();
     const result:Grid=reconcile(inputs,roster,history,stamp);
-    if(!result.length || Date.now()-now>180000)throw Error("Expired snapshot");
-    // One RAW write. Never edit the source tabs. Clear stale result rows in this same write.
-    const rows=result.slice();
-    while(rows.length<old.length-1)rows.push(Array(9).fill(""));
-    await grow("登録照合",rows.length+1);
-    const range="登録照合!A2:I"+(rows.length+1);
-    await call("/values:batchUpdate",{valueInputOption:"RAW",data:[{range,values:rows}]});
-    const back=(await call("/values/"+encodeURIComponent(range))).values;
-    if(!back||JSON.stringify(back)!==JSON.stringify(result))throw Error("Verify failed");
+    if(!roster.length || !tabs["送信履歴"][1] || result.length!==inputs.length || !result.length)throw Error("Incomplete snapshot");
+    const key=(tab:string,url:string)=>JSON.stringify([tab,url]);
+    const index=new Map<string,number>();
+    const duplicates=new Set<string>();
+    for(const [i,r] of old.entries()){
+      if(!i || !r?.some(Boolean))continue;
+      const k=key(r[3],r[4]);
+      if(index.has(k))duplicates.add(k);
+      index.set(k,i);
+    }
+    const seen=new Set<string>();
+    for(const r of result){
+      const k=key(r[3],r[4]);
+      if(seen.has(k))duplicates.add(k);
+      seen.add(k);
+    }
+    // Reserve one row per candidate plus the header, accounting for retained manual rows.
+    stage="registry-capacity";
+    let missing=0;
+    for(const k of seen)if(!index.has(k) && !duplicates.has(k))missing++;
+    const needed=Math.max(inputs.length+1,old.length+missing);
+    await grow("登録照合",needed);
+    stage="protections";
+    const meta=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)),protectedRanges(range,namedRangeId))");
+    const sheet=meta.sheets?.find(s=>s.properties.title==="登録照合");
+    if(!sheet || !(sheet.properties.gridProperties.rowCount>=needed))throw Error("Registry changed");
+    const blocked=(i:number)=>sheet.protectedRanges?.some(p=>!p.range || p.namedRangeId ||
+      (i>=(p.range.startRowIndex??0) && i<(p.range.endRowIndex??Infinity)));
+    const excluded=new Set<string>();
+    for(const tab of ["残り590","追加開拓1225"]){
+      for(const row of tabs[tab].slice(1)){
+        if(/再送禁止|再試行禁止|自動審査で|結果不明|送信拒否|配信停止済|営業不可|用途限定|送信NG/.test(String(row[12]??"").split("\n")[0]))
+          excluded.add(key(tab,row[4]));
+      }
+    }
+    const edits:{range:string;values:Grid}[]=[];
+    const expected=old.slice();
+    for(const [n,r] of result.entries()){
+      const person=inputs[n], k=key(r[3],r[4]);
+      if(!["残り590","追加開拓1225"].includes(person.tab) || person.state!=="保留" ||
+         person.sent || person.lock || !person.email || !person.profile || duplicates.has(k))continue;
+      const i=index.get(k)??expected.length;
+      if(excluded.has(k) || blocked(i))continue;
+      if(i>=sheet.properties.gridProperties.rowCount)throw Error("Registry changed");
+      const prev=old[i];
+      if(prev){
+        const owned=/^(管理画面CSV|Worker照合 v1 )/.test(prev[8]||"");
+        if(!owned || !Number.isFinite(Date.parse(prev[0])) || Date.parse(prev[0])>=now || prev[1]!=="一致なし" || prev[2]!=="一致なし" ||
+           JSON.stringify(prev.slice(3,8))!==JSON.stringify(r.slice(3,8)))continue;
+      }
+      const row=r.slice();
+      row[8]="Worker照合 v1 登録"+roster.length+"件 / 候補"+inputs.length+"件 / "+r[8];
+      expected[i]=row;
+      edits.push({range:"登録照合!A"+(i+1)+":I"+(i+1),values:[row]});
+    }
+    if(!edits.length)return;
+    // Re-read source, output and protections before publishing the scoped changes.
+    const check=new URLSearchParams();
+    for(const range of ranges.slice(0,5))check.append("ranges",range);
+    
+    stage="reread";
+    const fresh=(await call("/values:batchGet?"+check)).valueRanges;
+    if(!fresh || fresh.length!==5)throw Error("Missing comparison data");
+    for(let i=0;i<5;i++){
+      const before=tabs[ranges[i].split("!")[0]];
+      const after=fresh[i].values;
+      if(i===4){
+        if(before.length!==after.length || JSON.stringify(before[0])!==JSON.stringify(after[0]))throw Error("Registry changed");
+        for(let j=1;j<before.length;j++){
+          if(expected[j]!==before[j] && JSON.stringify(before[j])!==JSON.stringify(after[j]))throw Error("Registry edit or formula");
+        }
+      }else if(JSON.stringify(before)!==JSON.stringify(after))throw Error("Source edit");
+    }
+    stage="formulas";
+    const formula=(await call("/values/"+encodeURIComponent("登録照合!A1:I")+"?valueRenderOption=FORMULA")).values;
+    if(!formula || formula.length!==old.length)throw Error("Registry changed");
+    for(let j=1;j<old.length;j++){
+      if(expected[j]!==old[j] && (formula[j].some(v=>String(v).startsWith("=")) ||
+        JSON.stringify(formula[j])!==JSON.stringify(old[j])))throw Error("Registry formula or change");
+    }
+    stage="recheck-protection";
+    const latest=await call("?fields=sheets(properties(sheetId,title,gridProperties(rowCount)),protectedRanges(range,namedRangeId))");
+    if(JSON.stringify(latest.sheets?.find(s=>s.properties.title==="登録照合"))!==JSON.stringify(sheet))throw Error("Protection changed");
+    if(Date.now()-now>180000)throw Error("Expired snapshot");
+    stage="publish";
+    await call("/values:batchUpdate",{valueInputOption:"RAW",data:edits});
+    stage="verify";
+    const back=(await call("/values/"+encodeURIComponent("登録照合!A1:I"))).values;
+    if(!back||JSON.stringify(back)!==JSON.stringify(expected))throw Error("Verify failed");
+    console.log("Creator registry verified",edits.length,roster.length);
   }
   async function discover() {
     const minute=new Date(now).getUTCMinutes();
@@ -109,5 +196,16 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     if(!added||!rows.every(r=>added.some(a=>a[5]===r[5] && a[0]===r[0]))) throw Error("Lead verification failed");
   }
   const tasks=await Promise.allSettled([match(),discover()]);
-  if(tasks.some(t=>t.status==="rejected"))throw Error("Creator sync incomplete");
+  if(tasks[0].status==="rejected")throw tasks[0].reason;
+  if(tasks[1].status==="rejected") {
+    stage="discovery";
+    throw tasks[1].reason;
+  }
+  } catch(error) {
+    // Never log payloads, request URLs, OAuth errors or user-controlled values.
+    const reason=error instanceof Error ? error.message : "";
+    const safe=/^(?:Sheets HTTP \d{3}|Creator (?:cursor|list format|registry unavailable|detail unavailable|record incomplete|application incomplete)|creator service unavailable|Missing (?:social handle|application profile)|Unknown social provider|Registry (?:changed|edit or formula|formula or change)|Source edit|Verify failed|Output schema|Sheet format|Unidentified record|Mail history incomplete|Incomplete snapshot|Expired snapshot)$/.test(reason);
+    console.error("Creator sync failure",stage,safe?reason:error instanceof Error && ["TimeoutError","SyntaxError","TypeError","RangeError"].includes(error.name)?error.name:"unclassified",Date.now()-now);
+    throw Error("Creator sync incomplete");
+  }
 }

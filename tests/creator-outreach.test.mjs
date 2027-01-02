@@ -64,17 +64,31 @@ test("Worker writes only the dedicated result range, verifies RAW data, and pres
  const factory=new Function("googleAccessToken","readCreatorRoster","parseTabs","reconcile","socials","instagram","youtube",src+"\nreturn runOutreach");
  const header=["","","","","プロフィール",...Array(10).fill(""),"Gmail送信記録"];
  const source=[header,["same","保留","a","",p.profile,"","","","",p.email]];
- const pages=[source,source,[["","プロフィール","","","","Gmail送信記録"],["x",other.profile,"",other.email,"送信済","sent"]],[["GmailメッセージID"],["a","","",p.email,p.profile]],[["照合日時（UTC）","","","","","","","","照合根拠"]],[["","","","","","投稿URL"]]];
- let snapshot=[],writes=0,broken=false;
+ const pages=[source,[header,["b","保留","b","",other.profile,"","","","",other.email]],[["","プロフィール","","","","Gmail送信記録"],["x",other.profile,"",other.email,"送信済","sent"]],[["GmailメッセージID"],["a","","",p.email,p.profile]],[["照合日時（UTC）","","","","","","","","照合根拠"]],[["","","","","","投稿URL"]]];
+ let capacity=3, expansions=0;
+ let snapshot=pages[4],writes=0,broken=false,protectedRow=true,formula=true;
+ snapshot.push(["2026-01-01T00:00:00Z","一致なし","一致なし","追加開拓1225",other.profile,other.email,"","b","管理画面CSV mock"]);
+ snapshot.push(["manual","要確認","要確認","照合410",other.profile,"","","","manual"]);
  t.mock.method(globalThis,"fetch",async (url,init)=>{
    assert.equal(new URL(url).hostname,"sheets.googleapis.com");
-   if(url.includes(":batchGet"))return Response.json({valueRanges:pages.map(values=>({values}))});
-   if(url.includes("?fields="))return Response.json({sheets:[{properties:{title:"登録照合",gridProperties:{rowCount:100}}}]});
+   if(url.includes(":batchGet"))return Response.json({valueRanges:pages.slice(0,new URL(url).searchParams.getAll("ranges").length).map(values=>({values}))});
+   if(url.includes("?fields="))return Response.json({sheets:[{protectedRanges:protectedRow?[{range:{startRowIndex:1,endRowIndex:4}}]:[],properties:{sheetId:123,title:"登録照合",gridProperties:{rowCount:capacity}}}]});
+   if(url.endsWith("/fixture_only_1234567890:batchUpdate")){
+     assert.deepEqual(JSON.parse(init.body),{requests:[{appendDimension:{sheetId:123,dimension:"ROWS",length:501}}]});
+     expansions++;
+     capacity+=501;
+     return Response.json({});
+   }
+   if(url.includes("valueRenderOption=FORMULA") && formula){
+     const copy=structuredClone(snapshot);
+     copy[1][8]="=CUSTOM()";
+     return Response.json({values:copy});
+   }
    if(init.method==="POST"){
      const body=JSON.parse(init.body);
      assert.equal(body.valueInputOption,"RAW");
-     assert.equal(body.data[0].range,"登録照合!A2:I4");
-     snapshot=body.data[0].values;
+     assert.deepEqual(body.data.map(d=>d.range),["登録照合!A4:I4","登録照合!A2:I2"]);
+     snapshot=[snapshot[0],body.data[1].values[0],snapshot[2],body.data[0].values[0]];
      writes++;
      return Response.json({});
    }
@@ -83,8 +97,17 @@ test("Worker writes only the dedicated result range, verifies RAW data, and pres
  const run=factory(async()=>"dummy",async()=>{if(broken)throw Error("unavailable");return [p]},parseTabs,reconcile,socials,instagram,youtube);
  const env={CREATOR_SHEET_ID:"fixture_only_1234567890",CREATOR_SHEETS_REFRESH_TOKEN:"dummy"};
  await run({},env);
- assert.equal(snapshot[0][1],"登録済");
- assert.equal(snapshot[0][2],"再送禁止");
+ assert.equal(writes,0);
+ protectedRow=false;
+ await assert.rejects(run({},env));
+ assert.equal(writes,0);
+ formula=false;
+ await run({},env);
+ assert.equal(expansions,1);
+ assert.equal(capacity,504);
+ assert.equal(snapshot[2][8],"manual");
+ assert.equal(snapshot[3][1],"登録済");
+ assert.equal(snapshot[3][2],"再送禁止");
  broken=true;
  await assert.rejects(run({},env));
  assert.equal(writes,1);
@@ -95,7 +118,7 @@ test("Unlinked accounts declared at signup suppress outreach without exposing in
   const {stripTypeScriptTypes}=await import("node:module");
   const file=new URL("../lib/portal/creator-bridge.ts",import.meta.url);
   const src=stripTypeScriptTypes(await readFile(file,"utf8"));
-  const loader=new Function("office",src.slice(src.indexOf("export async function readCreatorRoster")).replace("export async function","async function")+"\nreturn readCreatorRoster");
+  const loader=new Function("office",src.slice(src.indexOf("export async function readCreatorRoster"),src.indexOf("export async function notifyListings")).replace("export async function","async function")+"\nreturn readCreatorRoster");
   const person={...other,owner:"test",seq:1};
   let answers=JSON.stringify({accounts:[{url:p.profile}],notes:"secret fixture"});
   const roster=loader(async (_,cmd)=>Response.json(cmd.action==="list"?{rows:[person]}:{person,socials:[],intake:{answers}}));
@@ -147,7 +170,7 @@ test("Existing timer runs YouTube three times per hour and Instagram once, never
   const file=new URL("../lib/portal/creator-sync.ts",import.meta.url);
   const src=stripTypeScriptTypes(await readFile(file,"utf8")).replace(/^import .*$/gm,"").replace("export async function","async function");
   const factory=new Function("googleAccessToken","readCreatorRoster","parseTabs","reconcile","socials","instagram","youtube",src+"\nreturn runOutreach");
-  const pages=[[],[],[],[],[["照合日時（UTC）","","","","","","","","照合根拠"]],[["","","","","","投稿URL"]]];
+  const pages=[[],[],[],[[],["fixture"]],[["照合日時（UTC）","","","","","","","","照合根拠"]],[["","","","","","投稿URL"]]];
   let stamp=Date.UTC(2026,11,26), yt=0,ig=0,snapshot=[],appends=0;
   t.mock.method(Date,"now",()=>stamp);
   const all=[];

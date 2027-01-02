@@ -3,6 +3,7 @@ import type { Article } from "@/lib/articles";
 
 export const labels = {
   "en": {
+    "fukuoka": "Fukuoka",
     "himeji": "Himeji", "power": "Electricity", "post": "Postcards",
     "all": "All articles",
     "latest": "Latest",
@@ -36,6 +37,7 @@ export const labels = {
     "fuji": "Mt. Fuji"
   },
   "ko": {
+    "fukuoka": "후쿠오카",
     "himeji": "히메지", "power": "전기", "post": "엽서",
     "all": "전체 글",
     "latest": "최신순",
@@ -69,6 +71,7 @@ export const labels = {
     "fuji": "후지산"
   },
   "ja": {
+    "fukuoka": "福岡",
     "himeji": "姫路", "power": "電源", "post": "郵便",
     "all": "すべて",
     "latest": "新着",
@@ -102,6 +105,7 @@ export const labels = {
     "fuji": "富士山"
   },
   "es": {
+    "fukuoka": "Fukuoka",
     "himeji": "Himeji", "power": "Electricidad", "post": "Postales",
     "all": "Todos",
     "latest": "Novedades",
@@ -135,6 +139,7 @@ export const labels = {
     "fuji": "Monte Fuji"
   },
   "fr": {
+    "fukuoka": "Fukuoka",
     "himeji": "Himeji", "power": "Électricité", "post": "Cartes postales",
     "all": "Tous",
     "latest": "Nouveautés",
@@ -168,6 +173,7 @@ export const labels = {
     "fuji": "Mont Fuji"
   },
   "zh-tw": {
+    "fukuoka": "福岡",
     "himeji": "姬路", "power": "用電", "post": "明信片",
     "all": "全部文章",
     "latest": "最新文章",
@@ -202,10 +208,205 @@ export const labels = {
   }
 };
 type Topic = "crafts"|"food"|"culture"|"sports"|"travel"|"golf";
-type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail"|"himeji"|"power"|"post";
+type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshima"|"rail"|"himeji"|"power"|"post"|"fukuoka";
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+
+  "tokyo-rainy-day-kendo-ramen": {
+    "tags": [
+      "culture",
+      "tokyo"
+    ],
+    "ja": [
+      "東京の雨の日体験"
+    ],
+    "en": [
+      "Tokyo in the rain"
+    ],
+    "zh-tw": [
+      "東京雨天室內體驗"
+    ],
+    "ko": [
+      "도쿄 비 오는 날 체험"
+    ],
+    "es": [
+      "Tokio con lluvia"
+    ],
+    "fr": [
+      "Tokyo sous la pluie"
+    ]
+  },
+  "fever-in-japan-for-travelers": {
+    "tags": [
+      "travel"
+    ],
+    "ja": [
+      "日本で発熱したら"
+    ],
+    "en": [
+      "Fever in Japan"
+    ],
+    "zh-tw": [
+      "在日本發燒怎麼辦"
+    ],
+    "ko": [
+      "일본 여행 중 발열"
+    ],
+    "es": [
+      "Fiebre en Japón"
+    ],
+    "fr": [
+      "Fièvre au Japon"
+    ]
+  }
+,
+  "kyoto-vegetarian-geisha-dinner": {
+    "tags": [
+      "culture",
+      "kyoto"
+    ],
+    "ja": [
+      "舞妓との夕食、菜食でも大丈夫？"
+    ],
+    "en": [
+      "Vegetarian geisha dinner in Kyoto"
+    ],
+    "es": [
+      "Cena vegetariana con geisha"
+    ],
+    "fr": [
+      "Dîner végétarien avec une geisha"
+    ],
+    "zh-tw": [
+      "京都舞妓晚宴可以吃素嗎？"
+    ],
+    "ko": [
+      "교토 마이코와 채식 저녁 식사"
+    ]
+  },
+  "suica-refund-osaka": {
+    "tags": [
+      "travel",
+      "tokyo",
+      "osaka"
+    ],
+    "ja": [
+      "Suicaは大阪で返せる？"
+    ],
+    "en": [
+      "Suica refunds in Osaka?"
+    ],
+    "es": [
+      "¿Devolver la Suica en Osaka?"
+    ],
+    "fr": [
+      "Rendre sa Suica à Osaka ?"
+    ],
+    "zh-tw": [
+      "大阪可以退 Suica 嗎？"
+    ],
+    "ko": [
+      "오사카에서 스이카 환불 가능할까?"
+    ]
+  },
+  "tokyo-station-souvenir-sweets": {
+    "tags": [
+      "food",
+      "tokyo"
+    ],
+    "ja": [
+      "東京駅のおみやげ人気TOP5"
+    ],
+    "en": [
+      "Tokyo Station’s top 5 sweets"
+    ],
+    "es": [
+      "5 dulces de la estación de Tokio"
+    ],
+    "fr": [
+      "5 douceurs de la gare de Tokyo"
+    ],
+    "zh-tw": [
+      "東京車站伴手禮前五名"
+    ],
+    "ko": [
+      "도쿄역 과자 TOP 5"
+    ]
+  },
+  "fukuoka-airport-international-to-hakata": {
+    "tags": [
+      "travel",
+      "fukuoka"
+    ],
+    "ja": [
+      "福岡空港から博多へ、5番乗り場"
+    ],
+    "en": [
+      "Fukuoka to Hakata via stop 5"
+    ],
+    "es": [
+      "Fukuoka a Hakata, parada 5"
+    ],
+    "fr": [
+      "Fukuoka–Hakata, arrêt 5"
+    ],
+    "zh-tw": [
+      "福岡機場到博多，5號站牌"
+    ],
+    "ko": [
+      "후쿠오카에서 하카타로, 5번"
+    ]
+  },
+  "tokyo-golf-rain-snow-refunds": {
+    "tags": [
+      "golf",
+      "tokyo",
+      "fuji"
+    ],
+    "ja": [
+      "雨・雪でゴルフ中止、いくら戻る？"
+    ],
+    "en": [
+      "Golf refunds in bad weather"
+    ],
+    "es": [
+      "Golf con lluvia y reembolsos"
+    ],
+    "fr": [
+      "Golf et intempéries : les remboursements"
+    ],
+    "zh-tw": [
+      "雨雪取消高爾夫能退多少？"
+    ],
+    "ko": [
+      "골프 우천·폭설 취소 환불액"
+    ]
+  },
+  "tokyo-mishima-suica-atami": {
+    "tags": [
+      "travel",
+      "tokyo"
+    ],
+    "ja": [
+      "熱海を越えるとSuicaは使えない？"
+    ],
+    "en": [
+      "Suica beyond Atami"
+    ],
+    "es": [
+      "Suica al pasar Atami"
+    ],
+    "fr": [
+      "Suica au-delà d’Atami"
+    ],
+    "zh-tw": [
+      "經熱海到三島怎麼刷Suica？"
+    ],
+    "ko": [
+      "아타미를 지나 미시마까지 스이카 사용법"
+    ]
+  },
   "nihon-buyo-tokyo-kabuki-dance": {
     "tags": [
       "culture",
@@ -626,6 +827,13 @@ export function suggestions(article: Article, list: Article[], lang: Lang) {
   if (article.slug === "japan-luggage-forwarding-hotel-to-hotel") preferred.unshift("send-postcard-from-japan");
   if (article.slug === "nihonbashi-tokyo-half-day-itinerary") preferred.unshift("nihon-buyo-tokyo-kabuki-dance");
   if (article.slug === "kyoto-station-to-kiyomizudera-bus") preferred.unshift("kyoto-new-year-closures-2027");
+  if (article.slug === "golf-day-trip-tokyo-cost") preferred.unshift("tokyo-golf-rain-snow-refunds");
+  if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("tokyo-mishima-suica-atami");
+  if (article.slug === "incense-making-workshop-tokyo") preferred.unshift("tokyo-station-souvenir-sweets");
+  if (article.slug === "haneda-airport-wrong-terminal") preferred.unshift("fukuoka-airport-international-to-hakata");
+  if (article.slug === "kyoto-geisha-dinner-with-kids") preferred.unshift("kyoto-vegetarian-geisha-dinner");
+  if (article.slug === "welcome-suica-remaining-balance") preferred.unshift("suica-refund-osaka");
+  if (article.slug === "kyoto-vegetarian-geisha-dinner" && !list.some(a => a.slug === "booking-a-maiko-evening")) preferred[2] = "geiko-vs-maiko-kyoto";
   const origin = journalInfo(article,lang);
   function score(a: Article) {
     const index = preferred.indexOf(a.slug);

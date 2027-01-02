@@ -130,6 +130,10 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     for (const lang of LANGS) {
       let key, members;
       if (cities.includes(c)) { members = inCity(c); key = join(entryBlock(cat.en, c), lang === "en" ? "" : entryBlock(cat[lang], c), members.map((e) => e.slug).join(",")); }
+      else if (c === "incense") {
+        members = inCategory(c);
+        key = join(workshop, lang, members.map((e) => e.slug).join(","));
+      }
       else if (categories.includes(c)) { members = inCategory(c); key = join(categoryBlock(cat.en, c), lang === "en" ? "" : categoryBlock(cat[lang], c), members.map((e) => e.slug).join(",")); }
       else if (themes.some((th) => th.slug === c)) {
         const th = themes.find((x) => x.slug === c); const cats = themeCategories(th).map((x) => x.slug);
@@ -144,12 +148,16 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     }
   }
 
+  // Only these details include the planning rows. Don't advance unrelated lastmod dates.
+  const kyotoPlanning = new Set(["kyoto-garden-teahouse-tea-ceremony", "kyoto-higashiyama-private-tea-ceremony",
+    "kyoto-higashiyama-annex-tea-ceremony", "kyoto-higashiyama-shared-tea-ceremony", "evening-with-geiko"]);
   for (const e of experiences) {
     // A live English entry does not imply that every locale has a route.
     // Only authored translations and explicitly approved fallbacks resolve.
     const langs = LANGS.filter((lang) => expKey(lang, e.slug) != null);
     for (const lang of langs) {
-      add(expPath(lang, e), { priority: "0.9", alternates: siblings((l) => expPath(l, e), langs), key: join(expKey(lang, e.slug), src("lib/experience-seo.ts"), src("components/site/experience-facts.tsx")) });
+      add(expPath(lang, e), { priority: "0.9", alternates: siblings((l) => expPath(l, e), langs), key: join(expKey(lang, e.slug), src("lib/experience-seo.ts"), src("components/site/experience-facts.tsx"),
+        ...(kyotoPlanning.has(e.slug) ? [src("lib/kyoto-planning.ts")] : [])) });
     }
   }
 
@@ -162,7 +170,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   // Articles render only in the locales they have been written for, and only
   // while one of the experiences they are tagged with is on the site
   // (lib/articles.ts articlesFor).
-  const articles = src("lib/dec29-guides.ts") + "\n" + src("lib/dec28-guides.ts") + "\n" + src("lib/dec27-guides.ts") + "\n" + src("lib/dec26-guides.ts") + "\n" + src("lib/dec25-guides.ts") + "\n" + src("lib/dec24-guides.ts") + "\n" + src("lib/family-balance-guides.ts") + "\n" + src("lib/winter-guides.ts") + "\n" + src("lib/bus-guides.ts") + "\n" + src("lib/idol-earthquake-guides.ts") + "\n" + src("lib/tea-luggage-guides.ts") + "\n" + src("lib/island-airport-guides.ts") + "\n" + src("lib/december-guides.ts") + "\n" + src("lib/articles.ts") + "\n" + src("lib/golf-articles.ts");
+  const articles = src("lib/jan02-guides.ts") + "\n" + src("lib/jan01-guides.ts") + "\n" + src("lib/dec31-guides.ts") + "\n" + src("lib/dec30-guides.ts") + "\n" + src("lib/dec29-guides.ts") + "\n" + src("lib/dec28-guides.ts") + "\n" + src("lib/dec27-guides.ts") + "\n" + src("lib/dec26-guides.ts") + "\n" + src("lib/dec25-guides.ts") + "\n" + src("lib/dec24-guides.ts") + "\n" + src("lib/family-balance-guides.ts") + "\n" + src("lib/winter-guides.ts") + "\n" + src("lib/bus-guides.ts") + "\n" + src("lib/idol-earthquake-guides.ts") + "\n" + src("lib/tea-luggage-guides.ts") + "\n" + src("lib/island-airport-guides.ts") + "\n" + src("lib/december-guides.ts") + "\n" + src("lib/articles.ts") + "\n" + src("lib/golf-articles.ts");
   const golfTranslations = Object.fromEntries(LANGS.filter((lang) => lang !== "en").map((lang) => {
     const text = src(`lib/golf-articles.${lang}.json`);
     return [lang, text ? JSON.parse(text) : {}];
@@ -174,7 +182,7 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     const slug = m[1];
     const block = entryBlock(articles, slug) ?? "";
     const tags = [...(block.match(/experiences:\s*\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([a-z0-9-]+)"/g)].map((t) => t[1]);
-    if (!["kyoto-new-year-closures-2027", "send-postcard-from-japan", "osaka-to-kyoto-special-rapid-icoca", "haneda-airport-wrong-terminal", "japan-plug-adapter-and-100v", "missed-nozomi-shinkansen-tokyo", "welcome-suica-remaining-balance", "osaka-metro-one-day-pass-with-kids", "japan-atm-foreign-card-withdrawal-limits", "kyoto-station-to-kiyomizudera-bus", "tokyo-golf-bus-shinjuku-oimachi"].includes(slug) && slug !== "earthquake-in-japan-for-travelers" && slug !== "shinkansen-luggage-rules" && slug !== "lost-and-found-tokyo" && slug !== "japan-luggage-forwarding-hotel-to-hotel" && slug !== "kansai-airport-to-namba-icoca" && !tags.some((t) => listed.has(t))) continue;
+    if (!["fever-in-japan-for-travelers", "suica-refund-osaka", "fukuoka-airport-international-to-hakata", "tokyo-mishima-suica-atami", "kyoto-new-year-closures-2027", "send-postcard-from-japan", "osaka-to-kyoto-special-rapid-icoca", "haneda-airport-wrong-terminal", "japan-plug-adapter-and-100v", "missed-nozomi-shinkansen-tokyo", "welcome-suica-remaining-balance", "osaka-metro-one-day-pass-with-kids", "japan-atm-foreign-card-withdrawal-limits", "kyoto-station-to-kiyomizudera-bus", "tokyo-golf-bus-shinjuku-oimachi"].includes(slug) && slug !== "earthquake-in-japan-for-travelers" && slug !== "shinkansen-luggage-rules" && slug !== "lost-and-found-tokyo" && slug !== "japan-luggage-forwarding-hotel-to-hotel" && slug !== "kansai-airport-to-namba-icoca" && !tags.some((t) => listed.has(t))) continue;
     const head = block.slice(0, block.indexOf("copy:"));
     const copyFor = (lang) => golfSlugs.has(slug) && golfTranslations[lang]?.[slug]
       ? JSON.stringify(golfTranslations[lang][slug])
@@ -209,6 +217,19 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     }
   }
 
+  for (const page of ["kendo-experiences","ramen-making-classes"]) {
+    const route = lang => `/${lang}/${page}/`;
+    for (const lang of LANGS) {
+      add(route(lang), {priority:"0.8", changefreq:"weekly", alternates:siblings(route),
+        key:join(src(`app/[lang]/${page}/page.tsx`),src("components/site/activity-guide.tsx"),src("lib/guide-copy.ts"),src("components/site/experience-choices.tsx"))});
+    }
+  }
+  const teaPath = (lang) => `/${lang}/kyoto-private-tea/`;
+  for (const lang of LANGS) {
+    add(teaPath(lang), { priority: "0.8", changefreq: "weekly", alternates: siblings(teaPath),
+      key: join(src("app/[lang]/kyoto-private-tea/page.tsx"),src("lib/kyoto-tea.ts"),src("components/site/experience-choices.tsx"),src("lib/kyoto-planning.ts")) });
+  }
+
   if (golfpaqLive) {
     // The bus copy currently has English and Japanese editions.
     const golfLocales = ["en", "ja"];
@@ -225,6 +246,14 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
         });
       }
     }
+  }
+
+  const camperPath = lang => `/${lang}/campervan/`;
+  for (const lang of LANGS) {
+    add(camperPath(lang), {
+      priority: "0.7", changefreq: "weekly", alternates: siblings(camperPath),
+      key: join(src("app/[lang]/campervan/page.tsx"), src("lib/campervan.ts")),
+    });
   }
 
   // Travel support (lib/support.ts): the index and the babysitting page, in every language.
@@ -292,6 +321,23 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
     });
   }
   entries.push(...koreanEntries);
+
+  // Add page-specific presentation copy after expanding Korean variants so an
+  // English metadata change cannot invalidate dates in the other languages.
+  const snippets = JSON.parse(src("lib/search-snippets.json") || "{}");
+  const display = Object.fromEntries(LANGS.filter(l => l !== "en").map(l =>
+    [l, JSON.parse(src("lib/catalog-copy/" + l + ".json") || "{}")]));
+  const activities = new Set(experiences.filter(x =>
+    /^(kendo|ramen)$/.test(x.category) || x.slug === "mt-fuji-golf-day").map(x => x.slug));
+  const planning = src("lib/activity-planning.ts");
+  for (const entry of entries) {
+    const [, lang, section, slug] = entry.path.split("/");
+    const extra = [];
+    if (Object.hasOwn(snippets,entry.path)) extra.push(JSON.stringify(snippets[entry.path]));
+    if (slug && section !== "journal" && display[lang]?.[slug]) extra.push(JSON.stringify(display[lang][slug]));
+    if (activities.has(slug) || ["kendo-experiences","ramen-making-classes"].includes(section)) extra.push(planning);
+    if (entry.key != null && extra.length) entry.key = join(entry.key,...extra);
+  }
 
   return { entries, stats: { experiences: experiences.length, tours: toursPublished ? tours.length : 0, collections: collections.length } };
 }
