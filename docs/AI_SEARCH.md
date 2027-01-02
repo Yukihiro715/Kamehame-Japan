@@ -16,7 +16,7 @@ Structured data and accessible text support discovery; they do not guarantee ind
 
 ## Telling search engines about changes (IndexNow)
 
-The production deploy runs `scripts/indexnow.mjs`: it keeps the live sitemap before publishing and, after the deploy is verified, submits the URLs whose sitemap revision was added, changed or removed. Bing and the other IndexNow engines share submissions; ChatGPT search and Copilot read Bing's index. The key in the script is published at `/<key>.txt` by design and is not a secret. The first deploy after the key goes live submits the whole sitemap once. Staging is never announced, and a failure never fails the deploy. Google does not use IndexNow; it reads the sitemap.
+The production deploy runs `scripts/indexnow.mjs`: `capture` keeps the live sitemap before publishing and `submit`, after the deploy is verified and the new sitemap is live, sends the URLs whose sitemap entry was added, changed or removed. Bing and the other IndexNow engines share submissions; ChatGPT search and Copilot read Bing's index. The key in the script is published at `/<key>.txt` by design and is not a secret. Only sitemap URLs are sent, staging is never announced, and a failure never fails the deploy. Google does not use IndexNow; it reads the sitemap.
 
 ## AI crawler access and measurement
 

@@ -111,11 +111,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: d2242e318c59a385d35204a04aafa922
 
-      # IndexNow (scripts/indexnow.mjs): keep the sitemap that is live now, so
-      # only pages this deploy adds, changes or removes are announced afterwards.
-      - name: Remember the published sitemap
+      - name: Capture previous public sitemap
         continue-on-error: true
-        run: node scripts/indexnow.mjs snapshot "$RUNNER_TEMP/indexnow"
+        run: node scripts/indexnow.mjs capture
 
       - name: Deploy
         run: npx wrangler deploy --var "GOLFPAQ_LIVE:$GOLFPAQ_LIVE"
@@ -139,8 +137,6 @@ jobs:
             done
           done
 
-      # Bing and the other IndexNow engines re-crawl the changed pages without
-      # waiting for their next visit. Never blocks or fails a deploy.
-      - name: Announce changed pages to search engines
+      - name: Notify IndexNow of changed public URLs
         continue-on-error: true
-        run: node scripts/indexnow.mjs submit "$RUNNER_TEMP/indexnow"
+        run: node scripts/indexnow.mjs submit
