@@ -15,6 +15,7 @@ import { socialMeta, withAlternates } from "@/lib/seo";
 
 import { groupGolfCopy as copy } from "@/lib/group-golf";
 import { Users, Flag, MapPin } from "lucide-react";
+import { responsive } from "@/lib/responsive-image";
 
 const gallery = ["/images/group-golf-mountain.webp","/images/group-golf-hills.webp","/images/group-golf-woodland.webp","/images/golf-gallery-04-japanese-lunch.webp","/images/golf-gallery-11-transfer-minivan.webp"];
 type Props = { params: Promise<{ lang: string }> };
@@ -66,7 +67,7 @@ export default async function GroupGolf({ params }: Props) {
               <h2>{day.title}</h2>
               <div className="xp-venue-cols">
                 <div className="xp-overview-fig">
-                  <img src={day.img} alt={day.alt} loading="lazy" />
+                  <img src={day.img} {...responsive(day.img, "half")} alt={day.alt} loading="lazy" />
                 </div>
                 <div>
                   <p className="xp-overview-p">{day.text}</p>

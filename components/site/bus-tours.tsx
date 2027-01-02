@@ -19,6 +19,7 @@ import type { Lang } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { GOLF_TRAVEL_COPY, golfReturnHref, readGolfTravelQuery, type GolfTransferChoice } from "@/lib/golf-travel";
+import { responsive } from "@/lib/responsive-image";
 
 const seatsText = (tpl: string, n: number) => { const [one, many] = tpl.split("|"); return (n === 1 || !many ? one : many).replace("{n}", String(n)); };
 const FALLBACK_IMG = "/images/golf-gallery-10-golf-course.webp";
@@ -144,7 +145,7 @@ export function BusTours({ tours, updatedAt, lang, C, mobileFare }: { tours: Pub
                   <ul className="gb-row">
                     {list.map((t) => (
                       <li key={t.id} className={`gb-card${chosen?.id === t.id ? " on" : ""}${t.soldOut ? " sold" : ""}`}>
-                        <div className="gb-photo"><img src={t.imageUrl ?? FALLBACK_IMG} alt="" loading="lazy" decoding="async" /><span className="gb-date">{dateLabel(t.date, lang)}</span>{t.soldOut ? <span className="gb-seats gb-seats-sold">{C.soldOut}</span> : <span className="gb-seats"><Users size={13} /> {seatsText(C.seatsLeft, t.seats)}</span>}</div>
+                        <div className="gb-photo"><img src={t.imageUrl ?? FALLBACK_IMG} {...responsive(t.imageUrl ?? FALLBACK_IMG, "tile")} alt="" loading="lazy" decoding="async" /><span className="gb-date">{dateLabel(t.date, lang)}</span>{t.soldOut ? <span className="gb-seats gb-seats-sold">{C.soldOut}</span> : <span className="gb-seats"><Users size={13} /> {seatsText(C.seatsLeft, t.seats)}</span>}</div>
                         <div className="gb-body">
                           <h3>{courseName(t, lang)}</h3>
                           {lang !== "ja" && t.area && <p className="gb-area">{t.area}</p>}

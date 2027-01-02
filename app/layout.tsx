@@ -46,7 +46,8 @@ addEventListener('error',function(e){var el=e&&e.target;if(el&&el.tagName==='SCR
 
 /** The container and the tags it loads (GA4, Ads, the Meta pixel) weigh more than the
  *  site's own code, so they start once the page has loaded, or at the first tap, key
- *  or scroll, and no later than six seconds in. `gtm.start` and every dataLayer event
+ *  or scroll of the page (not of a carousel inside it, which scrolls by itself on
+ *  load), and no later than six seconds in. `gtm.start` and every dataLayer event
  *  pushed before then are kept in the queue and sent when the container starts. The
  *  pages a payment or a request lands on start it at once, as before, so a visitor who
  *  closes the tab straight away is still counted. See docs/ANALYTICS.md. */
@@ -55,7 +56,8 @@ new Date().getTime(),event:'gtm.js'});var done=0;function g(){if(done)return;don
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}
 if(/\\/(thanks|booked)(\\/|$)/.test(w.location.pathname))return g();
-['pointerdown','keydown','touchstart','scroll'].forEach(function(e){w.addEventListener(e,g,{once:true,passive:true,capture:true})});
+['pointerdown','keydown','touchstart'].forEach(function(e){w.addEventListener(e,g,{once:true,passive:true,capture:true})});
+w.addEventListener('scroll',g,{once:true,passive:true});
 if(d.readyState==='complete')setTimeout(g,1500);else w.addEventListener('load',function(){setTimeout(g,1500)});
 setTimeout(g,6000);
 })(window,document,'script','dataLayer','${GTM_ID}');`;

@@ -17,6 +17,7 @@ import { publicToursFrom, readGolfpaqSnapshot, yen } from "@/lib/golfpaq";
 import { isLang, LANGS } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 import { articlesForExperience } from "@/lib/articles";
+import { responsive } from "@/lib/responsive-image";
 
 /** Compare shared bus, custom and group golf in the same locale. */
 interface Props { params: Promise<{ lang: string }> }
@@ -68,7 +69,7 @@ export default async function GolfToursPage({ params }: Props) {
             <h1>{lang === "ja" ? <><span>日本で楽しむ</span><wbr/><span>ゴルフ旅</span></> : C.label}</h1>
             <p>{C.lede}</p>
           </div>
-          <img src="/images/golf-gallery-01-fuji-aerial.webp" alt="" fetchPriority="high" />
+          <img src="/images/golf-gallery-01-fuji-aerial.webp" {...responsive("/images/golf-gallery-01-fuji-aerial.webp", "full")} alt="" fetchPriority="high" />
         </header>
 
         <section className="gb-wrap gl-planner" id="choose" aria-labelledby="gl-opt-h">
@@ -85,7 +86,7 @@ export default async function GolfToursPage({ params }: Props) {
           <p className="gl-advice">{C.guide}</p>
           <div className="gl-deck" aria-live="polite">
             {cards.map(({href,img},i) => <Link key={href} href={href} className="gl-offer">
-              <div className="gl-scene"><img src={img} alt=""/></div>
+              <div className="gl-scene"><img src={img} {...responsive(img, "tile")} alt=""/></div>
               <div className="gl-copy">
                 <span className="gl-count">{C.sizes[i]}</span>
                 {i === 2 && <span className="gl-count gl-four">{C.fourDays}</span>}
@@ -125,7 +126,7 @@ export default async function GolfToursPage({ params }: Props) {
         </section>
 
         <section className="gb-wrap gl-feature" aria-labelledby="gl-trip-title">
-          <img src="/images/group-golf-mountain.webp" alt={trip.photos.split("|")[0]} loading="lazy" />
+          <img src="/images/group-golf-mountain.webp" {...responsive("/images/group-golf-mountain.webp", "half")} alt={trip.photos.split("|")[0]} loading="lazy" />
           <div>
             <p className="gl-kicker">{C.names[2]}</p>
             <h2 id="gl-trip-title">{lang === "ja" ? "6名で巡る3日間" : trip.sample}</h2>

@@ -78,5 +78,7 @@ test("the tag container waits for the page, but not on the pages a payment or re
   assert.match(snippet, /addEventListener\('load'/);
   assert.match(snippet, /setTimeout\(g,6000\)/);
   for (const event of ["pointerdown", "keydown", "touchstart", "scroll"]) assert.ok(snippet.includes(`'${event}'`), event);
+  // A carousel that settles on load fires scroll on its own element: only the page's scroll may start the tags.
+  assert.match(snippet, /addEventListener\('scroll',g,\{once:true,passive:true\}\)/);
   assert.ok(html.includes("googletagmanager.com/ns.html?id=GTM-"), "the noscript frame stays");
 });
