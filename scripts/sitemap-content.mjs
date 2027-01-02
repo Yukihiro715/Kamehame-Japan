@@ -231,13 +231,12 @@ export function buildEntries(read, { golfpaqLive = false } = {}) {
   }
 
   if (golfpaqLive) {
-    // The bus page has English and Japanese editions (Korean is added with the other Korean
-    // pages, and Chinese covers the main sections only); Spanish and French render the English
-    // copy and point their canonical at it. The golf planner is translated in every locale.
+    // The bus page and the golf planner are written in every locale (Korean is added with the
+    // other Korean pages). The bus page's Spanish, French and Chinese editions date from 2027-01-02.
     const golfCopy = src("lib/golfpaq-copy.ts");
-    for (const [page, locales] of [["golf-bus", ["en", "ja"]], ["golf-tours", LANGS]]) {
+    for (const [page, locales] of [["golf-bus", LANGS], ["golf-tours", LANGS]]) {
       const pagePath = (lang) => `/${lang}/${page}/`;
-      const key = join(src(`app/[lang]/${page}/page.tsx`), golfCopy);
+      const key = join(src(`app/[lang]/${page}/page.tsx`), golfCopy, page === "golf-bus" ? join(src("lib/golfpaq-page-copy.ts"), src("lib/golfpaq-copy.es.ts"), src("lib/golfpaq-copy.fr.ts"), src("lib/golfpaq-copy.zh-tw.ts")) : "");
       for (const lang of locales) {
         add(pagePath(lang), {
           priority: "0.7",

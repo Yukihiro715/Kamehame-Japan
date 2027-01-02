@@ -234,3 +234,65 @@ test("the listing page sends each course text once, in the page's language", () 
     assert.deepEqual([t.course, t.perPersonYen, t.seats, t.departure.area], [base.course, 30000, 3, "Shinjuku (Tokyo)"], "everything else is untouched");
   }
 });
+
+test("the bus tour copy is complete in every language and carries the English edition's numbers", async () => {
+  const { busCopy } = await vite.ssrLoadModule("/lib/golfpaq-copy.ts");
+  const en = busCopy("en");
+  const digits = (s) => (s.match(/\d+/g) ?? []).sort().join(" ");
+  const holes = (s) => [...new Set(s.match(/\{[a-z]+\}/g) ?? [])].sort().join(" ");
+  const compare = (lang, strict) => {
+    const problems = []; let same = 0, leaves = 0;
+    (function walk(a, b, path) {
+      if (path === "areaNames" || path === "viaNames") return;
+      if (typeof a === "string") {
+        leaves++;
+        if (typeof b !== "string" || !b.trim() && a.trim()) return problems.push(`${path}: missing`);
+        if (a === b && /[A-Za-z]{5}/.test(a)) same++;
+        if (holes(a) !== holes(b)) problems.push(`${path}: placeholders`);
+        if (strict && digits(a) !== digits(b)) problems.push(`${path}: numbers`);
+        if (strict && a.split("|").length !== b.split("|").length) problems.push(`${path}: plural forms`);
+        return;
+      }
+      if (Array.isArray(a)) { if (!Array.isArray(b) || a.length !== b.length) return problems.push(`${path}: length`); a.forEach((x, i) => walk(x, b[i], `${path}[${i}]`)); return; }
+      if (a && typeof a === "object") { for (const k of Object.keys(a)) { if (!b || !(k in b)) problems.push(`${path}.${k}: missing`); else walk(a[k], b[k], path ? `${path}.${k}` : k); } return; }
+      if (a !== b) problems.push(`${path}: ${a} vs ${b}`);
+    })(en, busCopy(lang), "");
+    return { problems, same, leaves };
+  };
+  // Spanish and French were written from the English in one pass: every number, price, time and placeholder matches.
+  for (const lang of ["es", "fr"]) {
+    const r = compare(lang, true);
+    assert.deepEqual(r.problems, [], lang);
+    assert.ok(r.leaves > 300 && r.same < 12, `${lang}: ${r.same} of ${r.leaves} strings are still English`);
+  }
+  // Chinese keeps earlier wording that spells some numbers out, so its shape and placeholders are checked, and the money terms by value.
+  const zh = compare("zh-tw", false);
+  assert.deepEqual(zh.problems, [], "zh-tw");
+  assert.ok(zh.same === 0, `zh-tw: ${zh.same} strings are still English`);
+  const c = busCopy("zh-tw");
+  for (const key of ["cancel", "costExtra", "costIncluded", "faq"]) assert.equal(digits(JSON.stringify(c[key])), digits(JSON.stringify(en[key])), `zh-tw ${key} states the same amounts`);
+  assert.match(c.includesLine, /預訂手續費.*含稅/, "the price line names the booking fee and the tax");
+  for (const lang of ["es", "fr", "zh-tw"]) {
+    const t = busCopy(lang);
+    assert.equal(t.weekdays.length, 7);
+    assert.deepEqual(Object.keys(t.areaNames).sort(), Object.keys(busCopy("ja").areaNames).sort(), `${lang} names every departure point`);
+    assert.deepEqual(Object.keys(t.viaNames).sort(), Object.keys(busCopy("ja").viaNames).sort(), `${lang} names every stop on the way`);
+  }
+});
+
+test("the bus page's own sentences and dates exist in every language, written without Intl", async () => {
+  const p = await vite.ssrLoadModule("/lib/golfpaq-page-copy.ts");
+  for (const lang of ["en", "es", "ja", "fr", "zh-tw", "ko"]) {
+    const c = p.busPageCopy(lang);
+    assert.ok(c.title && c.description.length > 30 && c.legal.length > 20, lang);
+    assert.equal(!!c.hero, ["en", "es", "fr", "zh-tw"].includes(lang), `${lang} hero`);
+  }
+  assert.notEqual(p.busPageCopy("es").title, p.busPageCopy("en").title);
+  assert.notEqual(p.busPageCopy("ja").title, p.busPageCopy("en").title, "the Japanese page no longer carries the English title");
+  assert.deepEqual([p.busDateLabel("2027-01-08", "es"), p.busDateLabel("2027-01-08", "fr"), p.busDateLabel("2027-01-08", "zh-tw")], ["vie, 8 ene", "ven. 8 janv.", "1月8日（五）"]);
+  assert.deepEqual([p.busDateLabel("2027-03-07", "es"), p.busDateLabel("2027-08-01", "fr")], ["dom, 7 mar", "dim. 1 août"]);
+  assert.deepEqual([p.busMonthLabel(2027, 1, "es"), p.busMonthLabel(2027, 12, "fr"), p.busMonthLabel(2027, 2, "zh-tw")], ["enero de 2027", "décembre 2027", "2027年2月"]);
+  // 20:30 UTC is 05:30 the next morning in Japan.
+  assert.deepEqual([p.busUpdatedLabel("2027-01-04T20:30:00.000Z", "es"), p.busUpdatedLabel("2027-01-04T20:30:00.000Z", "fr"), p.busUpdatedLabel("2027-01-04T20:30:00.000Z", "zh-tw")], ["5 ene, 05:30", "5 janv., 05:30", "1月5日 05:30"]);
+  for (const lang of ["en", "ja", "ko"]) assert.equal(p.busDateLabel("2027-01-08", lang), null, `${lang} keeps its existing format`);
+});

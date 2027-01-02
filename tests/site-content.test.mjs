@@ -32,20 +32,13 @@ test("the Wellness category is described, not just named", async () => {
   }
 });
 
-test("translated golf pages are in the sitemap; the untranslated bus pages point at the English one", async () => {
+test("the golf pages are listed in every language they are written in", async () => {
   const paths = (golfpaqLive) => new Set(buildEntries(read, { golfpaqLive }).entries.map((e) => e.path));
   const off = paths(false), on = paths(true);
   for (const lang of ["en", "es", "ja", "fr", "zh-tw"]) {
     assert.ok(off.has(`/${lang}/group-golf/`), `${lang} group golf`);
-    assert.ok(on.has(`/${lang}/golf-tours/`) && !off.has(`/${lang}/golf-tours/`), `${lang} golf planner follows the switch`);
+    for (const page of ["golf-tours", "golf-bus"]) assert.ok(on.has(`/${lang}/${page}/`) && !off.has(`/${lang}/${page}/`), `${lang} ${page} follows the switch`);
   }
-  for (const lang of ["es", "fr", "zh-tw"]) assert.ok(!on.has(`/${lang}/golf-bus/`), `${lang} bus page is not listed`);
-  assert.ok(on.has("/en/golf-bus/") && on.has("/ja/golf-bus/"));
-  // The bus pages need the production switch, which this harness cannot set for a page render:
-  // the rule itself is checked here, and the rendered canonical in the Workers runtime before release.
-  const bus = read("app/[lang]/golf-bus/page.tsx");
-  assert.match(bus, /const translated = lang !== "es" && lang !== "fr";/);
-  assert.match(bus, /translated \? meta : \{ \.\.\.meta, alternates: \{ \.\.\.meta\.alternates, canonical: `\$\{SITE_ORIGIN\}\/en\/golf-bus\/` \} \}/);
   assert.equal((await (await get("/en/group-golf/")).text()).match(/<link rel="canonical" href="([^"]*)"/)?.[1], "https://kamehame-japan.com/en/group-golf/");
 });
 

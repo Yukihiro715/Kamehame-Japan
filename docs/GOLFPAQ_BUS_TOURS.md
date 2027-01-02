@@ -56,3 +56,11 @@ Initial operation: KAMEHAME phones the partner to hold the seats; the partner (o
 - Seller identity: the licensed travel company that sells the tour, its registration number and contact, for the purchase instructions and the legal line.
 - Cancellation / refund terms aligned with the partner's rules, and the refund scope after payment (the page says only that a tour that cannot be secured after payment is refunded in full).
 - The partner's hand-over address (`GOLFPAQ_PARTNER_TO`) and the agreed mail route for purchase instructions.
+
+## 言語(2027-01-02 から6言語)
+
+- 案内文・申込み欄・FAQ は `lib/golfpaq-copy.ts`(英語・日本語)と、`lib/golfpaq-copy.es.ts`・`lib/golfpaq-copy.fr.ts`・`lib/golfpaq-copy.zh-tw.ts`(スペイン語・フランス語・繁体字、いずれも全項目)。韓国語は英語版から自動で作られます。
+- 見出し横の短い紹介文、料金の一行、法定の一文、検索用のタイトルと説明、日付の表記は `lib/golfpaq-page-copy.ts`。日付はブラウザごとの差が出ないよう、言語ごとに手書きの形式です。
+- 英語の文面を変えたら、同じ変更を各言語のファイルにも入れます。`tests/golfpaq.test.mjs` が、項目の抜けと、スペイン語・フランス語の数字・料金・差し込み記号が英語と一致することを確認します。
+- コースごとの説明文は提携先の日本語を自動で英語にしたもので、日本語ページ以外では英語で表示されます。
+

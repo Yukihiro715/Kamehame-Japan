@@ -20,6 +20,7 @@ import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { GOLF_TRAVEL_COPY, golfReturnHref, readGolfTravelQuery, type GolfTransferChoice } from "@/lib/golf-travel";
 import { responsive } from "@/lib/responsive-image";
+import { busDateLabel, busMonthLabel, busPageCopy, busUpdatedLabel } from "@/lib/golfpaq-page-copy";
 
 const seatsText = (tpl: string, n: number) => { const [one, many] = tpl.split("|"); return (n === 1 || !many ? one : many).replace("{n}", String(n)); };
 const FALLBACK_IMG = "/images/golf-gallery-10-golf-course.webp";
@@ -31,10 +32,12 @@ const areaOf = (a: string, C: BusCopy) => C.areaNames[a] ?? a;
 const viaOf = (v: string | undefined, C: BusCopy) => (v ? ` · ${C.viaNames[v] ?? v}` : "");
 
 const dateLabel = (d: string, lang: Lang) => {
+  const written = busDateLabel(d, lang);
+  if (written) return written;
   const x = new Date(`${d}T00:00:00Z`);
   return lang === "ja" ? `${x.getUTCMonth() + 1}月${x.getUTCDate()}日（${"日月火水木金土"[x.getUTCDay()]}）` : x.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 };
-const monthLabel = (m: string, lang: Lang) => { const [y, mm] = m.split("-").map(Number); return lang === "ja" ? `${y}年${mm}月` : new Date(Date.UTC(y, mm - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
+const monthLabel = (m: string, lang: Lang) => { const [y, mm] = m.split("-").map(Number); const written = busMonthLabel(y, mm, lang); if (written) return written; return lang === "ja" ? `${y}年${mm}月` : new Date(Date.UTC(y, mm - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
 
 /** The lunch tag: included, a voucher, no lunch break (through play), or available at the clubhouse for pay. */
 function Lunch({ t, C }: { t: PublicTour; C: BusCopy }) {
@@ -98,7 +101,8 @@ export function BusTours({ tours, texts, updatedAt, lang, C, mobileFare }: { tou
   const groups = useMemo(() => { const m = new Map<string, PublicTour[]>(); for (const t of filtered) { (m.get(t.date) ?? m.set(t.date, []).get(t.date)!).push(t); } return [...m.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([d, list]) => [d, [...list].sort((a, b) => Number(a.soldOut) - Number(b.soldOut))] as [string, PublicTour[]]); }, [filtered]);
   useEffect(() => { if (chosen) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [chosen]);
   useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(0), 700); return () => clearTimeout(id); }, [flash]);
-  const updatedText = updatedAt ? new Date(updatedAt).toLocaleString(lang === "ja" ? "ja-JP" : "en-GB", { timeZone: "Asia/Tokyo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " JST" : null;
+  const hero = busPageCopy(lang).hero;
+  const updatedText = updatedAt ? (busUpdatedLabel(updatedAt, lang) ?? new Date(updatedAt).toLocaleString(lang === "ja" ? "ja-JP" : "en-GB", { timeZone: "Asia/Tokyo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + " JST" : null;
   /** A tap on the calendar: filter, then make the change visible (scroll to the list and flash it). */
   const pick = (d: string, scroll = false) => {
     if (d && d !== day) golfStep("golf-bus", "date_selected");
@@ -177,10 +181,10 @@ export function BusTours({ tours, texts, updatedAt, lang, C, mobileFare }: { tou
       {mobileFare && !chosen && !open && (
         <div className="gb-mobile-booking">
           <p className="gb-mobile-fare">
-            <span>{lang === "zh-tw" ? "每人 " : "From "}<strong>{mobileFare}</strong>{lang === "zh-tw" && " 起"}</span>
-            <small>{lang === "zh-tw" ? "含稅及預訂手續費" : "Per person · tax and booking fee included"}</small>
+            <span>{hero?.priceBefore}<strong>{mobileFare}</strong>{lang === "zh-tw" && hero?.priceAfter}</span>
+            <small>{hero?.mobileIncluded}</small>
           </p>
-          <a className="gb-btn" href="#bus-dates" aria-label={lang === "zh-tw" ? "查看日期及剩餘名額" : "Check dates and availability"}>{lang === "zh-tw" ? "查看日期" : "Check dates"}</a>
+          <a className="gb-btn" href="#bus-dates" aria-label={hero?.mobileAria}>{hero?.mobileCta}</a>
         </div>
       )}
       {open && <TourSheet tour={open} text={open.text === undefined ? undefined : texts[open.text]} lang={lang} C={C} onClose={closeTour} onEnquire={(t) => { closeTour(); selectTour(t); }} />}
