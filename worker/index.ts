@@ -1,6 +1,6 @@
 import { recordAiVisit, recordView, syncMetrics } from "../lib/portal/listing-metrics";
 import { publicPageOf } from "../lib/public-pages";
-import { buildLlmsTxt, sitemapPaths } from "../lib/llms-txt";
+import { buildLlmsTxt } from "../lib/llms-txt";
 import { runOutreach, type OutreachEnv } from "../lib/portal/creator-sync";
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
 import { koreanIndexablePath } from "../lib/korean-indexing";
@@ -80,7 +80,7 @@ function withSecurityHeaders(res: Response): Response {
 
 // Served from the Worker so it never hits the app router's trailing-slash
 // redirect. Expires must stay within a year of the deploy date (RFC 9116).
-/** Built once per isolate: the catalog and the sitemap are fixed for a deployment. */
+/** Built once per isolate: the catalog and the golf switch are fixed for a deployment. */
 let llmsTxt: string | undefined;
 const SECURITY_TXT = [
   "Contact: mailto:hello@kamehame-japan.com",
@@ -277,16 +277,9 @@ const worker = {
       }));
     }
 
-    // A map of the public site for AI assistants (lib/llms-txt.ts). The sitemap
-    // decides which product landing pages exist in this deployment.
+    // A map of the public site for AI assistants (lib/llms-txt.ts).
     if (url.pathname === "/llms.txt") {
-      if (!llmsTxt) {
-        const sitemap = await env.ASSETS.fetch(new Request(new URL("/sitemap.xml", request.url))).then((r) => (r.ok ? r.text() : null), () => null);
-        const text = buildLlmsTxt(sitemap ? sitemapPaths(sitemap) : null);
-        if (sitemap) llmsTxt = text;
-        else return withSecurityHeaders(new Response(text, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }));
-      }
-      return withSecurityHeaders(new Response(llmsTxt, {
+      return withSecurityHeaders(new Response(llmsTxt ??= buildLlmsTxt({ golfLive: env.GOLFPAQ_LIVE === "true" }), {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" },
       }));
     }

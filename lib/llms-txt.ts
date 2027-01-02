@@ -4,9 +4,9 @@
  *
  * Built from the catalog and article lists the pages themselves render, so a
  * preview, a withheld listing or an unpublished article never appears, and a
- * price is the page's own "starting price" fact, never a copy. Product landing
- * pages that exist only while their product is published are listed when the
- * sitemap carries them. No availability is asserted. See docs/AI_SEARCH.md.
+ * price is the page's own "starting price" fact, never a copy. The golf
+ * landing pages are listed only where they are published (GOLFPAQ_LIVE), as
+ * in the sitemap. No availability is asserted. See docs/AI_SEARCH.md.
  */
 import { catalogFor, SITE_ORIGIN, type Experience } from "@/lib/catalog";
 import { articlesFor } from "@/lib/articles";
@@ -14,16 +14,19 @@ import { experienceFacts, FACT_COPY } from "@/lib/experience-seo";
 
 const LANG = "en" as const;
 
-/** Landing pages published with their product: [path, label, what it answers]. */
-const CONDITIONAL: [string, string, string][] = [
+/** Guides and services, as [path, label, what it answers]. The same pages scripts/sitemap-content.mjs lists. */
+const GUIDES: [string, string, string][] = [
   ["/en/kyoto-private-tea/", "Private tea ceremonies in Kyoto", "Compares the Kyoto tea ceremony options for couples, families and groups"],
   ["/en/kendo-experiences/", "Kendo experiences in Japan", "Compares the kendo sessions by age, location and what you do"],
   ["/en/ramen-making-classes/", "Ramen classes in Tokyo and Osaka", "Compares the ramen-making classes and their times"],
-  ["/en/golf-tours/", "Golf in Japan", "The ways to play: a private golf day with transport, a shared bus tour, or a custom or group trip"],
-  ["/en/golf-bus/", "Shared bus golf tours from Tokyo", "18-hole rounds with a round-trip shared bus, by date, with the all-in price"],
   ["/en/campervan/", "Mt. Fuji by campervan", "A two-night campervan trip from Tokyo to the Fuji Five Lakes area"],
   ["/en/support/", "Travel support", "Babysitting, transfers, interpreter guides and trip planning around an experience"],
   ["/en/support/babysitter/", "Babysitting at your hotel, in English", "A screened, English-speaking babysitter at your hotel or apartment, quoted per request"],
+];
+/** Published only while the shared golf bus tours are on sale. */
+const GOLF_GUIDES: [string, string, string][] = [
+  ["/en/golf-tours/", "Golf in Japan", "The ways to play: a private golf day with transport, a shared bus tour, or a custom or group trip"],
+  ["/en/golf-bus/", "Shared bus golf tours from Tokyo", "18-hole rounds with a round-trip shared bus, by date, with the all-in price"],
 ];
 
 const clean = (s: string) => s.replace(/\s+/g, " ").replace(/[[\]]/g, "").trim();
@@ -43,11 +46,8 @@ function experienceLine(exp: Experience) {
   return link(exp.title, `/${LANG}/${exp.city}/${exp.slug}/`, parts.join(" · "));
 }
 
-/**
- * @param sitemapPaths Paths in the published sitemap; `null` when it could not
- *   be read, in which case the conditional landing pages are left out.
- */
-export function buildLlmsTxt(sitemapPaths: Set<string> | null): string {
+/** @param golfLive Whether the golf landing pages are published in this deployment (env GOLFPAQ_LIVE). */
+export function buildLlmsTxt({ golfLive }: { golfLive: boolean }): string {
   const catalog = catalogFor(LANG);
   const articles = articlesFor(LANG);
   const out: string[] = [
@@ -73,8 +73,7 @@ export function buildLlmsTxt(sitemapPaths: Set<string> | null): string {
   out.push("", "## Experiences by type", "", link("All experiences", `/${LANG}/experiences/`),
     ...catalog.categories.map((c) => link(c.title, `/${LANG}/${c.slug}/`, firstSentence(c.lead, c.title))));
 
-  const guides = CONDITIONAL.filter(([path]) => sitemapPaths?.has(path));
-  if (guides.length) out.push("", "## Guides and services", "", ...guides.map(([path, label, note]) => link(label, path, note)));
+  out.push("", "## Guides and services", "", ...[...(golfLive ? GOLF_GUIDES : []), ...GUIDES].map(([path, label, note]) => link(label, path, note)));
 
   if (articles.length) {
     out.push("", "## Journal", "", link("All articles", `/${LANG}/journal/`, "Practical guides for a trip to Japan and background on the crafts and hosts"),
@@ -92,9 +91,4 @@ export function buildLlmsTxt(sitemapPaths: Set<string> | null): string {
     link("Legal notice", `/${LANG}/legal/`, "Operator details under Japan's Act on Specified Commercial Transactions"),
     "");
   return out.join("\n");
-}
-
-/** Paths listed in a sitemap.xml document. */
-export function sitemapPaths(xml: string): Set<string> {
-  return new Set([...xml.matchAll(/<loc>https:\/\/kamehame-japan\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]));
 }
