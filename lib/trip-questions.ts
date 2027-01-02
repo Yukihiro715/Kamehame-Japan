@@ -33,7 +33,23 @@ export function addTripQuestions(x: Experience, existing: Answer[]) {
   }
   if (kind === "ramen") add("Should I choose Tokyo or Osaka for my class?", "Choose the city where you already have a free half day. [Compare Shibuya and Dotonbori start times](/en/ramen-making-classes/) before booking a train.");
   if (kind === "kendo") add("How do I choose between a small class and a group dojo?", "This session: " + x.ages + " · " + x.group + ". [Compare training styles and cities](/en/kendo-experiences/) if your group includes younger guests or has a tight schedule.");
-  add("How much time should we set aside in our itinerary?", x.duration + " for the experience itself. Allow extra time for travel to and from " + x.area + ".");
+  if (x.slug === "dotonbori-ramen-class" && x.availability?.startTimes.includes("13:30")) {
+    add("Can I finish the 13:30 Osaka ramen class by 15:00?",
+      "Plan on about 105 minutes at the Dotonbori kitchen. Arrive at 13:15 for the 13:30 class. The 90 minutes include eating your ramen, so expect to finish around 15:00. Leave extra time to walk back to Namba Station before catching a train.");
+  } else if (x.slug === "nihonbashi-kendo-experience" && pair) {
+    add("How much time and money should two beginners allow for kendo in Tokyo?",
+      "For two participants aged 16–64, the standard total is " + yen(pair.total) + " including tax, uniforms, armour and bamboo swords. For ages 6–15 or 65 and over, request a reduced-rate quote with each participant’s age. Allow about two hours for training plus a six- to seven-minute walk each way from Ningyōchō Station. Check the entrance photo in your confirmation.");
+  } else {
+    add("How much time should we set aside in our itinerary?", x.duration + " for the experience itself. Allow extra time for travel to and from " + x.area + ".");
+  }
+  if (x.slug === "kyoto-higashiyama-private-tea-ceremony" && pair && peak) {
+    const rental = price.addOns?.find(a => a.id === "kimono" && a.perGuest && !a.priceFrom);
+    if (rental?.price) {
+      const extra = rental.price * 2;
+      add("What does private tea in Higashiyama cost for two with kimono rental?",
+        "For two guests renting one kimono each, the total including tax is " + yen(pair.total + extra) + " in regular season or " + yen(peak.total + extra) + " in peak season. Both totals include " + yen(extra) + " for the two rentals. For a 14:00 ceremony, arrive for dressing at 13:00 and expect to finish tea around 14:45. Allow time to change back and return both kimono by 17:00.");
+    }
+  }
   if (pair && price.unit === "group" && !price.visitRates) {
     add("How much should two guests budget for the base plan?", (peak ? "Regular season: " : "") + yen(pair.total) + " for two" + (peak ? ". Peak season: " + yen(peak.total) + " for two" : "") + ". Check your date and any extras in the quote.");
   } else add("What is the starting price in Japanese yen?", fact("price"));
