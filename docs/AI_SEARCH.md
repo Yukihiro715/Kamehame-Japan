@@ -9,3 +9,18 @@ The kendo and Kyoto tea comparison articles render their tables from current cat
 `serializeJsonLd` escapes HTML delimiters in structured data. Use it for new JSON-LD scripts. Validate the actual built HTML with `tests/experience-seo.test.mjs` as well as catalog-level assertions. The sitemap tracks changes to the shared facts and comparison data, excludes previews, and advertises only existing locale routes.
 
 Structured data and accessible text support discovery; they do not guarantee indexing, rich results or AI citations.
+
+## llms.txt
+
+`/llms.txt` is served by the Worker from `lib/llms-txt.ts`. It is built from `catalogFor("en")` and `articlesFor("en")`, the lists the pages render, so previews, withheld listings and unpublished articles cannot appear. Each experience line carries the page's own duration, group size and starting-price facts from `experienceFacts`; do not write prices or availability into the file by hand. Product landing pages (golf, campervan, comparison guides, support) are listed only when the deployed `sitemap.xml` carries them. `tests/llms-txt.test.mjs` requires every link to be in the sitemap. The major AI services have not committed to reading this file, so treat it as a low-cost aid, not a ranking lever.
+
+## Telling search engines about changes (IndexNow)
+
+The production deploy runs `scripts/indexnow.mjs`: it keeps the live sitemap before publishing and, after the deploy is verified, submits the URLs whose sitemap revision was added, changed or removed. Bing and the other IndexNow engines share submissions; ChatGPT search and Copilot read Bing's index. The key in the script is published at `/<key>.txt` by design and is not a secret. The first deploy after the key goes live submits the whole sitemap once. Staging is never announced, and a failure never fails the deploy. Google does not use IndexNow; it reads the sitemap.
+
+## AI crawler access and measurement
+
+`recordAiVisit` (`lib/portal/listing-metrics.ts`) writes one Workers Logs line, event `ai_public_html`, for each public HTML page an AI agent reads: the self-reported agent, the page kind, language and slug, and the earlier `topic` where one applies. `lib/public-pages.ts` names a page only when it is a listed city, category, experience, article or fixed landing page; any other path, including quote and review links a guest may paste into an assistant, is counted as kind `other` with no slug. Never add the URL, query string, IP or headers. AI agents are not counted as guest page views. Visits that arrive from an AI answer are reported separately from GA4 (`lib/business/google-search.ts`).
+
+Checked 2027-01-02 with self-declared user agents: Cloudflare answered 403 to the training crawlers (GPTBot, ClaudeBot, anthropic-ai, CCBot, Bytespider, Amazonbot, cohere-ai) before the Worker ran, while the search and user-triggered agents (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) and Googlebot and bingbot received the pages. That block is a Cloudflare zone setting, not code in this repository, and `robots.txt` allows everything. While it is on, the blocked agents never reach the log above. Whether to allow training crawlers is the owner's decision.
+

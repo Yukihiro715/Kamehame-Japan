@@ -1,4 +1,6 @@
-import { recordView, syncMetrics } from "../lib/portal/listing-metrics";
+import { recordAiVisit, recordView, syncMetrics } from "../lib/portal/listing-metrics";
+import { publicPageOf } from "../lib/public-pages";
+import { buildLlmsTxt, sitemapPaths } from "../lib/llms-txt";
 import { runOutreach, type OutreachEnv } from "../lib/portal/creator-sync";
 import { recordBrochureClick, PDF } from "../lib/supplier-brochure";
 import { koreanIndexablePath } from "../lib/korean-indexing";
@@ -78,6 +80,8 @@ function withSecurityHeaders(res: Response): Response {
 
 // Served from the Worker so it never hits the app router's trailing-slash
 // redirect. Expires must stay within a year of the deploy date (RFC 9116).
+/** Built once per isolate: the catalog and the sitemap are fixed for a deployment. */
+let llmsTxt: string | undefined;
 const SECURITY_TXT = [
   "Contact: mailto:hello@kamehame-japan.com",
   "Expires: 2027-10-01T00:00:00.000Z",
@@ -273,6 +277,20 @@ const worker = {
       }));
     }
 
+    // A map of the public site for AI assistants (lib/llms-txt.ts). The sitemap
+    // decides which product landing pages exist in this deployment.
+    if (url.pathname === "/llms.txt") {
+      if (!llmsTxt) {
+        const sitemap = await env.ASSETS.fetch(new Request(new URL("/sitemap.xml", request.url))).then((r) => (r.ok ? r.text() : null), () => null);
+        const text = buildLlmsTxt(sitemap ? sitemapPaths(sitemap) : null);
+        if (sitemap) llmsTxt = text;
+        else return withSecurityHeaders(new Response(text, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }));
+      }
+      return withSecurityHeaders(new Response(llmsTxt, {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" },
+      }));
+    }
+
     // The public www alias shares published reviews, but keeps its own request
     // origin for booking validation, cookies and redirects. Never alias staging.
     const reviewHost = url.hostname === "www.kamehame-japan.com" ? "kamehame-japan.com" : url.hostname;
@@ -312,7 +330,8 @@ const worker = {
     }
     const res = await handler.fetch(req, env, ctx);
     const out = withSecurityHeaders(closeDocumentLast(res));
-    if(env.KH_ENV!=="staging" && isD1Like(env.DB) && lang)ctx.waitUntil(recordView(d1Db(env.DB),request,out).catch(()=>console.error("View count unavailable")));
+    // AI agents are logged with the public page they read; everyone else may count as a guest view.
+    if (env.KH_ENV !== "staging" && !recordAiVisit(request, out, publicPageOf) && isD1Like(env.DB) && lang) ctx.waitUntil(recordView(d1Db(env.DB),request,out).catch(()=>console.error("View count unavailable")));
     if (portalArea || siteGolfPage) out.headers.set("cache-control", "no-store");
     if ((lang === "ko" && !koreanIndexablePath(url.pathname)) || portalArea || PRIVATE_PAGE.test(url.pathname) || env.KH_ENV === "staging") out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
