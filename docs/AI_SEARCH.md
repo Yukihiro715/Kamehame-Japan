@@ -12,7 +12,7 @@ Structured data and accessible text support discovery; they do not guarantee ind
 
 ## llms.txt
 
-`/llms.txt` is served by the Worker from `lib/llms-txt.ts`. It is built from `catalogFor("en")` and `articlesFor("en")`, the lists the pages render, so previews, withheld listings and unpublished articles cannot appear. Each experience line carries the page's own duration, group size and starting-price facts from `experienceFacts`; do not write prices or availability into the file by hand. Product landing pages (golf, campervan, comparison guides, support) are listed only when the deployed `sitemap.xml` carries them. `tests/llms-txt.test.mjs` requires every link to be in the sitemap. The major AI services have not committed to reading this file, so treat it as a low-cost aid, not a ranking lever.
+`/llms.txt` is served by the Worker from `lib/llms-txt.ts`. It is built from `catalogFor("en")` and `articlesFor("en")`, the lists the pages render, so previews, withheld listings and unpublished articles cannot appear. Each experience line carries the page's own duration, group size and starting-price facts from `experienceFacts`; do not write prices or availability into the file by hand. The golf landing pages are listed only when `GOLFPAQ_LIVE` is on, as in the sitemap. The Worker has no `ASSETS` binding in production, so the route must not read files at request time. `tests/llms-txt.test.mjs` requires every link to be a page the sitemap generator lists. The major AI services have not committed to reading this file, so treat it as a low-cost aid, not a ranking lever.
 
 ## Telling search engines about changes (IndexNow)
 

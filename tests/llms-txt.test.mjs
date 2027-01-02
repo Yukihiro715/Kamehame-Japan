@@ -6,8 +6,7 @@ import { buildEntries } from "../scripts/sitemap-content.mjs";
 // The sitemap the build would write from the sources as they are now, not the
 // checked-in file: the comparison must not depend on when that file was regenerated.
 const read = (f) => { const u = new URL("../" + f, import.meta.url); return existsSync(u) ? readFileSync(u, "utf8") : null; };
-const listed = new Set(buildEntries(read).entries.map((e) => "https://kamehame-japan.com" + e.path));
-const sitemap = `<urlset>${[...listed].map((loc) => `<url><loc>${loc}</loc></url>`).join("")}</urlset>`;
+const listedWith = (golfpaqLive) => new Set(buildEntries(read, { golfpaqLive }).entries.map((e) => "https://kamehame-japan.com" + e.path));
 
 async function worker() {
   const url = new URL("../dist/server/index.js", import.meta.url);
@@ -15,20 +14,18 @@ async function worker() {
   return (await import(url.href)).default;
 }
 const ctx = { waitUntil() {}, passThroughOnException() {} };
-const assets = (withSitemap) => ({
-  fetch: async (request) => withSitemap && new URL(request.url).pathname === "/sitemap.xml"
-    ? new Response(sitemap, { headers: { "content-type": "application/xml" } })
-    : new Response("Not found", { status: 404 }),
-});
+// Production has no ASSETS binding: the route must not depend on one.
+const llms = async (env = {}) => (await worker()).fetch(new Request("http://localhost/llms.txt"), env, ctx);
 
 test("llms.txt maps only public, indexable pages with the pages' own facts", async () => {
-  const res = await (await worker()).fetch(new Request("http://localhost/llms.txt"), { ASSETS: assets(true) }, ctx);
+  const res = await llms({ GOLFPAQ_LIVE: "true" });
+  const listed = listedWith(true);
   assert.equal(res.status, 200, "served directly, without a trailing-slash redirect");
   assert.match(res.headers.get("content-type"), /^text\/plain; charset=utf-8/);
   assert.equal(res.headers.get("cache-control"), "public, max-age=3600");
   const text = await res.text();
   assert.ok(text.startsWith("# KAMEHAME JAPAN\n\n> "), "title and summary come first");
-  for (const heading of ["## Experiences by city", "## Experiences by type", "## Journal", "## About", "## Optional"]) assert.ok(text.includes(`\n${heading}\n`), heading);
+  for (const heading of ["## Experiences by city", "## Experiences by type", "## Guides and services", "## Journal", "## About", "## Optional"]) assert.ok(text.includes(`\n${heading}\n`), heading);
 
   const links = [...text.matchAll(/\]\((https:\/\/kamehame-japan\.com[^)\s]*)\)/g)].map((m) => m[1]);
   assert.ok(links.length > 60, `${links.length} links`);
@@ -46,12 +43,12 @@ test("llms.txt maps only public, indexable pages with the pages' own facts", asy
   assert.doesNotMatch(text, /available (today|tomorrow|now)|in stock/i, "no availability is asserted");
 });
 
-test("without a readable sitemap the conditional landing pages are left out and the answer is not cached", async () => {
-  const res = await (await worker()).fetch(new Request("http://localhost/llms.txt"), { ASSETS: assets(false) }, ctx);
-  assert.equal(res.status, 200);
-  assert.equal(res.headers.get("cache-control"), "no-store");
-  const text = await res.text();
-  assert.ok(text.includes("## Experiences by city") && !text.includes("## Guides and services"));
+test("the golf landing pages are listed only where they are published", async () => {
+  const text = await (await llms()).text();
+  const listed = listedWith(false);
+  assert.ok(text.includes("/en/kyoto-private-tea/") && !text.includes("/en/golf-bus/") && !text.includes("/en/golf-tours/"));
+  for (const [, link] of text.matchAll(/\]\((https:\/\/kamehame-japan\.com[^)\s]*)\)/g)) assert.ok(listed.has(link), `${link} is in the sitemap`);
+  assert.ok((await (await llms({ GOLFPAQ_LIVE: "true" })).text()).includes("https://kamehame-japan.com/en/golf-bus/"));
 });
 
 test("an AI agent's page view is logged with the listed page, and a preview without its path", async () => {
@@ -60,7 +57,7 @@ test("an AI agent's page view is logged with the listed page, and a preview with
   const original = console.log;
   try {
     console.log = (msg) => { try { const m = JSON.parse(msg); if (m?.event === "ai_public_html") messages.push(m); } catch {} };
-    const get = (path, agent) => w.fetch(new Request(`https://kamehame-japan.com${path}`, { headers: { accept: "text/html", "user-agent": `Mozilla/5.0 (compatible; ${agent}/1.0)` } }), { ASSETS: assets(false) }, ctx);
+    const get = (path, agent) => w.fetch(new Request(`https://kamehame-japan.com${path}`, { headers: { accept: "text/html", "user-agent": `Mozilla/5.0 (compatible; ${agent}/1.0)` } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, ctx);
     assert.equal((await get("/en/kyoto/?utm_source=chatgpt.com", "ClaudeBot")).status, 200);
     assert.equal((await get("/en/kyoto/evening-with-geiko/", "OAI-SearchBot")).status, 200);
     assert.equal((await get("/en/saijo/saijo-ishizuchi-hot-air-balloon-flight/", "ChatGPT-User")).status, 200);
