@@ -5,6 +5,7 @@ import { useOverlayHistory } from "./use-overlay-history";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
+import { responsive } from "@/lib/responsive-image";
 
 export interface GolfPhoto { img: string; alt: string; caption?: string }
 
@@ -104,7 +105,7 @@ function GalleryView({ photos, lang }: { photos: GolfPhoto[]; lang: Lang }) {
           {photos.map((p, i) => (
             <figure key={p.img} className="gg-item">
               <button type="button" onClick={() => open({ mode: "single", index: i, fromSheet: false })} aria-label={`${captionOf(p)} — ${D.viewAllPhotos}`}>
-                <img src={i <= loadUpTo ? p.img : undefined} data-src={p.img} alt={p.alt} width={1600} height={1200} fetchPriority={i === 0 ? "high" : undefined} decoding="async" />
+                <img src={i <= loadUpTo ? p.img : undefined} {...(i <= loadUpTo ? responsive(p.img, "full") : {})} data-src={p.img} alt={p.alt} width={1600} height={1200} fetchPriority={i === 0 ? "high" : undefined} decoding="async" />
               </button>
             </figure>
           ))}

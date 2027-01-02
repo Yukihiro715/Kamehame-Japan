@@ -18,6 +18,7 @@ import { d1Db, isD1Like } from "@/lib/referral/db";
 import { isLang, LANGS } from "@/lib/i18n";
 import { socialMeta, withAlternates } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/catalog";
+import { responsive } from "@/lib/responsive-image";
 
 /** Shared Bus Golf Tours: explain the trip and show verified guest reviews
  *  before the calendar. Hero links let returning visitors skip to dates.
@@ -67,8 +68,8 @@ export default async function GolfBusPage({ params }: Props) {
       <main className={mobileFare ? "gb gl-plans gb-has-mobile-booking" : "gb gl-plans"} lang={lang}>
         <section className="gb-hero gb-hero-bus">
           <picture>
-            <source media="(max-width: 700px)" srcSet="/images/golf-bus/hero-phone.webp" />
-            <img src="/images/golf-bus/hero-wide.webp" alt="" fetchPriority="high" />
+            <source media="(max-width: 700px)" srcSet={responsive("/images/golf-bus/hero-phone.webp", "full").srcSet} sizes="92vw" />
+            <img src="/images/golf-bus/hero-wide.webp" {...responsive("/images/golf-bus/hero-wide.webp", "full")} alt="" fetchPriority="high" />
           </picture>
           <div className="gb-hero-text">
             <p className="gb-eyebrow">KAMEHAME JAPAN · GOLF · SHARED BUS TOURS</p>

@@ -2,6 +2,7 @@ import { CarFront, Languages, UserRound } from "lucide-react";
 import type { VariantPageCopy } from "@/lib/catalog";
 
 import type { Lang } from "@/lib/i18n";
+import { responsive } from "@/lib/responsive-image";
 
 const arrivalCaption: Record<Lang, string> = {
   en: "Snow on Mt. Fuji, seen from the clubhouse when our guests arrived on November 10, 2026.",
@@ -24,8 +25,8 @@ export function GolfTransfer({ copy, lang }: { copy: Copy; lang: Lang }) {
     <section className="xp-section gt" id="transfer" aria-labelledby="gt-heading">
       <h2 id="gt-heading" className="gt-h">{copy.heading}</h2>
       <div className="gt-media">
-        <img src={copy.photo.img} alt={copy.photo.alt} width={1600} height={900} loading="lazy" decoding="async" />
-        {copy.photo2 && <img className="gt-photo2" src={copy.photo2.img} alt={copy.photo2.alt} width={800} height={600} loading="lazy" decoding="async" />}
+        <img src={copy.photo.img} {...responsive(copy.photo.img, "full")} alt={copy.photo.alt} width={1600} height={900} loading="lazy" decoding="async" />
+        {copy.photo2 && <img className="gt-photo2" src={copy.photo2.img} {...responsive(copy.photo2.img, "half")} alt={copy.photo2.alt} width={800} height={600} loading="lazy" decoding="async" />}
       </div>
       <div className="gt-text">
         <p className="gt-lede">{copy.body}</p>
@@ -38,7 +39,7 @@ export function GolfTransfer({ copy, lang }: { copy: Copy; lang: Lang }) {
         <p className="gt-note">{copy.note}</p>
       </div>
       <figure className="gt-arrival">
-        <img src="/images/golf-nov10/arrival.webp" alt="" width={1280} height={960} loading="lazy" decoding="async" />
+        <img src="/images/golf-nov10/arrival.webp" {...responsive("/images/golf-nov10/arrival.webp", "half")} alt="" width={1280} height={960} loading="lazy" decoding="async" />
         <figcaption>{arrivalCaption[lang]}</figcaption>
       </figure>
     </section>
