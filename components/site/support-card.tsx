@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { supportCopy, type SupportService } from "@/lib/support";
 import type { Lang } from "@/lib/i18n";
+import { responsive } from "@/lib/responsive-image";
 
 /** One travel-support service in the same card as an experience listing
  *  (components/site/listing-card.tsx): one photo, the category line, the
@@ -12,7 +13,7 @@ export function SupportCard({ service, lang, eager = false }: { service: Support
   const S = supportCopy(lang);
   const c = S.services[service.slug];
   const href = `/${lang}/support/${service.slug}/`;
-  const photo = <img src={service.img} alt={c.alt} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />;
+  const photo = <img src={service.img} {...responsive(service.img, "card")} alt={c.alt} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />;
   return (
     <article className={`lc lc-grid sc${service.live ? "" : " is-soon"}`}>
       <div className="lc-media">

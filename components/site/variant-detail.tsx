@@ -39,6 +39,7 @@ import { articleDate, articlesForExperience } from "@/lib/articles";
 import { REVIEWS_PUBLISHED, reviewsFor, type Review } from "@/lib/published-reviews";
 import { verifiedGolfAggregate, PRIVATE_GOLF_EXPERIENCE } from "@/lib/site-golf-reviews-context";
 import { langHome, t, type Lang } from "@/lib/i18n";
+import { responsive } from "@/lib/responsive-image";
 
 /** The golf page (one URL, two areas, three party sizes). In order: a short
  *  title block, the photos, the one options panel (beside the photos on wide
@@ -314,7 +315,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
                 <div className="article-links">
                   {reading.map((a) => (
                     <Link key={a.slug} href={`/${lang}/journal/${a.slug}/`}>
-                      <img src={a.img} alt={a.alt} loading="lazy" />
+                      <img src={a.img} {...responsive(a.img, "tile")} alt={a.alt} loading="lazy" />
                       <span><b>{a.copy[lang]!.title}</b><small>{articleDate(a.date, lang)} · {T.readMinutes(a.minutes)}</small></span>
                     </Link>
                   ))}
@@ -342,7 +343,7 @@ export function VariantDetail({ exp, lang, clubRental = false, golfWays = false,
           <div className="more-grid">
             {moreInCity.map((e) => (
               <Link key={e.slug} href={`/${lang}/${e.city}/${e.slug}/`}>
-                <img src={e.img} alt={e.alt} loading="lazy" />
+                <img src={e.img} {...responsive(e.img, "card")} alt={e.alt} loading="lazy" />
                 <b>{e.title}</b>
                 <small>{e.duration} · {T.from} <Fx>{listPrice(e, lang).price}</Fx> {listPrice(e, lang).unit === "group" ? T.perGroupShort : T.perPerson}{listPrice(e, lang).party ? ` · ${listPrice(e, lang).party}` : ""}</small>
               </Link>

@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 // Read literal cover fields without running the client or importing translated copy.
 const photos = new Map();
-for (const file of ["lib/catalog.ts","lib/articles.ts","lib/jan01-guides.ts","lib/dec31-guides.ts","lib/dec30-guides.ts","lib/dec29-guides.ts","lib/dec28-guides.ts","lib/dec27-guides.ts","lib/dec26-guides.ts","lib/dec25-guides.ts","lib/winter-guides.ts","lib/bus-guides.ts","lib/idol-earthquake-guides.ts","lib/tea-luggage-guides.ts","lib/island-airport-guides.ts","lib/golf-articles.ts"]) {
+for (const file of ["lib/catalog.ts","lib/articles.ts","lib/jan01-guides.ts","lib/dec31-guides.ts","lib/dec30-guides.ts","lib/dec29-guides.ts","lib/dec28-guides.ts","lib/dec27-guides.ts","lib/dec26-guides.ts","lib/dec25-guides.ts","lib/winter-guides.ts","lib/bus-guides.ts","lib/idol-earthquake-guides.ts","lib/tea-luggage-guides.ts","lib/island-airport-guides.ts","lib/golf-articles.ts","lib/jan02-guides.ts","lib/dec24-guides.ts","lib/family-balance-guides.ts"]) {
   const tree = ts.createSourceFile(file,readFileSync(file,"utf8"),ts.ScriptTarget.Latest);
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
@@ -28,6 +28,9 @@ for (const file of ["lib/catalog.ts","lib/articles.ts","lib/jan01-guides.ts","li
 // Use the original photograph for covers that already include a legacy title.
 photos.set("journal/choosing-kendo-experience-japan","/images/kendo-match.jpg");
 photos.set("experience/bamboo-sky-terrace","/images/bamboo-sky-terrace-terrace.webp");
+// One card serves every language, so these two use the English edition of their drawn cover.
+photos.set("journal/missed-nozomi-shinkansen-tokyo","/images/journal/nozomi-en0.svg");
+photos.set("journal/welcome-suica-remaining-balance","/images/journal/suica-en0.svg");
 const sitemap = readFileSync("public/sitemap.xml","utf8");
 const cards = {};
 const brand = readFileSync("scripts/share-brand.svg");

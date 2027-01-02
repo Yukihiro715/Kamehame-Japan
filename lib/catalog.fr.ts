@@ -76,7 +76,7 @@ export const citiesFr: City[] = [
 export const categoriesFr: Category[] = [
   { slug: "golf", title: "Golf", tag: "Sport", mark: "球", img: "/images/golf-gallery-01-fuji-aerial.webp",
     lead: "Au Japon, le golf a ses propres usages et quelques-uns des plus beaux panoramas du pays. Une journée de golf privée dans la région du mont Fuji, avec votre golf et votre heure de départ organisés pour vous, une voiture privée depuis votre hôtel à Tokyo et un accompagnement en anglais." },
-  { slug: "wellness", title: "Bien-être", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "Bien-être" },
+  { slug: "wellness", title: "Bien-être", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "Ralentir à la japonaise : composez votre propre mélange d'herbes et profitez d'un bain thermal privé, réservé à un seul groupe par jour à Tokyo, ou passez une journée au calme dans une clinique dirigée par des médecins, dans une maison de style ryokan à Kyoto." },
   { slug: "sushi", title: "Sushi", tag: "Gastronomie", mark: "寿", img: "/images/cat-sushi.jpg",
     lead: "Au Japon, le sushi est un métier qui se mesure en décennies, pas en recettes. Ces masterclasses en tout petit groupe vous placent derrière le comptoir avec des chefs en activité à Tokyo et Kyoto — façonner, assaisonner et goûter comme eux, avec un guide-interprète à vos côtés." },
   { slug: "sumo", title: "Sumo", tag: "Traditionnel", mark: "相", img: "/images/cat-sumo.jpg",

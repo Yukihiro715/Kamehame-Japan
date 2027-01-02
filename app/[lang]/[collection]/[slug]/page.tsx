@@ -66,6 +66,7 @@ import { REVIEWS_PUBLISHED, reviewsFor, sampleReviewsFor } from "@/lib/published
 import { RatingSummary, ReviewSummaryPanel } from "@/components/site/reviews";
 import { isLang, langHome, LANGS, t, type Lang } from "@/lib/i18n";
 import { productJsonLd, socialMeta, withAlternates } from "@/lib/seo";
+import { responsive } from "@/lib/responsive-image";
 
 interface Props { params: Promise<{ lang: string; collection: string; slug: string }> }
 
@@ -367,7 +368,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
               </ul>
               {exp.overviewFigure && (
                 <figure className="xp-overview-fig">
-                  <img src={exp.overviewFigure.img} alt={exp.overviewFigure.alt} loading="lazy" />
+                  <img src={exp.overviewFigure.img} {...responsive(exp.overviewFigure.img, "half")} alt={exp.overviewFigure.alt} loading="lazy" />
                   {exp.overviewFigure.caption && <figcaption>{exp.overviewFigure.caption}</figcaption>}
                 </figure>
               )}
@@ -514,7 +515,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
               <section className="xp-section" id="teacher">
                 <h2>{D.teacherH}</h2>
                 <div className="xp-teacher">
-                  <img src={exp.teacher.img} alt={exp.teacher.alt} loading="lazy" />
+                  <img src={exp.teacher.img} {...responsive(exp.teacher.img, "half")} alt={exp.teacher.alt} loading="lazy" />
                   <div>
                     <ul className="xp-teacher-creds">{exp.teacher.credentials.map((c) => <li key={c}><Check size={14} /> {c}</li>)}</ul>
                     <blockquote>{exp.teacher.comment}</blockquote>
@@ -564,7 +565,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
                     <div>
                       <b>{st.title}</b>
                       {st.body && <p>{st.body}</p>}
-                      {st.img && <img src={st.img} alt="" loading="lazy" />}
+                      {st.img && <img src={st.img} {...responsive(st.img, "half")} alt="" loading="lazy" />}
                     </div>
                   </li>
                 ))}
@@ -666,7 +667,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
                 <div className="article-links">
                   {reading.map((a) => (
                     <Link key={a.slug} href={`/${lang}/journal/${a.slug}/`}>
-                      <img src={a.img} alt={a.alt} loading="lazy" />
+                      <img src={a.img} {...responsive(a.img, "tile")} alt={a.alt} loading="lazy" />
                       <span>
                         <b>{a.copy[lang]!.title}</b>
                         <small>{articleDate(a.date, lang)} · {T.readMinutes(a.minutes)}</small>
@@ -690,7 +691,7 @@ async function ExperienceDetail({ exp, lang, extra, editedFaq, rows }: { rows: A
           <div className="more-grid">
             {moreInCity.map((e) => (
               <Link key={e.slug} href={`/${lang}/${e.city}/${e.slug}/`}>
-                <img src={e.img} alt={e.alt} loading="lazy" />
+                <img src={e.img} {...responsive(e.img, "card")} alt={e.alt} loading="lazy" />
                 <b>{e.title}</b>
                 <small>{e.duration} · {T.from} <Fx>{listPrice(e, lang).price}</Fx> {listPrice(e, lang).unit === "group" ? T.perGroupShort : T.perPerson}{listPrice(e, lang).party ? ` · ${listPrice(e, lang).party}` : ""}</small>
               </Link>
@@ -722,7 +723,7 @@ function TourDetail({ tour, lang }: { tour: Tour; lang: Lang }) {
       ]} />
 
       <section className="detail-gallery single">
-        <img className="gallery-main" src={tour.img} alt={tour.alt} />
+        <img className="gallery-main" src={tour.img} {...responsive(tour.img, "full")} alt={tour.alt} fetchPriority="high" />
       </section>
 
       <div className="detail-layout">
@@ -769,7 +770,7 @@ function TourDetail({ tour, lang }: { tour: Tour; lang: Lang }) {
         <div className="more-grid">
           {inCity.map((e) => (
             <Link key={e.slug} href={`/${lang}/${e.city}/${e.slug}/`}>
-              <img src={e.img} alt={e.alt} loading="lazy" />
+              <img src={e.img} {...responsive(e.img, "card")} alt={e.alt} loading="lazy" />
               <b>{e.title}</b>
               <small>{e.duration} · {T.from} <Fx>{listPrice(e, lang).price}</Fx> {listPrice(e, lang).unit === "group" ? T.perGroupShort : T.perPerson}{listPrice(e, lang).party ? ` · ${listPrice(e, lang).party}` : ""}</small>
             </Link>

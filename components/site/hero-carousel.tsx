@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Images } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
 import type { Photo } from "@/components/site/gallery";
+import { responsive } from "@/lib/responsive-image";
 
 /** First-view photos: a swipeable, snap-scrolling track that advances on its
  *  own every few seconds (pausing while it is hovered, touched, off screen,
@@ -65,7 +66,7 @@ export function HeroCarousel({ photos, lang, children }: { photos: Photo[]; lang
         {photos.map((p, i) => (
           <figure key={p.img + i} className="hero-slide">
             <button type="button" onClick={openAll} aria-label={D.viewAllPhotos}>
-              <img src={i <= loadUpTo ? p.img : undefined} alt={p.alt} fetchPriority={i === 0 ? "high" : undefined} />
+              <img src={i <= loadUpTo ? p.img : undefined} {...(i <= loadUpTo ? responsive(p.img, "full") : {})} alt={p.alt} fetchPriority={i === 0 ? "high" : undefined} />
             </button>
           </figure>
         ))}

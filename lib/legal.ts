@@ -37,6 +37,8 @@ const REP = { ja: "伊藤 千央", en: "Chihiro Ito" };
 const CORPORATE_NUMBER = "7010001232139";
 const OPERATOR_SITE = "https://prosent.co.jp/";
 const EMAIL = "hello@kamehame-japan.com";
+/** The operator's public details, for pages that restate them (the About page's facts). One source, so they cannot drift from this notice. */
+export const OPERATOR_DETAILS = { addressJa: ADDRESS_JA, addressEn: ADDRESS_EN, corporateNumber: CORPORATE_NUMBER, site: OPERATOR_SITE, email: EMAIL } as const;
 
 const LEGAL_JA: LegalCopy = {
   title: "特定商取引法に基づく表記",

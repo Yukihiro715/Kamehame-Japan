@@ -76,7 +76,7 @@ export const citiesZh: City[] = [
 export const categoriesZh: Category[] = [
   { slug: "golf", title: "高爾夫", tag: "運動", mark: "球", img: "/images/golf-gallery-01-fuji-aerial.webp",
     lead: "日本的高爾夫有自己的規矩，也有全國數一數二的美景。在富士山地區度過私人的高爾夫一日：球場與開球時段為你安排，私人專車從東京飯店出發，並有英語協助。" },
-  { slug: "wellness", title: "溫泉與放鬆", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "溫泉與放鬆" },
+  { slug: "wellness", title: "溫泉與放鬆", tag: "Wellness", mark: "湯", img: "/images/clinic-courtyard.webp", lead: "用日本的方式放慢腳步：在東京親手調配藥草，享受一天只接待一組的包場溫泉 SPA；或在京都旅館風格的靜謐宅邸，於醫師主理的診所度過一天。" },
   { slug: "sushi", title: "壽司", tag: "美食", mark: "寿", img: "/images/cat-sushi.jpg",
     lead: "在日本，壽司是以數十年計算的手藝，而非食譜。這些小班制大師課讓您站到東京與京都現役職人的吧檯後——像他們一樣捏製、調味、品嚐，口譯導遊全程在旁。" },
   { slug: "sumo", title: "相撲", tag: "傳統", mark: "相", img: "/images/cat-sumo.jpg",

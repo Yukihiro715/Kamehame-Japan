@@ -19,6 +19,7 @@ const GUIDES: [string, string, string][] = [
   ["/en/kyoto-private-tea/", "Private tea ceremonies in Kyoto", "Compares the Kyoto tea ceremony options for couples, families and groups"],
   ["/en/kendo-experiences/", "Kendo experiences in Japan", "Compares the kendo sessions by age, location and what you do"],
   ["/en/ramen-making-classes/", "Ramen classes in Tokyo and Osaka", "Compares the ramen-making classes and their times"],
+  ["/en/group-golf/", "Group golf trips in Japan", "Multi-day golf trips for friends: courses, stays and transport arranged on request"],
   ["/en/campervan/", "Mt. Fuji by campervan", "A two-night campervan trip from Tokyo to the Fuji Five Lakes area"],
   ["/en/support/", "Travel support", "Babysitting, transfers, interpreter guides and trip planning around an experience"],
   ["/en/support/babysitter/", "Babysitting at your hotel, in English", "A screened, English-speaking babysitter at your hotel or apartment, quoted per request"],

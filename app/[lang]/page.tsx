@@ -14,27 +14,27 @@ export function generateStaticParams() {
 const META: Record<Lang, { title: string; description: string }> = {
   en: {
     title: "KAMEHAME JAPAN | Curated experiences in Japan",
-    description: "The curated way to experience Japan: selected experiences with local experts, starting with a private geiko evening in Kyoto — food, craft, pop culture and more to come.",
+    description: "Hands-on experiences in Japan with local experts: tea ceremony, geiko evenings in Kyoto, kendo, cooking classes, crafts and golf. Prices in yen; book or enquire online.",
   },
   ko: {
     title: "KAMEHAME JAPAN | 일본 현지 문화 체험과 여행 가이드",
-    description: "현지 전문가와 함께하는 엄선된 일본 체험. 교토에서 게이코와 보내는 단독 저녁 식사부터 음식, 공예, 대중문화까지 다양한 체험을 만나보세요.",
+    description: "현지 전문가와 함께하는 일본 체험: 다도, 교토 게이코와의 저녁, 검도, 요리 교실, 공예, 골프. 요금은 엔화로 안내하며 온라인으로 예약하거나 문의할 수 있습니다.",
   },
   es: {
     title: "KAMEHAME JAPAN | Experiencias seleccionadas en Japón",
-    description: "La forma seleccionada de vivir Japón: experiencias elegidas con anfitriones locales, empezando por una velada privada con una geiko en Kioto — comida, oficio, cultura pop y más.",
+    description: "Experiencias prácticas en Japón con expertos locales: ceremonia del té, veladas con geiko en Kioto, kendo, clases de cocina, artesanía y golf. Precios en yenes; reserva o consulta en línea.",
   },
   ja: {
     title: "KAMEHAME JAPAN | 厳選した日本の体験",
-    description: "厳選という日本の楽しみ方。地元の専門家がもてなす体験を、京都の芸妓・舞妓との貸切の夕べから。食・工芸・ポップカルチャーも順次。",
+    description: "その道の専門家と過ごす、厳選した日本の体験。茶道、京都の芸妓・舞妓との夕べ、剣道、料理教室、工芸、ゴルフなど。料金は日本円で明示し、オンラインで予約・お問い合わせいただけます。",
   },
   fr: {
     title: "KAMEHAME JAPAN | Expériences sélectionnées au Japon",
-    description: "Le Japon façon sélection : des expériences choisies avec des hôtes locaux, à commencer par une soirée privée avec une geiko à Kyoto — cuisine, artisanat, pop culture et plus encore.",
+    description: "Des expériences au Japon avec des experts locaux : cérémonie du thé, soirées avec des geiko à Kyoto, kendo, cours de cuisine, artisanat et golf. Prix en yens ; réservation ou demande en ligne.",
   },
   "zh-tw": {
     title: "KAMEHAME JAPAN | 精選的日本體驗",
-    description: "精選的日本體驗方式：與在地專家共度的精選體驗，從京都藝妓的私人晚宴開始——美食、工藝、流行文化陸續加入。",
+    description: "與在地專家一起體驗日本：茶道、京都藝妓之夜、劍道、料理教室、工藝與高爾夫。價格以日圓標示，可線上預約或洽詢。",
   },
 };
 
