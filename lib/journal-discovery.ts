@@ -212,6 +212,55 @@ type Tag = Topic|"yakushima"|"osaka"|"tokyo"|"kyoto"|"matsuyama"|"fuji"|"hiroshi
 type Entry = { tags: Tag[] } & Partial<Record<Lang,[string,string?]>>;
 // Localized card title and the main takeaway, independent of SEO titles.
 const entries: Record<string,Entry> = {
+
+  "tokyo-rainy-day-kendo-ramen": {
+    "tags": [
+      "culture",
+      "tokyo"
+    ],
+    "ja": [
+      "東京の雨の日体験"
+    ],
+    "en": [
+      "Tokyo in the rain"
+    ],
+    "zh-tw": [
+      "東京雨天室內體驗"
+    ],
+    "ko": [
+      "도쿄 비 오는 날 체험"
+    ],
+    "es": [
+      "Tokio con lluvia"
+    ],
+    "fr": [
+      "Tokyo sous la pluie"
+    ]
+  },
+  "fever-in-japan-for-travelers": {
+    "tags": [
+      "travel"
+    ],
+    "ja": [
+      "日本で発熱したら"
+    ],
+    "en": [
+      "Fever in Japan"
+    ],
+    "zh-tw": [
+      "在日本發燒怎麼辦"
+    ],
+    "ko": [
+      "일본 여행 중 발열"
+    ],
+    "es": [
+      "Fiebre en Japón"
+    ],
+    "fr": [
+      "Fièvre au Japon"
+    ]
+  }
+,
   "kyoto-vegetarian-geisha-dinner": {
     "tags": [
       "culture",
