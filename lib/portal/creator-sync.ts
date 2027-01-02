@@ -91,6 +91,25 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
     }
     const edits:{range:string;values:Grid}[]=[];
     const expected=old.slice();
+    // Only allow an identity delta that appends recognizable SNS URLs to the
+    // existing text. Never forget an old alias or accept a changed name/email.
+    // Reconciliation above has already checked the complete current SNS set.
+    const sameOrAdditiveSocials=(prev:string[],next:string[])=>{
+      if(JSON.stringify(prev.slice(3,8))===JSON.stringify(next.slice(3,8)))return true;
+      if([3,4,5,7].some(i=>prev[i]!==next[i]))return false;
+      const oldAlt=String(prev[6]??""),newAlt=String(next[6]??"");
+      const prefix=oldAlt?oldAlt+"\n":"";
+      if(!newAlt.startsWith(prefix) || newAlt.length<=prefix.length)return false;
+      const oldKeys=socials(oldAlt),newKeys=socials(newAlt);
+      if(newKeys.size<=oldKeys.size || [...oldKeys].some(k=>!newKeys.has(k)))return false;
+      return newAlt.slice(prefix.length).split(/\r?\n/).every(line=>{
+        const link=line.trim();
+        try {
+          const u=new URL(link);
+          return /^https:\/\//i.test(link) && !/\s/.test(link) && !u.username && !u.password && socials(link).size===1;
+        }catch{return false;}
+      });
+    };
     for(const [n,r] of result.entries()){
       const person=inputs[n], k=key(r[3],r[4]);
       if(!["残り590","追加開拓1225"].includes(person.tab) || person.state!=="保留" ||
@@ -102,7 +121,7 @@ export async function runOutreach(db:SqlDb,env:AdsEnv & OutreachEnv) {
       if(prev){
         const owned=/^(管理画面CSV|Worker照合 v1 )/.test(prev[8]||"");
         if(!owned || !Number.isFinite(Date.parse(prev[0])) || Date.parse(prev[0])>=now || prev[1]!=="一致なし" || prev[2]!=="一致なし" ||
-           JSON.stringify(prev.slice(3,8))!==JSON.stringify(r.slice(3,8)))continue;
+           !sameOrAdditiveSocials(prev,r))continue;
       }
       const row=r.slice();
       row[8]="Worker照合 v1 登録"+roster.length+"件 / 候補"+inputs.length+"件 / "+r[8];

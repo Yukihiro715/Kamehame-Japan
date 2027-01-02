@@ -129,6 +129,65 @@ test("Unlinked accounts declared at signup suppress outreach without exposing in
   await assert.rejects(roster({}));
 });
 
+test("Worker rechecks appended SNS against the live roster, history and pool without refreshing changed or blocked identities",async t=>{
+  const {readFile}=await import("node:fs/promises");
+  const {stripTypeScriptTypes}=await import("node:module");
+  const file=new URL("../lib/portal/creator-sync.ts",import.meta.url);
+  const src=stripTypeScriptTypes(await readFile(file,"utf8")).replace(/^import .*$/gm,"").replace("export async function","async function");
+  const factory=new Function("googleAccessToken","readCreatorRoster","parseTabs","reconcile","socials","instagram","youtube",src+"\nreturn runOutreach");
+  const header=["","","","","プロフィール",...Array(10).fill(""),"Gmail送信記録"];
+  const oldAlt="別SNS未確認";
+  const extra=i=>"https://www.youtube.com/@fixture_extra_"+i;
+  const people=Array.from({length:16},(_,i)=>({name:"Fixture "+i,profile:"https://www.instagram.com/fixture_primary_"+i,email:"fixture"+i+"@example.org",alt:oldAlt+"\n"+extra(i)}));
+  people[3].alt=oldAlt+"\n"+extra(2); // Same newly appended alias in pool.
+  people[4].alt=extra(4); // Replaces prior text.
+  people[5].alt=oldAlt+"\nnot-a-url";
+  people[11].alt=oldAlt; // Unchanged row remains refreshable.
+  people[12].alt=oldAlt+"\nhttps://example.org/unknown";
+  people[13].alt=oldAlt+"\n"+extra(13);
+  people[15].alt=extra(15); // New verified URL from a blank alternate field.
+  const source=[header,...people.map((v,i)=>["id"+i,"保留",v.name,"Instagram",v.profile,"","","","",v.email,"",v.alt,i===13?"再送禁止":"登録照合待ち","日本語","",""])];
+  const old=[ ["照合日時（UTC）","","","","","","","","照合根拠"], ...people.map((v,i)=>["2026-01-01T00:00:00Z","一致なし","一致なし","残り590",v.profile,v.email,oldAlt,v.name,i%2?"Worker照合 v1 登録1件 / 候補16件 / 手動最終確認必須":"管理画面CSV fixture"]) ];
+  old[7][5]="changed@example.org"; // Different email.
+  old[8][7]="Different identity";
+  old[9][8]="manual";
+  old[10][1]="登録済";
+  old[16][6]="";
+  const previous=structuredClone(old);
+  const otherSource=[header,["other","対象外","other","Instagram",other.profile,"","","","",other.email]];
+  const history=[["GmailメッセージID"],["fixture_id","","","past@example.org",extra(1)]];
+  const roster=[{...other,alt:extra(0)}];
+  let snapshot=structuredClone(old),written=[];
+  t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(new URL(url).hostname,"sheets.googleapis.com");
+    if(url.includes(":batchGet")) {
+      const pages=[source,otherSource,[["","プロフィール","","","","Gmail送信記録"],["ref","https://instagram.com/fixture_reference","","ref@example.org","照合","sent"]],history,snapshot,[["","","","","","投稿URL"]]];
+      return Response.json({valueRanges:pages.slice(0,new URL(url).searchParams.getAll("ranges").length).map(values=>({values}))});
+    }
+    if(url.includes("?fields="))return Response.json({sheets:[{protectedRanges:[{range:{startRowIndex:11,endRowIndex:12}}],properties:{sheetId:123,title:"登録照合",gridProperties:{rowCount:500}}}]});
+    if(init.method==="POST") {
+      const body=JSON.parse(init.body);
+      assert.equal(body.valueInputOption,"RAW");
+      written=body.data.map(d=>Number(d.range.match(/!A(\d+):/)[1])-1);
+      for(const [i,d] of body.data.entries())snapshot[written[i]]=d.values[0];
+      return Response.json({});
+    }
+    return Response.json({values:snapshot});
+  });
+  const run=factory(async()=>"dummy",async()=>roster,parseTabs,reconcile,socials,instagram,youtube);
+  await run({}, {CREATOR_SHEET_ID:"fixture_only_1234567890",CREATOR_SHEETS_REFRESH_TOKEN:"dummy"});
+  assert.deepEqual(written,[1,2,3,4,12,15,16]);
+  assert.equal(snapshot[1][1],"登録済");
+  assert.equal(snapshot[2][2],"再送禁止");
+  assert.equal(snapshot[3][2],"要確認");
+  assert.equal(snapshot[4][2],"要確認");
+  assert.equal(snapshot[12][1],"一致なし");
+  assert.deepEqual(snapshot[15].slice(1,3),["一致なし","一致なし"]);
+  assert.deepEqual(snapshot[16].slice(1,3),["一致なし","一致なし"]);
+  for(const i of written)assert.equal(snapshot[i][6],people[i-1].alt);
+  for(let i=1;i<previous.length;i++)if(!written.includes(i))assert.deepEqual(snapshot[i],previous[i]);
+});
+
 test("Rotating searches cover every slot of the day without repeating a topic",async()=>{
   const {discoveryQuery}=await import("../lib/portal/creator-discovery.mjs");
   const base=Date.UTC(2026,11,26);
