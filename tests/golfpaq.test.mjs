@@ -204,3 +204,33 @@ test("reprice cached inventory once without mutating the earlier quote", async (
   assert.equal(fresh.tours[0].perPersonYen, 33700);
   assert.equal(g.enquiryTotal(fresh.tours[0].perPersonYen, 2, 2, 1).total, 80600);
 });
+
+test("the listing page sends each course text once, in the page's language", () => {
+  const base = { date: "2027-02-01", course: "コース", courseEn: "Course", pickup: "新宿発着プラン", departure: { area: "Shinjuku (Tokyo)", lunch: "not_included", throughPlay: false }, perPersonYen: 30000, seats: 3, capacity: 16, soldOut: false, cartIncluded: true };
+  const source = { highlights: "説明", schedule: "行程", notes: ["注意"] };
+  const tours = [
+    { ...base, id: "1", ...source },                                                                        // same course, not translated yet
+    { ...base, id: "2", ...source, highlightsEn: "About", scheduleEn: "Day", notesEn: ["Note"] },
+    { ...base, id: "3", ...source, highlightsEn: "About, worded differently", scheduleEn: "Day", notesEn: ["Note"] },
+    { ...base, id: "4", highlights: "別の説明", schedule: "別の行程" },                                        // no translation anywhere
+    { ...base, id: "5" },                                                                                   // no text at all
+  ];
+  const heavy = ["highlights", "schedule", "notes", "highlightsEn", "scheduleEn", "notesEn"];
+
+  const en = g.listedTours(tours, false);
+  assert.deepEqual(en.tours.map((t) => t.text), [0, 0, 0, 1, undefined], "departures with one source share one entry, and so one translation");
+  assert.equal(en.texts.length, 2);
+  assert.deepEqual([en.texts[0].highlights, en.texts[0].schedule, en.texts[0].notes, en.texts[0].pending], ["About", "Day", ["Note"], undefined]);
+  assert.deepEqual([en.texts[1].highlights, en.texts[1].pending], [undefined, true], "untranslated text is announced, never shown in Japanese on an English page");
+  assert.ok(!JSON.stringify(en).includes("説明"), "no Japanese text travels to a non-Japanese page");
+
+  const ja = g.listedTours(tours, true);
+  assert.deepEqual(ja.tours.map((t) => t.text), [0, 0, 0, 1, undefined]);
+  assert.deepEqual(ja.texts.map((t) => t.highlights), ["説明", "別の説明"]);
+  assert.ok(!JSON.stringify(ja).includes("About"), "no English text travels to the Japanese page");
+
+  for (const list of [en, ja]) for (const t of list.tours) {
+    for (const key of heavy) assert.ok(!(key in t), `${key} is not repeated on each departure`);
+    assert.deepEqual([t.course, t.perPersonYen, t.seats, t.departure.area], [base.course, 30000, 3, "Shinjuku (Tokyo)"], "everything else is untouched");
+  }
+});

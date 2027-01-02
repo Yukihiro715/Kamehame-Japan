@@ -39,12 +39,12 @@ test("translated golf pages are in the sitemap; the untranslated bus pages point
     assert.ok(off.has(`/${lang}/group-golf/`), `${lang} group golf`);
     assert.ok(on.has(`/${lang}/golf-tours/`) && !off.has(`/${lang}/golf-tours/`), `${lang} golf planner follows the switch`);
   }
-  for (const lang of ["es", "fr", "zh-tw"]) assert.ok(!on.has(`/${lang}/golf-bus/`), `${lang} bus page is the English copy`);
+  for (const lang of ["es", "fr", "zh-tw"]) assert.ok(!on.has(`/${lang}/golf-bus/`), `${lang} bus page is not listed`);
   assert.ok(on.has("/en/golf-bus/") && on.has("/ja/golf-bus/"));
   // The bus pages need the production switch, which this harness cannot set for a page render:
   // the rule itself is checked here, and the rendered canonical in the Workers runtime before release.
   const bus = read("app/[lang]/golf-bus/page.tsx");
-  assert.match(bus, /const translated = lang === "en" \|\| lang === "ja" \|\| lang === "ko";/);
+  assert.match(bus, /const translated = lang !== "es" && lang !== "fr";/);
   assert.match(bus, /translated \? meta : \{ \.\.\.meta, alternates: \{ \.\.\.meta\.alternates, canonical: `\$\{SITE_ORIGIN\}\/en\/golf-bus\/` \} \}/);
   assert.equal((await (await get("/en/group-golf/")).text()).match(/<link rel="canonical" href="([^"]*)"/)?.[1], "https://kamehame-japan.com/en/group-golf/");
 });
@@ -78,9 +78,12 @@ test("the About page states who runs the site and what it lists, from public det
     assert.ok(facts.includes('class="legal-table"'), `${lang} uses the shared table`);
     for (const value of ["KAMEHAME JAPAN", "Prosent Inc.", "7010001232139", "hello@kamehame-japan.com", "https://www.instagram.com/kamehame.japan/", "https://www.facebook.com/kamehame.japan/", `/${lang}/legal/`, `/${lang}/contact/`]) assert.ok(facts.includes(value), `${lang} ${value}`);
     assert.match(facts.replace(/<!-- -->/g, ""), /\d{2,3}/, `${lang} states how many experiences are listed`);
-    assert.doesNotMatch(facts, /Chihiro|伊藤|founded|設立|since 20/i, `${lang} adds nothing the owner has not confirmed`);
+    assert.match(facts, /2023/, `${lang} gives the establishment the owner confirmed`);
+    assert.doesNotMatch(facts, /Chihiro|伊藤|employees|従業員|guests served/i, `${lang} adds nothing the owner has not confirmed`);
   }
   const en = await (await get("/en/about/")).text();
   assert.match(en, /\d+ experiences in \d+ cities: Tokyo, Kyoto/);
   assert.match(en, /"description":"Online booking of hands-on experiences in Japan/);
+  assert.match(en, /Company established<\/dt><dd>January 2023/);
+  assert.match(en, /"foundingDate":"2023-01"/);
 });

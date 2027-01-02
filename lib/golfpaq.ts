@@ -93,6 +93,54 @@ export interface PublicTour {
 }
 export type DepartureNoteKey = "separate_groups" | "sunset" | "west" | "east";
 
+/** What a tour's sheet shows of the partner's text, in the page's language. */
+export interface TourText {
+  highlights?: string;
+  schedule?: string;
+  notes?: string[];
+  /** The Japanese text exists but its translation is not ready yet. */
+  pending?: boolean;
+}
+/** A tour as the listing page sends it to the browser: its long text is an index into a shared list. */
+export type ListedTour = Omit<PublicTour, "highlights" | "schedule" | "notes" | "highlightsEn" | "scheduleEn" | "notesEn"> & { text?: number };
+
+/**
+ * The tours for one page, with each distinct course text sent once.
+ *
+ * Every departure to a course repeats the same description, schedule and notes,
+ * in Japanese and in English: a few hundred departures made the page carry the
+ * same paragraphs hundreds of times, in two languages. Here a page keeps only
+ * its own language, and departures with the same Japanese source share one
+ * entry (and so one translation: the first complete one found for that source).
+ */
+export function listedTours(tours: PublicTour[], japanese: boolean): { tours: ListedTour[]; texts: TourText[] } {
+  const sourceOf = (t: PublicTour) => JSON.stringify([t.highlights ?? "", t.schedule ?? "", t.notes ?? []]);
+  const complete = (t: PublicTour) => !!(t.highlightsEn && t.scheduleEn);
+  const translated = new Map<string, PublicTour>();
+  if (!japanese) for (const t of tours) {
+    const key = sourceOf(t), held = translated.get(key);
+    if (!held || (!complete(held) && (complete(t) || (!held.highlightsEn && !held.scheduleEn && (t.highlightsEn || t.scheduleEn))))) translated.set(key, t);
+  }
+  const texts: TourText[] = [];
+  const index = new Map<string, number | undefined>();
+  return {
+    tours: tours.map((t) => {
+      const { highlights, schedule, notes, highlightsEn: _h, scheduleEn: _s, notesEn: _n, ...rest } = t;
+      const key = sourceOf(t);
+      if (!index.has(key)) {
+        const from = translated.get(key);
+        const text: TourText = japanese ? { highlights, schedule, notes }
+          : { highlights: from?.highlightsEn, schedule: from?.scheduleEn, notes: from?.notesEn, ...(!from?.highlightsEn && !from?.scheduleEn && (highlights || schedule) ? { pending: true } : {}) };
+        const empty = !text.highlights && !text.schedule && !text.notes?.length && !text.pending;
+        index.set(key, empty ? undefined : texts.push(text) - 1);
+      }
+      const at = index.get(key);
+      return at === undefined ? rest : { ...rest, text: at };
+    }),
+    texts,
+  };
+}
+
 export interface GolfpaqSnapshot {
   updatedAt: string;
   first: string;
