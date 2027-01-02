@@ -73,7 +73,7 @@ const organizationJsonLd = {
   },
   areaServed: "JP",
   // The operating company and the official profiles; add a profile only with its canonical address.
-  sameAs: ["https://prosent.co.jp/", "https://www.instagram.com/kamehame.japan/", "https://www.facebook.com/61594590075218/"],
+  sameAs: ["https://prosent.co.jp/", "https://www.instagram.com/kamehame.japan/", "https://www.facebook.com/kamehame.japan/"],
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
